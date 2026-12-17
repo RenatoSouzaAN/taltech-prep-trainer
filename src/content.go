@@ -1,7 +1,8 @@
 package main
 
-// Pacotes de conteúdo (v1.6.0): .zip com manifest.json importado para %APPDATA%\TreinoTalTech\conteudo\<id>\.
-//   tipo "simulados" (ou "ets", id interno): simulados (ets_tests.json, audio/<teste>/*.ogg, rubrics.json)
+// Pacotes de conteúdo (v1.6.0+): .zip com manifest.json importado para %APPDATA%\TreinoTalTech\conteudo\<id>\.
+//   tipo "simulados" (ou "ets", id interno): simulados TOEFL (ets_tests.json, audio/<teste>/*.ogg, rubrics.json)
+//   tipo "gre": prática GRE (gre_tests.json com verbal/quant/forms originais do usuário)
 //   tipo "arquivos": arquivos do usuário (PDFs, áudios, notas...) que o app lista e abre no programa padrão.
 // Os pacotes ficam só no computador do usuário; nada disso vai para o repositório nem para a release.
 
@@ -46,7 +47,7 @@ type PackInfo struct {
 	Dir       string     `json:"dir"`
 	Files     int        `json:"files"`
 	Bytes     int64      `json:"bytes"`
-	Tests     []string   `json:"tests,omitempty"` // ets: ids dos simulados
+	Tests     []string   `json:"tests,omitempty"` // ets: ids dos simulados; gre: ids dos forms
 	List      []PackFile `json:"list,omitempty"`  // arquivos: lista (até packMaxList)
 	Truncated bool       `json:"truncated,omitempty"`
 	Installed string     `json:"installed,omitempty"` // data da importação (RFC3339)
@@ -65,7 +66,7 @@ var (
 	testIDRe  = regexp.MustCompile(`^[a-z0-9]+$`)
 	packMu    sync.Mutex // importação/remoção, uma por vez
 	openExts  = map[string]bool{}
-	packTypes = map[string]bool{"ets": true, "arquivos": true}
+	packTypes = map[string]bool{"ets": true, "arquivos": true, "gre": true}
 )
 
 func init() {
@@ -152,6 +153,34 @@ func etsTestIDs(b []byte) ([]string, error) {
 	return ids, nil
 }
 
+// greFormIDs valida gre_tests.json (verbal/quant/forms opcionais; precisa de pelo menos um form ou itens).
+func greFormIDs(b []byte) ([]string, error) {
+	var o struct {
+		Verbal []json.RawMessage `json:"verbal"`
+		Quant  []json.RawMessage `json:"quant"`
+		Forms  []struct {
+			ID string `json:"id"`
+		} `json:"forms"`
+	}
+	if json.Unmarshal(b, &o) != nil {
+		return nil, errors.New("pac:gre_invalido")
+	}
+	if len(o.Verbal) == 0 && len(o.Quant) == 0 && len(o.Forms) == 0 {
+		return nil, errors.New("pac:gre_invalido")
+	}
+	var ids []string
+	for _, f := range o.Forms {
+		if f.ID == "" || !packIDRe.MatchString(f.ID) {
+			return nil, errors.New("pac:gre_invalido")
+		}
+		ids = append(ids, f.ID)
+	}
+	if len(ids) == 0 {
+		ids = []string{"bank"}
+	}
+	return ids, nil
+}
+
 func fileEntry(rel string, size int64) PackFile {
 	ext := strings.ToLower(filepath.Ext(rel))
 	return PackFile{Path: rel, Size: size, Ext: strings.TrimPrefix(ext, "."), Open: openExts[ext]}
@@ -211,6 +240,24 @@ func inspectZip(zr *zip.Reader) (PackInfo, []zipEntry, error) {
 			return info, nil, errors.New("pac:ets_invalido")
 		}
 		if info.Tests, err = etsTestIDs(b); err != nil {
+			return info, nil, err
+		}
+	}
+	if m.Type == "gre" {
+		var tj *zip.File
+		for _, e := range ents {
+			if e.Rel == "gre_tests.json" {
+				tj = e.F
+			}
+		}
+		if tj == nil {
+			return info, nil, errors.New("pac:gre_invalido")
+		}
+		b, err := readZipFile(tj, 64<<20)
+		if err != nil {
+			return info, nil, errors.New("pac:gre_invalido")
+		}
+		if info.Tests, err = greFormIDs(b); err != nil {
 			return info, nil, err
 		}
 	}
@@ -362,6 +409,15 @@ func readPack(dir, id string) PackInfo {
 		}
 		if err != nil {
 			p.Error = "pac:ets_invalido"
+		}
+	}
+	if m.Type == "gre" {
+		tb, err := os.ReadFile(filepath.Join(dir, "gre_tests.json"))
+		if err == nil {
+			p.Tests, err = greFormIDs(tb)
+		}
+		if err != nil {
+			p.Error = "pac:gre_invalido"
 		}
 	}
 	sort.Slice(p.List, func(i, j int) bool { return strings.ToLower(p.List[i].Path) < strings.ToLower(p.List[j].Path) })

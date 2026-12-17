@@ -221,3 +221,28 @@ func TestPackTipoSimulados(t *testing.T) {
 		t.Fatalf("lista %+v", ps)
 	}
 }
+
+func TestPackGre(t *testing.T) {
+	t.Setenv("APPDATA", t.TempDir())
+	zp := mkZip(t, map[string]string{
+		"manifest.json": manifest("gre-starter", "gre", "1"),
+		"gre_tests.json": `{"verbal":[{"id":"x1","type":"SE"}],"quant":[{"id":"y1","type":"QC"}],"forms":[{"id":"form-a","title":"A"}]}`,
+	})
+	pv, err := previewPack(zp)
+	if err != nil || pv.Type != "gre" || len(pv.Tests) != 1 || pv.Tests[0] != "form-a" {
+		t.Fatalf("preview %+v %v", pv, err)
+	}
+	if _, err := importPack(zp, nil); err != nil {
+		t.Fatal(err)
+	}
+	d := greData()
+	if d == "" || !strings.Contains(d, `"x1"`) || !strings.Contains(d, `"form-a"`) {
+		t.Fatalf("greData %q", d)
+	}
+	if err := removePack("gre-starter"); err != nil {
+		t.Fatal(err)
+	}
+	if greData() != "" {
+		t.Fatal("gre data after remove")
+	}
+}

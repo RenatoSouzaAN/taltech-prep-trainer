@@ -30,11 +30,13 @@ O app é feito inteiramente em Go com WebView2 e roda como um aplicativo nativo 
 
 ### Preparação para o GRE
 - **Vocabulário (60 palavras em 4 conjuntos)**: quiz de definições e prática de Text Completion (TC) e Sentence Equivalence (SE)
+- **Verbal Reasoning**: Text Completion (1–3 lacunas), Sentence Equivalence, Reading Comprehension (uma, múltiplas, select-in-passage)
 - **Revisar erros**: as palavras que você errou ficam guardadas para você praticar de novo
 - **Pronúncia**: transcrição IPA e áudio pela Web Speech API (com modo devagar)
 - **Desempenho por conjunto**: veja seu aproveitamento e o quanto já avançou em cada conjunto de palavras
-- **Raciocínio quantitativo**: questões de Quantitative Comparison (QC), múltipla escolha (MC) e Numeric Entry (NE)
-- **Redação Issue**: prática com os temas oficiais do pool Issue da ETS, com cronômetro (30 minutos)
+- **Raciocínio quantitativo**: QC, MC, múltiplas respostas, Numeric Entry (com fração), data interpretation e calculadora na tela
+- **Prática GRE cronometrada**: seção ou teste completo no formato curto (Issue 30 min; Verbal 12/18 + 15/23; Quant 12/21 + 15/26), marcar para revisar e estimativas de nota rotuladas como estimativas
+- **Redação Issue**: prática Analyze an Issue de 30 minutos com contagem de palavras
 
 ### Preparação para o TOEFL
 - **Writing**: Write an Email (7 minutos), Academic Discussion (10 minutos) e Build a Sentence
@@ -163,7 +165,7 @@ Um pacote é um `.zip` com `manifest.json` na raiz (ou dentro de uma única past
 | `id` | Obrigatório. 2 a 48 caracteres: letras minúsculas, números, `-` ou `_`. Vira o nome da pasta. |
 | `name` | Obrigatório, até 100 caracteres. |
 | `version` | Obrigatório, até 30 caracteres. |
-| `type` | Obrigatório: `simulados` ou `arquivos` (seus próprios arquivos). |
+| `type` | Obrigatório: `simulados` (simulados TOEFL), `gre` (prática GRE) ou `arquivos` (seus próprios arquivos). |
 | `description` | Opcional, até 2000 caracteres. |
 
 Estrutura de pastas por tipo:
@@ -176,7 +178,9 @@ simulados                            arquivos (seus próprios arquivos)
 └── rubrics.json        (opcional)
 ```
 
+- `gre`: `gre_tests.json` com itens Verbal/Quant e forms opcionais. Veja [docs/gre-content-packs.md](docs/gre-content-packs.md).
 - `simulados`: o `ets_tests.json` contém `{"tests": [{"id": "t1", "title": "...", "reading": [...], "listening": [...], "writing": {...}, "speaking": {...}}]}` no formato do app (id do teste: letras minúsculas e números). Os clipes de áudio são referenciados pelo nome e lidos de `audio/<id do teste>/`. O `rubrics.json` é opcional e é usado pela avaliação por IA (também opcional).
+- `gre`: o `gre_tests.json` traz itens Verbal/Quant originais e forms cronometrados opcionais. Veja [docs/gre-content-packs.md](docs/gre-content-packs.md).
 - `arquivos`: o app lista os arquivos ("Ver arquivos") e abre cada um no programa padrão do Windows. Executáveis e scripts nunca são abertos.
 - Limites: 4 GB descompactado. Caminhos absolutos, `..`, links simbólicos e nomes repetidos são recusados.
 
@@ -262,8 +266,8 @@ O conteúdo de prática do app foi criado especificamente para a preparação pa
 
 - **Vocabulário do GRE**: a lista de 60 palavras, as definições e as frases de exemplo são itens originais, criados para este app
 - **Text Completion e Sentence Equivalence**: frases de prática originais, pensadas para fixar o vocabulário
-- **GRE Quantitative**: questões originais nos formatos Quantitative Comparison, múltipla escolha e Numeric Entry
-- **Redações Issue do GRE**: os temas são citados do [pool oficial de Issue da ETS](https://www.ets.org/pdfs/gre/issue-pool.pdf)
+- **GRE Quantitative / Verbal**: questões originais nos tipos do GRE General atual (TC com várias lacunas, RC, MA, DI, NE com fração)
+- **Redações Issue do GRE**: prompts legados podem citar o pool publicado; a prática cronometrada também inclui temas originais
 - **Writing e Speaking do TOEFL**: tarefas e enunciados originais
 - **Rubricas**: resumos baseados nos guias oficiais de pontuação da ETS
 - **Simulados**: nenhum conteúdo de simulado vem neste repositório nem nas versões publicadas; a aba Simulados usa só pacotes de conteúdo que você mesmo importa (veja [Pacotes de conteúdo](#pacotes-de-conteúdo))

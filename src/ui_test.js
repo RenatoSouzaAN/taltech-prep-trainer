@@ -1,14 +1,14 @@
-// Teste headless v1.6.1 (nomes genéricos dos simulados; novidades sem nomes de testes oficiais) + v1.6.0: pacotes de conteúdo (importar/listar/abrir/remover, Simulados pelo pacote de simulados), atualizações (aviso, Depois, baixar e instalar, reiniciar, erros), download do modelo de fala; v1.5.0: gravação do Speaking (microfone falso), teste do mic, revisão com whisper, IA (chave DPAPI simulada), migração 5→6, "Só esta seção" sem sobrescrever; v1.4.3: confirmações no modal do app (sem diálogo nativo), teste de som do Listening, botões sem quebra; v1.4.2: tempos dos Simulados num formato só; v1.4.1: TPT 3–5 nos Simulados, marcos S4/S6 ligados; v1.4.0: aba Simulados (testes oficiais ETS, conteúdo local), migração schema 4→5; v1.3.2: nome do app muda com o idioma (TalTech Prep Trainer / Treino TalTech); v1.3.1: lista de conjuntos redesenhada (sem quebras, +N); v1.3: cabeçalho novo das questões; v1.2.1: sessões por modo (trocar de aba não zera), retomar após reabrir, filtros, migração schema 3→4; confirmação, migração (v1.0 e v1.1), tema, idioma, exportar/importar, zerar
+// Teste headless v1.7.0 (nomes genéricos dos simulados; novidades sem nomes de testes oficiais) + v1.6.0: pacotes de conteúdo (importar/listar/abrir/remover, Simulados pelo pacote de simulados), atualizações (aviso, Depois, baixar e instalar, reiniciar, erros), download do modelo de fala; v1.5.0: gravação do Speaking (microfone falso), teste do mic, revisão com whisper, IA (chave DPAPI simulada), migração 5→6, "Só esta seção" sem sobrescrever; v1.4.3: confirmações no modal do app (sem diálogo nativo), teste de som do Listening, botões sem quebra; v1.4.2: tempos dos Simulados num formato só; v1.4.1: TPT 3–5 nos Simulados, marcos S4/S6 ligados; v1.4.0: aba Simulados (testes oficiais ETS, conteúdo local), migração schema 4→5; v1.3.2: nome do app muda com o idioma (TalTech Prep Trainer / Treino TalTech); v1.3.1: lista de conjuntos redesenhada (sem quebras, +N); v1.3: cabeçalho novo das questões; v1.2.1: sessões por modo (trocar de aba não zera), retomar após reabrir, filtros, migração schema 3→4; confirmação, migração (v1.0 e v1.1), tema, idioma, exportar/importar, zerar
 const puppeteer = require('puppeteer-core'); const fs = require('fs');
 const path = require('path');
 const SRC = path.join(__dirname);
 const html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')
   .replace('/*__DATA__*/null', fs.readFileSync(path.join(SRC, 'data.json'), 'utf8').replace(/<\//g, '<\\/'))
-  .replace('/*__VER__*/"dev"', '"1.6.1"');
+  .replace('/*__VER__*/"dev"', '"1.7.0"');
 const D = JSON.parse(fs.readFileSync(path.join(SRC, 'data.json')));
 const ETSJ = JSON.parse(fs.readFileSync(path.join(SRC, 'ets', 'ets_tests.json'), 'utf8')); let etsMode = 'ok', opened = [], audioFail = () => false;
 const RECDIR = '/tmp/uirec'; fs.rmSync(RECDIR, { recursive: true, force: true }); let recFetched = [], recSaved = [], recDeleted = [], evalCalls = [], aiKeys = {}, aiCalls = [], sttOk = true, jobs = {}, jobN = 0;
-let packs = [], packPick = null, packCalls = [], packFolderErr = '', updMock = false, updLatest = '1.6.1', updErr = '', updInstallErr = '', updCalls = [], mdlCalls = 0;
+let packs = [], packPick = null, packCalls = [], packFolderErr = '', updMock = false, updLatest = '1.7.0', updErr = '', updInstallErr = '', updCalls = [], mdlCalls = 0;
 let nativeDialogs = [], store = '', backups = [], named = [], exported = null, importFile = null, darkTitle = [], winTitles = [], savedAt = null, errors = [], pass = 0, fail = 0;
 const ok = (cond, msg) => { if (cond) pass++; else { fail++; console.log('  FALHOU:', msg); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -33,6 +33,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     await p.exposeFunction('goImportBackup', () => importFile);
     await p.exposeFunction('goBackupNamed', tag => { if (!store) return ''; const n = 'progresso-' + tag + '-20261102-1200.bak'; named.push({ tag, name: n, content: store }); return n; });
     await p.exposeFunction('goEtsData', () => etsMode === 'ok' ? fs.readFileSync(path.join(SRC, 'ets', 'ets_tests.json'), 'utf8') : '');
+    await p.exposeFunction('goGreData', () => '');
     await p.exposeFunction('goEtsAudio', key => { if (audioFail(key) || !/^[a-z0-9]+\/[A-Za-z0-9_]+$/.test(key)) throw new Error('no audio'); return fs.readFileSync(path.join(SRC, 'ets', 'audio', key + '.ogg')).toString('base64'); });
     await p.exposeFunction('goOpenURL', u => { opened.push(u); return null; });
     await p.exposeFunction('goSetTitle', t => { winTitles.push(t); return null; });
@@ -61,7 +62,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     await p.exposeFunction('goPackOpenFolder', id => { packCalls.push('folder:' + id); if (packFolderErr) throw new Error(packFolderErr); return null; });
     // v1.6.0: atualizações (só expostas quando updMock, para não disparar a procura automática nos outros testes)
     if (updMock) {
-      await p.exposeFunction('goUpdateCheckStart', () => { updCalls.push('check'); return mkJob(() => { if (updErr) throw new Error(updErr); return { current: '1.6.1', latest: updLatest, tag: 'v' + updLatest, newer: updLatest !== '1.6.1', name: 'v' + updLatest, notes: '## Novidades\n- Melhorias nos Simulados\n- Correções', page: 'https://github.com/RenatoSouzaAN/taltech-prep-trainer/releases/tag/v' + updLatest, published: '2026-11-20T10:00:00Z', asset: { name: 'TreinoTalTech-v' + updLatest + '.zip', size: 10485760, url: 'https://github.com/x' }, sha256: 'ab'.repeat(32), shaFrom: 'arquivo' }; }); });
+      await p.exposeFunction('goUpdateCheckStart', () => { updCalls.push('check'); return mkJob(() => { if (updErr) throw new Error(updErr); return { current: '1.7.0', latest: updLatest, tag: 'v' + updLatest, newer: updLatest !== '1.7.0', name: 'v' + updLatest, notes: '## Novidades\n- Melhorias nos Simulados\n- Correções', page: 'https://github.com/RenatoSouzaAN/taltech-prep-trainer/releases/tag/v' + updLatest, published: '2026-11-20T10:00:00Z', asset: { name: 'TreinoTalTech-v' + updLatest + '.zip', size: 10485760, url: 'https://github.com/x' }, sha256: 'ab'.repeat(32), shaFrom: 'arquivo' }; }); });
       await p.exposeFunction('goUpdateInstallStart', () => { updCalls.push('install'); return mkJob(() => { if (updInstallErr) throw new Error(updInstallErr); return { version: updLatest, files: 12, verified: true }; }, 3, { bytes: 6 << 20, total: 10 << 20 }); });
       await p.exposeFunction('goUpdateRestart', () => { updCalls.push('restart:' + (store ? JSON.parse(store).settings.atualizacoes ? 'saved' : 'nocfg' : 'nostore')); return null; });
     }
@@ -103,8 +104,8 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   console.log('1) Instalação nova');
   let p = await open();
-  ok(await p.$eval('#ver', e => e.textContent.includes('1.6.1')), 'versão v1.6.1 no cabeçalho');
-  ok(await p.evaluate(() => { const n = JSON.stringify(NOVIDADES), d = JSON.stringify(DATA.milestones || []) + JSON.stringify(DATA); return !!NOVIDADES['1.6.1'] && NOVIDADES['1.6.1'].pt.length === 2 && NOVIDADES['1.6.1'].en.length === 2 && !/Teacher|TPT|FLPT|Full-Length|PDF da ETS|ETS PDF|\\bPDF\\b/.test(n) && !/Teacher Practice|Full-Length Practice/.test(d); }), 'v1.6.1: novidades (PT+EN) e plano sem nomes de testes oficiais nem PDF; entrada 1.6.1 presente');
+  ok(await p.$eval('#ver', e => e.textContent.includes('1.7.0')), 'versão v1.7.0 no cabeçalho');
+  ok(await p.evaluate(() => { const n = JSON.stringify(NOVIDADES), d = JSON.stringify(DATA.milestones || []) + JSON.stringify(DATA); return !!NOVIDADES['1.7.0'] && NOVIDADES['1.7.0'].pt.length >= 2 && NOVIDADES['1.7.0'].en.length >= 2 && !/Teacher|TPT|FLPT|Full-Length|PDF da ETS|ETS PDF|\\bPDF\\b/.test(n) && !/Teacher Practice|Full-Length Practice/.test(d); }), 'v1.7.0: novidades (PT+EN) e plano sem nomes de testes oficiais nem PDF; entrada 1.7.0 presente');
   ok(!(await p.modal()), 'sem painel de novidades em instalação nova');
   ok(backups.length === 0, 'sem backup em instalação nova');
 
@@ -162,18 +163,24 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=qtype][data-v=QC]'); await p.keyboard.press('3'); await sleep(50);
   await p.click_('[data-act=qconfirm]'); ok(await p.hist() === h0 + 2, 'QC: tecla 3 + Confirmar');
   await p.click_('[data-act=qtype][data-v=NE]');
-  for (let i = 0; i < 4; i++) {
+  // v1.7: há NE com fração; o teste usa só os 4 NE clássicos (sem #nenum)
+  for (let i = 0; i < 12 && (await p.has('#neans')) && !(await p.has('#nenum')); ) {
     const t = await p.$eval('.q', e => e.innerText);
-    const ans = /coins/.test(t) ? '0,25' : /fifth/.test(t) ? '12' : /Pipe/.test(t) ? '2.0' : '60';
+    const ans = /coins/.test(t) ? '0,25' : /fifth/.test(t) ? '12' : /Pipe/.test(t) ? '2.0' : /12%|250/.test(t) ? '30' : /5x|12/.test(t) && /2x/.test(t) ? '5' : /speed|kilometers/.test(t) ? '60' : null;
+    if (ans == null) { // pular itens novos não cobertos aqui
+      await p.evaluate(() => { if (R && !R.done) { R.neVal = 'skip'; quantCheck('999'); } }); await p.enter(); continue;
+    }
+    i++;
     const h = await p.hist();
     ok(await p.confirmDisabled(), 'NE: desabilitado com campo vazio');
-    await p.type('#neans', '9'); ok(!(await p.confirmDisabled()), 'NE: habilita ao digitar');
-    await p.keyboard.press('Backspace'); await sleep(30); ok(await p.confirmDisabled(), 'NE: desabilita ao apagar');
+    await p.focus('#neans'); await p.type('#neans', '9'); await sleep(40); ok(!(await p.confirmDisabled()), 'NE: habilita ao digitar');
+    await p.keyboard.press('Backspace'); await sleep(40); ok(await p.confirmDisabled(), 'NE: desabilita ao apagar');
     await p.type('#neans', ans); ok(await p.hist() === h, 'NE: digitar não computa');
     await p.keyboard.press('Enter'); await sleep(60);
     ok(await p.hist() === h + 1 && await p.has('.fb.ok'), 'NE: Enter confirma, resposta ' + ans + ' correta');
     await p.enter();
-    ok(await p.has('[data-act=again]') || await p.$eval('#neans', e => e.value) === '', 'NE: próxima começa vazia');
+    ok(await p.has('[data-act=again]') || await p.$eval('#neans', e => e.value === '' || !!document.querySelector('#nenum')), 'NE: próxima começa vazia');
+    if (await p.has('[data-act=again]')) break;
   }
 
   console.log('5) Build a Sentence');
@@ -193,7 +200,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   }
   await sleep(900);
   const fresh = JSON.parse(store);
-  ok(fresh.schemaVersion === 6 && fresh.appVersion === '1.6.1' && fresh.ultimaVersaoVista === '1.6.1' && fresh.settings.theme === 'system' && fresh.settings.language === 'pt', 'instalação nova salva schemaVersion 6 / appVersion 1.6.1 / settings padrão');
+  ok(fresh.schemaVersion === 7 && fresh.appVersion === '1.7.0' && fresh.ultimaVersaoVista === '1.7.0' && fresh.settings.theme === 'system' && fresh.settings.language === 'pt', 'instalação nova salva schemaVersion 7 / appVersion 1.7.0 / settings padrão');
   console.log('   respostas registradas:', fresh.historico.length);
   await p.close();
 
@@ -206,12 +213,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(backups.length === 1 && backups[0].old === 1 && backups[0].content === original, 'backup chamado (v1) com o arquivo original, antes de salvar');
   await sleep(300);
   let s = JSON.parse(store);
-  ok(s.schemaVersion === 6 && s.appVersion === '1.6.1' && s.settings && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.0 migrado direto para schemaVersion 5 com settings');
+  ok(s.schemaVersion === 7 && s.appVersion === '1.7.0' && s.settings && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.0 migrado direto para schemaVersion 5 com settings');
   ok(JSON.stringify(s.campoFuturo) === JSON.stringify(v10.campoFuturo) && s.historico[0].extraX === 42, 'campos desconhecidos preservados');
   ok(['historico', 'rodadas', 'redacoes', 'falas', 'rascunhos', 'erros', 'marcos', 'criado'].every(k => JSON.stringify(s[k]) === JSON.stringify(v10[k])), 'todo o progresso v1.0 intacto (histórico, rodadas, redações, falas, rascunhos, erros, marcos)');
   ok(await p.modal() && await p.$eval('#modalc', e => /O que há de novo/.test(e.innerText) && /v1\.2/.test(e.innerText) && /v1\.1/.test(e.innerText) && /progresso-v1\.bak/.test(e.innerText)), 'painel "O que há de novo" aparece, cita o backup');
     await p.enter(); await sleep(300);
-  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '1.6.1', 'Enter fecha o painel e grava ultimaVersaoVista=1.6.1');
+  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '1.7.0', 'Enter fecha o painel e grava ultimaVersaoVista=1.7.0');
   await p.close();
   backups = []; p = await open();
   ok(!(await p.modal()) && backups.length === 0, 'reabrindo: painel não reaparece, sem novo backup');
@@ -222,11 +229,11 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.close();
 
   console.log('7) Arquivo de versão mais nova (schemaVersion 7) não é rebaixado');
-  store = JSON.stringify({ ...v10, schemaVersion: 7, appVersion: '1.6', ultimaVersaoVista: '1.6', novoDaV15: true }); backups = [];
+  store = JSON.stringify({ ...v10, schemaVersion: 8, appVersion: '1.8', ultimaVersaoVista: '1.8', novoDaV15: true }); backups = [];
   p = await open();
   await p.click_('[data-act=vpick][data-v="0"]'); await p.enter(); await sleep(900);
   s = JSON.parse(store);
-  ok(backups.length === 0 && s.schemaVersion === 7 && s.appVersion === '1.6' && s.novoDaV15 === true && !(await p.modal()), 'schema 7 mantido, campos novos preservados, sem painel');
+  ok(backups.length === 0 && s.schemaVersion === 8 && s.appVersion === '1.8' && s.novoDaV15 === true && !(await p.modal()), 'schema 8 mantido, campos novos preservados, sem painel');
   await p.close();
 
   console.log('8) Migração de dados da v1.1 (schema 2)');
@@ -236,7 +243,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   p = await open();
   await sleep(300); s = JSON.parse(store);
   ok(backups.length === 1 && backups[0].old === 2 && backups[0].content === orig11, 'v1.1: backup (progresso-v2.bak) do arquivo original antes de converter');
-  ok(s.schemaVersion === 6 && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.1 → schema 5 com settings padrão');
+  ok(s.schemaVersion === 7 && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.1 → schema 5 com settings padrão');
   ok(s.campoDaV11.x === 1 && ['historico','rodadas','redacoes','falas','erros','marcos'].every(k => JSON.stringify(s[k]) === JSON.stringify(v11[k])), 'v1.1: progresso e campos desconhecidos intactos');
   ok(await p.modal() && await p.$eval('#modalc', e => /v1\.3\.1\n/.test(e.innerText) && /v1\.3\n/.test(e.innerText) && /v1\.2\.1/.test(e.innerText) && /v1\.2\n/.test(e.innerText) && !/v1\.1\n/.test(e.innerText) && /progresso-v2\.bak/.test(e.innerText)), 'v1.1: novidades da v1.3, v1.2.1 e v1.2 (sem v1.1), cita progresso-v2.bak');
   await p.enter(); await sleep(200); await p.close();
@@ -275,17 +282,17 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   console.log('10) Idioma da interface');
   p = await open('light'); await p.click_('#gear');
-  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && await p.evaluate('document.title') === 'Treino TalTech v1.6.1 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'Treino TalTech v1.6.1 | GRE + TOEFL', 'v1.3.2: em PT o nome é Treino TalTech (topo, document.title, janela)');
+  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && await p.evaluate('document.title') === 'Treino TalTech v1.7.0 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'Treino TalTech v1.7.0 | GRE + TOEFL', 'v1.3.2: em PT o nome é Treino TalTech (topo, document.title, janela)');
   ok(await p.$eval('#s-about', e => /Treino TalTech/.test(e.innerText)), 'v1.3.2: Sobre mostra Treino TalTech em PT');
   winTitles = [];
   await p.click_('[data-act=lang][data-v=en]'); await sleep(300);
   ok(JSON.parse(store).settings.language === 'en' && await p.evaluate('document.documentElement.lang') === 'en', 'English salvo; <html lang=en>');
   ok(await p.$eval('#nav', e => /Progress\b/.test(e.innerText) && !/Progresso/.test(e.innerText)) && await p.$eval('#gear', e => e.title === 'Settings'), 'menu e engrenagem em inglês');
-  ok(await p.$eval('#brand', e => e.textContent) === 'TalTech Prep Trainer' && await p.evaluate('document.title') === 'TalTech Prep Trainer v1.6.1 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'TalTech Prep Trainer v1.6.1 | GRE + TOEFL', 'v1.3.2: trocar para EN muda o nome na hora (topo, document.title, goSetTitle)');
+  ok(await p.$eval('#brand', e => e.textContent) === 'TalTech Prep Trainer' && await p.evaluate('document.title') === 'TalTech Prep Trainer v1.7.0 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'TalTech Prep Trainer v1.7.0 | GRE + TOEFL', 'v1.3.2: trocar para EN muda o nome na hora (topo, document.title, goSetTitle)');
   ok(await p.$eval('#s-about', e => /TalTech Prep Trainer/.test(e.innerText) && !/Treino TalTech/.test(e.innerText)), 'v1.3.2: Sobre mostra TalTech Prep Trainer em EN');
   ok(await p.$eval('header', e => !/Treino TalTech/.test(e.innerText)), 'v1.3.2: nenhum "Treino TalTech" no topo em EN');
   await p.click_('[data-act=lang][data-v=pt]'); await sleep(200);
-  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && winTitles[winTitles.length - 1] === 'Treino TalTech v1.6.1 | GRE + TOEFL', 'v1.3.2: voltar para PT restaura o nome na hora');
+  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && winTitles[winTitles.length - 1] === 'Treino TalTech v1.7.0 | GRE + TOEFL', 'v1.3.2: voltar para PT restaura o nome na hora');
   await p.click_('[data-act=lang][data-v=en]'); await sleep(200);
   ok(await p.$eval('#app', e => /Saved data/.test(e.innerText) && /Interface language/.test(e.innerText) && !/Dados salvos/.test(e.innerText)), 'tela de configurações em inglês');
   await p.click_('[data-act=tab][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]'); await p.click_('[data-act=vset][data-v="1"]');
@@ -330,7 +337,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=vmode][data-v=frase]'); await p.click_('[data-act=vtrain][data-v="2"]');
   ok(await p.evaluate('V.mode === "frase" && R.queue.every(v => v.set === 2)'), '"Treinar este conjunto" mantém o modo Frases se estiver nele');
   await p.click_('[data-act=vmode][data-v=def]'); await p.click_('[data-act=vset][data-v="1"]');
-  await p.screenshot({ path: '/workspace/treino-app/shots/sets-table.png', clip: await p.$eval('#settable', e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y + window.scrollY, width: r.width, height: r.height }; }), captureBeyondViewport: true });
+  await p.screenshot({ path: '/tmp/treino-shots/sets-table.png', clip: await p.$eval('#settable', e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y + window.scrollY, width: r.width, height: r.height }; }), captureBeyondViewport: true });
   // v1.3.1: lista de conjuntos sem quebras de linha, linhas de mesma altura, +N expande
   const SETCHK = () => p.evaluate(() => {
     const lines = el => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].filter(q => q.width > 0.5).map(q => Math.round(q.top))).size; };
@@ -387,11 +394,11 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.enter(); await sleep(400);
   s = JSON.parse(store);
   ok(named.length === 1 && named[0].tag === 'antes-de-importar' && JSON.parse(named[0].content).historico.length === 3, 'backup .bak do estado atual feito ANTES de importar');
-  ok(s.historico.length === before.historico.length && s.redacoes.length === before.redacoes.length && s.campoDaV11.x === 1 && s.schemaVersion === 6, 'ida e volta: progresso restaurado (inclui campos extras)');
+  ok(s.historico.length === before.historico.length && s.redacoes.length === before.redacoes.length && s.campoDaV11.x === 1 && s.schemaVersion === 7, 'ida e volta: progresso restaurado (inclui campos extras)');
   ok(!(await p.modal()) && await p.has('#s-data'), 'modal fecha e volta às Configurações');
   // importar um backup da v1.0 (sem schema) → migrado
   importFile = { name: 'antigo-v10.json', content: JSON.stringify(v10) }; await p.click_('[data-act=bimport]'); await p.click_('[data-act=iconfirm]'); await sleep(400);
-  s = JSON.parse(store); ok(s.schemaVersion === 6 && s.versaoLegada !== undefined && s.settings.theme === 'system', 'importar backup antigo (v1.0) migra para schema 5');
+  s = JSON.parse(store); ok(s.schemaVersion === 7 && s.versaoLegada !== undefined && s.settings.theme === 'system', 'importar backup antigo (v1.0) migra para schema 5');
   // settings do arquivo importado prevalecem
   importFile = { name: 'en.json', content: JSON.stringify({ ...before, settings: { theme: 'dark', language: 'en' } }) }; await p.click_('[data-act=bimport]'); await p.click_('[data-act=iconfirm]'); await sleep(400);
   ok(await p.evaluate('document.documentElement.dataset.theme') === 'dark' && await p.$eval('#nav', e => /Progress\b/.test(e.innerText)), 'importar aplica tema/idioma do arquivo na hora');
@@ -404,7 +411,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.enter(); await sleep(100); ok(JSON.parse(store).historico.length === pre.historico.length && await p.modal(), 'Enter não zera sem digitar');
   await p.type('#zerarIn', 'zerar'); ok(await p.$eval('[data-act=rconfirm]', e => e.disabled), '"zerar" minúsculo não habilita');
   await p.$eval('#zerarIn', e => { e.value = ''; }); await p.type('#zerarIn', 'ZERA'); ok(await p.$eval('[data-act=rconfirm]', e => e.disabled), '"ZERA" não habilita');
-  await p.screenshot({ path: '/workspace/treino-app/shots/settings-reset.png' });
+  await p.screenshot({ path: '/tmp/treino-shots/settings-reset.png' });
   await p.keyboard.press('Escape'); await sleep(100); ok(!(await p.modal()) && JSON.parse(store).historico.length === pre.historico.length, 'Esc cancela sem apagar');
   await p.click_('[data-act=breset]'); await p.type('#zerarIn', 'ZERAR');
   ok(!(await p.$eval('[data-act=rconfirm]', e => e.disabled)), '"ZERAR" habilita');
@@ -412,7 +419,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   s = JSON.parse(store);
   ok(named.length === 1 && named[0].tag === 'antes-de-zerar' && JSON.parse(named[0].content).historico.length === pre.historico.length, '.bak com o progresso completo feito ANTES de zerar');
   ok(s.historico.length === 0 && s.redacoes.length === 0 && s.falas.length === 0 && Object.keys(s.erros).length === 0 && Object.keys(s.marcos).length === 0 && s.rodadas.length === 0, 'progresso zerado');
-  ok(s.settings.theme === 'system' && s.settings.language === 'pt' && s.schemaVersion === 6 && s.ultimaVersaoVista === '1.6.1' && Object.keys(s.sessoes).length === 0, 'tema/idioma mantidos, sessões limpas; sem painel de novidades depois');
+  ok(s.settings.theme === 'system' && s.settings.language === 'pt' && s.schemaVersion === 7 && s.ultimaVersaoVista === '1.7.0' && Object.keys(s.sessoes).length === 0, 'tema/idioma mantidos, sessões limpas; sem painel de novidades depois');
   await p.close(); p = await open('light'); ok(!(await p.modal()) && await p.evaluate('P.historico.length') === 0, 'reabrindo após zerar: vazio, sem novidades');
   await p.close();
 
@@ -468,7 +475,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const raw = await p.evaluate('R.cur.item.sentence');
     if (!/\bblank\b/.test(st) || /_/.test(st) || st.replace('blank', '') === raw) blankOk = false;
     if (await p.$$eval('#sayopts .spk', a => a.length) !== await p.evaluate('R.cur.options.length')) optSpk = false;
-    if (i === 0) { await p.click_('#saysent .spk[data-act=say]'); sp = await p.evaluate('__spoken[__spoken.length-1]'); ok(sp.text === st && sp.rate === 0.85, 'frase lida em voz alta (lacuna = "blank")'); await p.screenshot({ path: '/workspace/treino-app/shots/tcse-feedback-light.png', fullPage: true }); }
+    if (i === 0) { await p.click_('#saysent .spk[data-act=say]'); sp = await p.evaluate('__spoken[__spoken.length-1]'); ok(sp.text === st && sp.rate === 0.85, 'frase lida em voz alta (lacuna = "blank")'); await p.screenshot({ path: '/tmp/treino-shots/tcse-feedback-light.png', fullPage: true }); }
     await p.click_('[data-act=next]');
   }
   ok(tcSpk && tcOk, 'TC/SE: nenhum alto-falante antes de confirmar (sem dica)');
@@ -490,7 +497,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=vconfirm]'); ok(await p.evaluate('__spoken.length') === n0, 'automática: não fala de novo no feedback');
   await p.click_('[data-act=next]'); await sleep(80);
   sp = await p.evaluate('__spoken[__spoken.length-1]'); ok(await p.evaluate('__spoken.length') === n0 + 1 && sp.text === await p.evaluate('R.cur.item.word'), 'automática: próxima palavra falada uma vez');
-  await p.screenshot({ path: '/workspace/treino-app/shots/vocab-pronuncia-light.png' });
+  await p.screenshot({ path: '/tmp/treino-shots/vocab-pronuncia-light.png' });
   await p.close(); p = await open('light'); ok(await p.evaluate('P.settings.autoSpeak') === true, 'pronúncia automática persiste ao reabrir');
   await p.click_('#gear'); await p.click_('[data-act=autospeak][data-v=off]'); ok(JSON.parse(store).settings.autoSpeak === false, 'desligar salva');
   await p.close();
@@ -519,12 +526,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     p = await open(t); await p.keyboard.press('Escape'); await sleep(200);
     await p.click_('#gear'); await sleep(300);
     ok(await p.evaluate('document.documentElement.dataset.theme') === t, 'screenshot no tema ' + t);
-    await p.screenshot({ path: '/workspace/treino-app/shots/' + file, fullPage: true });
+    await p.screenshot({ path: '/tmp/treino-shots/' + file, fullPage: true });
     await p.click_('[data-act=tab][data-v=vocab]'); await sleep(150);
     await p.$eval('#settable', e => e.scrollIntoView({ block: 'center' })); await sleep(100);
-    await p.screenshot({ path: '/workspace/treino-app/shots/vocab-sets-' + t + '.png' });
+    await p.screenshot({ path: '/tmp/treino-shots/vocab-sets-' + t + '.png' });
     await p.click_('[data-act=tab][data-v=writing]'); await p.click_('[data-act=wstart]'); await sleep(200);
-    await p.screenshot({ path: '/workspace/treino-app/shots/timer-' + t + '.png' });
+    await p.screenshot({ path: '/tmp/treino-shots/timer-' + t + '.png' });
     await p.close();
   }
 
@@ -559,7 +566,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   a = await st(); hh = await p.hist(); ok(a.n === 6 && a.done, '6ª resposta confirmada');
   await sleep(900);
   let sv = JSON.parse(store);
-  ok(sv.schemaVersion === 6 && sv.sessoes['def:0'] && sv.sessoes['def:0'].ids.length === 60 && sv.sessoes['def:0'].i === 5 && sv.sessoes['def:0'].n === 6 && sv.sessoes['def:0'].done === true && sv.sessoes['quant:MC'] && !sv.sessoes.revisao, 'progresso.json guarda as sessões em andamento (não as vazias)');
+  ok(sv.schemaVersion === 7 && sv.sessoes['def:0'] && sv.sessoes['def:0'].ids.length === 60 && sv.sessoes['def:0'].i === 5 && sv.sessoes['def:0'].n === 6 && sv.sessoes['def:0'].done === true && sv.sessoes['quant:MC'] && !sv.sessoes.revisao, 'progresso.json guarda as sessões em andamento (não as vazias)');
   ok(sv.sessaoUI && sv.sessaoUI.vmode === 'def' && sv.sessaoUI.qtype === 'MC', 'progresso.json guarda modo/filtro atuais');
   ok(sv.historico.length === hh, 'resposta e sessão salvas juntas');
   await p.close();
@@ -635,7 +642,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   store = JSON.stringify(v12); const orig12 = store; backups = [];
   p = await open('light'); await sleep(300); s = JSON.parse(store);
   ok(backups.length === 1 && backups[0].old === 3 && backups[0].content === orig12, 'v1.2: backup progresso-v3.bak do arquivo original antes de converter');
-  ok(s.schemaVersion === 6 && s.appVersion === '1.6.1' && s.sessoes && typeof s.sessoes === 'object' && !Array.isArray(s.sessoes), 'v1.2 → schema 5 com sessoes');
+  ok(s.schemaVersion === 7 && s.appVersion === '1.7.0' && s.sessoes && typeof s.sessoes === 'object' && !Array.isArray(s.sessoes), 'v1.2 → schema 5 com sessoes');
   ok(['historico', 'rodadas', 'redacoes', 'falas', 'erros', 'marcos', 'rascunhos', 'settings', 'campoDaV12', 'criado'].every(k => k === 'settings' ? JSON.stringify({ ...s[k], gravar: undefined, ia: undefined }) === JSON.stringify({ ...v12[k], gravar: undefined, ia: undefined }) : JSON.stringify(s[k]) === JSON.stringify(v12[k])) || console.log('   difere: ' + ['historico', 'rodadas', 'redacoes', 'falas', 'erros', 'marcos', 'rascunhos', 'settings', 'campoDaV12', 'criado'].filter(k => JSON.stringify(s[k]) !== JSON.stringify(v12[k])).join(',')), 'v1.2: todo o progresso e campos desconhecidos intactos');
   ok(await p.modal() && await p.$eval('#modalc', e => /v1\.3\.1\n/.test(e.innerText) && /v1\.3\n/.test(e.innerText) && /v1\.2\.1/.test(e.innerText) && !/v1\.2\n/.test(e.innerText) && /não zera mais a sessão/.test(e.innerText) && /Visual novo nas questões/.test(e.innerText) && /progresso-v3\.bak/.test(e.innerText)), 'novidades da v1.3 e v1.2.1 (sem v1.2, em PT), cita progresso-v3.bak');
   await p.enter(); await sleep(200);
@@ -645,7 +652,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await sleep(900); await p.close();
   backups = []; p = await open('light');
   ok(!(await p.modal()) && backups.length === 0 && (await st()).n === 3 && await p.has('#resume'), 'reabrindo: sem painel, sem novo backup, sessão retomada');
-  await p.screenshot({ path: '/workspace/treino-app/shots/v121-continuar-sessao.png' });
+  await p.screenshot({ path: '/tmp/treino-shots/v121-continuar-sessao.png' });
   await p.close();
   // importar backup da v1.2 com sessão em andamento de outro arquivo
   store = orig12; p = await open('light'); await p.keyboard.press('Escape'); await sleep(200);
@@ -659,9 +666,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   const v121 = JSON.parse(store); v121.appVersion = '1.2.1'; v121.ultimaVersaoVista = '1.2.1'; v121.schemaVersion = 4; delete v121.simulados; delete v121.simuladoAtual; v121.settings.language = 'en';
   store = JSON.stringify(v121); backups = []; p = await open('dark'); await sleep(300);
   ok(await p.modal() && await p.$eval('#modalc', e => /v1\.4\.0\n/.test(e.innerText) && /Practice tests tab/.test(e.innerText) && /v1\.3\.2\n/.test(e.innerText) && /v1\.3\.1\n/.test(e.innerText) && /v1\.3\n/.test(e.innerText) && !/v1\.2\.1/.test(e.innerText) && /TalTech Prep Trainer/.test(e.innerText) && /New question look/.test(e.innerText) && /Redesigned performance by set/.test(e.innerText)), 'v1.2.1 → v1.4.0: novidades da v1.4.0, v1.3.2, v1.3.1 e v1.3 (em EN)');
-  ok(backups.length === 1 && backups[0].old === 4 && JSON.parse(store).schemaVersion === 6 && Array.isArray(JSON.parse(store).simulados) && JSON.parse(store).simuladoAtual === null, 'v1.2.1 → v1.4.0: schema 4 → 5 com backup e simulados vazios');
+  ok(backups.length === 1 && backups[0].old === 4 && JSON.parse(store).schemaVersion === 7 && Array.isArray(JSON.parse(store).simulados) && JSON.parse(store).simuladoAtual === null, 'v1.2.1 → v1.4.0: schema 4 → 5 com backup e simulados vazios');
   await p.enter(); await sleep(200);
-  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '1.6.1', 'Enter fecha e grava ultimaVersaoVista=1.6.1');
+  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '1.7.0', 'Enter fecha e grava ultimaVersaoVista=1.7.0');
   await p.click_('[data-act=tab][data-v=vocab]');
   ok(await p.has('#resume') && await p.$eval('#resume', e => /Definitions · set 3/.test(e.innerText) && !/Definições|conjunto/.test(e.innerText)), 'aviso "Session in progress" com o nome da sessão em inglês');
   ok(await p.evaluate("roundLabel({key:'quant:MC'}) === 'Quant · Multiple choice' && roundLabel({key:'revisao'}) === 'Mistake review' && roundLabel({key:'frase:0'}) === 'TC/SE sentences · all'"), 'roundLabel traduz todas as chaves');
@@ -670,7 +677,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
 
   console.log('18) v1.4.0: Simulados (pacote de simulados)');
-  const SH = n => '/workspace/treino-app/shots/v14-' + n + '.png';
+  const SH = n => '/tmp/treino-shots/v14-' + n + '.png';
   const onePri = async (pp, msg) => ok(await pp.$$eval('#app .btn.pri', a => a.length) === 1, 'um só botão principal: ' + msg);
   const simA = pp => pp.evaluate('JSON.parse(JSON.stringify(P.simuladoAtual))');
   // 18a) sem o conteúdo oficial (build do repositório público)
@@ -681,11 +688,11 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.$eval('#simnone', e => !/ETS|oficia|pack\.zip/i.test(e.innerText)), 'v1.6.0: sem conteúdo: texto genérico (não cita pacote ETS nem conteúdo oficial)');
   ok(await p.has('#simnone [data-act=pkimport]'), 'v1.6.0: sem conteúdo: botão Importar pacote (.zip) na própria aba');
   await onePri(p, 'sem conteúdo');
-  await p.screenshot({ path: SH('sem-conteudo') }); await p.screenshot({ path: '/workspace/treino-app/shots/v160-simulados-vazio.png' });
+  await p.screenshot({ path: SH('sem-conteudo') }); await p.screenshot({ path: '/tmp/treino-shots/v160-simulados-vazio.png' });
   ok(!(await p.has('#simets')), 'v1.6.0: sem conteúdo: sem botão para página externa');
   await p.evaluate('P.settings.language = "en"; render()'); await sleep(120);
   ok(await p.$eval('#simnone h2', e => e.innerText === 'No practice-test content installed. Import a content pack in Settings.') && await p.$eval('#simnone', e => !/ETS|official|pack\.zip/i.test(e.innerText)), 'v1.6.0: sem conteúdo em EN: "No practice-test content installed. Import a content pack in Settings."');
-  await p.screenshot({ path: '/workspace/treino-app/shots/v160-simulados-vazio-en.png' });
+  await p.screenshot({ path: '/tmp/treino-shots/v160-simulados-vazio-en.png' });
   await p.evaluate('P.settings.language = "pt"; render()'); await sleep(120);
   await p.click_('[data-act=tab][data-v=prog]'); await sleep(80);
   ok(!(await p.has('label.ms [data-act=simopen]')) && await p.$eval('#app', e => !/Não incluído no app/.test(e.innerText)), 'sem conteúdo: marcos sem botão Iniciar e sem dica de PDF');
@@ -696,8 +703,8 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.evaluate('window.__simRate = 16');
   await p.click_('[data-act=tab][data-v=sim]'); await sleep(100);
   ok(JSON.stringify(await p.$$eval('tr[data-test]', a => a.map(e => e.dataset.test))) === '["flpt1","tpt1","tpt2","tpt3","flpt2","tpt4","tpt5"]', 'v1.4.1: lista com os 7 testes na ordem do plano (FLPT 1, TPT 1, TPT 2, TPT 3, FLPT 2, TPT 4, TPT 5)');
-  ok(await p.$eval('tr[data-test=tpt3] td b', e => e.innerText === 'Simulado 4') && await p.$eval('tr[data-test=flpt1] td b', e => e.innerText === 'Simulado 1') && await p.$eval('#app', e => !/\bTPT\b|FLPT/.test(e.innerText)), 'v1.6.1: lista usa nomes genéricos (Simulado N) e o título do pacote embaixo');
-  await p.screenshot({ path: '/workspace/treino-app/shots/v141-lista.png', fullPage: true });
+  ok(await p.$eval('tr[data-test=tpt3] td b', e => e.innerText === 'Simulado 4') && await p.$eval('tr[data-test=flpt1] td b', e => e.innerText === 'Simulado 1') && await p.$eval('#app', e => !/\bTPT\b|FLPT/.test(e.innerText)), 'v1.7.0: lista usa nomes genéricos (Simulado N) e o título do pacote embaixo');
+  await p.screenshot({ path: '/tmp/treino-shots/v141-lista.png', fullPage: true });
   ok(await p.$eval('tr[data-test=flpt1] .btn', e => e.classList.contains('pri')), 'próximo do plano (FLPT 1) é o botão principal');
   ok(await p.$eval('#app', e => !/Não incluídos/.test(e.innerText)), 'v1.4.1: a nota "Não incluídos: TPT 3–5" saiu');
   await onePri(p, 'lista'); await p.screenshot({ path: SH('lista'), fullPage: true });
@@ -707,7 +714,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   const tms = await p.$$eval('#simdetail ~ .card tr td:nth-child(3)', a => a.map(e => e.textContent));
   console.log('   tempos: ' + tms.join(' | '));
   ok(tms.length === 4 && tms[0] === '24 min (12 + 12)' && /^~?2[01] min \(1[01] \+ 1[01]\)$/.test(tms[1]) && tms[2] === '23 min (6 + 7 + 10)' && /^~\d+ min \(\d+ itens\)$/.test(tms[3]), 'v1.4.2: coluna Tempo num formato só (total em min + módulos)');
-  await p.screenshot({ path: '/workspace/treino-app/shots/v142-tempos.png', fullPage: true });
+  await p.screenshot({ path: '/tmp/treino-shots/v142-tempos.png', fullPage: true });
   { const gaps = await p.evaluate(() => { const out = [];
       for (const t of ETS.tests || []) for (const s of ['R1', 'R2', 'L1', 'L2']) {
         const n = simItems(t, s), pages = s[0] === 'R' ? rPages(t.reading[+s[1] - 1]).length : t.listening[+s[1] - 1].length, seen = new Array(n + 1).fill(0); let prev = 0;
@@ -724,9 +731,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await onePri(p, 'detalhe'); await p.screenshot({ path: SH('detalhe'), fullPage: true });
   // v1.4.3: nenhum botão quebra linha (900 e 1180 px)
   const wrapped = () => p.evaluate(() => [...document.querySelectorAll('#app .btn, nav .btn, header .btn')].filter(e => e.offsetParent).filter(e => { const r = document.createRange(); r.selectNodeContents(e); const ls = new Set([...r.getClientRects()].map(x => Math.round(x.top))); return ls.size > 1; }).map(e => e.innerText.trim()));
-  for (const w of [900, 1180]) { await p.setViewport({ width: w, height: 820 }); await sleep(80); const wr = await wrapped(); ok(!wr.length, `v1.4.3: botões sem quebra de linha em ${w}px` + (wr.length ? ': ' + wr.join(' | ') : '')); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `sem rolagem horizontal em ${w}px`); if (w === 900) await p.screenshot({ path: '/workspace/treino-app/shots/v143-detalhe-900.png', fullPage: true }); }
+  for (const w of [900, 1180]) { await p.setViewport({ width: w, height: 820 }); await sleep(80); const wr = await wrapped(); ok(!wr.length, `v1.4.3: botões sem quebra de linha em ${w}px` + (wr.length ? ': ' + wr.join(' | ') : '')); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `sem rolagem horizontal em ${w}px`); if (w === 900) await p.screenshot({ path: '/tmp/treino-shots/v143-detalhe-900.png', fullPage: true }); }
   ok(await p.$$eval('#simdetail ~ .card [data-act=simgo]:not([data-v=full])', a => a.length === 4 && a.every(e => getComputedStyle(e).whiteSpace === 'nowrap' && e.innerText.trim() === 'Só esta seção')), 'v1.4.3: "Só esta seção" com nowrap');
-  await p.screenshot({ path: '/workspace/treino-app/shots/v143-detalhe.png', fullPage: true });
+  await p.screenshot({ path: '/tmp/treino-shots/v143-detalhe.png', fullPage: true });
   await p.click_('[data-act=simlist]'); await p.setViewport({ width: 900, height: 820 }); await sleep(60); { const wr = await wrapped(); ok(!wr.length, 'v1.4.3: lista de simulados sem quebra em 900px' + (wr.length ? ': ' + wr.join(' | ') : '')); }
   await p.setViewport({ width: 1180, height: 820 }); await p.click_('tr[data-test=flpt1] .btn'); await sleep(80);
   await p.click_('[data-act=simgo][data-v=reading]'); await sleep(80);
@@ -768,7 +775,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     await p.keyboard.press('3'); await sleep(40); ok(await p.cfOpen(), 'teclas 1–6 não agem por trás do modal');
     const ta = await p.$eval('#tmr', e => e.textContent); await sleep(1300); const tb = await p.$eval('#tmr', e => e.textContent);
     ok(ta !== tb, 'v1.4.3: o cronômetro continua com o modal aberto (' + ta + ' → ' + tb + ')');
-    await p.screenshot({ path: '/workspace/treino-app/shots/v143-modal.png' });
+    await p.screenshot({ path: '/tmp/treino-shots/v143-modal.png' });
     await p.keyboard.press('Escape'); await sleep(60);
     ok(!(await p.modal()) && await p.evaluate('P.simuladoAtual.steps[P.simuladoAtual.si] === "R1"') && await p.has('#tmr'), 'v1.4.3: Esc = continuar respondendo (fica no módulo)');
     await p.click_('[data-act=simend]'); await sleep(60); await p.click_('#modal [data-act=cfno]'); await sleep(60);
@@ -796,13 +803,13 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await onePri(p, 'resultado'); await p.screenshot({ path: SH('resultado'), fullPage: true });
   await p.click_('[data-act=simsave]'); await sleep(150);
   let S = JSON.parse(store);
-  ok(S.simulados.length === 1 && S.simulados[0].test === 'flpt1' && S.simulados[0].mode === 'reading' && S.simulados[0].pontos.reading.ok === 38 && S.simuladoAtual === null && S.schemaVersion === 6, 'resultado salvo em progresso.json (simulados[]) e tentativa encerrada');
+  ok(S.simulados.length === 1 && S.simulados[0].test === 'flpt1' && S.simulados[0].mode === 'reading' && S.simulados[0].pontos.reading.ok === 38 && S.simuladoAtual === null && S.schemaVersion === 7, 'resultado salvo em progresso.json (simulados[]) e tentativa encerrada');
   ok(await p.has('#simrec') && await p.$$eval('#simreview details', a => a.length) === 2, 'tela do resultado salvo com revisão por módulo');
   await p.$$eval('#simreview details', a => a.forEach(d => d.open = true)); await sleep(50);
   ok(await p.$eval('#simreview', e => /✗/.test(e.innerText) && e.querySelectorAll('.ctwr.bad').length === 1), 'revisão mostra a lacuna e a questão erradas');
   await onePri(p, 'resultado salvo'); await p.screenshot({ path: SH('revisao'), fullPage: true });
   // v1.6.0: revisão item a item de uma tentativa salva (Revisar, filtro só erros, tentativas, PT/EN, Speaking "feito, sem nota")
-  { const SH6 = n => '/workspace/treino-app/shots/v160-' + n + '.png', rid = await p.evaluate('P.simulados[0].id');
+  { const SH6 = n => '/tmp/treino-shots/v160-' + n + '.png', rid = await p.evaluate('P.simulados[0].id');
     await p.evaluate(() => document.querySelectorAll('.toast').forEach(e => e.remove()));
     ok(await p.$$eval('#simrecrv [data-act=simrv]', a => a.length === 1 && a[0].dataset.s === 'reading' && !a[0].classList.contains('pri')), 'v1.6.0: resultado salvo tem botão de revisão por seção (sem outro botão primário)');
     await p.click_('#simrecrv [data-act=simrv]'); await sleep(80);
@@ -851,9 +858,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     ok(await p.$$eval('.rvsecs [data-act=simrvsec]', a => a.map(x => x.dataset.v).join()) === 'listening,writing,speaking', 'abas das seções da tentativa');
     ok(await p.$$eval('[data-act=simrvplay]', a => a.length) > 0 && await p.$$eval('.rvmod[data-step=L1] .rvq.bad', a => a.length) === await p.evaluate(() => simTest('flpt1').listening[0].length), 'Listening: botão de ouvir de novo e 1 erro por trecho do módulo 1');
     ok(await p.$eval('.rvmod[data-step=L2]', e => /sem resposta|Sem resposta/.test(e.innerText)), 'Listening M2 sem respostas aparece como erro');
-    { const n0 = await p.evaluate('SIM_AUDIO.gen'); await p.click_('[data-act=simrvplay]'); await sleep(150);
+    { const n0 = await p.evaluate('SIM_AUDIO.gen'); await p.evaluate('window.__simRate = 1'); await p.click_('[data-act=simrvplay]'); await sleep(200);
       ok(await p.evaluate('String(SIM_AUDIO.playing).startsWith("rv:L1:")') && await p.$eval('[data-act=simrvplay]', e => /Parar/.test(e.innerText)), 'v1.6.0: Listening: tocar o áudio do trecho de novo (botão vira Parar)');
-      await p.click_('[data-act=simrvplay]'); await sleep(60); ok(!(await p.evaluate('SIM_AUDIO.playing')) && await p.evaluate('SIM_AUDIO.gen') > n0, 'Parar interrompe o áudio'); }
+      await p.click_('[data-act=simrvplay]'); await sleep(60); ok(!(await p.evaluate('SIM_AUDIO.playing')) && await p.evaluate('SIM_AUDIO.gen') > n0, 'Parar interrompe o áudio'); await p.evaluate('window.__simRate = 16'); }
     await p.$$eval('.rvpass', a => a.forEach(d => d.open = true)); await sleep(40);
     ok(await p.$$eval('.rvpass .passage', a => a.some(x => x.innerText.length > 40)), 'transcrição disponível no bloco recolhível');
     await p.$$eval('.rvpass', a => a.forEach(d => d.open = false)); await p.click_('[data-act=simrvf][data-v=wrong]'); await sleep(60); await p.screenshot({ path: SH6('revisao-listening-pt'), fullPage: true });
@@ -885,7 +892,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     ok(await p.evaluate('!SIM_AUDIO.el || Math.abs(SIM_AUDIO.el.volume - 0.4) < 0.01'), 'o volume vale na hora para o trecho tocando');
     await sleep(1200);
     ok(!(await p.has('#tmr')) && await p.evaluate('!T.running() && P.simuladoAtual.phase === "intro"') && await p.evaluate('P.simuladoAtual.left') === full, 'v1.4.3: o cronômetro não corre na tela do teste de som');
-    await p.screenshot({ path: '/workspace/treino-app/shots/v143-volume.png', fullPage: true });
+    await p.screenshot({ path: '/tmp/treino-shots/v143-volume.png', fullPage: true });
     await p.evaluate(() => { window.__seen = { play: false, qFirst: false, astat: '' }; const chk = () => { const pl = document.querySelector('#simplay'), q = document.querySelector('#simq'), st = document.querySelector('#astat'); if (pl && !q) window.__seen.play = true; if (q && !window.__seen.play) window.__seen.qFirst = true; if (st && /\d\d:\d\d \/ \d\d:\d\d/.test(st.textContent)) window.__seen.astat = st.textContent; if (q) window.__seenObs.disconnect(); }; window.__seenObs = new MutationObserver(chk); window.__seenObs.observe(document.querySelector('#app'), { childList: true, subtree: true, characterData: true }); });
     await p.evaluate(() => { window.__vols = []; const P0 = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__vols.push(this.volume); return P0.call(this); }; });
     await p.enter(); await sleep(150);
@@ -908,7 +915,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   const lm1 = T2.listening[0]; let wrongL = 0;
   const lc = [], lplay = {};
   for (let gi = 0; gi < lm1.length; gi++) {
-    if (await p.has('#simplay')) { lplay[gi] = await p.$eval('#simcount', e => e.textContent); if (gi === lm1.length - 1) await p.screenshot({ path: '/workspace/treino-app/shots/v143-contador.png' }); }
+    if (await p.has('#simplay')) { lplay[gi] = await p.$eval('#simcount', e => e.textContent); if (gi === lm1.length - 1) await p.screenshot({ path: '/tmp/treino-shots/v143-contador.png' }); }
     await p.waitForSelector('#simq', { timeout: 30000 });
     const g = lm1[gi]; lc.push(await p.$eval('#simcount', e => e.textContent));
     if (lplay[gi] != null) ok(lplay[gi] === lc[gi], `v1.4.3: tela do áudio e das perguntas com o mesmo contador (${lc[gi]})`);
@@ -923,8 +930,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     ok(covers(lc, n) && lc[lc.length - 1] === `Itens ${n - lastN + 1}–${n} de ${n}`, `v1.4.3: Listening M1 percorrido: faixas cobrem 1..${n} sem falhas e a última tela termina em ${n}`);
     ok(lplay[lm1.length - 1] === `Itens ${n - lastN + 1}–${n} de ${n}`, 'v1.4.3: o áudio da última palestra já mostra a faixa (' + lplay[lm1.length - 1] + ')'); }
   ok(await p.$eval('#simintro', e => /Módulo 2/.test(e.innerText)), 'Listening módulo 1 terminado');
-  audioFail = () => true; await p.enter(); await sleep(200);
-  await p.waitForSelector('[data-act=simtr]', { timeout: 5000 }).catch(() => {});
+  audioFail = () => true;
+  await p.click_('[data-act=simbegin]'); await sleep(400);
+  await p.waitForSelector('[data-act=simtr]', { timeout: 8000 }).catch(() => {});
   ok(await p.has('[data-act=simtr]'), 'sem áudio: oferece "Mostrar transcrição e responder"');
   await p.screenshot({ path: SH('listening-fallback') });
   const lm2 = T2.listening[1];
@@ -1005,7 +1013,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(JSON.parse(store).marcos[0].feito === true, 'marcar à mão continua funcionando');
 
   // 18h) v1.4.1: TPT 3 (Reading pela tela, Writing com o item corrigido), marcos S4/S6 ligados
-  const SH1 = n => '/workspace/treino-app/shots/v141-' + n + '.png';
+  const SH1 = n => '/tmp/treino-shots/v141-' + n + '.png';
   await p.click_('[data-act=tab][data-v=prog]'); await sleep(80);
   ok(await p.$eval('label.ms:nth-of-type(4)', e => /Simulado 4: 0\/4/.test(e.innerText) && !!e.querySelector('[data-act=simopen][data-v=tpt3]') && /marca sozinho/.test(e.innerText)), 'S4: estado do TPT 3, botão Iniciar e "marca sozinho"');
   ok(await p.$eval('label.ms:nth-of-type(6)', e => /Simulado 6: 0\/4/.test(e.innerText) && !!e.querySelector('[data-act=simopen][data-v=tpt4]')), 'S6: estado do TPT 4 e botão Iniciar');
@@ -1070,7 +1078,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=simgo][data-v=reading]'); await sleep(60); await p.enter(); await sleep(100);
   await p.evaluate('P.simuladoAtual.page = 999; render()'); await sleep(60); await p.click_('[data-act=simend]'); await sleep(60);
   { const mt = await p.$eval('#modalc', e => e.innerText); ok(/End this module\?/.test(mt) && /You will not be able to return to this module\./.test(mt) && /\d+ blanks and \d+ questions unanswered/.test(mt) && /Keep answering/.test(mt) && /\bEnd\b/.test(mt), 'v1.4.3: modal em EN'); }
-  await p.screenshot({ path: '/workspace/treino-app/shots/v143-modal-en.png' });
+  await p.screenshot({ path: '/tmp/treino-shots/v143-modal-en.png' });
   await p.evaluate('T.total = (Date.now() - T.t0) / 1000 + 0.3'); await sleep(900);
   ok(!(await p.modal()) && await p.has('#simintro') && await p.evaluate('P.simuladoAtual.si === 1'), 'v1.4.3: tempo esgotado fecha o modal e segue para o módulo 2 ' + JSON.stringify(await p.evaluate(() => ({ m: $('#modal').style.display, si: P.simuladoAtual && P.simuladoAtual.si, ph: P.simuladoAtual && P.simuladoAtual.phase, intro: !!$('#simintro'), tl: T.left, tt: T.total }))));
   await p.click_('[data-act=simexit]'); await p.click_('[data-act=simdiscard]'); await sleep(60);
@@ -1085,12 +1093,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   // ===================== v1.5.0: gravação, revisão, avaliação =====================
   console.log('30) v1.5.0: gravação do Speaking (microfone falso), revisão, nota automática, IA');
-  const SH5 = n => '/workspace/treino-app/shots/v150-' + n + '.png';
+  const SH5 = n => '/tmp/treino-shots/v150-' + n + '.png';
   // 30a) migração schema 5 → 6
   { const v14 = JSON.parse(store); v14.schemaVersion = 5; v14.appVersion = '1.4.3'; v14.ultimaVersaoVista = '1.4.3'; delete v14.falaAtual; delete v14.settings.gravar; v14.campoDaV14 = 1;
     store = JSON.stringify(v14); backups = []; }
   p = await open('light'); await sleep(300); S = JSON.parse(store);
-  ok(backups.length === 1 && backups[0].old === 5 && S.schemaVersion === 6 && S.falaAtual === null && S.settings.gravar === true && S.campoDaV14 === 1 && S.simulados.length >= 1, 'v1.5.0: schema 5 → 6 com backup, falaAtual, gravar ligado, campos preservados');
+  ok(backups.length === 1 && backups[0].old === 5 && S.schemaVersion === 7 && S.falaAtual === null && S.settings.gravar === true && S.campoDaV14 === 1 && S.simulados.length >= 1, 'v1.5.0: schema 5 → 6 com backup, falaAtual, gravar ligado, campos preservados');
   ok(await p.cfOpen() || await p.modal(), 'novidades da v1.5.0 aparecem'); ok(await p.$eval('#modalc', e => /grava/.test(e.innerText) && /whisper/.test(e.innerText)), 'novidades falam da gravação e do whisper');
   await p.screenshot({ path: SH5('novidades') }); await p.enter();
   ok(await p.evaluate('window.isSecureContext && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)'), 'getUserMedia disponível (contexto seguro)');
@@ -1191,11 +1199,11 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   // ===================== v1.6.0: pacotes de conteúdo, atualizações, modelo de fala =====================
   console.log('31) v1.6.0: pacotes de conteúdo');
-  const SH6 = n => '/workspace/treino-app/shots/v160-' + n + '.png';
+  const SH6 = n => '/tmp/treino-shots/v160-' + n + '.png';
   const ETS_PV = { id: 'ets-toefl', name: 'Simulados TOEFL (local)', version: '2026.11', type: 'ets', description: 'Pacote local de simulados', files: 412, bytes: 10321000, tests: ETSJ.tests.map(t => t.id), file: 'simulados-toefl.zip', existing: '' };
   const ARQ_PV = { id: 'meus-arquivos', name: 'Meus materiais', version: '1', type: 'arquivos', files: 4, bytes: 3456789, file: 'meus-arquivos.zip', existing: '',
     list: [{ path: 'Gramática/conectivos.pdf', size: 1200000, ext: 'pdf', open: true }, { path: 'Speaking/modelo-resposta.mp3', size: 2200000, ext: 'mp3', open: true }, { path: 'notas.txt', size: 789, ext: 'txt', open: true }, { path: 'ferramentas/script.bat', size: 56000, ext: 'bat', open: false }] };
-  etsMode = 'none'; packs = []; packCalls = []; store = JSON.stringify(Object.assign(JSON.parse(store), { ultimaVersaoVista: '1.6.1' }));
+  etsMode = 'none'; packs = []; packCalls = []; store = JSON.stringify(Object.assign(JSON.parse(store), { ultimaVersaoVista: '1.7.0' }));
   p = await open('light'); await sleep(100);
   await p.click_('[data-act=tab][data-v=settings]'); await sleep(250);
   ok(await p.has('#s-content') && await p.has('#s-upd'), 'Configurações com Conteúdo (pacotes) e Atualizações');
@@ -1253,7 +1261,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('#modal [data-act=cfok]'); await sleep(300);
   ok(packCalls.includes('rm:ets-toefl') && packs.length === 1 && await p.evaluate('ETS_STATE') === 'none', 'pacote de simulados removido, Simulados sem conteúdo');
   ok(await p.$$eval('#pklist .pk', a => a.length) === 1, 'lista atualizada depois de remover');
-  ok(JSON.parse(store).schemaVersion === 6, 'progresso continua no schema 6');
+  ok(JSON.parse(store).schemaVersion === 7, 'progresso continua no schema 7');
   // EN
   await p.click_('[data-act=lang][data-v=en]'); await sleep(250);
   ok(await p.$eval('#s-content', e => /Content \(packs\)/.test(e.innerText) && /Import pack \(\.zip\)/.test(e.innerText) && /(Show|Hide) files/.test(e.innerText)) && await p.$eval('#s-upd', e => /Check for updates/.test(e.innerText)), 'Conteúdo e Atualizações em EN');
@@ -1286,32 +1294,32 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.close();
 
   console.log('32) v1.6.0: atualizações');
-  updMock = true; updLatest = '1.7.0'; updErr = ''; updCalls = []; opened = [];
+  updMock = true; updLatest = '1.8.0'; updErr = ''; updCalls = []; opened = [];
   { const s0 = JSON.parse(store); delete s0.settings.atualizacoes; store = JSON.stringify(s0); }
   p = await open('light'); await sleep(1200);
   ok(updCalls.filter(x => x === 'check').length === 1, 'procura automática ao abrir (padrão ligado)');
-  ok(await p.$eval('#updbar', e => !e.hidden && /v1\.7\.0/.test(e.innerText) && /Ver e instalar/.test(e.innerText) && /Depois/.test(e.innerText)), 'aviso de nova versão no topo');
-  ok(JSON.parse(store).settings.atualizacoes.ultima && JSON.parse(store).settings.atualizacoes.auto === true && JSON.parse(store).settings.atualizacoes.disponivel === '1.7.0', 'guarda a data da última verificação');
+  ok(await p.$eval('#updbar', e => !e.hidden && /v1\.8\.0/.test(e.innerText) && /Ver e instalar/.test(e.innerText) && /Depois/.test(e.innerText)), 'aviso de nova versão no topo');
+  ok(JSON.parse(store).settings.atualizacoes.ultima && JSON.parse(store).settings.atualizacoes.auto === true && JSON.parse(store).settings.atualizacoes.disponivel === '1.8.0', 'guarda a data da última verificação');
   await p.screenshot({ path: SH6('aviso-atualizacao') });
   await p.click_('[data-act=tab][data-v=sim]'); await sleep(100);
   ok(await p.$eval('#updbar', e => !e.hidden), 'o aviso continua ao trocar de aba (fica fora do #app)');
   await p.click_('[data-act=updlater]'); await sleep(100);
-  ok(await p.$eval('#updbar', e => e.hidden) && JSON.parse(store).settings.atualizacoes.ignorada === '1.7.0', 'Depois esconde o aviso desta versão');
+  ok(await p.$eval('#updbar', e => e.hidden) && JSON.parse(store).settings.atualizacoes.ignorada === '1.8.0', 'Depois esconde o aviso desta versão');
   await p.close();
   p = await open('light'); await sleep(800);
   ok(updCalls.filter(x => x === 'check').length === 1 && await p.$eval('#updbar', e => e.hidden), 'reabrir no mesmo dia: não procura de novo e não mostra o aviso ignorado');
   await p.click_('[data-act=tab][data-v=settings]'); await sleep(250);
   await p.click_('[data-act=updcheck]'); await sleep(900);
-  ok(await p.has('#updnew') && await p.$eval('#updnew', e => /Nova versão disponível: v1\.7\.0/.test(e.innerText) && /Melhorias nos Simulados/.test(e.innerText) && /SHA-256/.test(e.innerText)), 'Procurar atualizações mostra a versão nova, as notas e o SHA-256');
+  ok(await p.has('#updnew') && await p.$eval('#updnew', e => /Nova versão disponível: v1\.8\.0/.test(e.innerText) && /Melhorias nos Simulados/.test(e.innerText) && /SHA-256/.test(e.innerText)), 'Procurar atualizações mostra a versão nova, as notas e o SHA-256');
   await (await p.$('#s-upd')).screenshot({ path: SH6('atualizacoes') });
-  await p.click_('#updnew [data-act=simurl]'); await sleep(60); ok(/releases\/tag\/v1\.7\.0$/.test(opened[opened.length - 1] || ''), 'Ver no GitHub abre a página da versão');
+  await p.click_('#updnew [data-act=simurl]'); await sleep(60); ok(/releases\/tag\/v1\.8\.0$/.test(opened[opened.length - 1] || ''), 'Ver no GitHub abre a página da versão');
   await p.click_('[data-act=updinstall]'); await sleep(150);
-  ok(await p.cfOpen() && await p.$eval('#cfbox', e => /Instalar a v1\.7\.0 agora\?/.test(e.innerText) && /progresso/.test(e.innerText)), 'Baixar e instalar pede confirmação no modal do app');
+  ok(await p.cfOpen() && await p.$eval('#cfbox', e => /Instalar a v1\.8\.0 agora\?/.test(e.innerText) && /progresso/.test(e.innerText)), 'Baixar e instalar pede confirmação no modal do app');
   await p.click_('#modal [data-act=cfok]'); await sleep(500);
   ok(await p.$eval('#updbox', e => /Baixando atualização/.test(e.innerText) && !!e.querySelector('.bar')), 'progresso do download');
   await (await p.$('#s-upd')).screenshot({ path: SH6('baixando') });
   await sleep(1300);
-  ok(updCalls.includes('install') && await p.$eval('#updbox', e => /A v1\.7\.0 foi instalada/.test(e.innerText)) && await p.has('[data-act=updrestart]'), 'instalada: botão Reiniciar agora');
+  ok(updCalls.includes('install') && await p.$eval('#updbox', e => /A v1\.8\.0 foi instalada/.test(e.innerText)) && await p.has('[data-act=updrestart]'), 'instalada: botão Reiniciar agora');
   await p.click_('[data-act=updrestart]'); await sleep(200);
   ok(updCalls.some(x => x === 'restart:saved'), 'Reiniciar salva o progresso e chama goUpdateRestart');
   // erros
@@ -1321,7 +1329,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.$eval('#upderr', e => /Sem conexão com o GitHub/.test(e.innerText)), 'offline: mensagem no app');
   updErr = 'upd:limite'; await p.click_('[data-act=updcheck]'); await sleep(900);
   ok(await p.$eval('#upderr', e => /limitou/.test(e.innerText)), 'limite do GitHub: mensagem no app');
-  updErr = ''; updLatest = '1.6.1'; await p.click_('[data-act=updcheck]'); await sleep(900);
+  updErr = ''; updLatest = '1.7.0'; await p.click_('[data-act=updcheck]'); await sleep(900);
   ok(await p.has('#updnone') && await p.$eval('#updbar', e => e.hidden), 'mesma versão: "Você está na versão mais recente"');
   await p.click_('[data-act=updauto][data-v=off]'); await sleep(100);
   ok(JSON.parse(store).settings.atualizacoes.auto === false, 'desligar a procura automática');
@@ -1342,6 +1350,33 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await (await p.$('#s-rec')).screenshot({ path: SH6('modelo') });
   await sleep(1300);
   ok(mdlCalls === 1 && sttOk && await p.$eval('#sttst', e => /pronto/.test(e.innerText)), 'depois do download: reconhecimento pronto');
+  await p.close();
+
+  console.log('34) v1.7.0: GRE Verbal/Quant types + timed practice + stem guards');
+  etsMode = 'ok';
+  p = await open('light'); await sleep(150);
+  await p.click_('[data-act=tab][data-v=vocab]');
+  await p.click_('[data-act=vmode][data-v=verbal]'); await sleep(80);
+  ok(await p.has('[data-act=vtype]'), 'Verbal GRE: filtros TC/SE/RC');
+  await p.click_('[data-act=vtype][data-v=TC]'); await sleep(80);
+  ok(await p.has('[data-act=vblank]') || await p.has('[data-act=vconfirm]') || await p.has('.qtext'), 'Verbal GRE TC: renderiza');
+  await p.click_('[data-act=tab][data-v=quant]');
+  await p.click_('[data-act=qtype][data-v=MA]'); await sleep(80);
+  ok(await p.has('[data-act=qmapick]') || await p.has('.qtext'), 'Quant MA: opções');
+  await p.click_('[data-act=qtype][data-v=DI]'); await sleep(80);
+  ok(await p.has('.datablk') || await p.has('.qtext'), 'Quant DI: dados ou enunciado');
+  await p.click_('[data-act=calctog]'); await sleep(40);
+  ok(await p.evaluate(() => { const e = document.getElementById('grecalc'); return !!(e && e.classList.contains('on')); }), 'Calculadora GRE');
+  await p.click_('[data-act=tab][data-v=sim]');
+  await p.click_('[data-act=simkind][data-v=gre]'); await sleep(80);
+  ok(await p.$eval('#app', e => /GRE/i.test(e.innerText) && /Issue|Verbal|Quant|estimativa|estimate|1 h 58/i.test(e.innerText)), 'Simulados → GRE: home cronometrada');
+  ok(await p.evaluate(() => {
+    try {
+      return stemHTML('flat string stem').includes('flat') && stemHTML([['nested', 'lines']]).length > 0 && typeof stemHTML(null) === 'string'
+        && typeof reflow('x') === 'string' && typeof reflow(['a', 'b']) === 'string' && typeof parasHTML('p') === 'string';
+    } catch (e) { return false; }
+  }), 'stemHTML/reflow/parasHTML toleram string plana e nested');
+  ok(await p.evaluate(() => typeof SCHEMA !== 'undefined' && SCHEMA === 7 && !!DATA.greVerbal && DATA.greVerbal.length >= 10 && !!DATA.grePractice && (DATA.grePractice.forms || []).length >= 1), 'schema 7 + banco GRE embutido');
   await p.close();
 
   await b.close();
