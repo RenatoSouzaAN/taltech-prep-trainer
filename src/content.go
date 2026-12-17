@@ -2,7 +2,7 @@ package main
 
 // Pacotes de conteúdo (v1.6.0+): .zip com manifest.json importado para %APPDATA%\TreinoTalTech\conteudo\<id>\.
 //   tipo "simulados" (ou "ets", id interno): simulados TOEFL (ets_tests.json, audio/<teste>/*.ogg, rubrics.json)
-//   tipo "gre": prática GRE (gre_tests.json com verbal/quant/forms originais do usuário)
+//   tipo "gre": prática GRE (gre_tests.json com verbal/quant/forms/issuePrompts; figuras em img/ etc.)
 //   tipo "arquivos": arquivos do usuário (PDFs, áudios, notas...) que o app lista e abre no programa padrão.
 // Os pacotes ficam só no computador do usuário; nada disso vai para o repositório nem para a release.
 
@@ -153,19 +153,20 @@ func etsTestIDs(b []byte) ([]string, error) {
 	return ids, nil
 }
 
-// greFormIDs valida gre_tests.json (verbal/quant/forms opcionais; precisa de pelo menos um form ou itens).
+// greFormIDs valida gre_tests.json (verbal/quant/forms/issuePrompts opcionais; precisa de pelo menos um).
 func greFormIDs(b []byte) ([]string, error) {
 	var o struct {
-		Verbal []json.RawMessage `json:"verbal"`
-		Quant  []json.RawMessage `json:"quant"`
-		Forms  []struct {
+		Verbal       []json.RawMessage `json:"verbal"`
+		Quant        []json.RawMessage `json:"quant"`
+		IssuePrompts []json.RawMessage `json:"issuePrompts"`
+		Forms        []struct {
 			ID string `json:"id"`
 		} `json:"forms"`
 	}
 	if json.Unmarshal(b, &o) != nil {
 		return nil, errors.New("pac:gre_invalido")
 	}
-	if len(o.Verbal) == 0 && len(o.Quant) == 0 && len(o.Forms) == 0 {
+	if len(o.Verbal) == 0 && len(o.Quant) == 0 && len(o.Forms) == 0 && len(o.IssuePrompts) == 0 {
 		return nil, errors.New("pac:gre_invalido")
 	}
 	var ids []string
@@ -176,7 +177,11 @@ func greFormIDs(b []byte) ([]string, error) {
 		ids = append(ids, f.ID)
 	}
 	if len(ids) == 0 {
-		ids = []string{"bank"}
+		if len(o.IssuePrompts) > 0 {
+			ids = []string{"prompts"}
+		} else {
+			ids = []string{"bank"}
+		}
 	}
 	return ids, nil
 }

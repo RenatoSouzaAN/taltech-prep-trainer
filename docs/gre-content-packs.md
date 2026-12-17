@@ -22,21 +22,28 @@ No official exam content is bundled or documented here. Packs you build yourself
 
 ```
 ├── manifest.json
-└── gre_tests.json
+├── gre_tests.json
+└── img/                  # optional figures referenced by items
+    └── chart1.png
 ```
+
+The importer extracts the **whole** zip under `%APPDATA%\TreinoTalTech\conteudo\<id>\` (no extension filter on extract). Paths such as `img/*.png` are kept on disk and served by the app as data URLs (works in WebView2 on Windows).
 
 ## `gre_tests.json`
 
-Any combination of `verbal`, `quant`, and `forms` is accepted (at least one must be non-empty).
+Any combination of `verbal`, `quant`, `forms`, and `issuePrompts` is accepted (at least one must be non-empty).
 
 ```json
 {
-  "verbal": [ { "id": "v1", "type": "TC", "blanks": 1, "sentence": "… ___ …", "choices": [["a","b","c","d","e"]], "answers": [0], "explanation": "…" } ],
-  "quant": [ { "id": "q1", "type": "QC", "prompt": "Quantity A: … | Quantity B: …", "options": ["Quantity A is greater","Quantity B is greater","The two quantities are equal","The relationship cannot be determined from the information given"], "answer": "Quantity A is greater", "solution": "…" } ],
+  "verbal": [ { "id": "v1", "type": "TC", "blanks": 1, "sentence": "… ___ …", "choices": [["a","b","c","d","e"]], "answers": [0], "explanation": "…", "image": "img/chart1.png" } ],
+  "quant": [ { "id": "q1", "type": "QC", "prompt": "Quantity A: … | Quantity B: …", "options": ["Quantity A is greater","Quantity B is greater","The two quantities are equal","The relationship cannot be determined from the information given"], "answer": "Quantity A is greater", "solution": "…", "image": "img/chart1.png" } ],
+  "issuePrompts": [
+    { "id": "iss-pack-1", "prompt": "…", "instructions": "Write a response in which you discuss the extent to which you agree or disagree…" }
+  ],
   "forms": [ {
     "id": "form-a",
     "title": "My timed form",
-    "awa": { "usePractice": true, "promptIndex": 0 },
+    "awa": { "usePractice": true, "issuePromptId": "iss-pack-1" },
     "sections": [
       { "id": "V1", "measure": "verbal", "minutes": 18, "items": ["v1"] },
       { "id": "Q1", "measure": "quant", "minutes": 21, "items": ["q1"] }
@@ -44,6 +51,44 @@ Any combination of `verbal`, `quant`, and `forms` is accepted (at least one must
   } ]
 }
 ```
+
+### Optional item images
+
+Verbal and Quant items (including QC and Data Interpretation) may include:
+
+```json
+"image": "img/xxx.png"
+```
+
+- Path is relative to the pack root (same root as `manifest.json` / `gre_tests.json`).
+- Allowed extensions: `.png`, `.jpg` / `.jpeg`, `.gif`, `.webp`.
+- No `..` segments; keep paths under the pack (e.g. `img/foo.png`).
+- The figure is shown above the stem in normal practice, timed forms, and when revisiting the item in a section review. It scales to fit the content width.
+
+### `issuePrompts` (AWA Issue pool)
+
+Top-level array merged into the Issue prompt pool used by:
+
+- Writing → GRE Issue practice
+- Timed GRE forms’ AWA section
+
+Each entry:
+
+| Field | Notes |
+|-------|--------|
+| `id` | Required unique id (pack merge key). |
+| `prompt` | Issue statement (also accepted as `statement`). |
+| `instructions` | Task instructions (optional; a default Analyze an Issue instruction is used if omitted). |
+
+Form `awa` fields:
+
+| Field | Notes |
+|-------|--------|
+| `issuePromptId` | Optional. When set (e.g. `"issue-002"`), the AWA section uses the prompt with that `id` from the merged pool (pack + built-in). If the id is missing, the app falls back to `promptIndex` / the pool. |
+| `promptIndex` | Optional 0-based index into the merged pool (used when `issuePromptId` is absent or not found). |
+| `usePractice` | When not `false`, the built-in side of the pool is `practicePrompts` (default). |
+
+In Settings → **GRE · Issue prompts**, you can prefer pack prompts when present (default: on). Pack prompts are marked in the Writing prompt list.
 
 ### Verbal item types
 
@@ -60,11 +105,13 @@ Any combination of `verbal`, `quant`, and `forms` is accepted (at least one must
 | `QC` | Quantitative Comparison with the four standard choices. |
 | `MC` | Single-answer multiple choice. |
 | `MA` | Multiple-answer; `answers` is an array of option strings. |
-| `NE` | Numeric entry; optional `"fraction": true` for numerator/denominator boxes; `accept` lists equivalent strings. |
-| `DI` | Data Interpretation; include `table` / `dataTitle`, and `qtype` of `MC`, `MA`, or `NE`. |
+| `NE` | Numeric entry; optional `"fraction": true` for numerator/denominator boxes; `accept` lists equivalent strings. **Pack answers use no thousands separators** (write `"3600"`, not `"3,600"`). |
+| `DI` | Data Interpretation; include `table` / `dataTitle`, and `qtype` of `MC`, `MA`, or `NE`. Optional `image` for a chart/figure in addition to or instead of `table`. |
 
 ### Timed forms
 
 Section ids commonly used by the app: `AWA`, `V1`, `Q1`, `V2`, `Q2`. For section-level adaptivity on section 2, provide `itemsEasy`, `itemsHard`, and `adaptiveFrom` (e.g. `"V1"`).
 
-Imported verbal/quant items are merged into the in-app banks by `id` (pack wins on conflict). Forms are merged the same way and appear under Simulados → GRE General.
+Imported verbal/quant items are merged into the in-app banks by `id` (pack wins on conflict). Forms and `issuePrompts` are merged the same way. Forms appear under Simulados → GRE General.
+
+Older packs without `image` or `issuePrompts` keep working unchanged.

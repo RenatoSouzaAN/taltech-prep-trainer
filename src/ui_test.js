@@ -9,6 +9,7 @@ const D = JSON.parse(fs.readFileSync(path.join(SRC, 'data.json')));
 const ETSJ = JSON.parse(fs.readFileSync(path.join(SRC, 'ets', 'ets_tests.json'), 'utf8')); let etsMode = 'ok', opened = [], audioFail = () => false;
 const RECDIR = '/tmp/uirec'; fs.rmSync(RECDIR, { recursive: true, force: true }); let recFetched = [], recSaved = [], recDeleted = [], evalCalls = [], aiKeys = {}, aiCalls = [], sttOk = true, jobs = {}, jobN = 0;
 let packs = [], packPick = null, packCalls = [], packFolderErr = '', updMock = false, updLatest = '1.7.0', updErr = '', updInstallErr = '', updCalls = [], mdlCalls = 0;
+let grePackJSON = '', greImages = {}; // fakes de pacote gre (figuras + issuePrompts)
 let nativeDialogs = [], store = '', backups = [], named = [], exported = null, importFile = null, darkTitle = [], winTitles = [], savedAt = null, errors = [], pass = 0, fail = 0;
 const ok = (cond, msg) => { if (cond) pass++; else { fail++; console.log('  FALHOU:', msg); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -33,7 +34,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     await p.exposeFunction('goImportBackup', () => importFile);
     await p.exposeFunction('goBackupNamed', tag => { if (!store) return ''; const n = 'progresso-' + tag + '-20261102-1200.bak'; named.push({ tag, name: n, content: store }); return n; });
     await p.exposeFunction('goEtsData', () => etsMode === 'ok' ? fs.readFileSync(path.join(SRC, 'ets', 'ets_tests.json'), 'utf8') : '');
-    await p.exposeFunction('goGreData', () => '');
+    await p.exposeFunction('goGreData', () => grePackJSON || '');
+    await p.exposeFunction('goGreImage', rel => {
+      const k = String(rel || '').replace(/\\/g, '/');
+      if (!greImages[k]) throw new Error('gre:imagem_ausente');
+      return greImages[k];
+    });
     await p.exposeFunction('goEtsAudio', key => { if (audioFail(key) || !/^[a-z0-9]+\/[A-Za-z0-9_]+$/.test(key)) throw new Error('no audio'); return fs.readFileSync(path.join(SRC, 'ets', 'audio', key + '.ogg')).toString('base64'); });
     await p.exposeFunction('goOpenURL', u => { opened.push(u); return null; });
     await p.exposeFunction('goSetTitle', t => { winTitles.push(t); return null; });
@@ -1207,7 +1213,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   p = await open('light'); await sleep(100);
   await p.click_('[data-act=tab][data-v=settings]'); await sleep(250);
   ok(await p.has('#s-content') && await p.has('#s-upd'), 'Configurações com Conteúdo (pacotes) e Atualizações');
-  ok(await p.$$eval('#app > .card', a => a.map(e => e.id).filter(Boolean).join(',')) === 's-theme,s-lang,s-pron,s-data,s-content,s-rec,s-ai,s-upd,s-about', 'ordem dos cartões: ... Dados, Conteúdo, Gravações, IA, Atualizações, Sobre');
+  ok(await p.$$eval('#app > .card', a => a.map(e => e.id).filter(Boolean).join(',')) === 's-theme,s-lang,s-pron,s-gre,s-data,s-content,s-rec,s-ai,s-upd,s-about', 'ordem dos cartões: ... GRE Issue, Dados, Conteúdo, Gravações, IA, Atualizações, Sobre');
   ok(await p.has('#pknone') && await p.$eval('#pkets', e => e.innerText === 'Nenhum conteúdo de simulado instalado. Importe um pacote (.zip).'), 'sem pacotes: "Nenhum pacote instalado" e "Nenhum conteúdo de simulado instalado. Importe um pacote (.zip)."');
   ok(await p.$eval('#s-content', e => !/ETS|oficial|ETS-pack/i.test(e.innerText)), 'Conteúdo (pacotes): texto genérico, sem citar pacote ETS nem conteúdo oficial');
   await (await p.$('#s-content')).screenshot({ path: SH6('conteudo') });
@@ -1377,6 +1383,77 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     } catch (e) { return false; }
   }), 'stemHTML/reflow/parasHTML toleram string plana e nested');
   ok(await p.evaluate(() => typeof SCHEMA !== 'undefined' && SCHEMA === 7 && !!DATA.greVerbal && DATA.greVerbal.length >= 10 && !!DATA.grePractice && (DATA.grePractice.forms || []).length >= 1), 'schema 7 + banco GRE embutido');
+  await p.close();
+
+  console.log('35) v1.7.0: pack images + issuePrompts (synthetic fixture)');
+  // 1×1 PNG em base64 (sintético)
+  const tinyB64 = Buffer.from('\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\xf8\x0f\x00\x01\x01\x01\x00\x18\xdd\x8d\xb4\x00\x00\x00\x00IEND\xaeB`\x82', 'binary').toString('base64');
+  greImages = { 'img/syn.png': { mime: 'image/png', b64: tinyB64 } };
+  grePackJSON = JSON.stringify({
+    verbal: [{ id: 'syn-img-v', type: 'SE', sentence: 'The tone was ___ and ___.', options: ['mild', 'harsh', 'severe', 'gentle', 'acute', 'soft'], answers: ['harsh', 'severe'], image: 'img/syn.png' }],
+    quant: [{ id: 'syn-img-q', type: 'QC', prompt: 'Quantity A: 1 | Quantity B: 2', options: ['A', 'B', 'Equal', 'Cannot'], answer: 'B', image: 'img/syn.png' },
+      { id: 'syn-ne', type: 'NE', prompt: 'How many?', answer: '3600', accept: ['3600'] }],
+    issuePrompts: [
+      { id: 'syn-iss', prompt: 'Synthetic towns should fund libraries.', instructions: 'Discuss the extent to which you agree or disagree.' },
+      { id: 'issue-002', prompt: 'Issue 002: parks need funding.', instructions: 'Agree or disagree with reasons.' }
+    ],
+    forms: [{ id: 'syn-awa-form', title: 'AWA by id', awa: { usePractice: true, issuePromptId: 'issue-002', promptIndex: 0 }, sections: [{ id: 'AWA', measure: 'awa', minutes: 30 }] }]
+  });
+  store = '';
+  p = await open('light'); await sleep(200);
+  ok(await p.evaluate(() => {
+    const v = (DATA.greVerbal || []).find(x => x.id === 'syn-img-v');
+    const q = (DATA.quant || []).find(x => x.id === 'syn-img-q');
+    const pack = (DATA.greIssue && DATA.greIssue.packPrompts) || [];
+    return !!(v && v.image === 'img/syn.png' && q && q.image === 'img/syn.png' && pack.some(x => x.id === 'syn-iss' && x.fromPack));
+  }), 'loadGrePack: image fields + packPrompts');
+  ok(await p.evaluate(() => {
+    const pool = issuePromptPool(true);
+    return preferPackIssue() && pool[0] && pool[0].id === 'syn-iss' && pool[0].fromPack;
+  }), 'issuePromptPool prefere pack por padrão');
+  await p.click_('[data-act=tab][data-v=settings]'); await sleep(80);
+  ok(await p.has('#s-gre [data-act=preferpackissue]'), 'Configurações: toggle preferPackIssue');
+  await p.click_('[data-act=preferpackissue][data-v=off]'); await sleep(60);
+  ok(await p.evaluate(() => !preferPackIssue() && issuePromptPool(true).some(x => x.id === 'syn-iss') && !issuePromptPool(true)[0].fromPack), 'preferPackIssue off: embutidos primeiro, pack ainda no pool');
+  await p.click_('[data-act=preferpackissue][data-v=on]'); await sleep(40);
+  await p.click_('[data-act=tab][data-v=vocab]');
+  await p.click_('[data-act=vmode][data-v=verbal]'); await sleep(60);
+  await p.evaluate(() => {
+    V.mode = 'verbal'; V.vtype = 'SE';
+    const it = (DATA.greVerbal || []).find(x => x.id === 'syn-img-v');
+    useVocab();
+    R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeVerbalQ(it); R.done = false; R.key = vKey('verbal', 'SE');
+    render();
+  });
+  await sleep(200);
+  ok(await p.has('.greimgwrap img.greimg') || await p.has('[data-greimg]'), 'Verbal com image: placeholder ou figura');
+  await sleep(250);
+  ok(await p.$eval('.greimgwrap img.greimg', e => e.src.startsWith('data:image/png;base64,')), 'Verbal: figura carregada como data URL');
+  await p.click_('[data-act=tab][data-v=quant]'); await sleep(60);
+  await p.evaluate(() => {
+    Q.type = 'QC';
+    const it = (DATA.quant || []).find(x => x.id === 'syn-img-q');
+    useQuant();
+    R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeQuantQ(it); R.done = false; R.key = qKey('QC');
+    render();
+  });
+  await sleep(300);
+  ok(await p.$eval('.greimgwrap img.greimg', e => e.src.startsWith('data:image/png;base64,')), 'Quant QC com image: data URL');
+  await p.click_('[data-act=tab][data-v=writing]'); await sleep(80);
+  await p.click_('[data-act=wtask][data-v=issue]'); await sleep(80);
+  ok(await p.$eval('#app', e => /Synthetic towns should fund libraries/.test(e.innerText)), 'Writing Issue mostra tema do pacote');
+  ok(await p.evaluate(() => {
+    const form = (DATA.grePractice.forms || []).find(f => f.id === 'syn-awa-form');
+    const p1 = greFormIssuePrompt(form);
+    const miss = greFormIssuePrompt({ awa: { issuePromptId: 'missing-id', promptIndex: 0, usePractice: true } });
+    return p1 && p1.id === 'issue-002' && /parks need funding/.test(p1.statement)
+      && miss && miss.id === 'syn-iss'; // prefer pack → pool[0] quando id ausente
+  }), 'awa.issuePromptId resolve; fallback ao pool se id faltar');
+  ok(await p.evaluate(() => {
+    const q = (DATA.quant || []).find(x => x.id === 'syn-ne');
+    return q && q.answer === '3600' && !(String(q.answer).includes(','));
+  }), 'NE pack answer sem separador de milhar (3600)');
+  grePackJSON = ''; greImages = {};
   await p.close();
 
   await b.close();

@@ -184,6 +184,8 @@ textarea.rvnote{min-height:0;height:54px;font-size:14px}
 .blankrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.blankrow .bl{min-width:140px}
 .datablk{overflow:auto;margin:8px 0 12px;border:1px solid var(--line);border-radius:8px}.datablk table{margin:0}.datablk th,.datablk td{white-space:nowrap}
 .estnote{background:var(--pri2);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px;line-height:1.45}
+.greimgwrap{margin:8px 0 12px;text-align:center}.greimgwrap img.greimg{max-width:100%;height:auto;display:inline-block;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.greimgwrap.warnline{font-size:13px}
 </style>
 </head>
 <body>
@@ -201,7 +203,7 @@ textarea.rvnote{min-height:0;height:54px;font-size:14px}
 const DATA = /*__DATA__*/null;
 const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 7; // progresso.json (…; 6 = v1.5 Speaking/IA; 7 = v1.7 prática GRE cronometrada)
-const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true };
+const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true };
 const NOVIDADES = {
   "1.7.0": {
     pt: ["<b>GRE General (formato curto desde set/2023)</b>: prática cronometrada de seção ou teste completo (Issue 30 min; Verbal 12/18 e 15/23; Quant 12/21 e 15/26), com marcar para revisar, navegação livre na seção e estimativa de nota 130–170 / AWA 0–6 claramente rotulada como estimativa.",
@@ -375,6 +377,7 @@ const API = {
   },
   async etsData() { if (has("goEtsData")) return await window.goEtsData(); return ""; }, // conteúdo dos simulados (pacotes importados)
   async etsAudio(key) { if (has("goEtsAudio")) return await window.goEtsAudio(key); throw new Error(L("Só no app para Windows", "Windows app only")); },
+  async greImage(rel) { if (has("goGreImage")) return await window.goGreImage(rel); throw new Error(L("Só no app para Windows", "Windows app only")); },
   async openURL(u) { if (has("goOpenURL")) return await window.goOpenURL(u); window.open(u, "_blank", "noopener"); },
   setTitle(t) { if (has("goSetTitle")) window.goSetTitle(String(t)).catch(() => {}); },
   setDarkTitle(dark) { if (has("goSetDarkTitle")) window.goSetDarkTitle(!!dark).catch(() => {}); }
@@ -756,6 +759,7 @@ function rVocab() {
     h += verbalRenderQ();
     h += `<div class="card"><h3 style="margin-top:0">${L("Desempenho Verbal por tipo", "Verbal performance by type")}</h3><table class="mid"><tr><th>${L("Tipo", "Type")}</th><th>${L("Acertos", "Correct")}</th><th style="width:40%"></th></tr>` +
       ["TC","SE","RC","RC-single","RC-multi","RC-select"].map(t => { const a = st[t] || {ok:0,n:0}; return `<tr><td>${t}</td><td class="nw">${a.ok}/${a.n} (${pct(a.ok,a.n)}%)</td><td>${bar(pct(a.ok,a.n))}</td></tr>`; }).join("") + `</table></div>`;
+    afterHooks.push(greLoadImages);
     return h;
   }
   const q = R.cur, it = q.item;
@@ -851,7 +855,7 @@ function rQuant() {
     <span class="mut">${L("No GRE real a calculadora está disponível nas seções Quant. Dica: ~1:30–1:45 por questão.", "On the real GRE the calculator is available in Quant sections. Tip: ~1:30–1:45 per question.")}</span></div></div>`;
   if (!R.cur) return h + roundEnd() + calcHTML();
   const q = R.cur.item, qt = q.type === "DI" ? (q.qtype || "MC") : q.type;
-  h += resumeBanner() + `<div class="card">${roundHeader(QT()[q.type] || q.type)}${dataTableHTML(q)}<div class="q"><p class="qtext">${esc(q.prompt)}${qt === "MA" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
+  h += resumeBanner() + `<div class="card">${roundHeader(QT()[q.type] || q.type)}${greImgHTML(q)}${dataTableHTML(q)}<div class="q"><p class="qtext">${esc(q.prompt)}${qt === "MA" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
   if (qt === "NE") {
     h += quantNeBoxes(q);
     if (!R.done) h += confirmBar("qne", !!(R.neVal || "").trim(), L("Confirmar", "Confirm"));
@@ -883,7 +887,7 @@ function rQuant() {
   const st = statsFor("quant", x => (DATA.quant.find(q => q.id === x.id) || {}).type);
   h += `<div class="card"><h3 style="margin-top:0">${L("Desempenho por tipo (acumulado)", "Performance by type (all time)")}</h3><table class="mid"><tr><th>${L("Tipo", "Type")}</th><th>${L("Acertos", "Correct")}</th><th style="width:40%"></th></tr>` +
     ["QC","MC","MA","NE","DI"].map(t => { const a = st[t] || {ok:0,n:0}; return `<tr><td>${QT()[t]}</td><td class="nw">${a.ok}/${a.n} (${pct(a.ok,a.n)}%)</td><td>${bar(pct(a.ok,a.n))}</td></tr>`; }).join("") + `</table></div>`;
-  afterHooks.push(() => calcPaint());
+  afterHooks.push(() => { calcPaint(); greLoadImages(); });
   return h;
 }
 function quantCheck(val) {
@@ -905,10 +909,10 @@ function quantCheck(val) {
 const W = { task: "issue", idx: 0, started: false };
 const WT = { issue: "GRE Issue (30 min)", email: "TOEFL Write an Email (7 min)", disc: "TOEFL Academic Discussion (10 min)", build: "TOEFL Build a Sentence" };
 function wMinutes() { return W.task === "issue" ? DATA.greIssue.minutes : W.task === "email" ? DATA.toeflWriting.email.minutes : DATA.toeflWriting.discussion.minutes; }
-function wList() { return W.task === "issue" ? DATA.greIssue.prompts : W.task === "email" ? DATA.toeflWriting.email.practice : DATA.toeflWriting.discussion.practice; }
+function wList() { return W.task === "issue" ? issuePromptPool(true) : W.task === "email" ? DATA.toeflWriting.email.practice : DATA.toeflWriting.discussion.practice; }
 function wKey() { return W.task + ":" + W.idx; }
 function wTitle(task, idx) {
-  if (task === "issue") return "Issue #" + (idx + 1) + ": " + DATA.greIssue.prompts[idx].statement.slice(0, 70) + "…";
+  if (task === "issue") { const p = issuePromptPool(true)[idx] || {}; return "Issue #" + (idx + 1) + (p.fromPack ? " ★" : "") + ": " + String(p.statement || "").slice(0, 70) + "…"; }
   if (task === "email") return "Email #" + (idx + 1) + ": " + DATA.toeflWriting.email.practice[idx].subject;
   return L("Discussão #", "Discussion #") + (idx + 1) + ": " + DATA.toeflWriting.discussion.practice[idx].professor.replace(/^.*?Professor:\s*/, "").slice(0, 70) + "…";
 }
@@ -927,7 +931,7 @@ function rWriting() {
     <button class="btn sm" data-act="wrand">${L("Sortear", "Random")}</button></div>`;
   const p = list[W.idx];
   const orig = L("Tema original de prática (não é item ETS)", "Original practice prompt (not an ETS item)");
-  if (W.task === "issue") h += `<div class="prompt"><b>${esc(p.statement)}</b><br><br>${esc(p.instructions)}</div><p class="mut">${L("Tema oficial do pool ETS (texto literal).", "Official ETS pool prompt (verbatim).")} ${srcLbl()}: ${esc(DATA.greIssue.source)}</p>`;
+  if (W.task === "issue") h += `<div class="prompt"><b>${esc(p.statement)}</b><br><br>${esc(p.instructions)}</div><p class="mut">${p.fromPack ? L("Tema do pacote importado.", "Prompt from an imported pack.") : L("Tema original de prática (não é item ETS).", "Original practice prompt (not an ETS item).")}</p>`;
   else if (W.task === "email") h += `<div class="prompt">${esc(p.situation)}<br><br><b>To:</b> ${esc(p.to)}<br><b>Subject:</b> ${esc(p.subject)}<br>Write an email in which you:<ul class="r">${p.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul></div><p class="mut">${orig}${L(", no formato oficial.", ", in the official format.")}</p>`;
   else h += `<div class="prompt">${esc(p.professor)}${p.students.map(s => `<br><br><b>${esc(s.name)}:</b> ${esc(s.post)}`).join("")}</div><p class="mut">${orig}. ${L("Mínimo recomendado", "Recommended minimum")}: ${DATA.toeflWriting.discussion.minWords} ${L("palavras", "words")}.</p>`;
   const draft = P.rascunhos[wKey()] || "";
@@ -1052,6 +1056,64 @@ function dataTableHTML(q) {
     <table class="mid"><tr>${(t.headers || []).map(h => `<th>${esc(h)}</th>`).join("")}</tr>
     ${(t.rows || []).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
 }
+/* Figuras de pacotes gre: caminho relativo (ex. img/foo.png) → goGreImage → data URL (WebView2). */
+const GRE_IMG = { cache: {}, inflight: {} };
+function greImgHTML(it) {
+  if (!it || !it.image) return "";
+  const key = String(it.image).trim();
+  if (!key) return "";
+  const cached = GRE_IMG.cache[key];
+  if (cached === false) return `<div class="greimgwrap warnline">${L("Figura indisponível neste pacote.", "Figure unavailable in this pack.")}</div>`;
+  if (cached) return `<div class="greimgwrap"><img class="greimg" alt="" src="${cached}"></div>`;
+  return `<div class="greimgwrap" data-greimg="${esc(key)}"><span class="mut">${L("Carregando figura…", "Loading figure…")}</span></div>`;
+}
+function greLoadImages() {
+  document.querySelectorAll("[data-greimg]").forEach(el => {
+    const key = el.getAttribute("data-greimg");
+    if (!key) return;
+    if (GRE_IMG.cache[key]) { el.outerHTML = greImgHTML({ image: key }); return; }
+    if (GRE_IMG.cache[key] === false) { el.outerHTML = greImgHTML({ image: key }); return; }
+    if (GRE_IMG.inflight[key]) { GRE_IMG.inflight[key].then(() => { if (el.isConnected) el.outerHTML = greImgHTML({ image: key }); }); return; }
+    GRE_IMG.inflight[key] = (async () => {
+      try {
+        const r = await API.greImage(key);
+        if (!r || !r.b64) throw new Error("empty");
+        GRE_IMG.cache[key] = `data:${r.mime || "image/png"};base64,${r.b64}`;
+      } catch (e) { GRE_IMG.cache[key] = false; }
+      delete GRE_IMG.inflight[key];
+      document.querySelectorAll(`[data-greimg="${CSS.escape ? CSS.escape(key) : key.replace(/"/g, '\\"')}"]`).forEach(n => { n.outerHTML = greImgHTML({ image: key }); });
+    })();
+  });
+}
+function preferPackIssue() { return !(P && P.settings && P.settings.preferPackIssue === false); }
+function normIssuePrompt(p) {
+  if (!p || typeof p !== "object") return null;
+  const statement = String(p.statement || p.prompt || "").trim();
+  const instructions = String(p.instructions || "").trim();
+  if (!statement) return null;
+  return { id: p.id || "", statement, instructions: instructions || L("Write a response in which you discuss the extent to which you agree or disagree with the statement and explain your reasoning for the position you take.", "Write a response in which you discuss the extent to which you agree or disagree with the statement and explain your reasoning for the position you take."), fromPack: !!p.fromPack };
+}
+function issuePromptPool(forPractice) {
+  const gi = DATA.greIssue || {};
+  const builtin = (forPractice ? (gi.practicePrompts || gi.prompts) : (gi.prompts || [])).map(normIssuePrompt).filter(Boolean);
+  const pack = (gi.packPrompts || []).map(normIssuePrompt).filter(Boolean);
+  if (!pack.length) return builtin;
+  if (preferPackIssue()) return pack.concat(builtin.filter(b => !pack.some(p => p.id && b.id && p.id === b.id)));
+  return builtin.concat(pack.filter(p => !builtin.some(b => b.id && p.id && b.id === p.id)));
+}
+/** Resolve AWA prompt for a timed form: prefer awa.issuePromptId, else promptIndex into the pool. */
+function greFormIssuePrompt(form) {
+  const awa = (form && form.awa) || {};
+  const usePractice = awa.usePractice !== false;
+  const pool = issuePromptPool(usePractice);
+  const id = String(awa.issuePromptId || "").trim();
+  if (id) {
+    const hit = pool.find(p => p.id === id) || ((DATA.greIssue && DATA.greIssue.packPrompts) || []).map(normIssuePrompt).filter(Boolean).find(p => p.id === id);
+    if (hit) return hit;
+  }
+  const idx = awa.promptIndex || 0;
+  return pool[idx] || pool[0] || { statement: "Discuss whether universities should require every student to take a course in ethics.", instructions: "Write a response discussing the extent to which you agree or disagree." };
+}
 function greSentenceList(passage) {
   const paras = Array.isArray(passage) ? passage : [];
   const out = [];
@@ -1109,7 +1171,7 @@ function verbalCheck() {
 }
 function verbalRenderQ() {
   const c = R.cur, it = c.item;
-  let h = resumeBanner() + `<div class="card">${roundHeader(it.type === "RC" ? "Reading Comprehension · " + (it.subtype || "single") : it.type === "TC" ? "Text Completion · " + (it.blanks || 1) + " " + L("lacuna(s)", "blank(s)") : "Sentence Equivalence")}`;
+  let h = resumeBanner() + `<div class="card">${roundHeader(it.type === "RC" ? "Reading Comprehension · " + (it.subtype || "single") : it.type === "TC" ? "Text Completion · " + (it.blanks || 1) + " " + L("lacuna(s)", "blank(s)") : "Sentence Equivalence")}${greImgHTML(it)}`;
   if (it.type === "RC") {
     const sents = c.sents || greSentenceList(it.passage);
     if (it.subtype === "select") {
@@ -1335,7 +1397,7 @@ function greRenderItem() {
   const a = (G.ans[sec.id] || {})[G.qi] || {};
   let h = `<div class="card"><div class="qmeta"><span class="pill">${esc(sec.id)} · ${esc(it.type)}${it.subtype ? "/" + it.subtype : ""}${it.qtype ? "/" + it.qtype : ""}</span>
     <span class="qn">${L("Questão", "Question")} ${G.qi + 1} ${L("de", "of")} ${G.items.length}</span>
-    <button class="btn sm" data-act="calctog">${L("Calculadora", "Calculator")}</button></div>`;
+    <button class="btn sm" data-act="calctog">${L("Calculadora", "Calculator")}</button></div>${greImgHTML(it)}`;
   if (sec.measure === "quant" || it.type === "DI") h += dataTableHTML(it);
   // Verbal
   if (it.type === "RC") {
@@ -1377,6 +1439,7 @@ function greRenderItem() {
   h += `<div class="row" style="margin-top:12px"><button class="btn" data-act="greprev" ${G.qi ? "" : "disabled"}>${L("← Anterior", "← Previous")}</button>
     <button class="btn pri" data-act="grenext">${G.qi < G.items.length - 1 ? L("Próxima →", "Next →") : L("Ir à revisão", "Go to review")}</button></div></div>`;
   afterHooks.push(() => {
+    greLoadImages();
     ["grennum", "grenden", "grene"].forEach(id => {
       const e = $("#" + id); if (!e) return;
       e.addEventListener("input", () => {
@@ -1392,13 +1455,11 @@ function greRenderItem() {
 }
 function greAwaHTML() {
   const G = greA();
-  const prompts = (DATA.greIssue && DATA.greIssue.practicePrompts) || [];
   const form = GRE_FORMS().find(f => f.id === G.formId) || {};
-  const idx = (form.awa && form.awa.promptIndex) || 0;
-  const p = prompts[idx] || prompts[0] || { statement: "Discuss whether universities should require every student to take a course in ethics.", instructions: "Write a response discussing the extent to which you agree or disagree." };
+  const p = greFormIssuePrompt(form);
   return `<div class="card"><div class="qkind">Analytical Writing · Analyze an Issue</div>
     <div class="prompt"><b>${esc(p.statement)}</b><br><br>${esc(p.instructions)}</div>
-    <p class="mut">${L("Tema original de prática (não é item ETS).", "Original practice prompt (not an ETS item).")}</p>
+    <p class="mut">${p.fromPack ? L("Tema do pacote importado.", "Prompt from an imported pack.") : L("Tema original de prática (não é item ETS).", "Original practice prompt (not an ETS item).")}</p>
     <div class="row" style="margin:10px 0"><span class="timer" id="tmr">${mmss(T.running() ? T.left : G.left)}</span>
       <span style="margin-left:auto"><span id="grewc" class="big">${words(G.essay || "")}</span> <span class="mut">${L("palavras", "words")}</span></span>
       <button class="btn sm" data-act="calctog">${L("Calculadora", "Calculator")}</button></div>
@@ -1579,6 +1640,17 @@ async function loadGrePack() {
       o.forms.forEach(x => { if (x && x.id) m[x.id] = x; });
       DATA.grePractice.forms = Object.values(m);
     }
+    if (Array.isArray(o.issuePrompts) && o.issuePrompts.length) {
+      if (!DATA.greIssue) DATA.greIssue = {};
+      const m = byId(DATA.greIssue.packPrompts || []);
+      o.issuePrompts.forEach(x => {
+        const n = normIssuePrompt(Object.assign({}, x, { fromPack: true }));
+        if (!n) return;
+        if (n.id) m[n.id] = n; else m["pack:" + Object.keys(m).length] = n;
+      });
+      DATA.greIssue.packPrompts = Object.values(m);
+    }
+    GRE_IMG.cache = {}; // pacote (re)carregado: limpar cache de figuras
   } catch (e) {}
 }
 
@@ -2865,6 +2937,10 @@ function rSettings() {
     <p class="mut" id="voiceinfo">${voiceInfoHTML()}</p>
     <div class="row"><button class="btn ic" data-act="saytest">${SPK_SVG}${L("Testar voz", "Test voice")}</button></div>
     <p class="mut" style="margin-bottom:0">${L("Clique no alto-falante ao lado da palavra para ouvir (velocidade 0,85); “devagar” ou segurar o botão = 0,6. A transcrição ao lado da palavra é a pronúncia americana (IPA).", "Click the speaker next to a word to hear it (rate 0.85); “slow” or holding the button = 0.6. The transcription next to the word is the US pronunciation (IPA).")}</p></div>
+  <div class="card" id="s-gre"><h3 style="margin-top:0">${L("GRE · temas Issue", "GRE · Issue prompts")}</h3>
+    <p style="margin:0 0 8px">${L("Preferir temas Issue de pacotes importados (quando houver)", "Prefer Issue prompts from imported packs (when present)")}</p><div class="seg" role="radiogroup">` +
+    [["on", L("Sim", "Yes")], ["off", L("Não", "No")]].map(([k, l]) => `<button class="btn ${(preferPackIssue() ? "on" : "off") === k ? "on" : ""}" data-act="preferpackissue" data-v="${k}" role="radio" aria-checked="${(preferPackIssue() ? "on" : "off") === k}">${l}</button>`).join("") + `</div>
+    <p class="mut" style="margin-bottom:0">${L("Afeta a aba Writing → Issue e a seção AWA das práticas GRE cronometradas. Com “Não”, os temas embutidos vêm primeiro.", "Affects Writing → Issue and the AWA section of timed GRE practice. With “No”, built-in prompts come first.")}</p></div>
   <div class="card" id="s-data"><h3 style="margin-top:0">${L("Dados salvos", "Saved data")}</h3><div id="dinfo">${dataInfoHTML(null)}</div>
     <div class="row" style="margin-top:12px"><button class="btn pri ic" data-act="bexport">${ICON.down}${L("Exportar backup", "Export backup")}</button><button class="btn ic" data-act="bimport">${ICON.up}${L("Importar backup", "Import backup")}</button><button class="btn ic" data-act="folder">${ICON.folder}${L("Abrir pasta", "Open folder")}</button></div>
     <p class="mut">${L("Exportar gera um arquivo .json com todo o seu progresso. Antes de importar ou zerar, o app sempre guarda uma cópia do arquivo atual (.bak) na pasta de dados.", "Export creates a .json file with all your progress. Before importing or resetting, the app always keeps a copy of the current file (.bak) in the data folder.")}</p>
@@ -3036,6 +3112,7 @@ document.addEventListener("click", async ev => {
     case "say": if (LP && LP.fired && LP.b === el) { LP = null; break; } LP = null; sayEn(v, RATE_NORMAL); break;
     case "sayslow": sayEn(v, RATE_SLOW); break;
     case "autospeak": P.settings.autoSpeak = v === "on"; persist(true); render(); toast(P.settings.autoSpeak ? L("Pronúncia automática ligada.", "Auto pronunciation on.") : L("Pronúncia automática desligada.", "Auto pronunciation off.")); break;
+    case "preferpackissue": P.settings.preferPackIssue = v === "on"; persist(true); render(); toast(preferPackIssue() ? L("Temas do pacote têm prioridade.", "Pack prompts are preferred.") : L("Temas embutidos têm prioridade.", "Built-in prompts are preferred.")); break;
     case "saytest": sayEn("The storm finally began to abate after midnight.", RATE_NORMAL); break;
     case "again": if (TAB === "vocab") startVocab(); else startQuant(); persist(true); render(); break;
     case "rcont": if (R) R.ask = false; render(); break;

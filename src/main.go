@@ -167,6 +167,7 @@ func main() {
 	must(w.Bind("goEtsData", etsData))
 	must(w.Bind("goEtsAudio", etsAudio))
 	must(w.Bind("goGreData", greData))
+	must(w.Bind("goGreImage", greImage))
 	must(w.Bind("goOpenURL", func(raw string) error {
 		u, err := safeURL(raw)
 		if err != nil {
