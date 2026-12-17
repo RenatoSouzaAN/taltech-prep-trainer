@@ -174,6 +174,18 @@ textarea.rvnote{min-height:0;height:54px;font-size:14px}
 .pk{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}.pkh{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.pkh .row{margin:0;flex:none}
 .pkfiles{list-style:none;padding:0;margin:8px 0 0;max-height:320px;overflow:auto;border-top:1px solid var(--line)}.pkfiles li{display:flex;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}.pkfiles .pkf{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pkprog{margin-top:10px}.pkprog .bar{margin-top:6px}.updnotes{white-space:pre-wrap;max-height:220px;overflow:auto;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+
+/* GRE practice: calculator, mark/review, select-in-passage, fraction NE */
+.calc{position:fixed;right:16px;bottom:16px;z-index:15;width:220px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px;display:none}.calc.on{display:block}.calc .crow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.calc .disp{font:600 18px/1.2 Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--field);text-align:right;min-height:36px;word-break:break-all}.calc .btn{padding:8px 0;margin:0}
+.sip p{cursor:pointer;border-radius:6px;padding:4px 6px;margin:0 0 8px}.sip p:hover{background:var(--pri2)}.sip p.sel{outline:2px solid var(--acc);background:var(--pri2)}.sip p.ok{background:var(--okb);outline-color:var(--ok)}.sip p.bad{background:var(--badb);outline-color:var(--bad)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;gap:2px;vertical-align:middle}.frac input{width:72px;text-align:center;padding:4px 6px}.frac .fline{width:100%;height:2px;background:var(--ink)}
+.gstrip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.gstrip .timer{margin:0}
+.qnav .btn.mk{box-shadow:inset 0 -3px 0 var(--acc)}.qnav .btn.ans:not(.on){font-weight:600}
+.blankrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.blankrow .bl{min-width:140px}
+.datablk{overflow:auto;margin:8px 0 12px;border:1px solid var(--line);border-radius:8px}.datablk table{margin:0}.datablk th,.datablk td{white-space:nowrap}
+.estnote{background:var(--pri2);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px;line-height:1.45}
+.greimgwrap{margin:8px 0 12px;text-align:center}.greimgwrap img.greimg{max-width:100%;height:auto;display:inline-block;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.greimgwrap.warnline{font-size:13px}
 </style>
 </head>
 <body>
@@ -190,9 +202,17 @@ textarea.rvnote{min-height:0;height:54px;font-size:14px}
 "use strict";
 const DATA = /*__DATA__*/null;
 const APP_VERSION = /*__VER__*/"dev";
-const SCHEMA = 6; // versão do formato do progresso.json (1 = v1.0, 2 = v1.1, 3 = v1.2, 4 = v1.2.1: sessões em andamento; 5 = v1.4: simulados; 6 = v1.5: gravações do Speaking + avaliação)
-const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true };
+const SCHEMA = 7; // progresso.json (…; 6 = v1.5 Speaking/IA; 7 = v1.7 prática GRE cronometrada)
+const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true };
 const NOVIDADES = {
+  "1.7.0": {
+    pt: ["<b>GRE General (formato curto desde set/2023)</b>: prática cronometrada de seção ou teste completo (Issue 30 min; Verbal 12/18 e 15/23; Quant 12/21 e 15/26), com marcar para revisar, navegação livre na seção e estimativa de nota 130–170 / AWA 0–6 claramente rotulada como estimativa.",
+      "Novos tipos: Verbal com Text Completion de 1–3 lacunas, Sentence Equivalence, Reading Comprehension (uma resposta, múltiplas e select-in-passage); Quant com comparação, MC, múltiplas respostas, numeric entry com fração, data interpretation e calculadora na tela.",
+      "Pacotes de conteúdo tipo <b>gre</b> (gre_tests.json) e um starter original embutido; renderização tolera stems em formato errado sem derrubar a tela."],
+    en: ["<b>GRE General (shorter format since Sep 2023)</b>: timed section or full-test practice (Issue 30 min; Verbal 12/18 and 15/23; Quant 12/21 and 15/26), with mark-for-review, free navigation within a section, and 130–170 / AWA 0–6 score estimates clearly labeled as estimates.",
+      "New item types: Verbal Text Completion (1–3 blanks), Sentence Equivalence, Reading Comprehension (single, multiple-answer, select-in-passage); Quant comparison, MC, multiple-answer, numeric entry with fraction boxes, data interpretation and an on-screen calculator.",
+      "Content packs of type <b>gre</b> (gre_tests.json) plus a built-in original starter; rendering tolerates malformed stems without crashing."]
+  },
   "1.6.1": {
     pt: ["Textos revisados: as novidades das versões anteriores, o plano de estudos e as telas dos Simulados agora usam nomes genéricos (<b>Simulado 1</b>, <b>Simulado 2</b>…) e “material de origem”; com um pacote importado, aparece o título que vem no pacote.",
       "Primeira versão entregue pela <b>atualização dentro do app</b> (Configurações → Atualizações). Nada muda no seu progresso, nas gravações ou nos pacotes."],
@@ -357,6 +377,7 @@ const API = {
   },
   async etsData() { if (has("goEtsData")) return await window.goEtsData(); return ""; }, // conteúdo dos simulados (pacotes importados)
   async etsAudio(key) { if (has("goEtsAudio")) return await window.goEtsAudio(key); throw new Error(L("Só no app para Windows", "Windows app only")); },
+  async greImage(rel) { if (has("goGreImage")) return await window.goGreImage(rel); throw new Error(L("Só no app para Windows", "Windows app only")); },
   async openURL(u) { if (has("goOpenURL")) return await window.goOpenURL(u); window.open(u, "_blank", "noopener"); },
   setTitle(t) { if (has("goSetTitle")) window.goSetTitle(String(t)).catch(() => {}); },
   setDarkTitle(dark) { if (has("goSetDarkTitle")) window.goSetDarkTitle(!!dark).catch(() => {}); }
@@ -467,7 +488,7 @@ function applyLang() {
 
 /* ---------- progresso (salvo em %APPDATA%\TreinoTalTech\progresso.json) ---------- */
 const EMPTY = () => ({ app: "TreinoTalTech", schemaVersion: SCHEMA, appVersion: APP_VERSION, ultimaVersaoVista: APP_VERSION, criado: now(), atualizado: now(),
-  settings: Object.assign({}, DEFAULT_SETTINGS), historico: [], rodadas: [], erros: {}, redacoes: [], rascunhos: {}, falas: [], marcos: {}, sessoes: {}, sessaoUI: null, simulados: [], simuladoAtual: null, falaAtual: null });
+  settings: Object.assign({}, DEFAULT_SETTINGS), historico: [], rodadas: [], erros: {}, redacoes: [], rascunhos: {}, falas: [], marcos: {}, sessoes: {}, sessaoUI: null, simulados: [], simuladoAtual: null, falaAtual: null, greAtual: null, greResultados: [] });
 let P = EMPTY();
 let saveTimer = null, saving = Promise.resolve(), LAST_SAVED = null;
 function setSaveStatus(t) { const e = $("#savest"); if (e) e.textContent = t; }
@@ -511,6 +532,11 @@ const MIGRATIONS = {
     if (o.settings && typeof o.settings === "object") { if (o.settings.gravar == null) o.settings.gravar = true;
       if (o.settings.ia == null) o.settings.ia = { provider: "openai", models: { openai: "", gemini: "" }, avisoOk: false }; }
     return o;
+  },
+  6: o => { // v1.6.x -> schema 7 (v1.7): prática GRE cronometrada
+    if (o.greResultados == null) o.greResultados = [];
+    if (o.greAtual === undefined) o.greAtual = null;
+    return o;
   }
 };
 const LOADINFO = { migrated: null, backup: null, newer: false };
@@ -528,6 +554,8 @@ function adopt(o) { // objeto carregado/importado -> P (mantém campos desconhec
   if (!np.simuladoAtual || typeof np.simuladoAtual !== "object" || Array.isArray(np.simuladoAtual)) np.simuladoAtual = null;
   if (!np.falaAtual || typeof np.falaAtual !== "object" || Array.isArray(np.falaAtual) || !np.falaAtual.id) np.falaAtual = null;
   if (np.falaAtual && (!np.falaAtual.gravacoes || typeof np.falaAtual.gravacoes !== "object")) np.falaAtual.gravacoes = {};
+  if (!Array.isArray(np.greResultados)) np.greResultados = [];
+  if (!np.greAtual || typeof np.greAtual !== "object" || Array.isArray(np.greAtual)) np.greAtual = null;
   return np;
 }
 async function loadP() {
@@ -564,7 +592,7 @@ const T = { left: 0, total: 0, id: null, onEnd: null,
 /* ---------- navegação ---------- */
 const TABS = () => [["vocab","GRE Vocab"],["quant","GRE Quant"],["writing","Writing"],["speaking","Speaking"],["sim",L("Simulados","Practice tests")],["prog",L("Progresso","Progress")]];
 let TAB = "vocab";
-function go(tab) { if (SIM_AUDIO.playing && String(SIM_AUDIO.playing).startsWith("rv:")) simStopAudio(); if (REC.cur && REC.cur.startsWith("sp:")) spRecStop(); REC.release(); if (simA()) { simLeave(); persist(true); } R = null; T.stop(); T.total = 0; try { speechSynthesis.cancel(); } catch (e) {} TAB = tab; render(); window.scrollTo(0, 0); }
+function go(tab) { if (SIM_AUDIO.playing && String(SIM_AUDIO.playing).startsWith("rv:")) simStopAudio(); if (REC.cur && REC.cur.startsWith("sp:")) spRecStop(); REC.release(); if (simA()) { simLeave(); persist(true); } if (greA() && greA().phase === "run") greLeave(); R = null; T.stop(); T.total = 0; try { speechSynthesis.cancel(); } catch (e) {} TAB = tab; render(); window.scrollTo(0, 0); }
 function renderNav() {
   $("#nav").innerHTML = TABS().map(([k, l]) => `<button data-act="tab" data-v="${k}" class="${k === TAB ? "on" : ""}">${l}</button>`).join("");
   const g = $("#gear"); g.classList.toggle("on", TAB === "settings"); g.title = L("Configurações", "Settings"); g.setAttribute("aria-label", g.title);
@@ -611,6 +639,7 @@ function roundLabel(r) {
   const [m, f] = String(r.key || "").split(":");
   if (m === "revisao") return L("Revisão de erros", "Mistake review");
   if (m === "quant") return "Quant · " + (f ? QT()[f] : L("todos", "all"));
+  if (m === "verbal") return "Verbal GRE" + (f ? " · " + f : L(" · todos", " · all"));
   if (m === "def" || m === "frase") return (m === "def" ? L("Definições", "Definitions") : L("Frases TC/SE", "TC/SE sentences")) + (+f ? L(" · conjunto ", " · set ") + f : L(" · todos", " · all"));
   return r.label || "";
 }
@@ -623,18 +652,19 @@ function resumeBanner() {
 const progPill = r => inProgress(r) ? ` <span class="pill" title="${L("sessão em andamento", "session in progress")}">${r.n}/${r.queue.length}</span>` : "";
 const progDot = r => inProgress(r) ? `<span class="dot" title="${L("sessão em andamento", "session in progress")}"> •</span>` : "";
 /* --- serialização das sessões (progresso.json) --- */
-const KIND_LIST = { def: () => DATA.vocab, frase: () => DATA.vocabSentences, quant: () => DATA.quant };
+const KIND_LIST = { def: () => DATA.vocab, frase: () => DATA.vocabSentences, quant: () => DATA.quant, verbal: () => DATA.greVerbal || [] };
 function qWith(kind, item, options) {
   if (kind === "def") return { kind: "def", item, options, answers: [item.definition], need: 1 };
   if (kind === "frase") return { kind: "frase", item, options, answers: item.answers, need: item.answers.length };
   return { kind: "quant", item, options, answers: [item.answer], need: 1 };
 }
-const makeQFor = kind => kind === "def" ? makeDefQ : kind === "frase" ? makeSentQ : makeQuantQ;
+const makeQFor = kind => kind === "def" ? makeDefQ : kind === "frase" ? makeSentQ : kind === "verbal" ? makeVerbalQ : makeQuantQ;
 function serializeSessions() {
   const out = {};
   for (const k in SESS) {
     const r = SESS[k]; if (!inProgress(r)) continue;
-    const o = { ids: r.queue.map(x => x.id), cur: { id: r.cur.item.id, options: r.cur.options.slice() }, salvo: now() };
+    const opts = Array.isArray(r.cur.options) ? r.cur.options.slice() : (Array.isArray(r.cur.choices) ? r.cur.choices : []);
+    const o = { ids: r.queue.map(x => x.id), cur: { id: r.cur.item.id, options: opts }, salvo: now() };
     SESS_FIELDS.forEach(f => { if (r[f] !== undefined) o[f] = r[f]; });
     out[k] = o;
   }
@@ -652,7 +682,9 @@ function reviveSession(key, o) {
   r.i = i; r.ok = Math.max(0, parseInt(o.ok, 10) || 0); r.n = Math.max(r.ok, parseInt(o.n, 10) || 0); r.done = !!o.done;
   r.picked = Array.isArray(o.picked) ? o.picked.slice() : [];
   const item = queue[i], fresh = r.makeQ(item), opts = o.cur && o.cur.id === item.id && Array.isArray(o.cur.options) ? o.cur.options : null;
-  const valid = opts && (o.kind === "def" ? opts.length === fresh.options.length && opts.includes(item.definition) && opts.every(x => list.some(v => v.definition === x)) : sameSet(opts, fresh.options));
+  let valid = false;
+  if (o.kind === "verbal") valid = false; // always rebuild verbal (nested blanks / RC)
+  else if (opts) valid = o.kind === "def" ? opts.length === fresh.options.length && opts.includes(item.definition) && opts.every(x => list.some(v => v.definition === x)) : sameSet(opts, fresh.options || []);
   r.cur = valid ? qWith(o.kind, item, opts.slice()) : fresh;
   if (!valid) r.picked = []; // dados mudaram: mantém "respondida"/done (não conta de novo), só refaz as alternativas
   r.ask = r.n > 0;
@@ -664,15 +696,16 @@ function restoreSessions() {
   for (const k in src) { try { const r = reviveSession(k, src[k]); if (r) SESS[k] = r; } catch (e) {} }
   const u = P.sessaoUI;
   if (u && typeof u === "object") {
-    if (["def", "frase", "revisao"].includes(u.vmode)) V.mode = u.vmode;
+    if (["def", "frase", "revisao", "verbal"].includes(u.vmode)) V.mode = u.vmode;
+    if (["", "TC", "SE", "RC"].includes(u.vtype)) V.vtype = u.vtype || "";
     if (u.vset && typeof u.vset === "object") ["def", "frase"].forEach(m => { const n = +u.vset[m]; if (n >= 0 && n <= 4) V.sets[m] = n; });
-    if (["", "QC", "MC", "NE"].includes(u.qtype)) Q.type = u.qtype;
+    if (["", "QC", "MC", "MA", "NE", "DI"].includes(u.qtype)) Q.type = u.qtype;
     const bl = DATA.toeflWriting.buildSentence.practice, b = u.build;
     if (b && b.idx >= 0 && b.idx < bl.length) { B.idx = b.idx; B.done = !!b.done; B.ok = !!b.ok; B.built = Array.isArray(b.built) ? b.built.filter(x => x >= 0 && x < bl[b.idx].chunks.length) : []; }
   }
   V.set = V.sets[V.mode] || 0;
 }
-function uiState() { return { vmode: V.mode, vset: Object.assign({}, V.sets), qtype: Q.type, build: { idx: B.idx, built: B.built.slice(), done: B.done, ok: B.ok } }; }
+function uiState() { return { vmode: V.mode, vset: Object.assign({}, V.sets), vtype: V.vtype || "", qtype: Q.type, build: { idx: B.idx, built: B.built.slice(), done: B.done, ok: B.ok } }; }
 function roundEnd() {
   return `<div class="card"><h2>${L("Rodada concluída", "Round complete")}</h2><p class="score">${R.ok}/${R.n} <span class="mut" style="font-size:17px;font-weight:400">${pct(R.ok, R.n)}%</span></p>${R.missed && R.missed.length ? `<div class="missed"><div class="mut" style="margin-bottom:4px">${L("Palavras que você errou nesta rodada", "Words you missed this round")}</div><div>${[...new Set(R.missed)].map(w => `<span class="chip">${esc(w)}${spk(w)}</span>`).join("")}</div></div>` : ""}<p class="mut">${L("Resultado salvo no seu progresso.", "Result saved to your progress.")}</p><button class="btn pri" data-act="again">${L("Nova rodada", "New round")}</button></div>`;
 }
@@ -683,10 +716,11 @@ const rightWrong = ok => ok ? L("Correto!", "Correct!") : L("Errado.", "Wrong.")
 const ansLbl = () => L("Resposta", "Answer");
 
 /* ---------- GRE VOCAB ---------- */
-const V = { mode: "def", set: 0, sets: { def: 0, frase: 0 } }; // filtro de conjunto guardado por modo
+const V = { mode: "def", set: 0, sets: { def: 0, frase: 0, verbal: 0 }, vtype: "" }; // filtro de conjunto guardado por modo
 function vocabItems() {
   if (V.mode === "def") return DATA.vocab.filter(v => !V.set || v.set === V.set);
   if (V.mode === "frase") return DATA.vocabSentences.filter(v => !V.set || v.set === V.set);
+  if (V.mode === "verbal") return verbalItems();
   return DATA.vocab.filter(v => P.erros[v.word] && P.erros[v.word].pendente);
 }
 function makeDefQ(v) {
@@ -696,23 +730,38 @@ function makeDefQ(v) {
 }
 function makeSentQ(s) { return { kind: "frase", item: s, options: shuffle(s.options), answers: s.answers, need: s.answers.length }; }
 const vKey = (mode, set) => mode === "revisao" ? "revisao" : mode + ":" + (set || 0);
-function setVMode(m) { V.mode = m; V.set = m === "revisao" ? 0 : (V.sets[m] || 0); }
-function useVocab() { return useRound(vKey(V.mode, V.set), startVocab); }
+function setVMode(m) { V.mode = m; V.set = (m === "revisao" || m === "verbal") ? 0 : (V.sets[m] || 0); }
+function useVocab() { return useRound(vKey(V.mode, V.mode === "verbal" ? (V.vtype || "") : V.set), startVocab); }
 function startVocab() {
+  if (V.mode === "verbal") {
+    const label = "Verbal GRE" + (V.vtype ? " · " + V.vtype : L(" · todos", " · all"));
+    return newRound(vKey("verbal", V.vtype || ""), "verbal", label, V.vtype || 0, verbalItems(), makeVerbalQ, "verbal");
+  }
   const label = V.mode === "revisao" ? L("Revisão de erros", "Mistake review") : (V.mode === "def" ? L("Definições", "Definitions") : L("Frases TC/SE", "TC/SE sentences")) + (V.set ? L(" · conjunto ", " · set ") + V.set : L(" · todos", " · all"));
   return newRound(vKey(V.mode, V.set), V.mode === "revisao" ? "revisao" : V.mode === "def" ? "vocab" : "frases", label, V.set, vocabItems(), V.mode === "frase" ? makeSentQ : makeDefQ, V.mode === "frase" ? "frase" : "def");
 }
 function rVocab() {
-  if (!R || R.key !== vKey(V.mode, V.set)) useVocab();
+  if (V.mode === "verbal") { if (!R || R.key !== vKey("verbal", V.vtype || "")) useVocab(); }
+  else if (!R || R.key !== vKey(V.mode, V.set)) useVocab();
   const pend = Object.keys(P.erros).filter(w => P.erros[w].pendente).length;
-  let h = `<div class="card"><h2>GRE Vocab</h2><div class="row">
+  let h = `<div class="card"><h2>GRE Vocab / Verbal</h2><div class="row">
     <button class="btn ${V.mode === "def" ? "on" : ""}" data-act="vmode" data-v="def">${L("Definições (60 palavras)", "Definitions (60 words)")}${progPill(SESS[vKey("def", V.sets.def)])}</button>
     <button class="btn ${V.mode === "frase" ? "on" : ""}" data-act="vmode" data-v="frase">${L("Frases TC / SE (16)", "TC / SE sentences (16)")}${progPill(SESS[vKey("frase", V.sets.frase)])}</button>
+    <button class="btn ${V.mode === "verbal" ? "on" : ""}" data-act="vmode" data-v="verbal">${L("Verbal GRE (TC/SE/RC)", "GRE Verbal (TC/SE/RC)")}${progPill(SESS[vKey("verbal", V.vtype || "")])}</button>
     <button class="btn ${V.mode === "revisao" ? "on" : ""}" data-act="vmode" data-v="revisao">${L("Revisar erros", "Review mistakes")} (${pend})${progPill(SESS.revisao)}</button></div>`;
-  if (V.mode !== "revisao") h += `<div class="row" style="margin-top:8px"><span class="mut">${L("Conjunto", "Set")}:</span>` + [0,1,2,3,4].map(s => `<button class="btn sm ${V.set === s ? "on" : ""}" data-act="vset" data-v="${s}">${s ? s : L("Todos", "All")}${progDot(SESS[vKey(V.mode, s)])}</button>`).join("") + `</div>`;
+  if (V.mode === "verbal") h += `<div class="row" style="margin-top:8px"><span class="mut">${L("Tipo", "Type")}:</span>` + [["", L("Todos", "All")], ["TC", "TC"], ["SE", "SE"], ["RC", "RC"]].map(([k, l]) => `<button class="btn sm ${V.vtype === k ? "on" : ""}" data-act="vtype" data-v="${k}">${l}${progDot(SESS[vKey("verbal", k)])}</button>`).join("") + `</div>`;
+  else if (V.mode !== "revisao") h += `<div class="row" style="margin-top:8px"><span class="mut">${L("Conjunto", "Set")}:</span>` + [0,1,2,3,4].map(s => `<button class="btn sm ${V.set === s ? "on" : ""}" data-act="vset" data-v="${s}">${s ? s : L("Todos", "All")}${progDot(SESS[vKey(V.mode, s)])}</button>`).join("") + `</div>`;
   h += `</div>`;
-  if (!R.queue.length) return h + (V.mode === "revisao" ? `<div class="card empty"><p><b>${L("Nenhuma palavra pendente de revisão.", "No words pending review.")}</b></p><p class="mut">${L("Erros nas outras rodadas aparecem aqui.", "Mistakes from other rounds show up here.")}</p><button class="btn" data-act="vmode" data-v="def">${L("Treinar Definições", "Practise Definitions")}</button></div>` : `<div class="card empty mut">${L("Sem itens.", "No items.")}</div>`) + setTableHTML();
+  if (!R.queue.length) return h + (V.mode === "revisao" ? `<div class="card empty"><p><b>${L("Nenhuma palavra pendente de revisão.", "No words pending review.")}</b></p><p class="mut">${L("Erros nas outras rodadas aparecem aqui.", "Mistakes from other rounds show up here.")}</p><button class="btn" data-act="vmode" data-v="def">${L("Treinar Definições", "Practise Definitions")}</button></div>` : `<div class="card empty mut">${L("Sem itens.", "No items.")}</div>`) + (V.mode === "verbal" ? "" : setTableHTML());
   if (!R.cur) return h + roundEnd();
+  if (V.mode === "verbal" || (R.cur && R.cur.kind === "verbal")) {
+    const st = statsFor("verbal", x => x.set);
+    h += verbalRenderQ();
+    h += `<div class="card"><h3 style="margin-top:0">${L("Desempenho Verbal por tipo", "Verbal performance by type")}</h3><table class="mid"><tr><th>${L("Tipo", "Type")}</th><th>${L("Acertos", "Correct")}</th><th style="width:40%"></th></tr>` +
+      ["TC","SE","RC","RC-single","RC-multi","RC-select"].map(t => { const a = st[t] || {ok:0,n:0}; return `<tr><td>${t}</td><td class="nw">${a.ok}/${a.n} (${pct(a.ok,a.n)}%)</td><td>${bar(pct(a.ok,a.n))}</td></tr>`; }).join("") + `</table></div>`;
+    afterHooks.push(greLoadImages);
+    return h;
+  }
   const q = R.cur, it = q.item;
   h += resumeBanner() + `<div class="card">${roundHeader(`${L("conj.", "set")} ${it.set}`)}`;
   // v1.3: a frase fica inteira ("…definition of bolster?") e a palavra ganha um bloco próprio com IPA e áudio
@@ -792,40 +841,66 @@ function vocabCheck() {
 
 /* ---------- GRE QUANT ---------- */
 const Q = { type: "" };
-const QT = () => ({ QC: "Quantitative Comparison", MC: L("Múltipla escolha", "Multiple choice"), NE: "Numeric Entry" });
-function makeQuantQ(q) { return { kind: "quant", item: q, options: q.options || [], answers: [q.answer], need: 1 }; }
+const QT = () => ({ QC: "Quantitative Comparison", MC: L("Múltipla escolha", "Multiple choice"), MA: L("Múltiplas respostas", "Multiple answers"), NE: "Numeric Entry", DI: "Data Interpretation" });
+function makeQuantQ(q) { return makeQuantQ2(q); }
 const qKey = t => "quant:" + (t || "");
 function startQuant() { return newRound(qKey(Q.type), "quant", "Quant · " + (Q.type || L("todos", "all")), Q.type, DATA.quant.filter(q => !Q.type || q.type === Q.type), makeQuantQ, "quant"); }
 function useQuant() { return useRound(qKey(Q.type), startQuant); }
 function rQuant() {
   if (!R || R.key !== qKey(Q.type)) useQuant();
+  const nAll = DATA.quant.length;
   let h = `<div class="card"><h2>GRE Quant</h2><div class="row"><span class="mut">${L("Tipo", "Type")}:</span>` +
-    [["", L("Todos (15)", "All (15)")], ["QC", "Quantitative Comparison"], ["MC", L("Múltipla escolha", "Multiple choice")], ["NE", "Numeric Entry"]].map(([k, l]) => `<button class="btn sm ${Q.type === k ? "on" : ""}" data-act="qtype" data-v="${k}">${l}${progDot(SESS[qKey(k)])}</button>`).join("") +
-    `</div><p class="mut" style="margin-bottom:0">${L("Sem calculadora nas QC; no GRE real há calculadora na tela. Dica: ~1:30 por questão.", "No calculator for QC here; the real GRE has an on-screen calculator. Tip: ~1:30 per question.")}</p></div>`;
-  if (!R.cur) return h + roundEnd();
-  const q = R.cur.item;
-  h += resumeBanner() + `<div class="card">${roundHeader(QT()[q.type])}<div class="q"><p class="qtext">${esc(q.prompt)}</p></div>`;
-  if (q.type === "NE") {
-    h += `<div class="row"><input type="text" id="neans" placeholder="${L("Sua resposta", "Your answer")}" autocomplete="off" ${R.done ? "disabled" : ""} value="${esc(R.neVal || "")}"></div>`;
+    [["", L("Todos", "All") + ` (${nAll})`], ["QC", "QC"], ["MC", "MC"], ["MA", "MA"], ["NE", "NE"], ["DI", "DI"]].map(([k, l]) => `<button class="btn sm ${Q.type === k ? "on" : ""}" data-act="qtype" data-v="${k}">${l}${progDot(SESS[qKey(k)])}</button>`).join("") +
+    `</div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="calctog">${L("Calculadora na tela", "On-screen calculator")}</button>
+    <span class="mut">${L("No GRE real a calculadora está disponível nas seções Quant. Dica: ~1:30–1:45 por questão.", "On the real GRE the calculator is available in Quant sections. Tip: ~1:30–1:45 per question.")}</span></div></div>`;
+  if (!R.cur) return h + roundEnd() + calcHTML();
+  const q = R.cur.item, qt = q.type === "DI" ? (q.qtype || "MC") : q.type;
+  h += resumeBanner() + `<div class="card">${roundHeader(QT()[q.type] || q.type)}${greImgHTML(q)}${dataTableHTML(q)}<div class="q"><p class="qtext">${esc(q.prompt)}${qt === "MA" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
+  if (qt === "NE") {
+    h += quantNeBoxes(q);
     if (!R.done) h += confirmBar("qne", !!(R.neVal || "").trim(), L("Confirmar", "Confirm"));
-    afterHooks.push(() => { const e = $("#neans"); if (e && !R.done) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); e.addEventListener("input", () => { R.neVal = e.value; const b = $("[data-confirm]"); if (b) b.disabled = !e.value.trim(); }); } });
-  } else q.options.forEach((o, k) => {
-    let cls = ""; if (R.done) { if (o === q.answer) cls = "ok"; else if (R.picked.includes(o)) cls = "bad"; } else if (R.picked.includes(o)) cls = "sel";
-    h += `<button class="btn opt ${cls}" data-act="qpick" data-v="${k}" ${R.done ? "disabled" : ""}><span class="mut">${k + 1}.</span> ${esc(o)}</button>`;
-  });
-  if (q.type !== "NE" && !R.done) h += confirmBar("qconfirm", R.picked.length === 1, L("Confirmar", "Confirm"));
-  if (R.done) h += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${rightWrong(R.lastOk)}</b> ${ansLbl()}: <b>${esc(q.answer)}</b>. ${esc(L(q.solution, q.solutionEn || q.solution))}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
-  h += `</div>`;
+    afterHooks.push(() => {
+      const sync = () => { R.neVal = readNeVal(); const b = $("[data-confirm]"); if (b) b.disabled = !String(R.neVal || "").trim(); };
+      ["neans", "nenum", "neden"].forEach(id => { const e = $("#" + id); if (e && !R.done) e.addEventListener("input", sync); });
+      const e = $("#neans") || $("#nenum"); if (e && !R.done) { e.focus(); sync(); }
+    });
+  } else if (qt === "MA") {
+    (q.options || []).forEach((o, k) => {
+      let cls = ""; const want = q.answers || [];
+      if (R.done) { if (want.includes(o)) cls = "ok"; else if ((R.picked || []).includes(o)) cls = "bad"; }
+      else if ((R.picked || []).includes(o)) cls = "sel";
+      h += `<button class="btn opt ${cls}" data-act="qmapick" data-v="${k}" ${R.done ? "disabled" : ""}>${esc(o)}</button>`;
+    });
+    if (!R.done) h += confirmBar("qmaconfirm", (R.picked || []).length >= 1, L("Confirmar", "Confirm"));
+  } else {
+    (q.options || []).forEach((o, k) => {
+      let cls = ""; if (R.done) { if (o === q.answer) cls = "ok"; else if ((R.picked || []).includes(o)) cls = "bad"; } else if ((R.picked || []).includes(o)) cls = "sel";
+      h += `<button class="btn opt ${cls}" data-act="qpick" data-v="${k}" ${R.done ? "disabled" : ""}><span class="mut">${k + 1}.</span> ${esc(o)}</button>`;
+    });
+    if (!R.done) h += confirmBar("qconfirm", (R.picked || []).length === 1, L("Confirmar", "Confirm"));
+  }
+  if (R.done) {
+    const ansShow = qt === "MA" ? (q.answers || []).join(", ") : q.answer;
+    h += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${rightWrong(R.lastOk)}</b> ${ansLbl()}: <b>${esc(ansShow)}</b>. ${esc(L(q.solution, q.solutionEn || q.solution))}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
+  }
+  h += `</div>` + calcHTML();
   const st = statsFor("quant", x => (DATA.quant.find(q => q.id === x.id) || {}).type);
   h += `<div class="card"><h3 style="margin-top:0">${L("Desempenho por tipo (acumulado)", "Performance by type (all time)")}</h3><table class="mid"><tr><th>${L("Tipo", "Type")}</th><th>${L("Acertos", "Correct")}</th><th style="width:40%"></th></tr>` +
-    ["QC","MC","NE"].map(t => { const a = st[t] || {ok:0,n:0}; return `<tr><td>${QT()[t]}</td><td class="nw">${a.ok}/${a.n} (${pct(a.ok,a.n)}%)</td><td>${bar(pct(a.ok,a.n))}</td></tr>`; }).join("") + `</table></div>`;
+    ["QC","MC","MA","NE","DI"].map(t => { const a = st[t] || {ok:0,n:0}; return `<tr><td>${QT()[t]}</td><td class="nw">${a.ok}/${a.n} (${pct(a.ok,a.n)}%)</td><td>${bar(pct(a.ok,a.n))}</td></tr>`; }).join("") + `</table></div>`;
+  afterHooks.push(() => { calcPaint(); greLoadImages(); });
   return h;
 }
 function quantCheck(val) {
   const q = R.cur.item; let ok;
-  if (q.type === "NE") { R.neVal = val; const ne = s => String(s).trim().toLowerCase().replace(/\s+/g, "").replace(/,/g, "."); const num = s => { const m = s.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/); return m ? +m[1] / +m[2] : (s === "" ? NaN : +s); };
-    const v = ne(val); ok = (q.accept || [q.answer]).some(a => ne(a) === v || (!isNaN(num(v)) && Math.abs(num(v) - num(ne(a))) < 1e-9)); R.picked = [val]; }
-  else { R.picked = [val]; ok = val === q.answer; }
+  const qt = q.type === "DI" ? (q.qtype || "MC") : q.type;
+  if (qt === "NE") {
+    R.neVal = val; const ne = s => String(s).trim().toLowerCase().replace(/\s+/g, "").replace(/,/g, ".");
+    const num = s => { const m = String(s).match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/); return m ? +m[1] / +m[2] : (s === "" ? NaN : +s); };
+    const v = ne(val); ok = (q.accept || [q.answer]).some(a => ne(a) === v || (!isNaN(num(v)) && !isNaN(num(ne(a))) && Math.abs(num(v) - num(ne(a))) < 1e-9)); R.picked = [val];
+  } else if (qt === "MA") {
+    const got = (R.picked || []).slice().sort(), want = (q.answers || []).slice().sort();
+    ok = got.length === want.length && got.every((x, i) => x === want[i]);
+  } else { R.picked = [val]; ok = val === q.answer; }
   R.done = true; R.lastOk = ok; R.n++; if (ok) R.ok++; R.ask = false;
   logAnswer("quant", q.id, q.type, ok); render();
 }
@@ -834,10 +909,10 @@ function quantCheck(val) {
 const W = { task: "issue", idx: 0, started: false };
 const WT = { issue: "GRE Issue (30 min)", email: "TOEFL Write an Email (7 min)", disc: "TOEFL Academic Discussion (10 min)", build: "TOEFL Build a Sentence" };
 function wMinutes() { return W.task === "issue" ? DATA.greIssue.minutes : W.task === "email" ? DATA.toeflWriting.email.minutes : DATA.toeflWriting.discussion.minutes; }
-function wList() { return W.task === "issue" ? DATA.greIssue.prompts : W.task === "email" ? DATA.toeflWriting.email.practice : DATA.toeflWriting.discussion.practice; }
+function wList() { return W.task === "issue" ? issuePromptPool(true) : W.task === "email" ? DATA.toeflWriting.email.practice : DATA.toeflWriting.discussion.practice; }
 function wKey() { return W.task + ":" + W.idx; }
 function wTitle(task, idx) {
-  if (task === "issue") return "Issue #" + (idx + 1) + ": " + DATA.greIssue.prompts[idx].statement.slice(0, 70) + "…";
+  if (task === "issue") { const p = issuePromptPool(true)[idx] || {}; return "Issue #" + (idx + 1) + (p.fromPack ? " ★" : "") + ": " + String(p.statement || "").slice(0, 70) + "…"; }
   if (task === "email") return "Email #" + (idx + 1) + ": " + DATA.toeflWriting.email.practice[idx].subject;
   return L("Discussão #", "Discussion #") + (idx + 1) + ": " + DATA.toeflWriting.discussion.practice[idx].professor.replace(/^.*?Professor:\s*/, "").slice(0, 70) + "…";
 }
@@ -856,7 +931,7 @@ function rWriting() {
     <button class="btn sm" data-act="wrand">${L("Sortear", "Random")}</button></div>`;
   const p = list[W.idx];
   const orig = L("Tema original de prática (não é item ETS)", "Original practice prompt (not an ETS item)");
-  if (W.task === "issue") h += `<div class="prompt"><b>${esc(p.statement)}</b><br><br>${esc(p.instructions)}</div><p class="mut">${L("Tema oficial do pool ETS (texto literal).", "Official ETS pool prompt (verbatim).")} ${srcLbl()}: ${esc(DATA.greIssue.source)}</p>`;
+  if (W.task === "issue") h += `<div class="prompt"><b>${esc(p.statement)}</b><br><br>${esc(p.instructions)}</div><p class="mut">${p.fromPack ? L("Tema do pacote importado.", "Prompt from an imported pack.") : L("Tema original de prática (não é item ETS).", "Original practice prompt (not an ETS item).")}</p>`;
   else if (W.task === "email") h += `<div class="prompt">${esc(p.situation)}<br><br><b>To:</b> ${esc(p.to)}<br><b>Subject:</b> ${esc(p.subject)}<br>Write an email in which you:<ul class="r">${p.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul></div><p class="mut">${orig}${L(", no formato oficial.", ", in the official format.")}</p>`;
   else h += `<div class="prompt">${esc(p.professor)}${p.students.map(s => `<br><br><b>${esc(s.name)}:</b> ${esc(s.post)}`).join("")}</div><p class="mut">${orig}. ${L("Mínimo recomendado", "Recommended minimum")}: ${DATA.toeflWriting.discussion.minWords} ${L("palavras", "words")}.</p>`;
   const draft = P.rascunhos[wKey()] || "";
@@ -935,6 +1010,600 @@ function rSpeaking() {
 function spCur() { const sp = DATA.toeflSpeaking; const p = (S.task === "repeat" ? sp.listenRepeat.practice : sp.interview.practice)[S.set]; return (S.task === "repeat" ? p.sentences : p.questions)[S.i]; }
 function spSecs() { return S.task === "repeat" ? lrSeconds(spCur()) : DATA.toeflSpeaking.interview.responseSeconds; }
 
+/* ---------- GRE GENERAL PRACTICE (v1.7) ---------- */
+const GRE_BANK_V = () => (DATA.greVerbal || []);
+const GRE_BANK_Q = () => (DATA.quant || []);
+const GRE_FORMS = () => ((DATA.grePractice && DATA.grePractice.forms) || []);
+const GRE_FMT = () => DATA.grePractice || {};
+let GREP = null; // installed gre packs' tests (merged), null = not loaded
+let GREP_STATE = "loading";
+const SIM_KIND = { kind: "toefl" }; // toefl | gre on Simulados tab
+
+function greEstVQ(ok, n) {
+  if (!n) return null;
+  // Rough linear map to 130–170; clearly labeled as an estimate only.
+  return Math.max(130, Math.min(170, Math.round(130 + 40 * (ok / n))));
+}
+function greEstLine(ok, n, label) {
+  const e = greEstVQ(ok, n);
+  if (e == null) return "";
+  return `<div class="estnote"><b>${esc(label)} ≈ ${e}</b> <span class="mut">(${L("estimativa do app, não é nota oficial ETS", "app estimate, not an official ETS score")} · ${ok}/${n})</span></div>`;
+}
+function calcHTML() {
+  return `<div class="calc" id="grecalc"><div class="row"><b>${L("Calculadora", "Calculator")}</b><button class="btn sm ghost" data-act="calcx" style="margin-left:auto">×</button></div>
+    <div class="disp" id="calcd">0</div><div class="crow">
+    ${["7","8","9","/","4","5","6","*","1","2","3","-","0",".","=","+","C","±","√","%"].map(k => `<button class="btn" data-act="calck" data-v="${esc(k)}">${k === "*" ? "×" : k === "/" ? "÷" : k}</button>`).join("")}
+    </div><p class="mut" style="margin:8px 0 0;font-size:12px">${L("Como no GRE: quatro operações, raiz e porcentagem. Não substitui o raciocínio.", "As on the GRE: four operations, square root and percent. It does not replace reasoning.")}</p></div>`;
+}
+let CALC = { shown: false, expr: "", justEq: false };
+function calcPaint() { const e = $("#calcd"), box = $("#grecalc"); if (box) box.classList.toggle("on", !!CALC.shown); if (e) e.textContent = CALC.expr || "0"; }
+function calcKey(k) {
+  if (k === "C") { CALC.expr = ""; CALC.justEq = false; }
+  else if (k === "±") { if (CALC.expr) { if (CALC.expr[0] === "-") CALC.expr = CALC.expr.slice(1); else CALC.expr = "-" + CALC.expr; } }
+  else if (k === "√") { try { const n = Function("return (" + (CALC.expr || "0") + ")")(); CALC.expr = String(Math.sqrt(n)); CALC.justEq = true; } catch (e) { CALC.expr = "Err"; } }
+  else if (k === "%") { try { const n = Function("return (" + (CALC.expr || "0") + ")")(); CALC.expr = String(n / 100); CALC.justEq = true; } catch (e) { CALC.expr = "Err"; } }
+  else if (k === "=") { try { const n = Function("return (" + CALC.expr + ")")(); CALC.expr = String(+Number(n).toPrecision(12)); CALC.justEq = true; } catch (e) { CALC.expr = "Err"; } }
+  else {
+    if (CALC.justEq && /[0-9.]/.test(k)) { CALC.expr = k; CALC.justEq = false; }
+    else { if (CALC.justEq && /[+\-*/]/.test(k)) CALC.justEq = false; CALC.expr = (CALC.expr === "Err" ? "" : CALC.expr) + k; }
+  }
+  calcPaint();
+}
+function dataTableHTML(q) {
+  if (!q || !q.table) return "";
+  const t = q.table;
+  return `<div class="datablk"><div class="qkind">${esc(q.dataTitle || L("Dados", "Data"))}</div>${q.dataNote ? `<p class="mut">${esc(q.dataNote)}</p>` : ""}
+    <table class="mid"><tr>${(t.headers || []).map(h => `<th>${esc(h)}</th>`).join("")}</tr>
+    ${(t.rows || []).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+}
+/* Figuras de pacotes gre: caminho relativo (ex. img/foo.png) → goGreImage → data URL (WebView2). */
+const GRE_IMG = { cache: {}, inflight: {} };
+function greImgHTML(it) {
+  if (!it || !it.image) return "";
+  const key = String(it.image).trim();
+  if (!key) return "";
+  const cached = GRE_IMG.cache[key];
+  if (cached === false) return `<div class="greimgwrap warnline">${L("Figura indisponível neste pacote.", "Figure unavailable in this pack.")}</div>`;
+  if (cached) return `<div class="greimgwrap"><img class="greimg" alt="" src="${cached}"></div>`;
+  return `<div class="greimgwrap" data-greimg="${esc(key)}"><span class="mut">${L("Carregando figura…", "Loading figure…")}</span></div>`;
+}
+function greLoadImages() {
+  document.querySelectorAll("[data-greimg]").forEach(el => {
+    const key = el.getAttribute("data-greimg");
+    if (!key) return;
+    if (GRE_IMG.cache[key]) { el.outerHTML = greImgHTML({ image: key }); return; }
+    if (GRE_IMG.cache[key] === false) { el.outerHTML = greImgHTML({ image: key }); return; }
+    if (GRE_IMG.inflight[key]) { GRE_IMG.inflight[key].then(() => { if (el.isConnected) el.outerHTML = greImgHTML({ image: key }); }); return; }
+    GRE_IMG.inflight[key] = (async () => {
+      try {
+        const r = await API.greImage(key);
+        if (!r || !r.b64) throw new Error("empty");
+        GRE_IMG.cache[key] = `data:${r.mime || "image/png"};base64,${r.b64}`;
+      } catch (e) { GRE_IMG.cache[key] = false; }
+      delete GRE_IMG.inflight[key];
+      document.querySelectorAll(`[data-greimg="${CSS.escape ? CSS.escape(key) : key.replace(/"/g, '\\"')}"]`).forEach(n => { n.outerHTML = greImgHTML({ image: key }); });
+    })();
+  });
+}
+function preferPackIssue() { return !(P && P.settings && P.settings.preferPackIssue === false); }
+function normIssuePrompt(p) {
+  if (!p || typeof p !== "object") return null;
+  const statement = String(p.statement || p.prompt || "").trim();
+  const instructions = String(p.instructions || "").trim();
+  if (!statement) return null;
+  return { id: p.id || "", statement, instructions: instructions || L("Write a response in which you discuss the extent to which you agree or disagree with the statement and explain your reasoning for the position you take.", "Write a response in which you discuss the extent to which you agree or disagree with the statement and explain your reasoning for the position you take."), fromPack: !!p.fromPack };
+}
+function issuePromptPool(forPractice) {
+  const gi = DATA.greIssue || {};
+  const builtin = (forPractice ? (gi.practicePrompts || gi.prompts) : (gi.prompts || [])).map(normIssuePrompt).filter(Boolean);
+  const pack = (gi.packPrompts || []).map(normIssuePrompt).filter(Boolean);
+  if (!pack.length) return builtin;
+  if (preferPackIssue()) return pack.concat(builtin.filter(b => !pack.some(p => p.id && b.id && p.id === b.id)));
+  return builtin.concat(pack.filter(p => !builtin.some(b => b.id && p.id && b.id === p.id)));
+}
+/** Resolve AWA prompt for a timed form: prefer awa.issuePromptId, else promptIndex into the pool. */
+function greFormIssuePrompt(form) {
+  const awa = (form && form.awa) || {};
+  const usePractice = awa.usePractice !== false;
+  const pool = issuePromptPool(usePractice);
+  const id = String(awa.issuePromptId || "").trim();
+  if (id) {
+    const hit = pool.find(p => p.id === id) || ((DATA.greIssue && DATA.greIssue.packPrompts) || []).map(normIssuePrompt).filter(Boolean).find(p => p.id === id);
+    if (hit) return hit;
+  }
+  const idx = awa.promptIndex || 0;
+  return pool[idx] || pool[0] || { statement: "Discuss whether universities should require every student to take a course in ethics.", instructions: "Write a response discussing the extent to which you agree or disagree." };
+}
+function greSentenceList(passage) {
+  const paras = Array.isArray(passage) ? passage : [];
+  const out = [];
+  paras.forEach(p => {
+    const lines = Array.isArray(p) ? p : (typeof p === "string" ? [p] : []);
+    const text = reflow(lines);
+    // split on sentence-ending punctuation for select-in-passage
+    const parts = text.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+    if (parts.length) parts.forEach(s => out.push(s));
+    else if (text) out.push(text);
+  });
+  return out;
+}
+
+/* --- drill: Verbal GRE (TC/SE/RC) on Vocab tab --- */
+function makeVerbalQ(it) {
+  if (it.type === "TC") {
+    const choices = (it.choices || []).map(c => shuffle(c.slice()));
+    return { kind: "verbal", item: it, choices, blanks: it.blanks || (it.choices || []).length || 1, picked: [], need: (it.choices || []).length || 1 };
+  }
+  if (it.type === "SE") return { kind: "verbal", item: it, options: shuffle((it.options || []).slice()), answers: it.answers, need: 2, picked: [] };
+  if (it.type === "RC") {
+    const sents = greSentenceList(it.passage);
+    return { kind: "verbal", item: it, options: (it.options || []).slice(), answers: it.answers, need: it.subtype === "multi" ? (it.answers || []).length : 1, sents, picked: [], sip: null };
+  }
+  return { kind: "verbal", item: it, options: [], answers: [], need: 1, picked: [] };
+}
+function verbalItems() {
+  const all = GRE_BANK_V();
+  if (!V.vtype) return all.slice();
+  return all.filter(x => x.type === V.vtype);
+}
+function verbalCheck() {
+  const c = R.cur, it = c.item; let ok = false;
+  if (it.type === "TC") {
+    ok = (it.answers || []).every((a, i) => {
+      const picked = c.picked[i];
+      if (picked == null || !c.choices || !c.choices[i]) return false;
+      const orig = (it.choices || [])[i] || [];
+      return c.choices[i][picked] === orig[a];
+    });
+  } else if (it.type === "SE") {
+    const got = (c.picked || []).slice().sort(), want = (it.answers || []).slice().sort();
+    ok = got.length === want.length && got.every((x, i) => x === want[i]);
+  } else if (it.type === "RC") {
+    if (it.subtype === "select") ok = c.sip === (Array.isArray(it.answers) ? it.answers[0] : it.answers);
+    else if (it.subtype === "multi") {
+      const got = (c.picked || []).slice().sort((a, b) => a - b), want = (it.answers || []).slice().sort((a, b) => a - b);
+      ok = got.length === want.length && got.every((x, i) => x === want[i]);
+    } else ok = c.picked[0] === (Array.isArray(it.answers) ? it.answers[0] : it.answers);
+  }
+  R.done = true; R.lastOk = ok; R.n++; if (ok) R.ok++;
+  logAnswer("verbal", it.id, it.type + (it.subtype ? "-" + it.subtype : ""), ok);
+  render();
+}
+function verbalRenderQ() {
+  const c = R.cur, it = c.item;
+  let h = resumeBanner() + `<div class="card">${roundHeader(it.type === "RC" ? "Reading Comprehension · " + (it.subtype || "single") : it.type === "TC" ? "Text Completion · " + (it.blanks || 1) + " " + L("lacuna(s)", "blank(s)") : "Sentence Equivalence")}${greImgHTML(it)}`;
+  if (it.type === "RC") {
+    const sents = c.sents || greSentenceList(it.passage);
+    if (it.subtype === "select") {
+      h += `<div class="passage sip" lang="en">${sents.map((s, i) => {
+        let cls = "";
+        if (R.done) { if (i === (Array.isArray(it.answers) ? it.answers[0] : it.answers)) cls = "ok"; else if (c.sip === i) cls = "bad"; }
+        else if (c.sip === i) cls = "sel";
+        return `<p data-act="vsip" data-v="${i}" class="${cls}">${rich(s)}</p>`;
+      }).join("")}</div><div class="q"><p class="qtext">${esc(it.question)}</p></div>`;
+    } else {
+      h += `<div class="passage" lang="en">${parasHTML(it.passage)}</div><div class="q"><p class="qtext">${esc(it.question)}${it.subtype === "multi" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
+      (it.options || []).forEach((o, k) => {
+        let cls = "";
+        const want = it.answers || [];
+        if (R.done) { if (want.includes(k)) cls = "ok"; else if ((c.picked || []).includes(k)) cls = "bad"; }
+        else if ((c.picked || []).includes(k)) cls = "sel";
+        h += `<button class="btn opt ${cls}" data-act="vpicki" data-v="${k}" ${R.done ? "disabled" : ""}>${LET(k)} ${esc(o)}</button>`;
+      });
+    }
+  } else if (it.type === "TC") {
+    let sent = esc(it.sentence), n = 0;
+    sent = sent.replace(/___/g, () => { const i = n++; return `<b class="w">[${i + 1}]</b>`; });
+    h += `<div class="q" lang="en"><p class="qtext">${sent}</p></div>`;
+    (c.choices || []).forEach((opts, bi) => {
+      h += `<div class="blankrow"><span class="mut">${L("Lacuna", "Blank")} ${bi + 1}</span>`;
+      const rightVal = ((it.choices || [])[bi] || [])[it.answers[bi]];
+      opts.forEach((o, oi) => {
+        let cls = "";
+        if (R.done) { if (o === rightVal) cls = "ok"; else if (c.picked[bi] === oi) cls = "bad"; }
+        else if (c.picked[bi] === oi) cls = "sel";
+        h += `<button class="btn sm opt bl ${cls}" data-act="vblank" data-b="${bi}" data-v="${oi}" ${R.done ? "disabled" : ""}>${esc(o)}</button>`;
+      });
+      h += `</div>`;
+    });
+  } else { // SE
+    h += `<div class="q" lang="en"><div class="qkind">${L("escolha 2 de 6", "choose 2 of 6")}</div><p class="qtext">${esc(it.sentence)}</p></div>`;
+    (c.options || []).forEach((o, k) => {
+      let cls = "";
+      if (R.done) { if ((it.answers || []).includes(o)) cls = "ok"; else if ((c.picked || []).includes(o)) cls = "bad"; }
+      else if ((c.picked || []).includes(o)) cls = "sel";
+      h += `<button class="btn opt ${cls}" data-act="vpick" data-v="${k}" ${R.done ? "disabled" : ""}><span class="mut">${k + 1}.</span> ${esc(o)}</button>`;
+    });
+  }
+  if (!R.done) {
+    let ready = false, lbl = L("Confirmar", "Confirm");
+    if (it.type === "TC") ready = (c.choices || []).every((_, i) => c.picked[i] != null);
+    else if (it.type === "SE") { ready = (c.picked || []).length === 2; lbl = L("Confirmar", "Confirm") + ` (${(c.picked || []).length}/2)`; }
+    else if (it.type === "RC" && it.subtype === "select") ready = c.sip != null;
+    else if (it.type === "RC" && it.subtype === "multi") ready = (c.picked || []).length >= 1;
+    else ready = (c.picked || []).length === 1;
+    h += confirmBar("vconfirm", ready, lbl);
+  } else {
+    const exp = L(it.explanationPt || it.explanation || "", it.explanation || it.explanationPt || "");
+    h += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${rightWrong(R.lastOk)}</b>${exp ? " " + esc(exp) : ""}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
+  }
+  return h + `</div>`;
+}
+
+/* --- Quant drill extensions (MA / DI / fraction / calculator) --- */
+function makeQuantQ2(q) {
+  if (q.type === "MA") return { kind: "quant", item: q, options: (q.options || []).slice(), answers: q.answers || [], need: (q.answers || []).length, picked: [] };
+  if (q.type === "DI") {
+    const qt = q.qtype || "MC";
+    if (qt === "NE") return { kind: "quant", item: q, options: [], answers: [q.answer], need: 1, di: true };
+    if (qt === "MA") return { kind: "quant", item: q, options: (q.options || []).slice(), answers: q.answers || [], need: (q.answers || []).length, di: true, picked: [] };
+    return { kind: "quant", item: q, options: (q.options || []).slice(), answers: [q.answer], need: 1, di: true, picked: [] };
+  }
+  return { kind: "quant", item: q, options: q.options || [], answers: [q.answer], need: 1 };
+}
+function quantNeBoxes(q) {
+  if (q.fraction) {
+    const parts = String(R.neVal || "").split("/");
+    return `<div class="row"><div class="frac"><input type="text" id="nenum" inputmode="numeric" placeholder="${L("num.", "num.")}" ${R.done ? "disabled" : ""} value="${esc(parts[0] || "")}"><i class="fline"></i><input type="text" id="neden" inputmode="numeric" placeholder="${L("den.", "den.")}" ${R.done ? "disabled" : ""} value="${esc(parts[1] || "")}"></div>
+      <span class="mut">${L("ou decimal num único campo à direita", "or a decimal in the single field on the right")}</span>
+      <input type="text" id="neans" placeholder="${L("decimal / valor", "decimal / value")}" autocomplete="off" ${R.done ? "disabled" : ""} value="${esc((R.neVal || "").includes("/") ? "" : (R.neVal || ""))}"></div>`;
+  }
+  return `<div class="row"><input type="text" id="neans" placeholder="${L("Sua resposta", "Your answer")}" autocomplete="off" ${R.done ? "disabled" : ""} value="${esc(R.neVal || "")}"></div>`;
+}
+function readNeVal() {
+  const num = $("#nenum"), den = $("#neden"), flat = $("#neans");
+  if (num && den && (num.value.trim() || den.value.trim())) return num.value.trim() + "/" + den.value.trim();
+  return flat ? flat.value : (R.neVal || "");
+}
+
+/* --- Timed GRE practice --- */
+function greItemById(measure, id) {
+  const bank = measure === "verbal" ? GRE_BANK_V() : GRE_BANK_Q();
+  return bank.find(x => x.id === id) || null;
+}
+function greResolveSection(form, sec, G) {
+  let ids = sec.items || [];
+  if (sec.adaptiveFrom && (sec.itemsEasy || sec.itemsHard)) {
+    const prev = (G.secStats || {})[sec.adaptiveFrom] || {};
+    const rate = prev.n ? prev.ok / prev.n : 0;
+    ids = rate >= 0.55 ? (sec.itemsHard || sec.itemsEasy) : (sec.itemsEasy || sec.itemsHard);
+    G.adapt[sec.id] = rate >= 0.55 ? "hard" : "easy";
+  }
+  return (ids || []).map(id => greItemById(sec.measure, id)).filter(Boolean);
+}
+function greNewAttempt(formId, mode, sectionId) {
+  const form = GRE_FORMS().find(f => f.id === formId) || GRE_FORMS()[0];
+  if (!form) return null;
+  const secs = form.sections || [];
+  let plan = [];
+  if (mode === "full") plan = [{ id: "AWA", measure: "awa", minutes: (GRE_FMT().timing || {}).awa || 30 }].concat(secs);
+  else {
+    if (sectionId === "AWA") plan = [{ id: "AWA", measure: "awa", minutes: (GRE_FMT().timing || {}).awa || 30 }];
+    else { const s = secs.find(x => x.id === sectionId); if (s) plan = [s]; }
+  }
+  if (!plan.length) return null;
+  const G = { id: "g" + Date.now(), t0: now(), formId: form.id, mode, phase: "intro", si: 0, qi: 0, plan, ans: {}, mark: {}, left: 0, used: {}, secStats: {}, adapt: {}, essay: "", selfAwa: "", review: false };
+  const first = plan[0];
+  if (first.measure !== "awa") G.items = greResolveSection(form, first, G);
+  else G.items = [];
+  G.left = (first.minutes || 30) * 60;
+  P.greAtual = G; persist(true); return G;
+}
+function greA() { return P.greAtual && typeof P.greAtual === "object" ? P.greAtual : null; }
+function greCurSec() { const G = greA(); return G && G.plan[G.si]; }
+function greLeave() { const G = greA(); if (G && G.phase === "run" && T.total) { G.left = Math.max(0, T.left); T.stop(); } persist(true); }
+function greStartSec() {
+  const G = greA(); if (!G) return;
+  const sec = greCurSec(); if (!sec) return;
+  G.phase = "run"; G.qi = 0; G.review = false;
+  if (sec.measure === "awa") {
+    G.items = []; G.left = (sec.minutes || 30) * 60;
+  } else {
+    const form = GRE_FORMS().find(f => f.id === G.formId) || GRE_FORMS()[0];
+    G.items = greResolveSection(form, sec, G);
+    G.left = (sec.minutes || 20) * 60;
+  }
+  T.start(G.left, greTimeUp); persist(true); render();
+}
+function greTimeUp() { toast(L("Tempo esgotado: seção encerrada.", "Time's up: section ended.")); const G = greA(); if (G) G.left = 0; greFinishSec(); }
+function greFinishSec() {
+  const G = greA(); if (!G) return;
+  const sec = greCurSec();
+  if (T.total) { G.left = Math.max(0, T.left); G.used[sec.id] = Math.round((sec.minutes || 0) * 60 - G.left); }
+  T.stop(); T.total = 0;
+  if (sec.measure !== "awa") {
+    let ok = 0, n = (G.items || []).length;
+    (G.items || []).forEach((it, i) => { if (greGrade(it, (G.ans[sec.id] || {})[i]).ok) ok++; });
+    G.secStats[sec.id] = { ok, n };
+  }
+  G.si++; G.qi = 0; G.review = false;
+  if (G.si >= G.plan.length) G.phase = "done";
+  else {
+    G.phase = "intro";
+    const nx = G.plan[G.si];
+    G.left = (nx.minutes || 20) * 60;
+    if (nx.measure !== "awa") {
+      const form = GRE_FORMS().find(f => f.id === G.formId) || GRE_FORMS()[0];
+      G.items = greResolveSection(form, nx, G);
+    } else G.items = [];
+  }
+  persist(true); render(); window.scrollTo(0, 0);
+}
+function greGrade(it, a) {
+  if (!it) return { ok: false };
+  a = a || {};
+  if (it.type === "TC") {
+    const got = a.blanks || [];
+    return { ok: (it.answers || []).every((x, i) => got[i] === x) };
+  }
+  if (it.type === "SE") {
+    const got = (a.picked || []).slice().sort(), want = (it.answers || []).slice().sort();
+    return { ok: got.length === want.length && got.every((x, i) => x === want[i]) };
+  }
+  if (it.type === "RC") {
+    if (it.subtype === "select") return { ok: a.sip === (Array.isArray(it.answers) ? it.answers[0] : it.answers) };
+    if (it.subtype === "multi") {
+      const got = (a.picked || []).slice().sort((x, y) => x - y), want = (it.answers || []).slice().sort((x, y) => x - y);
+      return { ok: got.length === want.length && got.every((x, i) => x === want[i]) };
+    }
+    return { ok: a.picked && a.picked[0] === (Array.isArray(it.answers) ? it.answers[0] : it.answers) };
+  }
+  // quant
+  if (it.type === "MA" || (it.type === "DI" && it.qtype === "MA")) {
+    const got = (a.picked || []).slice().sort(), want = (it.answers || []).slice().sort();
+    return { ok: got.length === want.length && got.every((x, i) => x === want[i]) };
+  }
+  if (it.type === "NE" || (it.type === "DI" && it.qtype === "NE")) {
+    const ne = s => String(s).trim().toLowerCase().replace(/\s+/g, "").replace(/,/g, ".");
+    const num = s => { const m = String(s).match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/); return m ? +m[1] / +m[2] : (s === "" ? NaN : +s); };
+    const v = ne(a.ne || "");
+    const ok = (it.accept || [it.answer]).some(x => { const ax = ne(x); return ax === v || (!isNaN(num(v)) && !isNaN(num(ax)) && Math.abs(num(v) - num(ax)) < 1e-9); });
+    return { ok };
+  }
+  // QC / MC / DI-MC
+  return { ok: a.picked && a.picked[0] === it.answer };
+}
+function greSaveAns(partial) {
+  const G = greA(); if (!G) return; const sec = greCurSec(); if (!sec) return;
+  G.ans[sec.id] = G.ans[sec.id] || {};
+  G.ans[sec.id][G.qi] = Object.assign({}, G.ans[sec.id][G.qi] || {}, partial || {});
+  persist();
+}
+function greNavHTML() {
+  const G = greA(), sec = greCurSec(); if (!G || !sec || sec.measure === "awa") return "";
+  const n = (G.items || []).length, marked = G.mark[sec.id] || {};
+  const ans = G.ans[sec.id] || {};
+  return `<div class="qnav" style="margin:10px 0">${Array.from({ length: n }, (_, i) => {
+    const has = !!ans[i] && (ans[i].picked || ans[i].blanks || ans[i].ne || ans[i].sip != null);
+    return `<button class="btn sm ${i === G.qi ? "on" : ""} ${has ? "ans" : "un"} ${marked[i] ? "mk" : ""}" data-act="greqi" data-v="${i}">${i + 1}</button>`;
+  }).join("")}</div>
+  <div class="row"><button class="btn sm" data-act="gremark">${(marked[G.qi] ? L("Desmarcar revisão", "Unmark review") : L("Marcar para revisar", "Mark for review"))}</button>
+  <button class="btn sm" data-act="grereview">${G.review ? L("Voltar à questão", "Back to question") : L("Tela de revisão", "Review screen")}</button>
+  <span class="mut">${L("Navegue livremente nesta seção. O cronômetro não para.", "Move freely within this section. The timer does not stop.")}</span></div>`;
+}
+function greReviewScreen() {
+  const G = greA(), sec = greCurSec();
+  const marked = G.mark[sec.id] || {}, ans = G.ans[sec.id] || {};
+  let h = `<div class="card"><h3 style="margin-top:0">${L("Revisão da seção", "Section review")}</h3><p class="mut">${L("Clique num número para abrir a questão. Itens marcados têm destaque.", "Click a number to open the question. Marked items are highlighted.")}</p><div class="qnav">`;
+  (G.items || []).forEach((it, i) => {
+    const has = !!ans[i] && (ans[i].picked || ans[i].blanks || ans[i].ne || ans[i].sip != null);
+    h += `<button class="btn ${marked[i] ? "acc" : ""} ${has ? "" : "ghost"}" data-act="greqi" data-v="${i}">${i + 1}${marked[i] ? " ★" : ""}${has ? "" : " · —"}</button>`;
+  });
+  return h + `</div><div class="row" style="margin-top:12px"><button class="btn pri" data-act="greendsec">${L("Encerrar seção", "End section")}</button></div></div>`;
+}
+function greRenderItem() {
+  const G = greA(), sec = greCurSec(), it = (G.items || [])[G.qi];
+  if (!it) return `<div class="card mut">${L("Item ausente neste formulário.", "Missing item in this form.")}</div>`;
+  const a = (G.ans[sec.id] || {})[G.qi] || {};
+  let h = `<div class="card"><div class="qmeta"><span class="pill">${esc(sec.id)} · ${esc(it.type)}${it.subtype ? "/" + it.subtype : ""}${it.qtype ? "/" + it.qtype : ""}</span>
+    <span class="qn">${L("Questão", "Question")} ${G.qi + 1} ${L("de", "of")} ${G.items.length}</span>
+    <button class="btn sm" data-act="calctog">${L("Calculadora", "Calculator")}</button></div>${greImgHTML(it)}`;
+  if (sec.measure === "quant" || it.type === "DI") h += dataTableHTML(it);
+  // Verbal
+  if (it.type === "RC") {
+    const sents = greSentenceList(it.passage);
+    if (it.subtype === "select") {
+      h += `<div class="passage sip" lang="en">${sents.map((s, i) => `<p data-act="gresip" data-v="${i}" class="${a.sip === i ? "sel" : ""}">${rich(s)}</p>`).join("")}</div>
+        <div class="q"><p class="qtext">${esc(it.question)}</p></div>`;
+    } else {
+      h += `<div class="passage" lang="en">${parasHTML(it.passage)}</div><div class="q"><p class="qtext">${esc(it.question)}${it.subtype === "multi" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
+      (it.options || []).forEach((o, k) => {
+        const sel = (a.picked || []).includes(k);
+        h += `<button class="btn opt ${sel ? "sel" : ""}" data-act="greopt" data-v="${k}">${LET(k)} ${esc(o)}</button>`;
+      });
+    }
+  } else if (it.type === "TC") {
+    let sent = esc(it.sentence), n = 0;
+    sent = sent.replace(/___/g, () => { const i = n++; return `<b class="w">[${i + 1}]</b>`; });
+    h += `<div class="q" lang="en"><p class="qtext">${sent}</p></div>`;
+    (it.choices || []).forEach((opts, bi) => {
+      h += `<div class="blankrow"><span class="mut">${L("Lacuna", "Blank")} ${bi + 1}</span>`;
+      opts.forEach((o, oi) => h += `<button class="btn sm opt bl ${(a.blanks || [])[bi] === oi ? "sel" : ""}" data-act="greblank" data-b="${bi}" data-v="${oi}">${esc(o)}</button>`);
+      h += `</div>`;
+    });
+  } else if (it.type === "SE") {
+    h += `<div class="q" lang="en"><div class="qkind">${L("escolha 2 de 6", "choose 2 of 6")}</div><p class="qtext">${esc(it.sentence)}</p></div>`;
+    (it.options || []).forEach((o, k) => h += `<button class="btn opt ${(a.picked || []).includes(o) ? "sel" : ""}" data-act="grese" data-v="${k}"><span class="mut">${k + 1}.</span> ${esc(o)}</button>`);
+  } else if (it.type === "NE" || (it.type === "DI" && it.qtype === "NE")) {
+    h += `<div class="q"><p class="qtext">${esc(it.prompt)}</p></div>`;
+    const frac = !!it.fraction, parts = String(a.ne || "").split("/");
+    if (frac) h += `<div class="row"><div class="frac"><input type="text" id="grennum" value="${esc(parts[0] || "")}"><i class="fline"></i><input type="text" id="grenden" value="${esc(parts[1] || "")}"></div><input type="text" id="grene" placeholder="decimal" value="${esc((a.ne || "").includes("/") ? "" : (a.ne || ""))}"></div>`;
+    else h += `<div class="row"><input type="text" id="grene" value="${esc(a.ne || "")}" placeholder="${L("Sua resposta", "Your answer")}"></div>`;
+  } else if (it.type === "MA" || (it.type === "DI" && it.qtype === "MA")) {
+    h += `<div class="q"><p class="qtext">${esc(it.prompt)} <span class="mut">(${L("indique todas", "select all that apply")})</span></p></div>`;
+    (it.options || []).forEach((o, k) => h += `<button class="btn opt ${(a.picked || []).includes(o) ? "sel" : ""}" data-act="grema" data-v="${k}">${esc(o)}</button>`);
+  } else {
+    h += `<div class="q"><p class="qtext">${esc(it.prompt)}</p></div>`;
+    (it.options || []).forEach((o, k) => h += `<button class="btn opt ${(a.picked || [])[0] === o ? "sel" : ""}" data-act="gresql" data-v="${k}"><span class="mut">${k + 1}.</span> ${esc(o)}</button>`);
+  }
+  h += `<div class="row" style="margin-top:12px"><button class="btn" data-act="greprev" ${G.qi ? "" : "disabled"}>${L("← Anterior", "← Previous")}</button>
+    <button class="btn pri" data-act="grenext">${G.qi < G.items.length - 1 ? L("Próxima →", "Next →") : L("Ir à revisão", "Go to review")}</button></div></div>`;
+  afterHooks.push(() => {
+    greLoadImages();
+    ["grennum", "grenden", "grene"].forEach(id => {
+      const e = $("#" + id); if (!e) return;
+      e.addEventListener("input", () => {
+        const num = $("#grennum"), den = $("#grenden"), flat = $("#grene");
+        let v = "";
+        if (num && den && (num.value.trim() || den.value.trim())) v = num.value.trim() + "/" + den.value.trim();
+        else v = flat ? flat.value : "";
+        greSaveAns({ ne: v });
+      });
+    });
+  });
+  return h;
+}
+function greAwaHTML() {
+  const G = greA();
+  const form = GRE_FORMS().find(f => f.id === G.formId) || {};
+  const p = greFormIssuePrompt(form);
+  return `<div class="card"><div class="qkind">Analytical Writing · Analyze an Issue</div>
+    <div class="prompt"><b>${esc(p.statement)}</b><br><br>${esc(p.instructions)}</div>
+    <p class="mut">${p.fromPack ? L("Tema do pacote importado.", "Prompt from an imported pack.") : L("Tema original de prática (não é item ETS).", "Original practice prompt (not an ETS item).")}</p>
+    <div class="row" style="margin:10px 0"><span class="timer" id="tmr">${mmss(T.running() ? T.left : G.left)}</span>
+      <span style="margin-left:auto"><span id="grewc" class="big">${words(G.essay || "")}</span> <span class="mut">${L("palavras", "words")}</span></span>
+      <button class="btn sm" data-act="calctog">${L("Calculadora", "Calculator")}</button></div>
+    <textarea id="greessay" spellcheck="false" placeholder="${L("Escreva em inglês…", "Write in English…")}">${esc(G.essay || "")}</textarea>
+    <div class="row" style="margin-top:12px"><button class="btn pri" data-act="greendsec">${L("Encerrar seção", "End section")}</button>
+      <span class="mut">${L("O rascunho é salvo automaticamente.", "Drafts are saved automatically.")}</span></div></div>`;
+}
+function rGreRun() {
+  const G = greA(), sec = greCurSec();
+  let h = `<div class="card gstrip"><div><b>${L("Prática GRE", "GRE practice")}</b> · ${esc(sec.id)} · ${sec.measure === "awa" ? "Analytical Writing" : sec.measure === "verbal" ? "Verbal Reasoning" : "Quantitative Reasoning"}
+    ${G.adapt[sec.id] ? ` · <span class="mut">${L("seção 2", "section 2")}: ${G.adapt[sec.id]}</span>` : ""}</div>
+    <span class="timer" id="tmr">${mmss(T.running() ? T.left : G.left)}</span>
+    <button class="btn sm dangerline" data-act="greabort">${L("Descartar", "Discard")}</button></div>`;
+  if (sec.measure === "awa") h += greAwaHTML();
+  else if (G.review) h += greReviewScreen();
+  else h += greNavHTML() + greRenderItem();
+  h += calcHTML();
+  afterHooks.push(() => {
+    calcPaint();
+    const ta = $("#greessay");
+    if (ta) ta.addEventListener("input", () => { G.essay = ta.value; const w = $("#grewc"); if (w) w.textContent = words(ta.value); persist(); });
+    if (G.phase === "run" && !T.running() && G.left > 0) T.start(G.left, greTimeUp);
+  });
+  return h;
+}
+function greResultHTML() {
+  const G = greA(); if (!G) return "";
+  let h = `<div class="card"><h2>${L("Resultado da prática GRE", "GRE practice result")}</h2>`;
+  let vok = 0, vn = 0, qok = 0, qn = 0;
+  Object.keys(G.secStats || {}).forEach(id => {
+    const s = G.secStats[id], sec = G.plan.find(x => x.id === id) || {};
+    if (sec.measure === "verbal") { vok += s.ok; vn += s.n; }
+    if (sec.measure === "quant") { qok += s.ok; qn += s.n; }
+    h += `<p><b>${esc(id)}</b>: ${s.ok}/${s.n} (${pct(s.ok, s.n)}%)${G.adapt[id] ? ` · ${G.adapt[id]}` : ""} · ${G.used[id] != null ? mmss(G.used[id]) : "-"}</p>`;
+  });
+  if (vn) h += greEstLine(vok, vn, "Verbal");
+  if (qn) h += greEstLine(qok, qn, "Quant");
+  const awa = G.plan.some(x => x.measure === "awa");
+  if (awa) {
+    h += `<div class="row"><span class="mut">${L("Autoavaliação AWA (0–6)", "AWA self-score (0–6)")}</span>
+      <select id="greawascore"><option value="">-</option>${[6,5.5,5,4.5,4,3.5,3,2.5,2,1.5,1,0.5,0].map(n => `<option ${String(G.selfAwa) === String(n) ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+      <p class="mut">${words(G.essay || "")} ${L("palavras no Issue", "words in the Issue essay")}. ${L("A nota AWA abaixo, se preenchida, é a sua autoavaliação — não uma correção oficial.", "Any AWA score below is your self-score — not an official rating.")}</p>`;
+  }
+  h += `<div class="estnote">${L("Estimativas Verbal/Quant usam uma escala linear simples 130–170 com base nos acertos desta prática. Não substituem POWERPREP nem a nota oficial.", "Verbal/Quant estimates use a simple linear 130–170 scale from this practice's correct answers. They do not replace POWERPREP or an official score.")}</div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" data-act="gresave">${L("Salvar resultado", "Save result")}</button>
+    <button class="btn" data-act="grediscard">${L("Descartar", "Discard")}</button></div></div>`;
+  // mistake review
+  h += `<div class="card"><h3 style="margin-top:0">${L("Revisão das respostas", "Answer review")}</h3>`;
+  G.plan.forEach(sec => {
+    if (sec.measure === "awa") {
+      h += `<details><summary>AWA · Issue</summary><div class="rvtext">${esc(G.essay || L("(vazio)", "(empty)"))}</div></details>`;
+      return;
+    }
+    const items = [];
+    // rebuild items list for review
+    const form = GRE_FORMS().find(f => f.id === G.formId) || GRE_FORMS()[0];
+    let ids = sec.items || [];
+    if (sec.adaptiveFrom) ids = G.adapt[sec.id] === "hard" ? (sec.itemsHard || ids) : (sec.itemsEasy || ids);
+    ids.forEach((id, i) => {
+      const it = greItemById(sec.measure, id); if (!it) return;
+      const a = (G.ans[sec.id] || {})[i] || {};
+      const g = greGrade(it, a);
+      items.push({ i, it, a, g });
+    });
+    h += `<details open><summary>${esc(sec.id)} · ${items.filter(x => x.g.ok).length}/${items.length}</summary>`;
+    items.forEach(({ i, it, a, g }) => {
+      h += `<div class="rvq ${g.ok ? "ok" : "bad"}"><div class="rvqh">${g.ok ? "✓" : "✗"} <b>${i + 1}.</b> ${esc(it.type)}${it.subtype ? "/" + it.subtype : ""}</div>
+        <div class="mut">${esc(it.prompt || it.question || it.sentence || "").slice(0, 180)}</div></div>`;
+    });
+    h += `</details>`;
+  });
+  return h + `</div>`;
+}
+function greSaveResult() {
+  const G = greA(); if (!G || G.phase !== "done") return;
+  const sel = $("#greawascore"); if (sel) G.selfAwa = sel.value;
+  const rec = { id: G.id, t: now(), t0: G.t0, formId: G.formId, mode: G.mode, plan: G.plan.map(s => s.id), secStats: G.secStats, adapt: G.adapt, used: G.used, selfAwa: G.selfAwa, essayWords: words(G.essay || ""),
+    est: { verbal: greEstVQ(Object.keys(G.secStats).filter(id => (G.plan.find(s => s.id === id) || {}).measure === "verbal").reduce((a, id) => a + G.secStats[id].ok, 0), Object.keys(G.secStats).filter(id => (G.plan.find(s => s.id === id) || {}).measure === "verbal").reduce((a, id) => a + G.secStats[id].n, 0)),
+           quant: greEstVQ(Object.keys(G.secStats).filter(id => (G.plan.find(s => s.id === id) || {}).measure === "quant").reduce((a, id) => a + G.secStats[id].ok, 0), Object.keys(G.secStats).filter(id => (G.plan.find(s => s.id === id) || {}).measure === "quant").reduce((a, id) => a + G.secStats[id].n, 0)) } };
+  if (G.essay && G.essay.trim()) {
+    P.redacoes.push({ id: "e" + Date.now(), t: now(), tarefa: "issue", tema: -1, titulo: L("GRE prática · Issue", "GRE practice · Issue"), texto: G.essay, palavras: words(G.essay), segundos: G.used.AWA || 0, nota: G.selfAwa || "", enunciado: "GRE practice Issue" });
+  }
+  if (!Array.isArray(P.greResultados)) P.greResultados = [];
+  P.greResultados.push(rec); P.greAtual = null; persist(true); SIM.view = { greRec: rec.id }; render();
+  toast(L("Resultado GRE salvo.", "GRE result saved."));
+}
+function rGreHome() {
+  const forms = GRE_FORMS();
+  const timing = GRE_FMT().timing || {};
+  let h = `<div class="card"><h2>${L("Prática GRE General", "GRE General practice")}</h2>
+    <p class="mut" style="margin-top:0">${L("Formato curto (desde set/2023): 1 Issue (30 min), Verbal 12Q/18 min + 15Q/23 min, Quant 12Q/21 min + 15Q/26 min; V/Q com adaptatividade por seção. Fonte da estrutura:", "Shorter format (since Sep 2023): 1 Issue (30 min), Verbal 12Q/18 min + 15Q/23 min, Quant 12Q/21 min + 15Q/26 min; section-level adaptive V/Q. Structure source:")} <a href="${esc((GRE_FMT().formatSource) || "https://www.ets.org/gre/score-users/about/general-test/content-structure.html")}" data-act="openurl" data-v="${esc((GRE_FMT().formatSource) || "https://www.ets.org/gre/score-users/about/general-test/content-structure.html")}">ETS</a>.</p>
+    <p class="mut">${L("Itens embutidos são originais deste app. Você também pode importar pacotes tipo gre em Configurações → Conteúdo.", "Built-in items are original to this app. You can also import gre-type packs in Settings → Content.")}</p></div>`;
+  if (greA()) {
+    const G = greA();
+    h += `<div class="card resume"><div class="rt">${L("Há uma prática GRE em andamento", "A GRE practice attempt is in progress")} (${esc(G.mode)} · ${esc((G.plan[G.si] || {}).id || G.phase)}).</div>
+      <div class="row"><button class="btn pri" data-act="greresume">${L("Continuar", "Resume")}</button><button class="btn dangerline" data-act="greabort">${L("Descartar", "Discard")}</button></div></div>`;
+  }
+  forms.forEach(f => {
+    h += `<div class="card"><h3 style="margin-top:0">${esc(LANG() === "pt" ? (f.titlePt || f.title) : f.title)}</h3>
+      <p class="mut">${esc(f.note || "")}</p>
+      <div class="row"><button class="btn pri" data-act="grefull" data-v="${esc(f.id)}">${L("Teste completo (~1 h 58)", "Full test (~1 h 58)")}</button></div>
+      <div class="row" style="margin-top:8px"><span class="mut">${L("Só uma seção", "Single section")}:</span>
+        <button class="btn sm" data-act="gresec" data-v="${esc(f.id)}" data-s="AWA">AWA ${timing.awa || 30} min</button>
+        <button class="btn sm" data-act="gresec" data-v="${esc(f.id)}" data-s="V1">Verbal 1 · ${timing.v1 || 18} min</button>
+        <button class="btn sm" data-act="gresec" data-v="${esc(f.id)}" data-s="Q1">Quant 1 · ${timing.q1 || 21} min</button>
+        <button class="btn sm" data-act="gresec" data-v="${esc(f.id)}" data-s="V2">Verbal 2 · ${timing.v2 || 23} min</button>
+        <button class="btn sm" data-act="gresec" data-v="${esc(f.id)}" data-s="Q2">Quant 2 · ${timing.q2 || 26} min</button>
+      </div></div>`;
+  });
+  const recs = (P.greResultados || []).slice(-8).reverse();
+  if (recs.length) {
+    h += `<div class="card"><h3 style="margin-top:0">${L("Resultados GRE salvos", "Saved GRE results")}</h3><table class="mid"><tr><th>${L("Data", "Date")}</th><th>${L("Modo", "Mode")}</th><th>${L("Estimativas", "Estimates")}</th><th></th></tr>`;
+    recs.forEach(r => {
+      h += `<tr><td class="nw">${fmtDT(r.t)}</td><td>${esc(r.mode)}${r.plan && r.plan.length === 1 ? " · " + esc(r.plan[0]) : ""}</td>
+        <td class="mut">V ${r.est && r.est.verbal != null ? r.est.verbal : "—"} · Q ${r.est && r.est.quant != null ? r.est.quant : "—"}${r.selfAwa !== "" && r.selfAwa != null ? " · AWA " + esc(r.selfAwa) : ""} <span class="mut">(${L("estimativa", "estimate")})</span></td>
+        <td><button class="btn sm" data-act="grerec" data-v="${esc(r.id)}">${L("Ver", "View")}</button></td></tr>`;
+    });
+    h += `</table></div>`;
+  }
+  return h;
+}
+function rGre() {
+  const G = greA();
+  if (SIM.view && SIM.view.greRec) {
+    const r = (P.greResultados || []).find(x => x.id === SIM.view.greRec);
+    return `<div class="card"><button class="btn sm" data-act="grehome">← ${L("Voltar", "Back")}</button><h2>${L("Resultado GRE", "GRE result")}</h2>
+      <p>${fmtDT(r && r.t)} · ${esc(r && r.mode)} · V≈${r && r.est && r.est.verbal != null ? r.est.verbal : "—"} · Q≈${r && r.est && r.est.quant != null ? r.est.quant : "—"}
+      <span class="mut">(${L("estimativas", "estimates")})</span></p>
+      <pre class="mut" style="white-space:pre-wrap">${esc(JSON.stringify(r && r.secStats, null, 2))}</pre></div>`;
+  }
+  if (!G) return rGreHome();
+  if (G.phase === "intro") {
+    const sec = greCurSec();
+    return `<div class="card"><h2>${esc(sec.id)} · ${sec.measure === "awa" ? "Analytical Writing" : sec.measure === "verbal" ? "Verbal Reasoning" : "Quantitative Reasoning"}</h2>
+      <p>${L("Duração", "Time")}: <b>${sec.minutes} min</b>${sec.measure !== "awa" ? ` · ${(G.items || []).length} ${L("questões", "questions")}` : ""}</p>
+      <p class="mut">${L("Dentro da seção você pode voltar, marcar para revisar e mudar respostas. Ao acabar o tempo, a seção fecha.", "Within the section you can go back, mark for review and change answers. When time runs out, the section closes.")}</p>
+      <div class="row"><button class="btn pri" data-act="grestart">${L("Iniciar seção", "Start section")}</button>
+      <button class="btn dangerline" data-act="greabort">${L("Descartar prática", "Discard practice")}</button></div></div>`;
+  }
+  if (G.phase === "done") return greResultHTML();
+  return rGreRun();
+}
+/* ---------- /GRE GENERAL PRACTICE ---------- */
+
 /* ---------- SIMULADOS ----------
    O conteúdo vem de pacotes importados (tipo "simulados"/"ets", fora do GitHub) e chega por goEtsData/goEtsAudio.
    Sem pacote, a aba mostra "Nenhum conteúdo de simulado instalado".
@@ -946,6 +1615,45 @@ async function loadEts() {
   try { const s = await API.etsData(); if (s) { const o = JSON.parse(s); if (o && Array.isArray(o.tests) && o.tests.length) { ETS = o; ETS_STATE = "ok"; return; } } } catch (e) {}
   ETS = null; ETS_STATE = "none";
 }
+
+async function loadGrePack() {
+  try {
+    if (!has("goGreData")) return;
+    const s = await window.goGreData();
+    if (!s) return;
+    const o = JSON.parse(s);
+    if (!o || typeof o !== "object") return;
+    const byId = (arr) => { const m = {}; (arr || []).forEach(x => { if (x && x.id) m[x.id] = x; }); return m; };
+    if (Array.isArray(o.verbal) && o.verbal.length) {
+      const m = byId(DATA.greVerbal || []);
+      o.verbal.forEach(x => { if (x && x.id) m[x.id] = x; });
+      DATA.greVerbal = Object.values(m);
+    }
+    if (Array.isArray(o.quant) && o.quant.length) {
+      const m = byId(DATA.quant || []);
+      o.quant.forEach(x => { if (x && x.id) m[x.id] = x; });
+      DATA.quant = Object.values(m);
+    }
+    if (Array.isArray(o.forms) && o.forms.length) {
+      if (!DATA.grePractice) DATA.grePractice = { forms: [] };
+      const m = byId(DATA.grePractice.forms || []);
+      o.forms.forEach(x => { if (x && x.id) m[x.id] = x; });
+      DATA.grePractice.forms = Object.values(m);
+    }
+    if (Array.isArray(o.issuePrompts) && o.issuePrompts.length) {
+      if (!DATA.greIssue) DATA.greIssue = {};
+      const m = byId(DATA.greIssue.packPrompts || []);
+      o.issuePrompts.forEach(x => {
+        const n = normIssuePrompt(Object.assign({}, x, { fromPack: true }));
+        if (!n) return;
+        if (n.id) m[n.id] = n; else m["pack:" + Object.keys(m).length] = n;
+      });
+      DATA.greIssue.packPrompts = Object.values(m);
+    }
+    GRE_IMG.cache = {}; // pacote (re)carregado: limpar cache de figuras
+  } catch (e) {}
+}
+
 const URLS = { toeflReg: "https://www.ets.org/toefl/test-takers/ibt/register.html", toeflScores: "https://www.ets.org/toefl/test-takers/ibt/scores/get-scores.html",
   powerprep: "https://www.ets.org/gre/test-takers/general-test/prepare/powerprep.html", greReg: "https://www.ets.org/gre/test-takers/general-test/register.html",
   greSend: "https://www.ets.org/gre/test-takers/general-test/scores/send-scores.html" };
@@ -996,21 +1704,53 @@ function secDur(t, sec) { // "24 min (12 + 12)", "~21 min (11 + 10)", "~7 min (1
   return durMin(secSecs(t, sec)) + (st.length > 1 ? ` (${st.map(x => Math.round(x / 60)).join(" + ")})` : "");
 }
 // texto do material de origem: junta as linhas quebradas pela largura da página; linhas curtas, falas ("Man:") e marcadores começam linha nova
+function asLines(x) {
+  if (x == null) return [];
+  if (typeof x === "string") return [x];
+  if (Array.isArray(x)) return x;
+  return [String(x)];
+}
 function reflow(lines) {
   let out = "", prev = "";
-  (lines || []).forEach(l => { l = String(l);
-    if (!out) out = l;
-    else if (/^\s*[•\-–]\s/.test(l) || /^[A-Z][\w .’']{0,30}:\s/.test(l) || /^\*\*/.test(l) || prev.length < 70 || /:$/.test(prev)) out += "\n" + l;
-    else if (/[A-Za-z]-$/.test(prev)) out += l;
-    else out += " " + l;
-    prev = l; });
+  try {
+    asLines(lines).forEach(l => { l = String(l == null ? "" : l);
+      if (!out) out = l;
+      else if (/^\s*[•\-–]\s/.test(l) || /^[A-Z][\w .’']{0,30}:\s/.test(l) || /^\*\*/.test(l) || prev.length < 70 || /:$/.test(prev)) out += "\n" + l;
+      else if (/[A-Za-z]-$/.test(prev)) out += l;
+      else out += " " + l;
+      prev = l; });
+  } catch (e) { return String(lines == null ? "" : lines); }
   return out;
 }
 function rich(s) { // escapa + **Nome (hora)** em negrito (cadeia de mensagens; duas marcas do original não fecham)
-  return esc(s).replace(/\*\*([^*]+?)\*\*/g, "<b>$1</b>").replace(/\*\*([^*\n]*?\))/g, "<b>$1</b>").replace(/\*\*/g, "").replace(/\n/g, "<br>");
+  return esc(String(s == null ? "" : s)).replace(/\*\*([^*]+?)\*\*/g, "<b>$1</b>").replace(/\*\*([^*\n]*?\))/g, "<b>$1</b>").replace(/\*\*/g, "").replace(/\n/g, "<br>");
 }
-const parasHTML = paras => (paras || []).map(p => `<p>${rich(reflow(p))}</p>`).join("");
-const stemHTML = st => (st || []).map(p => `<p>${rich(reflow(p))}</p>`).join("");
+function parasHTML(paras) {
+  try {
+    const arr = paras == null ? [] : (Array.isArray(paras) ? paras : [paras]);
+    if (!arr.length) return `<p class="mut">${L("(sem texto)", "(no text)")}</p>`;
+    return arr.map(p => {
+      if (typeof p === "string") return `<p>${rich(p)}</p>`;
+      if (Array.isArray(p)) return `<p>${rich(reflow(p))}</p>`;
+      return `<p>${rich(String(p))}</p>`;
+    }).join("");
+  } catch (e) { return `<p class="warnline">${L("Não foi possível mostrar este texto (formato inválido no pacote).", "Could not display this text (invalid format in the pack).")}</p>`; }
+}
+function stemHTML(st) {
+  try {
+    if (st == null || st === "") return "";
+    if (typeof st === "string") return `<p>${rich(st)}</p>`;
+    if (!Array.isArray(st)) return `<p>${rich(String(st))}</p>`;
+    if (!st.length) return "";
+    // nested [["line","line"]] ou flat ["line"] ou misto
+    if (st.every(x => typeof x === "string")) return `<p>${rich(reflow(st))}</p>`;
+    return st.map(p => {
+      if (typeof p === "string") return `<p>${rich(p)}</p>`;
+      if (Array.isArray(p)) return `<p>${rich(reflow(p))}</p>`;
+      return `<p>${rich(String(p))}</p>`;
+    }).join("");
+  } catch (e) { return `<p class="warnline">${L("Enunciado inválido neste item (pacote malformado).", "Invalid stem on this item (malformed pack).")}</p>`; }
+}
 const LET = i => "(" + "ABCDEFGH"[i] + ")";
 
 /* estado */
@@ -1164,7 +1904,13 @@ function msExtraHTML(i) {
 
 /* telas */
 function rSim() {
-  if (ETS_STATE !== "ok") return `<div class="card empty" id="simnone"><h2>${L("Nenhum conteúdo de simulado instalado. Importe um pacote de conteúdo em Configurações.", "No practice-test content installed. Import a content pack in Settings.")}</h2>
+  const kindBar = `<div class="card"><div class="row"><span class="mut">${L("Tipo de prática", "Practice type")}:</span>
+    <button class="btn ${SIM_KIND.kind === "toefl" ? "on" : ""}" data-act="simkind" data-v="toefl">TOEFL</button>
+    <button class="btn ${SIM_KIND.kind === "gre" ? "on" : ""}" data-act="simkind" data-v="gre">GRE General</button></div></div>`;
+  if (SIM_KIND.kind === "gre") return kindBar + rGre();
+
+  // Always show TOEFL/GRE switcher on the hub (even without a TOEFL pack) so GRE practice stays reachable.
+  if (ETS_STATE !== "ok") return kindBar + `<div class="card empty" id="simnone"><h2>${L("Nenhum conteúdo de simulado instalado. Importe um pacote de conteúdo em Configurações.", "No practice-test content installed. Import a content pack in Settings.")}</h2>
     <p class="mut">${L("Os Simulados usam o conteúdo de pacotes .zip importados (questões, áudio e rubricas no formato do app). Depois de importar, os testes aparecem aqui na hora, com áudio, tempo, correção e rubricas.", "Practice tests use the content of imported .zip packs (questions, audio and rubrics in the app format). Once imported, the tests show up here right away, with audio, timing, grading and rubrics.")}</p>
     <div class="row"><button class="btn pri ic" data-act="pkimport">${ICON.up}${L("Importar pacote (.zip)", "Import pack (.zip)")}</button><button class="btn" data-act="tab" data-v="settings">${L("Abrir Configurações", "Open Settings")}</button></div></div>`;
   const A = simA();
@@ -1172,7 +1918,7 @@ function rSim() {
   if (SIM.view && typeof SIM.view === "object" && SIM.view.rv) return rSimReview(SIM.view);
   if (SIM.view && typeof SIM.view === "object") { const rec = (P.simulados || []).find(x => x && x.id === SIM.view.rec); if (rec && simTest(rec.test)) return rSimRecord(rec); SIM.view = null; }
   if (typeof SIM.view === "string" && simTest(SIM.view)) return rSimDetail(simTest(SIM.view), A);
-  return rSimList(A);
+  return kindBar + rSimList(A);
 }
 function simHead(t) { let host = ""; try { host = t.url ? new URL(t.url).hostname.replace(/^www\./, "") : ""; } catch (e) {}
   return `<p class="mut" style="margin:0">${L("Conteúdo do pacote importado; só para uso pessoal", "Content from the imported pack; personal use only")}${t.pdf ? `. ${L("Fonte", "Source")}: ${esc(t.pdf)}` : ""}${host ? ` <button class="btn sm ghost" data-act="simurl" data-v="${esc(t.url)}">${esc(host)} ↗</button>` : ""}</p>`; }
@@ -1926,7 +2672,7 @@ function sumStats(mod) { const a = P.historico.filter(h => mod.includes(h.mod));
 const msWk = m => LANG() === "en" && m[2] ? m[2] : m[0];
 const msTxt = m => LANG() === "en" && m[3] ? m[3] : m[1];
 function rProg() {
-  const v = sumStats(["vocab"]), f = sumStats(["frases"]), q = sumStats(["quant"]), b = sumStats(["build"]);
+  const v = sumStats(["vocab"]), f = sumStats(["frases"]), vb = sumStats(["verbal"]), q = sumStats(["quant"]), b = sumStats(["build"]);
   const pend = Object.entries(P.erros).filter(([, e]) => e.pendente).sort((a, b) => b[1].n - a[1].n);
   const doneMs = DATA.milestones.filter((_, i) => P.marcos[i] && P.marcos[i].feito).length;
   const en = LANG() === "en";
@@ -1934,8 +2680,9 @@ function rProg() {
     <p class="mut" style="margin-bottom:0">${L('"Exportar progresso" copia um resumo para a área de transferência; é só colar no chat. Backup completo e importação ficam em Configurações (engrenagem).', '"Export progress" copies a summary to the clipboard; just paste it in the chat. Full backup and import are in Settings (gear).')}</p><textarea id="exptxt" style="display:none;min-height:180px;margin-top:10px" readonly></textarea></div>
     <div class="grid2"><div class="card"><h3 style="margin-top:0">${L("Resumo", "Summary")}</h3><table>
     <tr><td>${L("Vocab: definições", "Vocab: definitions")}</td><td>${v.ok}/${v.n} (${pct(v.ok, v.n)}%)</td></tr><tr><td>${L("Vocab: frases TC/SE", "Vocab: TC/SE sentences")}</td><td>${f.ok}/${f.n} (${pct(f.ok, f.n)}%)</td></tr>
+    <tr><td>${L("Verbal GRE (TC/SE/RC)", "GRE Verbal (TC/SE/RC)")}</td><td>${vb.ok}/${vb.n} (${pct(vb.ok, vb.n)}%)</td></tr>
     <tr><td>Quant</td><td>${q.ok}/${q.n} (${pct(q.ok, q.n)}%)</td></tr><tr><td>Build a Sentence</td><td>${b.ok}/${b.n} (${pct(b.ok, b.n)}%)</td></tr>
-    <tr><td>${L("Redações salvas", "Saved essays")}</td><td>${P.redacoes.length}</td></tr><tr><td>${L("Sessões de Speaking", "Speaking sessions")}</td><td>${P.falas.length}</td></tr><tr><td>${L("Simulados salvos", "Saved practice tests")}</td><td>${(P.simulados || []).length}</td></tr><tr><td>${L("Marcos concluídos", "Milestones done")}</td><td>${doneMs}/${DATA.milestones.length}</td></tr></table></div>
+    <tr><td>${L("Redações salvas", "Saved essays")}</td><td>${P.redacoes.length}</td></tr><tr><td>${L("Sessões de Speaking", "Speaking sessions")}</td><td>${P.falas.length}</td></tr><tr><td>${L("Simulados salvos", "Saved practice tests")}</td><td>${(P.simulados || []).length}</td></tr><tr><td>${L("Práticas GRE salvas", "Saved GRE practices")}</td><td>${(P.greResultados || []).length}</td></tr><tr><td>${L("Marcos concluídos", "Milestones done")}</td><td>${doneMs}/${DATA.milestones.length}</td></tr></table></div>
     <div class="card"><h3 style="margin-top:0">${L("Palavras para revisar", "Words to review")} (${pend.length})</h3>${pend.length ? `<table><tr><th>${L("Palavra", "Word")}</th><th>${L("Erros", "Mistakes")}</th><th></th></tr>${pend.slice(0, 30).map(([w, e]) => `<tr><td>${wordBlock(w, true)} ${en ? "" : `<span class="mut">${esc((VOCAB_BY_WORD[w.toLowerCase()] || {}).pt || "")}</span>`}</td><td>${e.n}</td><td><button class="btn sm" data-act="wok" data-v="${esc(w)}">${L("Já sei", "Got it")}</button></td></tr>`).join("")}</table>
     <button class="btn" style="margin-top:8px" data-act="toreview">${L("Treinar revisão agora", "Practise review now")}</button>` : `<p class="mut">${L("Nenhuma. Erros no Vocab entram aqui automaticamente.", "None. Vocab mistakes show up here automatically.")}</p>`}</div></div>
     <div class="card"><h3 style="margin-top:0">${L("Marcos do plano (clique para marcar)", "Plan milestones (click to tick)")}</h3>${DATA.milestones.map((ms, i) => { const m = P.marcos[i]; return `<label class="ms ${m && m.feito ? "done" : ""}"><input type="checkbox" data-ms="${i}" ${m && m.feito ? "checked" : ""}><span><b>${esc(msWk(ms))}</b>: <span class="t">${esc(msTxt(ms))}</span>${m && m.feito ? ` <span class="mut">(${m.auto ? L("marcado sozinho em", "ticked automatically on") : L("feito em", "done on")} ${fmtD(m.t)})</span>` : ""}${msExtraHTML(i)}</span></label>`; }).join("")}</div>
@@ -1962,7 +2709,10 @@ function exportText() {
   const pend = Object.entries(P.erros).filter(([, e]) => e.pendente).sort((a, b) => b[1].n - a[1].n);
   line(L("  Palavras para revisar (", "  Words to review (") + pend.length + "): " + (pend.map(([w, e]) => w + (e.n > 1 ? "×" + e.n : "")).join(", ") || L("nenhuma", "none")));
   const sq = st("quant", x => (DATA.quant.find(q => q.id === x.id) || {}).type);
-  line(""); line("GRE QUANT: total " + tot("quant") + " · " + ["QC","MC","NE"].map(t => { const a = sq[t] || {ok:0,n:0}; return `${t} ${a.ok}/${a.n}`; }).join(" · "));
+  const svb = st("verbal", x => x.set);
+  line(""); line("GRE VERBAL: total " + tot("verbal") + " · " + Object.keys(svb).map(t => { const a = svb[t] || {ok:0,n:0}; return `${t} ${a.ok}/${a.n}`; }).join(" · "));
+  line(""); line("GRE QUANT: total " + tot("quant") + " · " + ["QC","MC","MA","NE","DI"].map(t => { const a = sq[t] || {ok:0,n:0}; return `${t} ${a.ok}/${a.n}`; }).join(" · "));
+  line(""); line(L("PRÁTICAS GRE: ", "GRE PRACTICES: ") + (P.greResultados || []).length); (P.greResultados || []).slice(-4).reverse().forEach(r => line(`  ${fmtD(r.t)} · ${r.mode} · V≈${r.est && r.est.verbal != null ? r.est.verbal : "-"} Q≈${r.est && r.est.quant != null ? r.est.quant : "-"} (${L("estimativa", "estimate")})`));
   line(""); line("TOEFL Build a Sentence: " + tot("build"));
   const byT = t => P.redacoes.filter(r => r.tarefa === t);
   line(L("REDAÇÕES: total ", "ESSAYS: total ") + P.redacoes.length + " (GRE Issue " + byT("issue").length + ", Email " + byT("email").length + L(", Discussão ", ", Discussion ") + byT("disc").length + ")");
@@ -1994,14 +2744,15 @@ function showEssay(id) {
 let PACKS = null; // null = ainda não lido; senão a lista do goPackList
 let PACK_ERR = ""; // último erro de importação (fica visível depois do render)
 const PACK_OPEN = new Set(); // pacotes de arquivos com a lista aberta
-const PK_TYPE = t => t === "ets" || t === "simulados" ? L("Simulados", "Practice tests") : t === "arquivos" ? L("Arquivos", "Files") : t;
+const PK_TYPE = t => t === "ets" || t === "simulados" ? L("Simulados TOEFL", "TOEFL practice tests") : t === "gre" ? L("Prática GRE", "GRE practice") : t === "arquivos" ? L("Arquivos", "Files") : t;
 const PERRS = () => ({
   "pac:sem_manifest": L("O .zip não tem manifest.json (na raiz ou numa única pasta).", "The .zip has no manifest.json (at the root or inside a single folder)."),
   "pac:manifest_invalido": L("O manifest.json está inválido (precisa de id, name, version e type).", "manifest.json is invalid (it needs id, name, version and type)."),
   "pac:id_invalido": L("O id do pacote é inválido (use letras minúsculas, números, - ou _).", "Invalid pack id (use lowercase letters, digits, - or _)."),
   "pac:nome_invalido": L("O pacote não tem nome (name) no manifest.json.", "The pack has no name in manifest.json."),
   "pac:versao_invalida": L("O pacote não tem versão (version) no manifest.json.", "The pack has no version in manifest.json."),
-  "pac:tipo_invalido": L("Tipo de pacote desconhecido (use \"simulados\" ou \"arquivos\").", "Unknown pack type (use \"simulados\" or \"arquivos\")."),
+  "pac:tipo_invalido": L("Tipo de pacote desconhecido (use \"simulados\", \"gre\" ou \"arquivos\").", "Unknown pack type (use \"simulados\", \"gre\" or \"arquivos\")."),
+  "pac:gre_invalido": L("O pacote GRE precisa de gre_tests.json válido (verbal, quant e/ou forms).", "The GRE pack needs a valid gre_tests.json (verbal, quant and/or forms)."),
   "pac:ets_invalido": L("Pacote de simulados sem um ets_tests.json válido.", "Practice-test pack without a valid ets_tests.json."),
   "pac:vazio": L("O pacote não tem nenhum arquivo além do manifest.json.", "The pack has no files besides manifest.json."),
   "pac:zip_invalido": L("Não consegui abrir este arquivo como .zip.", "Could not open this file as a .zip."),
@@ -2062,7 +2813,7 @@ function packListHTML() {
   if (PACKS === null) return `<p class="mut"><span class="spin"></span> ${L("Lendo pacotes…", "Reading packs…")}</p>`;
   if (!PACKS.length) return `<p class="mut" id="pknone">${L("Nenhum pacote instalado.", "No packs installed.")}</p>`;
   return PACKS.map(pk => { const isA = pk.type === "arquivos", open = PACK_OPEN.has(pk.id);
-    const what = (pk.type === "ets" || pk.type === "simulados") ? plur((pk.tests || []).length, "simulado", "simulados", "practice test", "practice tests") : plur(pk.files || 0, "arquivo", "arquivos", "file", "files");
+    const what = (pk.type === "ets" || pk.type === "simulados") ? plur((pk.tests || []).length, "simulado", "simulados", "practice test", "practice tests") : pk.type === "gre" ? plur((pk.tests || []).length, "form GRE", "forms GRE", "GRE form", "GRE forms") : plur(pk.files || 0, "arquivo", "arquivos", "file", "files");
     return `<div class="pk" data-pk="${esc(pk.id)}"><div class="pkh"><div><b>${esc(pk.name || pk.id)}</b> <span class="pill">${esc(PK_TYPE(pk.type))}</span> <span class="mut">v${esc(pk.version || "?")}</span>
       <div class="mut">${what} · ${fmtSize(pk.bytes || 0)}${pk.installed ? ` · ${L("importado em", "imported on")} ${esc(fmtD(pk.installed))}` : ""}${pk.description ? ` · ${esc(pk.description)}` : ""}</div>
       ${pk.error ? `<div class="warnline">${esc(errText(pk.error))} ${L("Importe o pacote de novo.", "Import the pack again.")}</div>` : ""}</div>
@@ -2073,7 +2824,7 @@ function contentCardHTML() {
   const etsLine = ETS_STATE === "ok" ? `<span class="okm">✓</span> ${plur(ETS.tests.length, "simulado instalado", "simulados instalados", "practice test installed", "practice tests installed")}`
     : `<span class="warnline">${L("Nenhum conteúdo de simulado instalado. Importe um pacote (.zip).", "No practice-test content installed. Import a pack (.zip).")}</span>`;
   return `<div class="card" id="s-content"><h3 style="margin-top:0">${L("Conteúdo (pacotes)", "Content (packs)")}</h3>
-    <p class="mut" style="margin-top:0">${L("Importe pacotes .zip com conteúdo extra: simulados (questões, áudio e rubricas no formato do app) ou seus próprios arquivos (PDFs, áudios, anotações). Eles ficam em %APPDATA%\\TreinoTalTech\\conteudo e as atualizações do app não mexem neles.", "Import .zip packs with extra content: practice tests (questions, audio and rubrics in the app format) or your own files (PDFs, audio, notes). They are kept in %APPDATA%\\TreinoTalTech\\conteudo and app updates never touch them.")}</p>
+    <p class="mut" style="margin-top:0">${L("Importe pacotes .zip com conteúdo extra: simulados TOEFL, prática GRE (tipo gre) ou seus próprios arquivos (PDFs, áudios, anotações). Eles ficam em %APPDATA%\\TreinoTalTech\\conteudo e as atualizações do app não mexem neles.", "Import .zip packs with extra content: TOEFL practice tests, GRE practice (type gre), or your own files (PDFs, audio, notes). They are kept in %APPDATA%\\TreinoTalTech\\conteudo and app updates never touch them.")}</p>
     <div class="kv"><span>${L("Simulados", "Practice tests")}</span><span id="pkets">${etsLine}</span></div>
     <div class="row" style="margin-top:10px"><button class="btn pri ic" data-act="pkimport">${ICON.up}${L("Importar pacote (.zip)", "Import pack (.zip)")}</button><button class="btn ic" data-act="pkfolder" data-v="">${ICON.folder}${L("Abrir pasta dos pacotes", "Open packs folder")}</button></div>
     <div id="pkjob">${PACK_ERR ? `<p class="warnline">${esc(PACK_ERR)}</p>` : ""}</div><div id="pklist">${packListHTML()}</div></div>`;
@@ -2081,7 +2832,7 @@ function contentCardHTML() {
 async function packImport() {
   if (!has("goPackPick")) { toast(L("Só no app para Windows", "Windows app only")); return; }
   const pv = await window.goPackPick(); if (!pv) return; // cancelado
-  const what = (pv.type === "ets" || pv.type === "simulados") ? plur((pv.tests || []).length, "simulado", "simulados", "practice test", "practice tests") : plur(pv.files || 0, "arquivo", "arquivos", "file", "files");
+  const what = (pv.type === "ets" || pv.type === "simulados") ? plur((pv.tests || []).length, "simulado", "simulados", "practice test", "practice tests") : pv.type === "gre" ? plur((pv.tests || []).length, "form GRE", "forms GRE", "GRE form", "GRE forms") : plur(pv.files || 0, "arquivo", "arquivos", "file", "files");
   const body = `<div class="kv"><span>${L("Arquivo", "File")}</span><span>${esc(pv.file)}</span><span>${L("Pacote", "Pack")}</span><span><b>${esc(pv.name)}</b> (${esc(pv.id)})</span><span>${L("Tipo", "Type")}</span><span>${esc(PK_TYPE(pv.type))}</span>
     <span>${L("Versão", "Version")}</span><span>${esc(pv.version)}</span><span>${L("Conteúdo", "Contents")}</span><span>${what} · ${fmtSize(pv.bytes || 0)}</span></div>`
     + (pv.existing ? `<p class="warnline">${L(`Substitui a versão ${esc(pv.existing)} já instalada deste pacote.`, `Replaces version ${esc(pv.existing)} of this pack already installed.`)}</p>` : "")
@@ -2186,6 +2937,10 @@ function rSettings() {
     <p class="mut" id="voiceinfo">${voiceInfoHTML()}</p>
     <div class="row"><button class="btn ic" data-act="saytest">${SPK_SVG}${L("Testar voz", "Test voice")}</button></div>
     <p class="mut" style="margin-bottom:0">${L("Clique no alto-falante ao lado da palavra para ouvir (velocidade 0,85); “devagar” ou segurar o botão = 0,6. A transcrição ao lado da palavra é a pronúncia americana (IPA).", "Click the speaker next to a word to hear it (rate 0.85); “slow” or holding the button = 0.6. The transcription next to the word is the US pronunciation (IPA).")}</p></div>
+  <div class="card" id="s-gre"><h3 style="margin-top:0">${L("GRE · temas Issue", "GRE · Issue prompts")}</h3>
+    <p style="margin:0 0 8px">${L("Preferir temas Issue de pacotes importados (quando houver)", "Prefer Issue prompts from imported packs (when present)")}</p><div class="seg" role="radiogroup">` +
+    [["on", L("Sim", "Yes")], ["off", L("Não", "No")]].map(([k, l]) => `<button class="btn ${(preferPackIssue() ? "on" : "off") === k ? "on" : ""}" data-act="preferpackissue" data-v="${k}" role="radio" aria-checked="${(preferPackIssue() ? "on" : "off") === k}">${l}</button>`).join("") + `</div>
+    <p class="mut" style="margin-bottom:0">${L("Afeta a aba Writing → Issue e a seção AWA das práticas GRE cronometradas. Com “Não”, os temas embutidos vêm primeiro.", "Affects Writing → Issue and the AWA section of timed GRE practice. With “No”, built-in prompts come first.")}</p></div>
   <div class="card" id="s-data"><h3 style="margin-top:0">${L("Dados salvos", "Saved data")}</h3><div id="dinfo">${dataInfoHTML(null)}</div>
     <div class="row" style="margin-top:12px"><button class="btn pri ic" data-act="bexport">${ICON.down}${L("Exportar backup", "Export backup")}</button><button class="btn ic" data-act="bimport">${ICON.up}${L("Importar backup", "Import backup")}</button><button class="btn ic" data-act="folder">${ICON.folder}${L("Abrir pasta", "Open folder")}</button></div>
     <p class="mut">${L("Exportar gera um arquivo .json com todo o seu progresso. Antes de importar ou zerar, o app sempre guarda uma cópia do arquivo atual (.bak) na pasta de dados.", "Export creates a .json file with all your progress. Before importing or resetting, the app always keeps a copy of the current file (.bak) in the data folder.")}</p>
@@ -2357,6 +3112,7 @@ document.addEventListener("click", async ev => {
     case "say": if (LP && LP.fired && LP.b === el) { LP = null; break; } LP = null; sayEn(v, RATE_NORMAL); break;
     case "sayslow": sayEn(v, RATE_SLOW); break;
     case "autospeak": P.settings.autoSpeak = v === "on"; persist(true); render(); toast(P.settings.autoSpeak ? L("Pronúncia automática ligada.", "Auto pronunciation on.") : L("Pronúncia automática desligada.", "Auto pronunciation off.")); break;
+    case "preferpackissue": P.settings.preferPackIssue = v === "on"; persist(true); render(); toast(preferPackIssue() ? L("Temas do pacote têm prioridade.", "Pack prompts are preferred.") : L("Temas embutidos têm prioridade.", "Built-in prompts are preferred.")); break;
     case "saytest": sayEn("The storm finally began to abate after midnight.", RATE_NORMAL); break;
     case "again": if (TAB === "vocab") startVocab(); else startQuant(); persist(true); render(); break;
     case "rcont": if (R) R.ask = false; render(); break;
@@ -2366,14 +3122,86 @@ document.addEventListener("click", async ev => {
     case "next": nextQ(); break;
     case "vmode": setVMode(v); useVocab(); persist(true); render(); break;
     case "vset": V.set = V.sets[V.mode] = +v; useVocab(); persist(true); render(); break;
+    case "vtype": V.vtype = v; useVocab(); persist(true); render(); break;
+    case "vblank": { if (R.done || !R.cur || R.cur.kind !== "verbal") break; const b = +el.dataset.b, oi = +v; R.cur.picked = R.cur.picked || []; R.cur.picked[b] = R.cur.picked[b] === oi ? null : oi; render(); break; }
+    case "vpicki": { if (R.done || !R.cur) break; const i = +v; if (R.cur.item.subtype === "multi") { const p = R.cur.picked || []; R.cur.picked = p.includes(i) ? p.filter(x => x !== i) : p.concat(i); } else R.cur.picked = R.cur.picked[0] === i ? [] : [i]; render(); break; }
+    case "vsip": { if (R.done || !R.cur) break; R.cur.sip = R.cur.sip === +v ? null : +v; render(); break; }
     case "pmore": { const n = +v; SETS_OPEN.has(n) ? SETS_OPEN.delete(n) : SETS_OPEN.add(n); render(); break; }
     case "vtrain": if (V.mode === "revisao") setVMode("def"); V.set = V.sets[V.mode] = +v; useVocab(); persist(true); render(); window.scrollTo(0, 0); break;
-    case "vpick": { if (R.done) break; const o = R.cur.options[+v]; if (R.cur.need === 1) R.picked = R.picked[0] === o ? [] : [o]; else R.picked = R.picked.includes(o) ? R.picked.filter(x => x !== o) : R.picked.length < R.cur.need ? R.picked.concat(o) : R.picked; render(); break; }
-    case "vconfirm": if (!R.done && R.picked.length === R.cur.need) vocabCheck(); break;
+    case "vpick": {
+      if (R.done) break;
+      if (R.cur.kind === "verbal") {
+        const o = R.cur.options[+v]; R.cur.picked = R.cur.picked || [];
+        if ((R.cur.picked || []).includes(o)) R.cur.picked = R.cur.picked.filter(x => x !== o);
+        else if (R.cur.picked.length < (R.cur.need || 2)) R.cur.picked = R.cur.picked.concat(o);
+        render(); break;
+      }
+      const o = R.cur.options[+v]; if (R.cur.need === 1) R.picked = R.picked[0] === o ? [] : [o]; else R.picked = R.picked.includes(o) ? R.picked.filter(x => x !== o) : R.picked.length < R.cur.need ? R.picked.concat(o) : R.picked; render(); break;
+    }
+    case "vconfirm": {
+      if (R.done) break;
+      if (R.cur && R.cur.kind === "verbal") { verbalCheck(); break; }
+      if (R.picked.length === R.cur.need) vocabCheck();
+      break;
+    }
     case "qtype": Q.type = v; useQuant(); persist(true); render(); break;
     case "qpick": { if (R.done) break; const o = R.cur.options[+v]; R.picked = R.picked[0] === o ? [] : [o]; render(); break; }
+    case "qmapick": { if (R.done) break; const o = R.cur.options[+v]; R.picked = (R.picked || []).includes(o) ? R.picked.filter(x => x !== o) : (R.picked || []).concat(o); render(); break; }
     case "qconfirm": if (!R.done && R.picked.length === 1) quantCheck(R.picked[0]); break;
-    case "qne": { const val = $("#neans") ? $("#neans").value : ""; if (!R.done && val.trim()) quantCheck(val); break; }
+    case "qmaconfirm": if (!R.done && (R.picked || []).length) quantCheck(R.picked); break;
+    case "qne": { const val = readNeVal(); if (!R.done && String(val || "").trim()) quantCheck(val); break; }
+    case "calctog": CALC.shown = !CALC.shown; calcPaint(); if (!$("#grecalc")) render(); else calcPaint(); break;
+    case "calcx": CALC.shown = false; calcPaint(); break;
+    case "calck": calcKey(v); break;
+    case "simkind": SIM_KIND.kind = v; SIM.view = null; render(); window.scrollTo(0, 0); break;
+    case "grefull": greNewAttempt(v, "full"); SIM_KIND.kind = "gre"; SIM.view = "run"; render(); break;
+    case "gresec": greNewAttempt(v, "section", el.dataset.s); SIM_KIND.kind = "gre"; SIM.view = "run"; render(); break;
+    case "grestart": greStartSec(); break;
+    case "greresume": SIM.view = "run"; render(); break;
+    case "grehome": SIM.view = null; render(); break;
+    case "greabort": case "grediscard": if (await appConfirm({ title: L("Descartar a prática GRE?", "Discard GRE practice?"), body: cfP(L("O progresso desta tentativa não será salvo.", "This attempt's progress will not be saved.")), ok: L("Descartar", "Discard"), cancel: L("Voltar", "Go back"), danger: true })) { T.stop(); T.total = 0; P.greAtual = null; persist(true); SIM.view = null; render(); } break;
+    case "greendsec": {
+      if (!(await appConfirm({ title: L("Encerrar esta seção?", "End this section?"), body: cfP(L("Você não poderá voltar a ela nesta tentativa.", "You will not be able to return to it in this attempt.")), ok: L("Encerrar", "End"), cancel: L("Continuar", "Continue") }))) break;
+      greFinishSec(); break;
+    }
+    case "gresave": greSaveResult(); break;
+    case "grerec": SIM.view = { greRec: v }; render(); break;
+    case "greqi": { const G = greA(); if (!G) break; G.qi = +v; G.review = false; persist(); render(); break; }
+    case "gremark": { const G = greA(), sec = greCurSec(); if (!G || !sec) break; G.mark[sec.id] = G.mark[sec.id] || {}; G.mark[sec.id][G.qi] = !G.mark[sec.id][G.qi]; persist(); render(); break; }
+    case "grereview": { const G = greA(); if (!G) break; G.review = !G.review; render(); break; }
+    case "greprev": { const G = greA(); if (G && G.qi > 0) { G.qi--; G.review = false; persist(); render(); } break; }
+    case "grenext": { const G = greA(); if (!G) break; if (G.qi < (G.items || []).length - 1) { G.qi++; G.review = false; } else G.review = true; persist(); render(); break; }
+    case "gresip": greSaveAns({ sip: +v }); render(); break;
+    case "greopt": {
+      const G = greA(), sec = greCurSec(), it = G && (G.items || [])[G.qi]; if (!it) break;
+      const a = ((G.ans[sec.id] || {})[G.qi]) || {}, i = +v;
+      if (it.subtype === "multi") { const p = a.picked || []; greSaveAns({ picked: p.includes(i) ? p.filter(x => x !== i) : p.concat(i) }); }
+      else greSaveAns({ picked: (a.picked || [])[0] === i ? [] : [i] });
+      render(); break;
+    }
+    case "greblank": {
+      const G = greA(), sec = greCurSec(); if (!G) break;
+      const a = ((G.ans[sec.id] || {})[G.qi]) || {}, blanks = (a.blanks || []).slice(), b = +el.dataset.b, oi = +v;
+      blanks[b] = blanks[b] === oi ? null : oi; greSaveAns({ blanks }); render(); break;
+    }
+    case "grese": {
+      const G = greA(), it = G && (G.items || [])[G.qi]; if (!it) break;
+      const a = ((G.ans[greCurSec().id] || {})[G.qi]) || {}, o = it.options[+v], p = (a.picked || []).slice();
+      const i = p.indexOf(o); if (i >= 0) p.splice(i, 1); else if (p.length < 2) p.push(o);
+      greSaveAns({ picked: p }); render(); break;
+    }
+    case "grema": {
+      const G = greA(), it = G && (G.items || [])[G.qi]; if (!it) break;
+      const a = ((G.ans[greCurSec().id] || {})[G.qi]) || {}, o = it.options[+v], p = (a.picked || []).slice();
+      const i = p.indexOf(o); if (i >= 0) p.splice(i, 1); else p.push(o);
+      greSaveAns({ picked: p }); render(); break;
+    }
+    case "gresql": {
+      const G = greA(), it = G && (G.items || [])[G.qi]; if (!it) break;
+      const o = it.options[+v], a = ((G.ans[greCurSec().id] || {})[G.qi]) || {};
+      greSaveAns({ picked: (a.picked || [])[0] === o ? [] : [o] }); render(); break;
+    }
+    case "openurl": ev.preventDefault(); try { await API.openURL(v); } catch (e) { toast(errText(e)); } break;
     case "wtask": T.stop(); T.total = 0; W.task = v; W.idx = 0; render(); break;
     case "wrand": T.stop(); T.total = 0; W.idx = Math.floor(Math.random() * wList().length); render(); break;
     case "wstart": T.start(wMinutes() * 60, () => toast(L("Tempo esgotado! Termine a frase e salve.", "Time's up! Finish your sentence and save."))); $("#essay").focus(); render(); $("#essay").focus(); break;
@@ -2518,7 +3346,7 @@ setInterval(() => { const A = simA(); if (A && A.phase === "run" && T.running() 
 applyTheme(); // tema do sistema já antes de carregar (evita piscar)
 (async function init() {
   if (!DATA) { $("#app").innerHTML = '<div class="card">Dados não encontrados.</div>'; return; }
-  await Promise.all([loadP(), loadEts()]); applyTheme(); applyLang(); $("#ver").textContent = "v" + APP_VERSION; render();
+  await Promise.all([loadP(), loadEts(), loadGrePack()]); applyTheme(); applyLang(); $("#ver").textContent = "v" + APP_VERSION; render();
   if (LOADINFO.newer) toast(L("Este progresso foi salvo por uma versão mais nova do app; nada será apagado.", "This progress was saved by a newer app version; nothing will be deleted."));
   showNews(false); updBar(); updAuto();
   if (!LOADINFO.migrated) setSaveStatus(API.native() ? L("progresso salvo localmente", "progress saved locally") : L("modo navegador (localStorage)", "browser mode (localStorage)"));

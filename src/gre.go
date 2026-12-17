@@ -1,0 +1,136 @@
+package main
+
+import (
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"io/fs"
+	"path"
+	"regexp"
+	"strings"
+)
+
+// greSources: pacotes instalados do tipo "gre" (ordem por id via installedPacks).
+func greSources() []fs.FS {
+	var out []fs.FS
+	for _, p := range installedPacks() {
+		if p.Type == "gre" && p.Error == "" {
+			out = append(out, packFS(p.ID))
+		}
+	}
+	return out
+}
+
+// greData junta gre_tests.json dos pacotes num único JSON {verbal, quant, forms, issuePrompts}.
+// Bancos embutidos no data.json ficam no HTML; isto só acrescenta pacotes importados.
+func greData() string {
+	var verbal, quant, forms, issues []json.RawMessage
+	seenV, seenQ, seenF, seenI := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}
+	for _, src := range greSources() {
+		b, err := fs.ReadFile(src, "gre_tests.json")
+		if err != nil {
+			continue
+		}
+		var o struct {
+			Verbal       []json.RawMessage `json:"verbal"`
+			Quant        []json.RawMessage `json:"quant"`
+			Forms        []json.RawMessage `json:"forms"`
+			IssuePrompts []json.RawMessage `json:"issuePrompts"`
+		}
+		if json.Unmarshal(b, &o) != nil {
+			continue
+		}
+		for _, raw := range o.Verbal {
+			var id struct {
+				ID string `json:"id"`
+			}
+			if json.Unmarshal(raw, &id) != nil || id.ID == "" || seenV[id.ID] {
+				continue
+			}
+			seenV[id.ID] = true
+			verbal = append(verbal, raw)
+		}
+		for _, raw := range o.Quant {
+			var id struct {
+				ID string `json:"id"`
+			}
+			if json.Unmarshal(raw, &id) != nil || id.ID == "" || seenQ[id.ID] {
+				continue
+			}
+			seenQ[id.ID] = true
+			quant = append(quant, raw)
+		}
+		for _, raw := range o.Forms {
+			var id struct {
+				ID string `json:"id"`
+			}
+			if json.Unmarshal(raw, &id) != nil || id.ID == "" || seenF[id.ID] {
+				continue
+			}
+			seenF[id.ID] = true
+			forms = append(forms, raw)
+		}
+		for _, raw := range o.IssuePrompts {
+			var id struct {
+				ID string `json:"id"`
+			}
+			if json.Unmarshal(raw, &id) != nil || id.ID == "" || seenI[id.ID] {
+				continue
+			}
+			seenI[id.ID] = true
+			issues = append(issues, raw)
+		}
+	}
+	if len(verbal) == 0 && len(quant) == 0 && len(forms) == 0 && len(issues) == 0 {
+		return ""
+	}
+	out, err := json.Marshal(map[string]any{
+		"verbal":       verbal,
+		"quant":        quant,
+		"forms":        forms,
+		"issuePrompts": issues,
+	})
+	if err != nil {
+		return ""
+	}
+	return string(out)
+}
+
+// greImgPathRe: caminho relativo ao root do pacote, sem "..", só imagens comuns.
+var greImgPathRe = regexp.MustCompile(`(?i)^[a-z0-9][a-z0-9_./-]*\.(png|jpe?g|gif|webp)$`)
+
+func greImageMime(rel string) string {
+	switch strings.ToLower(path.Ext(rel)) {
+	case ".jpg", ".jpeg":
+		return "image/jpeg"
+	case ".gif":
+		return "image/gif"
+	case ".webp":
+		return "image/webp"
+	default:
+		return "image/png"
+	}
+}
+
+// greImage devolve {mime, b64} de uma figura do pacote gre (relativo ao root do zip).
+// Procura em todos os pacotes gre instalados (primeiro que tiver o arquivo ganha).
+func greImage(rel string) (map[string]string, error) {
+	rel = path.Clean(strings.ReplaceAll(strings.TrimSpace(rel), "\\", "/"))
+	if rel == "." || strings.HasPrefix(rel, "../") || strings.Contains(rel, "/../") || !greImgPathRe.MatchString(rel) {
+		return nil, errors.New("gre:imagem_invalida")
+	}
+	for _, src := range greSources() {
+		b, err := fs.ReadFile(src, rel)
+		if err != nil || len(b) == 0 {
+			continue
+		}
+		if len(b) > 8<<20 { // 8 MiB
+			return nil, errors.New("gre:imagem_grande")
+		}
+		return map[string]string{
+			"mime": greImageMime(rel),
+			"b64":  base64.StdEncoding.EncodeToString(b),
+		}, nil
+	}
+	return nil, errors.New("gre:imagem_ausente")
+}

@@ -2,6 +2,21 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [1.7.0] - 2026-03-17
+
+### Added
+- GRE General (shorter format since Sept 2023): timed section or full-test practice with Issue (30 min), Verbal 12/18 + 15/23, Quant 12/21 + 15/26, mark-for-review, free navigation within a section, and Verbal/Quant score estimates on the 130–170 scale clearly labeled as estimates (AWA self-score 0–6).
+- Verbal drills: Text Completion (1–3 blanks), Sentence Equivalence, Reading Comprehension (single, multiple-answer, select-in-passage).
+- Quant drills: multiple-answer MC, data interpretation sets, fraction numeric entry, on-screen calculator.
+- Content packs of type `gre` (`gre_tests.json`); see docs/gre-content-packs.md. Built-in original starter items cover each type.
+- Progress summary and export include Verbal GRE and saved GRE practices. Progress schema 7 (`greAtual`, `greResultados`).
+
+### Fixed
+- Rendering of pack stems tolerates a flat string (or other non-nested shapes) instead of throwing `forEach is not a function`.
+
+### Unchanged
+- TOEFL features and existing progress remain compatible; schema 6 files migrate automatically with a `.bak` backup.
+
 ## [1.6.1] - 2026-11-03
 
 ### Changed

@@ -2,8 +2,8 @@
  "meta": {
   "title": "Treino TalTech: GRE + TOEFL",
   "version": 2,
-  "updated": "2026-11-02",
-  "note": "Vocab, SE/TC, quant, TOEFL writing and speaking prompts are original practice items (not ETS items). GRE Issue prompts are quoted verbatim from the official ETS Issue pool (https://www.ets.org/pdfs/gre/issue-pool.pdf). Rubric summaries from ETS scoring guides.",
+  "updated": "2026-03-17",
+  "note": "Vocab, SE/TC, greVerbal, quant (incl. MA/DI/fraction NE), TOEFL writing/speaking and greIssue.practicePrompts are original practice items (not ETS items). Legacy greIssue.prompts may quote the published ETS Issue pool. Rubric summaries based on ETS scoring guides. No official practice-test content is bundled.",
   "ipaNote": "IPA americano (General American), transcrição ampla; conferido com Wiktionary (variantes GA/US)."
  },
  "vocab": [
@@ -1060,6 +1060,505 @@
    "answer": "60",
    "solution": "150 ÷ 2.5 = 60 km/h.",
    "solutionEn": "150 ÷ 2.5 = 60 km/h."
+  },
+  {
+   "id": "q16",
+   "type": "MA",
+   "prompt": "Which of the following integers are divisible by 4? Indicate all such integers.",
+   "options": [
+    "12",
+    "18",
+    "24",
+    "30",
+    "36"
+   ],
+   "answers": [
+    "12",
+    "24",
+    "36"
+   ],
+   "solution": "12, 24 e 36 são múltiplos de 4.",
+   "solutionEn": "12, 24 and 36 are multiples of 4."
+  },
+  {
+   "id": "q17",
+   "type": "MA",
+   "prompt": "If x is an integer and 2 < x < 9, which of the following could be the value of x²? Indicate all such values.",
+   "options": [
+    "4",
+    "9",
+    "16",
+    "25",
+    "81"
+   ],
+   "answers": [
+    "9",
+    "16",
+    "25"
+   ],
+   "solution": "x pode ser 3..8; x² ∈ {9,16,25,36,49,64}. Das opções: 9,16,25.",
+   "solutionEn": "x can be 3..8; x² ∈ {9,16,25,36,49,64}. From the options: 9, 16, 25."
+  },
+  {
+   "id": "q18",
+   "type": "NE",
+   "fraction": true,
+   "prompt": "What is 3/8 + 1/4? Enter your answer as a fraction in lowest terms.",
+   "accept": [
+    "5/8"
+   ],
+   "answer": "5/8",
+   "solution": "1/4 = 2/8; 3/8 + 2/8 = 5/8.",
+   "solutionEn": "1/4 = 2/8; 3/8 + 2/8 = 5/8."
+  },
+  {
+   "id": "q19",
+   "type": "NE",
+   "fraction": true,
+   "prompt": "A bag has 3 red and 5 blue marbles. One marble is drawn at random. What is the probability it is red? Enter as a fraction.",
+   "accept": [
+    "3/8"
+   ],
+   "answer": "3/8",
+   "solution": "3 vermelhas em 8 = 3/8.",
+   "solutionEn": "3 red out of 8 = 3/8."
+  },
+  {
+   "id": "q20",
+   "type": "DI",
+   "set": "di1",
+   "dataTitle": "Weekly library visits by campus",
+   "dataNote": "Values are numbers of visits.",
+   "table": {
+    "headers": [
+     "Week",
+     "North",
+     "South",
+     "East"
+    ],
+    "rows": [
+     [
+      "1",
+      "120",
+      "90",
+      "75"
+     ],
+     [
+      "2",
+      "135",
+      "88",
+      "80"
+     ],
+     [
+      "3",
+      "110",
+      "95",
+      "70"
+     ],
+     [
+      "4",
+      "140",
+      "100",
+      "85"
+     ]
+    ]
+   },
+   "prompt": "For the four weeks shown, what was the average (arithmetic mean) number of visits to the North campus library?",
+   "qtype": "MC",
+   "options": [
+    "120",
+    "126.25",
+    "130",
+    "135",
+    "140"
+   ],
+   "answer": "126.25",
+   "solution": "(120+135+110+140)/4 = 505/4 = 126.25.",
+   "solutionEn": "(120+135+110+140)/4 = 505/4 = 126.25."
+  },
+  {
+   "id": "q21",
+   "type": "DI",
+   "set": "di1",
+   "dataTitle": "Weekly library visits by campus",
+   "dataNote": "Values are numbers of visits.",
+   "table": {
+    "headers": [
+     "Week",
+     "North",
+     "South",
+     "East"
+    ],
+    "rows": [
+     [
+      "1",
+      "120",
+      "90",
+      "75"
+     ],
+     [
+      "2",
+      "135",
+      "88",
+      "80"
+     ],
+     [
+      "3",
+      "110",
+      "95",
+      "70"
+     ],
+     [
+      "4",
+      "140",
+      "100",
+      "85"
+     ]
+    ]
+   },
+   "prompt": "In which week was the combined number of visits to South and East greatest?",
+   "qtype": "MC",
+   "options": [
+    "Week 1",
+    "Week 2",
+    "Week 3",
+    "Week 4",
+    "The combined totals are equal in two weeks"
+   ],
+   "answer": "Week 4",
+   "solution": "S+E: 165, 168, 165, 185 → semana 4.",
+   "solutionEn": "S+E: 165, 168, 165, 185 → week 4."
+  },
+  {
+   "id": "q22",
+   "type": "DI",
+   "set": "di1",
+   "dataTitle": "Weekly library visits by campus",
+   "dataNote": "Values are numbers of visits.",
+   "table": {
+    "headers": [
+     "Week",
+     "North",
+     "South",
+     "East"
+    ],
+    "rows": [
+     [
+      "1",
+      "120",
+      "90",
+      "75"
+     ],
+     [
+      "2",
+      "135",
+      "88",
+      "80"
+     ],
+     [
+      "3",
+      "110",
+      "95",
+      "70"
+     ],
+     [
+      "4",
+      "140",
+      "100",
+      "85"
+     ]
+    ]
+   },
+   "prompt": "What is the range of North campus visits across the four weeks?",
+   "qtype": "NE",
+   "accept": [
+    "30"
+   ],
+   "answer": "30",
+   "solution": "140 − 110 = 30.",
+   "solutionEn": "140 − 110 = 30."
+  },
+  {
+   "id": "q23",
+   "type": "QC",
+   "prompt": "n is a positive integer. Quantity A: the remainder when n is divided by 5   |   Quantity B: 4",
+   "options": [
+    "Quantity A is greater",
+    "Quantity B is greater",
+    "The two quantities are equal",
+    "The relationship cannot be determined from the information given"
+   ],
+   "answer": "The relationship cannot be determined from the information given",
+   "solution": "Resto ao dividir por 5 é 0–4; pode ser <, = ou (nunca >) 4. Sem n, não dá para decidir entre A < B e A = B.",
+   "solutionEn": "Remainder when dividing by 5 is 0–4; A can be less than or equal to B. Without n, the relationship cannot be determined."
+  },
+  {
+   "id": "q24",
+   "type": "MC",
+   "prompt": "A store sells notebooks for $4 each and pens for $1.50 each. If Maya buys 3 notebooks and n pens for a total of $19.50, what is n?",
+   "options": [
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+   ],
+   "answer": "5",
+   "solution": "12 + 1.5n = 19.5 → 1.5n = 7.5 → n = 5.",
+   "solutionEn": "12 + 1.5n = 19.5 → 1.5n = 7.5 → n = 5."
+  },
+  {
+   "id": "q25",
+   "type": "MA",
+   "prompt": "Which of the following are prime numbers? Indicate all that apply.",
+   "options": [
+    "2",
+    "9",
+    "11",
+    "15",
+    "17"
+   ],
+   "answers": [
+    "2",
+    "11",
+    "17"
+   ],
+   "solution": "2, 11 e 17 são primos; 9=3² e 15=3×5.",
+   "solutionEn": "2, 11 and 17 are prime; 9=3² and 15=3×5."
+  },
+  {
+   "id": "q26",
+   "type": "QC",
+   "prompt": "Quantity A: 15% of 80   |   Quantity B: 20% of 60",
+   "options": [
+    "Quantity A is greater",
+    "Quantity B is greater",
+    "The two quantities are equal",
+    "The relationship cannot be determined from the information given"
+   ],
+   "answer": "The two quantities are equal",
+   "solution": "12 = 12.",
+   "solutionEn": "12 = 12."
+  },
+  {
+   "id": "q27",
+   "type": "QC",
+   "prompt": "a < 0 < b. Quantity A: a/b   |   Quantity B: b/a",
+   "options": [
+    "Quantity A is greater",
+    "Quantity B is greater",
+    "The two quantities are equal",
+    "The relationship cannot be determined from the information given"
+   ],
+   "answer": "The relationship cannot be determined from the information given",
+   "solution": "Ambos negativos, mas a magnitude depende dos valores.",
+   "solutionEn": "Both ratios are negative; which is greater depends on magnitudes."
+  },
+  {
+   "id": "q28",
+   "type": "MC",
+   "prompt": "What is the median of the set {3, 7, 7, 9, 12, 15}?",
+   "options": [
+    "7",
+    "8",
+    "9",
+    "10",
+    "12"
+   ],
+   "answer": "8",
+   "solution": "(7+9)/2 = 8.",
+   "solutionEn": "(7+9)/2 = 8."
+  },
+  {
+   "id": "q29",
+   "type": "MC",
+   "prompt": "If a circle has circumference 10π, what is its area?",
+   "options": [
+    "10π",
+    "25π",
+    "50π",
+    "100π",
+    "5π"
+   ],
+   "answer": "25π",
+   "solution": "C=2πr=10π → r=5; A=25π.",
+   "solutionEn": "C=2πr=10π → r=5; A=25π."
+  },
+  {
+   "id": "q30",
+   "type": "NE",
+   "prompt": "Solve for x: 5x − 3 = 2x + 12.",
+   "accept": [
+    "5"
+   ],
+   "answer": "5",
+   "solution": "3x=15 → x=5.",
+   "solutionEn": "3x=15 → x=5."
+  },
+  {
+   "id": "q31",
+   "type": "NE",
+   "fraction": true,
+   "prompt": "Express 0.375 as a fraction in lowest terms.",
+   "accept": [
+    "3/8"
+   ],
+   "answer": "3/8",
+   "solution": "375/1000 = 3/8.",
+   "solutionEn": "375/1000 = 3/8."
+  },
+  {
+   "id": "q32",
+   "type": "MA",
+   "prompt": "Which of the following equal 2³? Indicate all that apply.",
+   "options": [
+    "8",
+    "4+4",
+    "2×2×2",
+    "16/2",
+    "3² − 1"
+   ],
+   "answers": [
+    "8",
+    "4+4",
+    "2×2×2",
+    "16/2",
+    "3² − 1"
+   ],
+   "solution": "Todas igualam 8.",
+   "solutionEn": "All equal 8."
+  },
+  {
+   "id": "q33",
+   "type": "MC",
+   "prompt": "A recipe needs 3 cups of flour for 24 cookies. How many cups are needed for 40 cookies?",
+   "options": [
+    "4",
+    "5",
+    "5.5",
+    "6",
+    "8"
+   ],
+   "answer": "5",
+   "solution": "3/24 = x/40 → x=5.",
+   "solutionEn": "3/24 = x/40 → x=5."
+  },
+  {
+   "id": "q34",
+   "type": "QC",
+   "prompt": "Quantity A: √49 + √16   |   Quantity B: √(49+16)",
+   "options": [
+    "Quantity A is greater",
+    "Quantity B is greater",
+    "The two quantities are equal",
+    "The relationship cannot be determined from the information given"
+   ],
+   "answer": "Quantity A is greater",
+   "solution": "7+4=11; √65≈8.06.",
+   "solutionEn": "7+4=11; √65≈8.06."
+  },
+  {
+   "id": "q35",
+   "type": "NE",
+   "prompt": "What is 12% of 250?",
+   "accept": [
+    "30"
+   ],
+   "answer": "30",
+   "solution": "0.12×250=30.",
+   "solutionEn": "0.12×250=30."
+  },
+  {
+   "id": "q36",
+   "type": "DI",
+   "set": "di2",
+   "dataTitle": "Monthly rainfall (mm)",
+   "dataNote": "Rounded to the nearest millimeter.",
+   "table": {
+    "headers": [
+     "Month",
+     "City A",
+     "City B"
+    ],
+    "rows": [
+     [
+      "Jan",
+      "40",
+      "55"
+     ],
+     [
+      "Feb",
+      "35",
+      "60"
+     ],
+     [
+      "Mar",
+      "50",
+      "45"
+     ],
+     [
+      "Apr",
+      "70",
+      "40"
+     ]
+    ]
+   },
+   "prompt": "In which month was City A's rainfall closest to City B's?",
+   "qtype": "MC",
+   "options": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "They never differ by less than 15 mm"
+   ],
+   "answer": "Mar",
+   "solution": "|50−45|=5, menor diferença.",
+   "solutionEn": "|50−45|=5, the smallest difference."
+  },
+  {
+   "id": "q37",
+   "type": "DI",
+   "set": "di2",
+   "dataTitle": "Monthly rainfall (mm)",
+   "dataNote": "Rounded to the nearest millimeter.",
+   "table": {
+    "headers": [
+     "Month",
+     "City A",
+     "City B"
+    ],
+    "rows": [
+     [
+      "Jan",
+      "40",
+      "55"
+     ],
+     [
+      "Feb",
+      "35",
+      "60"
+     ],
+     [
+      "Mar",
+      "50",
+      "45"
+     ],
+     [
+      "Apr",
+      "70",
+      "40"
+     ]
+    ]
+   },
+   "prompt": "What was City A's total rainfall over the four months, in millimeters?",
+   "qtype": "NE",
+   "accept": [
+    "195"
+   ],
+   "answer": "195",
+   "solution": "40+35+50+70=195.",
+   "solutionEn": "40+35+50+70=195."
   }
  ],
  "greIssue": {
@@ -1129,7 +1628,17 @@
    "demonstrates sufficient control of language to express ideas with acceptable clarity",
    "generally demonstrates control of the conventions of standard written English, but may have some errors"
   ],
-  "rubricSource": "https://www.ets.org/gre/test-takers/general-test/prepare/content/analytical-writing/scoring.html"
+  "rubricSource": "https://www.ets.org/gre/test-takers/general-test/prepare/content/analytical-writing/scoring.html",
+  "practicePrompts": [
+   {
+    "statement": "Educational institutions should place more emphasis on collaborative projects than on individual examinations.",
+    "instructions": "Write a response in which you discuss the extent to which you agree or disagree with the statement and explain your reasoning for the position you take. In developing and supporting your position, you should consider ways in which the statement might or might not hold true and explain how these considerations shape your position."
+   },
+   {
+    "statement": "Governments should prioritize funding for public transportation over expanding highways for private cars.",
+    "instructions": "Write a response in which you discuss the extent to which you agree or disagree with the recommendation and explain your reasoning for the position you take. In developing and supporting your position, describe specific circumstances in which adopting the recommendation would or would not be advantageous and explain how these examples shape your position."
+   }
+  ]
  },
  "toeflWriting": {
   "sectionMinutes": 23,
@@ -1432,5 +1941,752 @@
    "W13 · Jan 25–31",
    "Official scores ~Feb 1–3; decide on a retake"
   ]
- ]
+ ],
+ "greVerbal": [
+  {
+   "id": "gv1",
+   "type": "TC",
+   "blanks": 1,
+   "difficulty": "easy",
+   "sentence": "The committee's decision was surprisingly ___, given how fiercely the members had disagreed the day before.",
+   "choices": [
+    [
+     "unanimous",
+     "fractious",
+     "opaque",
+     "tentative",
+     "peripheral"
+    ]
+   ],
+   "answers": [
+    0
+   ],
+   "explanation": "Surprising after fierce disagreement → unanimous.",
+   "explanationPt": "Surpreendente após desacordo forte → unanimous."
+  },
+  {
+   "id": "gv2",
+   "type": "TC",
+   "blanks": 2,
+   "difficulty": "med",
+   "sentence": "Although the novel was widely ___ for its intricate plot, some reviewers found the ending oddly ___.",
+   "choices": [
+    [
+     "praised",
+     "ignored",
+     "suppressed"
+    ],
+    [
+     "anticlimactic",
+     "inevitable",
+     "exhilarating"
+    ]
+   ],
+   "answers": [
+    0,
+    0
+   ],
+   "explanation": "Although sets contrast: praised vs anticlimactic ending.",
+   "explanationPt": "'Although' contrapõe elogio ao final anticlimactic."
+  },
+  {
+   "id": "gv3",
+   "type": "TC",
+   "blanks": 3,
+   "difficulty": "hard",
+   "sentence": "Far from being a ___ observer, the historian ___ evidence that ___ the popular narrative of the uprising.",
+   "choices": [
+    [
+     "passive",
+     "hostile",
+     "celebrated"
+    ],
+    [
+     "unearthed",
+     "discarded",
+     "fabricated"
+    ],
+    [
+     "complicates",
+     "confirms",
+     "romanticizes"
+    ]
+   ],
+   "answers": [
+    0,
+    0,
+    0
+   ],
+   "explanation": "Far from passive → actively unearthed evidence that complicates the narrative.",
+   "explanationPt": "Longe de passivo → desenterrou evidências que complicam a narrativa."
+  },
+  {
+   "id": "gv4",
+   "type": "SE",
+   "difficulty": "easy",
+   "sentence": "The mayor's apology was so ___ that few voters believed it was sincere.",
+   "options": [
+    "perfunctory",
+    "cursory",
+    "heartfelt",
+    "lavish",
+    "meticulous",
+    "zealous"
+   ],
+   "answers": [
+    "perfunctory",
+    "cursory"
+   ],
+   "explanation": "Insincere apology → perfunctory/cursory.",
+   "explanationPt": "Pedido de desculpas sem sinceridade → perfunctory/cursory."
+  },
+  {
+   "id": "gv5",
+   "type": "SE",
+   "difficulty": "med",
+   "sentence": "Critics argued that the biography was more ___ than scholarly, privileging drama over documentation.",
+   "options": [
+    "sensational",
+    "lurid",
+    "rigorous",
+    "austere",
+    "laconic",
+    "measured"
+   ],
+   "answers": [
+    "sensational",
+    "lurid"
+   ],
+   "explanation": "Drama over documentation → sensational/lurid.",
+   "explanationPt": "Drama em vez de documentação → sensational/lurid."
+  },
+  {
+   "id": "gv6",
+   "type": "RC",
+   "subtype": "single",
+   "difficulty": "easy",
+   "passage": [
+    [
+     "Urban planners have long debated whether denser housing near transit hubs reduces car use.",
+     "A decade-long study of three midsize cities found that households moving within 400 meters of a new light-rail stop cut their weekly car trips by about 18 percent.",
+     "However, the same study noted that many of those households already preferred walking and cycling before they moved, so selection effects may explain part of the drop."
+    ]
+   ],
+   "question": "According to the passage, which of the following is true of the households in the study?",
+   "options": [
+    "They increased car use after moving near light rail.",
+    "They reduced weekly car trips after moving near a new stop.",
+    "They were randomly assigned to housing near transit.",
+    "They lived more than a kilometer from the nearest stop.",
+    "They exclusively used cycling after relocating."
+   ],
+   "answers": [
+    1
+   ],
+   "explanation": "The study found ~18% fewer weekly car trips after moving near a stop."
+  },
+  {
+   "id": "gv7",
+   "type": "RC",
+   "subtype": "multi",
+   "difficulty": "med",
+   "passage": [
+    [
+     "Urban planners have long debated whether denser housing near transit hubs reduces car use.",
+     "A decade-long study of three midsize cities found that households moving within 400 meters of a new light-rail stop cut their weekly car trips by about 18 percent.",
+     "However, the same study noted that many of those households already preferred walking and cycling before they moved, so selection effects may explain part of the drop."
+    ]
+   ],
+   "question": "Which of the following can be inferred from the passage? Consider each and select all that apply.",
+   "options": [
+    "Selection effects may account for some of the observed reduction in car trips.",
+    "Every household near the new stops reduced car use by exactly 18 percent.",
+    "The study examined cities of moderate size."
+   ],
+   "answers": [
+    0,
+    2
+   ],
+   "explanation": "Sentence 3 supports selection effects; 'midsize cities' supports C. B overclaims."
+  },
+  {
+   "id": "gv8",
+   "type": "RC",
+   "subtype": "select",
+   "difficulty": "med",
+   "passage": [
+    [
+     "Urban planners have long debated whether denser housing near transit hubs reduces car use.",
+     "A decade-long study of three midsize cities found that households moving within 400 meters of a new light-rail stop cut their weekly car trips by about 18 percent.",
+     "However, the same study noted that many of those households already preferred walking and cycling before they moved, so selection effects may explain part of the drop."
+    ]
+   ],
+   "question": "Select the sentence that qualifies the causal interpretation of the study's main finding.",
+   "answers": [
+    2
+   ],
+   "explanation": "The third sentence raises selection effects as an alternative explanation."
+  },
+  {
+   "id": "gv9",
+   "type": "RC",
+   "subtype": "single",
+   "difficulty": "hard",
+   "passage": [
+    [
+     "Some philosophers treat scientific theories as mere instruments for prediction, denying that successful theories must literally describe unobservable entities.",
+     "Instrumentalists point out that historically useful models—such as the caloric theory of heat—were later discarded even though they yielded accurate calculations for a time.",
+     "Realists reply that the best explanation of a theory's enduring predictive success is that its central posits approximately correspond to reality, and that discarded models typically retained a core that later theories preserved."
+    ]
+   ],
+   "question": "The passage is primarily concerned with",
+   "options": [
+    "proving that the caloric theory was false",
+    "contrasting two views about what scientific success implies",
+    "listing experimental methods for testing heat theories",
+    "arguing that all discarded models were useless",
+    "defining the term unobservable entity"
+   ],
+   "answers": [
+    1
+   ],
+   "explanation": "The passage juxtaposes instrumentalist and realist readings of scientific success."
+  },
+  {
+   "id": "gv10",
+   "type": "TC",
+   "blanks": 1,
+   "difficulty": "med",
+   "sentence": "Because the archive was only partially ___, researchers still lacked the full sequence of letters needed to reconstruct the negotiation.",
+   "choices": [
+    [
+     "catalogued",
+     "incinerated",
+     "celebrated",
+     "translated",
+     "illustrated"
+    ]
+   ],
+   "answers": [
+    0
+   ],
+   "explanation": "Partial cataloguing explains missing sequence.",
+   "explanationPt": "Catálogo parcial explica a sequência incompleta."
+  },
+  {
+   "id": "gv11",
+   "type": "TC",
+   "blanks": 2,
+   "difficulty": "hard",
+   "sentence": "The reform was intended to ___ bureaucratic delays, yet poorly drafted rules ___ the very bottlenecks it aimed to remove.",
+   "choices": [
+    [
+     "curtail",
+     "publicize",
+     "romanticize"
+    ],
+    [
+     "entrenched",
+     "dissolved",
+     "illuminated"
+    ]
+   ],
+   "answers": [
+    0,
+    0
+   ],
+   "explanation": "Intended to curtail delays, but rules entrenched bottlenecks.",
+   "explanationPt": "Pretendia reduzir atrasos, mas as regras entrincheiraram os gargalos."
+  },
+  {
+   "id": "gv12",
+   "type": "SE",
+   "difficulty": "hard",
+   "sentence": "Her conclusions were ___: each claim rested on a slender chain of contested assumptions.",
+   "options": [
+    "tenuous",
+    "precarious",
+    "robust",
+    "dogmatic",
+    "canonical",
+    "irreproachable"
+   ],
+   "answers": [
+    "tenuous",
+    "precarious"
+   ],
+   "explanation": "Slender contested assumptions → tenuous/precarious.",
+   "explanationPt": "Cadeia frágil de pressupostos → tenuous/precarious."
+  },
+  {
+   "id": "gv13",
+   "type": "TC",
+   "blanks": 1,
+   "difficulty": "easy",
+   "sentence": "The scientist's ___ tone made complex results accessible without distorting them.",
+   "choices": [
+    [
+     "lucid",
+     "belligerent",
+     "opaque",
+     "perfunctory",
+     "sycophantic"
+    ]
+   ],
+   "answers": [
+    0
+   ],
+   "explanation": "Accessible without distortion → lucid."
+  },
+  {
+   "id": "gv14",
+   "type": "TC",
+   "blanks": 1,
+   "difficulty": "med",
+   "sentence": "Supporters called the plan ambitious; detractors dismissed it as ___ and underfunded.",
+   "choices": [
+    [
+     "quixotic",
+     "meticulous",
+     "congruent",
+     "banal",
+     "cordial"
+    ]
+   ],
+   "answers": [
+    0
+   ],
+   "explanation": "Ambitious vs underfunded impractical → quixotic."
+  },
+  {
+   "id": "gv15",
+   "type": "SE",
+   "difficulty": "easy",
+   "sentence": "The lecture ___ several misconceptions about how vaccines were first developed.",
+   "options": [
+    "dispelled",
+    "cleared up",
+    "promulgated",
+    "exacerbated",
+    "ignored",
+    "romanticized"
+   ],
+   "answers": [
+    "dispelled",
+    "cleared up"
+   ],
+   "explanation": "Removed misconceptions → dispelled/cleared up."
+  },
+  {
+   "id": "gv16",
+   "type": "SE",
+   "difficulty": "med",
+   "sentence": "Despite months of negotiation, the treaty text remained ___, full of vague obligations.",
+   "options": [
+    "ambiguous",
+    "equivocal",
+    "unequivocal",
+    "crystalline",
+    "laconic",
+    "succinct"
+   ],
+   "answers": [
+    "ambiguous",
+    "equivocal"
+   ],
+   "explanation": "Vague obligations → ambiguous/equivocal."
+  },
+  {
+   "id": "gv17",
+   "type": "RC",
+   "subtype": "single",
+   "difficulty": "easy",
+   "passage": [
+    [
+     "Coral reefs support fisheries that feed hundreds of millions of people, yet many reefs are bleaching as ocean temperatures rise.",
+     "Local protections—such as limiting destructive fishing—can buy time, but without global cuts in greenhouse gases those gains are likely temporary."
+    ]
+   ],
+   "question": "The author suggests that local reef protections",
+   "options": [
+    "are useless without tourism revenue",
+    "can help in the short term but are insufficient alone",
+    "will reverse ocean warming within a decade",
+    "should replace global climate agreements",
+    "have already ended bleaching worldwide"
+   ],
+   "answers": [
+    1
+   ],
+   "explanation": "Local protections buy time but gains are temporary without emissions cuts."
+  },
+  {
+   "id": "gv18",
+   "type": "RC",
+   "subtype": "multi",
+   "difficulty": "hard",
+   "passage": [
+    [
+     "Coral reefs support fisheries that feed hundreds of millions of people, yet many reefs are bleaching as ocean temperatures rise.",
+     "Local protections—such as limiting destructive fishing—can buy time, but without global cuts in greenhouse gases those gains are likely temporary."
+    ]
+   ],
+   "question": "Which of the following does the passage indicate? Select all that apply.",
+   "options": [
+    "Reefs provide food for a very large number of people.",
+    "Local fishing limits alone are presented as a permanent solution.",
+    "Rising ocean temperatures are linked to bleaching."
+   ],
+   "answers": [
+    0,
+    2
+   ],
+   "explanation": "A and C are stated; B contradicts 'temporary'."
+  },
+  {
+   "id": "gv19",
+   "type": "RC",
+   "subtype": "select",
+   "difficulty": "easy",
+   "passage": [
+    [
+     "Coral reefs support fisheries that feed hundreds of millions of people, yet many reefs are bleaching as ocean temperatures rise.",
+     "Local protections—such as limiting destructive fishing—can buy time, but without global cuts in greenhouse gases those gains are likely temporary."
+    ]
+   ],
+   "question": "Select the sentence that states a limitation of local protections.",
+   "answers": [
+    1
+   ],
+   "explanation": "Second sentence: gains are temporary without global emissions cuts."
+  },
+  {
+   "id": "gv20",
+   "type": "TC",
+   "blanks": 3,
+   "difficulty": "med",
+   "sentence": "The memoir is ___ in detail yet ___ in judgment, refusing to ___ the author's younger self.",
+   "choices": [
+    [
+     "rich",
+     "sparse",
+     "chaotic"
+    ],
+    [
+     "restrained",
+     "vitriolic",
+     "indulgent"
+    ],
+    [
+     "exculpate",
+     "interview",
+     "imitate"
+    ]
+   ],
+   "answers": [
+    0,
+    0,
+    0
+   ],
+   "explanation": "Rich detail, restrained judgment, refuses to exculpate younger self."
+  },
+  {
+   "id": "gv21",
+   "type": "TC",
+   "blanks": 2,
+   "difficulty": "easy",
+   "sentence": "To ___ costs, the lab ___ reusable equipment instead of disposable kits.",
+   "choices": [
+    [
+     "reduce",
+     "inflate",
+     "advertise"
+    ],
+    [
+     "adopted",
+     "discarded",
+     "outlawed"
+    ]
+   ],
+   "answers": [
+    0,
+    0
+   ],
+   "explanation": "Reduce costs by adopting reusable equipment."
+  },
+  {
+   "id": "gv22",
+   "type": "SE",
+   "difficulty": "hard",
+   "sentence": "The governor's speech was carefully ___, designed to offend neither faction.",
+   "options": [
+    "anodyne",
+    "bland",
+    "inflammatory",
+    "partisan",
+    "caustic",
+    "vitriolic"
+   ],
+   "answers": [
+    "anodyne",
+    "bland"
+   ],
+   "explanation": "Offend neither side → anodyne/bland."
+  },
+  {
+   "id": "gv23",
+   "type": "RC",
+   "subtype": "single",
+   "difficulty": "med",
+   "passage": [
+    [
+     "Machine-learning systems that rank job applicants can amplify historical hiring biases if they are trained on past decisions.",
+     "Auditing such systems requires both statistical checks for disparate impact and qualitative review of which features the model relies on.",
+     "Some firms now publish summaries of these audits, though the summaries rarely include enough detail for outside researchers to reproduce the findings."
+    ]
+   ],
+   "question": "According to the passage, published audit summaries often",
+   "options": [
+    "eliminate all hiring bias",
+    "lack detail needed for independent reproduction",
+    "prove that qualitative review is unnecessary",
+    "replace statistical checks entirely",
+    "are written by outside researchers"
+   ],
+   "answers": [
+    1
+   ],
+   "explanation": "Last sentence: summaries rarely include enough detail to reproduce findings."
+  },
+  {
+   "id": "gv24",
+   "type": "RC",
+   "subtype": "multi",
+   "difficulty": "easy",
+   "passage": [
+    [
+     "Machine-learning systems that rank job applicants can amplify historical hiring biases if they are trained on past decisions.",
+     "Auditing such systems requires both statistical checks for disparate impact and qualitative review of which features the model relies on.",
+     "Some firms now publish summaries of these audits, though the summaries rarely include enough detail for outside researchers to reproduce the findings."
+    ]
+   ],
+   "question": "The passage indicates that auditing applicant-ranking systems should include which of the following? Select all that apply.",
+   "options": [
+    "Statistical checks for disparate impact",
+    "Qualitative review of model features",
+    "Mandatory publication of full training data"
+   ],
+   "answers": [
+    0,
+    1
+   ],
+   "explanation": "Sentence 2 names both audit components; C is not claimed."
+  },
+  {
+   "id": "gv25",
+   "type": "TC",
+   "blanks": 1,
+   "difficulty": "hard",
+   "sentence": "Her argument was elegant but ___: it rested on a premise that later experiments overturned.",
+   "choices": [
+    [
+     "untenable",
+     "irrefutable",
+     "redundant",
+     "cordial",
+     "ornate"
+    ]
+   ],
+   "answers": [
+    0
+   ],
+   "explanation": "Overturned premise → untenable."
+  },
+  {
+   "id": "gv26",
+   "type": "SE",
+   "difficulty": "med",
+   "sentence": "The new guidelines ___ older rules that had confused applicants for years.",
+   "options": [
+    "superseded",
+    "replaced",
+    "reinstated",
+    "obscured",
+    "complicated",
+    "entangled"
+   ],
+   "answers": [
+    "superseded",
+    "replaced"
+   ],
+   "explanation": "New guidelines take the place of older ones."
+  },
+  {
+   "id": "gv27",
+   "type": "RC",
+   "subtype": "select",
+   "difficulty": "hard",
+   "passage": [
+    [
+     "Machine-learning systems that rank job applicants can amplify historical hiring biases if they are trained on past decisions.",
+     "Auditing such systems requires both statistical checks for disparate impact and qualitative review of which features the model relies on.",
+     "Some firms now publish summaries of these audits, though the summaries rarely include enough detail for outside researchers to reproduce the findings."
+    ]
+   ],
+   "question": "Select the sentence that explains how bias can enter ranking systems.",
+   "answers": [
+    0
+   ],
+   "explanation": "First sentence: training on past decisions can amplify historical biases."
+  }
+ ],
+ "grePractice": {
+  "formatNote": "Shorter GRE General Test structure (since Sept 2023): AWA Issue 30 min; Verbal 12Q/18 min + 15Q/23 min; Quant 12Q/21 min + 15Q/26 min; section-level adaptive V/Q; scores V/Q 130–170, AWA 0–6.",
+  "formatSource": "https://www.ets.org/gre/score-users/about/general-test/content-structure.html",
+  "timing": {
+   "awa": 30,
+   "v1": 18,
+   "v2": 23,
+   "q1": 21,
+   "q2": 26
+  },
+  "counts": {
+   "v1": 12,
+   "v2": 15,
+   "q1": 12,
+   "q2": 15
+  },
+  "forms": [
+   {
+    "id": "starter",
+    "title": "GRE practice (original starter)",
+    "titlePt": "Prática GRE (starter original)",
+    "note": "Original practice items for TreinoTalTech. Not affiliated with ETS. Score shown after Verbal/Quant are rough estimates only.",
+    "awa": {
+     "usePractice": true,
+     "promptIndex": 0
+    },
+    "sections": [
+     {
+      "id": "V1",
+      "measure": "verbal",
+      "minutes": 18,
+      "items": [
+       "gv1",
+       "gv4",
+       "gv6",
+       "gv2",
+       "gv7",
+       "gv8",
+       "gv13",
+       "gv15",
+       "gv17",
+       "gv21",
+       "gv10",
+       "gv5"
+      ]
+     },
+     {
+      "id": "Q1",
+      "measure": "quant",
+      "minutes": 21,
+      "items": [
+       "q1",
+       "q6",
+       "q12",
+       "q16",
+       "q18",
+       "q20",
+       "q2",
+       "q7",
+       "q14",
+       "q17",
+       "q23",
+       "q24"
+      ]
+     },
+     {
+      "id": "V2",
+      "measure": "verbal",
+      "minutes": 23,
+      "itemsEasy": [
+       "gv1",
+       "gv4",
+       "gv6",
+       "gv13",
+       "gv15",
+       "gv17",
+       "gv21",
+       "gv10",
+       "gv19",
+       "gv24",
+       "gv26",
+       "gv16",
+       "gv11",
+       "gv9",
+       "gv12"
+      ],
+      "itemsHard": [
+       "gv3",
+       "gv5",
+       "gv9",
+       "gv12",
+       "gv18",
+       "gv20",
+       "gv22",
+       "gv23",
+       "gv25",
+       "gv27",
+       "gv7",
+       "gv8",
+       "gv11",
+       "gv14",
+       "gv16"
+      ],
+      "adaptiveFrom": "V1"
+     },
+     {
+      "id": "Q2",
+      "measure": "quant",
+      "minutes": 26,
+      "itemsEasy": [
+       "q3",
+       "q8",
+       "q13",
+       "q19",
+       "q21",
+       "q26",
+       "q28",
+       "q30",
+       "q33",
+       "q35",
+       "q36",
+       "q4",
+       "q9",
+       "q15",
+       "q25"
+      ],
+      "itemsHard": [
+       "q2",
+       "q5",
+       "q11",
+       "q17",
+       "q22",
+       "q27",
+       "q29",
+       "q31",
+       "q32",
+       "q34",
+       "q37",
+       "q23",
+       "q7",
+       "q16",
+       "q10"
+      ],
+      "adaptiveFrom": "Q1"
+     }
+    ]
+   }
+  ]
+ }
 }

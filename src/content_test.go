@@ -221,3 +221,101 @@ func TestPackTipoSimulados(t *testing.T) {
 		t.Fatalf("lista %+v", ps)
 	}
 }
+
+func TestPackGre(t *testing.T) {
+	t.Setenv("APPDATA", t.TempDir())
+	zp := mkZip(t, map[string]string{
+		"manifest.json": manifest("gre-starter", "gre", "1"),
+		"gre_tests.json": `{"verbal":[{"id":"x1","type":"SE"}],"quant":[{"id":"y1","type":"QC"}],"forms":[{"id":"form-a","title":"A"}]}`,
+	})
+	pv, err := previewPack(zp)
+	if err != nil || pv.Type != "gre" || len(pv.Tests) != 1 || pv.Tests[0] != "form-a" {
+		t.Fatalf("preview %+v %v", pv, err)
+	}
+	if _, err := importPack(zp, nil); err != nil {
+		t.Fatal(err)
+	}
+	d := greData()
+	if d == "" || !strings.Contains(d, `"x1"`) || !strings.Contains(d, `"form-a"`) {
+		t.Fatalf("greData %q", d)
+	}
+	if err := removePack("gre-starter"); err != nil {
+		t.Fatal(err)
+	}
+	if greData() != "" {
+		t.Fatal("gre data after remove")
+	}
+}
+
+// Pacote sintético (sem conteúdo oficial): figuras + issuePrompts only / misturados.
+func TestPackGreImagesAndIssuePrompts(t *testing.T) {
+	t.Setenv("APPDATA", t.TempDir())
+	// 1×1 PNG mínimo (bytes literais, não conteúdo oficial)
+	tinyPNG := "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\xf8\x0f\x00\x01\x01\x01\x00\x18\xdd\x8d\xb4\x00\x00\x00\x00IEND\xaeB`\x82"
+	greJSON := `{
+  "verbal":[{"id":"syn-v1","type":"SE","sentence":"The result was ___ and ___.","options":["mild","harsh","severe","gentle","acute","soft"],"answers":["harsh","severe"],"image":"img/fig.png"}],
+  "quant":[{"id":"syn-q1","type":"QC","prompt":"Quantity A: 2 | Quantity B: 3","options":["A","B","Equal","Cannot"],"answer":"B","image":"img/fig.png"}],
+  "issuePrompts":[{"id":"syn-iss-1","prompt":"Synthetic cities should fund public libraries.","instructions":"Discuss the extent to which you agree or disagree."}],
+  "forms":[{"id":"syn-form","title":"Synthetic form","awa":{"usePractice":true,"promptIndex":0},"sections":[{"id":"V1","measure":"verbal","minutes":18,"items":["syn-v1"]}]}]
+}`
+	zp := mkZip(t, map[string]string{
+		"manifest.json":  manifest("gre-synthetic", "gre", "1"),
+		"gre_tests.json": greJSON,
+		"img/fig.png":    tinyPNG,
+	})
+	pv, err := previewPack(zp)
+	if err != nil || pv.Type != "gre" || len(pv.Tests) != 1 || pv.Tests[0] != "syn-form" {
+		t.Fatalf("preview %+v %v", pv, err)
+	}
+	if _, err := importPack(zp, nil); err != nil {
+		t.Fatal(err)
+	}
+	d := greData()
+	if d == "" || !strings.Contains(d, `"syn-v1"`) || !strings.Contains(d, `"syn-iss-1"`) || !strings.Contains(d, `"issuePrompts"`) {
+		t.Fatalf("greData missing fields: %q", d)
+	}
+	// importer deve extrair img/*.png (sem filtro por extensão)
+	dir, err := packDir("gre-synthetic")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "img", "fig.png")); err != nil {
+		t.Fatalf("img/fig.png not extracted: %v", err)
+	}
+	img, err := greImage("img/fig.png")
+	if err != nil || img["mime"] != "image/png" || img["b64"] == "" {
+		t.Fatalf("greImage %+v %v", img, err)
+	}
+	if _, err := greImage("../etc/passwd"); err == nil {
+		t.Fatal("path traversal should fail")
+	}
+	if _, err := greImage("img/missing.png"); err == nil {
+		t.Fatal("missing image should fail")
+	}
+	// pacote só com issuePrompts (sem verbal/quant/forms) continua válido
+	zp2 := mkZip(t, map[string]string{
+		"manifest.json":  manifest("gre-prompts-only", "gre", "1"),
+		"gre_tests.json": `{"issuePrompts":[{"id":"only-1","prompt":"Only prompt.","instructions":"Agree or disagree."}]}`,
+	})
+	pv2, err := previewPack(zp2)
+	if err != nil || len(pv2.Tests) != 1 || pv2.Tests[0] != "prompts" {
+		t.Fatalf("prompts-only preview %+v %v", pv2, err)
+	}
+	if _, err := importPack(zp2, nil); err != nil {
+		t.Fatal(err)
+	}
+	d2 := greData()
+	if !strings.Contains(d2, `"only-1"`) || !strings.Contains(d2, `"syn-iss-1"`) {
+		t.Fatalf("merged issuePrompts: %q", d2)
+	}
+}
+
+func TestGreFormIDsIssuePromptsOnly(t *testing.T) {
+	ids, err := greFormIDs([]byte(`{"issuePrompts":[{"id":"a","prompt":"x"}]}`))
+	if err != nil || len(ids) != 1 || ids[0] != "prompts" {
+		t.Fatalf("%v %v", ids, err)
+	}
+	if _, err := greFormIDs([]byte(`{}`)); err == nil {
+		t.Fatal("empty gre_tests should fail")
+	}
+}
