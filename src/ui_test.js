@@ -1374,6 +1374,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.has('[data-act=qmapick]') || await p.has('.qtext'), 'Quant MA: opções');
   await p.click_('[data-act=qtype][data-v=DI]'); await sleep(80);
   ok(await p.has('.datablk') || await p.has('.qtext'), 'Quant DI: dados ou enunciado');
+  ok(await p.has('[data-gresplit]') && await p.has('[data-gresplit-pass]') && await p.has('[data-gresplit-q]'), 'Quant DI com estímulo: layout split (dados | questão)');
   await p.click_('[data-act=calctog]'); await sleep(40);
   ok(await p.evaluate(() => { const e = document.getElementById('grecalc'); return !!(e && e.classList.contains('on')); }), 'Calculadora GRE');
   await p.click_('[data-act=tab][data-v=sim]');
@@ -1528,6 +1529,88 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=simkind][data-v=gre]'); await sleep(100);
   ok(await p.$eval('#app', e => !/Live GRE form/.test(e.innerText)), 'lista GRE sem o form removido, sem reiniciar');
   grePackJSON = ''; greImages = {};
+  await p.close();
+
+  console.log('37) v1.7.0: GRE RC/DI split-pane (passage | question)');
+  p = await open('light'); await sleep(150);
+  await p.click_('[data-act=tab][data-v=vocab]');
+  await p.click_('[data-act=vmode][data-v=verbal]'); await sleep(60);
+  // RC single: split structure
+  await p.evaluate(() => {
+    V.mode = 'verbal'; V.vtype = 'RC';
+    const it = (DATA.greVerbal || []).find(x => x.id === 'gv9') || (DATA.greVerbal || []).find(x => x.type === 'RC' && x.subtype !== 'select');
+    useVocab();
+    R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeVerbalQ(it); R.done = false; R.key = vKey('verbal', 'RC');
+    render();
+  });
+  await sleep(120);
+  ok(await p.has('[data-gresplit]') && await p.has('[data-gresplit-pass] .passage') && await p.has('[data-gresplit-q] .qtext'), 'RC single: split com passage à esquerda e stem à direita');
+  ok(await p.$eval('[data-gresplit-pass] .gresplit-lab', e => /Passage/i.test(e.textContent)), 'RC: rótulo Passage no painel esquerdo');
+  ok(await p.evaluate(() => {
+    const pass = document.querySelector('[data-gresplit-pass] .passage');
+    const q = document.querySelector('[data-gresplit-q] .qtext');
+    return pass && q && !pass.contains(q) && !q.closest('[data-gresplit-pass]');
+  }), 'RC: stem não fica dentro do painel do passage');
+  // select-in-passage: click still works in left pane
+  await p.evaluate(() => {
+    const it = (DATA.greVerbal || []).find(x => x.id === 'gv8') || (DATA.greVerbal || []).find(x => x.type === 'RC' && x.subtype === 'select');
+    R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeVerbalQ(it); R.done = false; R.key = vKey('verbal', 'RC');
+    render();
+  });
+  await sleep(120);
+  ok(await p.has('[data-gresplit-pass] .passage.sip [data-act=vsip]'), 'RC select-in-passage: frases clicáveis no painel esquerdo');
+  ok(await p.has('[data-gresplit-q] .qtext') && !(await p.has('[data-gresplit-pass] .qtext')), 'RC select: pergunta só no painel direito');
+  await p.click_('[data-gresplit-pass] [data-act=vsip][data-v="2"]'); await sleep(80);
+  ok(await p.$eval('[data-gresplit-pass] [data-act=vsip][data-v="2"]', e => e.classList.contains('sel')), 'RC select: clique marca a sentença no painel do passage');
+  ok(!(await p.$eval('[data-confirm]', e => e.disabled)), 'RC select: Confirmar habilita após seleção');
+  // non-passage GRE (SE): no split
+  await p.evaluate(() => {
+    V.vtype = 'SE';
+    const it = (DATA.greVerbal || []).find(x => x.type === 'SE');
+    useVocab();
+    R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeVerbalQ(it); R.done = false; R.key = vKey('verbal', 'SE');
+    render();
+  });
+  await sleep(100);
+  ok(!(await p.has('[data-gresplit]')) && await p.has('.qtext'), 'SE sem passage: layout padrão (sem split)');
+  // Quant QC: no split; DI: split
+  await p.click_('[data-act=tab][data-v=quant]'); await sleep(60);
+  await p.evaluate(() => {
+    Q.type = 'QC';
+    const it = (DATA.quant || []).find(x => x.type === 'QC');
+    useQuant();
+    R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeQuantQ(it); R.done = false; R.key = qKey('QC');
+    render();
+  });
+  await sleep(100);
+  ok(!(await p.has('[data-gresplit]')) && await p.has('.qtext'), 'Quant QC: layout padrão (sem split)');
+  await p.evaluate(() => {
+    Q.type = 'DI';
+    const it = (DATA.quant || []).find(x => x.type === 'DI' && x.table);
+    useQuant();
+    R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeQuantQ(it); R.done = false; R.key = qKey('DI');
+    render();
+  });
+  await sleep(100);
+  ok(await p.has('[data-gresplit-pass] .datablk') && await p.has('[data-gresplit-q] .qtext'), 'DI: tabela no painel esquerdo, pergunta no direito');
+  // timed GRE form RC item also uses split
+  await p.click_('[data-act=tab][data-v=sim]'); await sleep(60);
+  await p.click_('[data-act=simkind][data-v=gre]'); await sleep(80);
+  await p.evaluate(() => {
+    const form = (DATA.grePractice.forms || [])[0];
+    const sec = (form && (form.sections || []).find(s => s.measure === 'verbal')) || { id: 'V1', measure: 'verbal', minutes: 18 };
+    const rc = (DATA.greVerbal || []).find(x => x.type === 'RC' && x.subtype !== 'select') || (DATA.greVerbal || []).find(x => x.type === 'RC');
+    SIM_KIND.kind = 'gre';
+    P.greAtual = {
+      id: 'gtest', formId: form ? form.id : 'x', mode: 'section', phase: 'run', si: 0, qi: 0, left: 600, essay: '',
+      plan: [{ id: sec.id || 'V1', measure: 'verbal', minutes: 18 }],
+      items: [rc], ans: {}, mark: {}, adapt: {}, secStats: {}, used: {}, review: false, selfAwa: ''
+    };
+    persist(true); SIM.view = 'run'; render();
+  });
+  await sleep(150);
+  ok(await p.has('[data-gresplit]') && await p.has('[data-gresplit-pass] .passage') && await p.has('[data-gresplit-q] [data-act=grenext]'), 'prática cronometrada RC: split + nav no painel da questão');
+  await p.evaluate(() => { T.stop(); T.total = 0; P.greAtual = null; persist(true); SIM.view = null; SIM_KIND.kind = 'gre'; render(); });
   await p.close();
 
   await b.close();

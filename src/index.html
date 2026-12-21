@@ -186,6 +186,22 @@ textarea.rvnote{min-height:0;height:54px;font-size:14px}
 .estnote{background:var(--pri2);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px;line-height:1.45}
 .greimgwrap{margin:8px 0 12px;text-align:center}.greimgwrap img.greimg{max-width:100%;height:auto;display:inline-block;border:1px solid var(--line);border-radius:6px;background:var(--card)}
 .greimgwrap.warnline{font-size:13px}
+/* GRE RC/DI: real computer-delivered GRE side-by-side (passage/stimulus | question) */
+.gresplit{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0;align-items:stretch;margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:260px;background:var(--card)}
+.gresplit-pass{background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.gresplit-lab{flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:8px 12px;border-bottom:1px solid var(--line);background:var(--pri2)}
+.gresplit-scroll{flex:1 1 auto;overflow-y:auto;max-height:min(62vh,560px);padding:12px 14px;font-size:15.5px;line-height:1.65;color:var(--ink)}
+.gresplit-scroll .passage{max-height:none;overflow:visible}
+.gresplit-scroll .greimgwrap{margin:0 0 12px}
+.gresplit-scroll .datablk{margin:0}
+.gresplit-q{padding:12px 14px 14px;min-width:0;background:var(--card)}
+.gresplit-q>.q{margin-top:0}.gresplit-q .qtext{font-weight:650;font-size:15.5px;line-height:1.5}
+.gresplit-q .qkind{margin-bottom:6px}
+@media(max-width:860px){
+  .gresplit{grid-template-columns:1fr;min-height:0}
+  .gresplit-pass{border-right:0;border-bottom:1px solid var(--line)}
+  .gresplit-scroll{max-height:42vh}
+}
 </style>
 </head>
 <body>
@@ -855,10 +871,12 @@ function rQuant() {
     <span class="mut">${L("No GRE real a calculadora está disponível nas seções Quant. Dica: ~1:30–1:45 por questão.", "On the real GRE the calculator is available in Quant sections. Tip: ~1:30–1:45 per question.")}</span></div></div>`;
   if (!R.cur) return h + roundEnd() + calcHTML();
   const q = R.cur.item, qt = q.type === "DI" ? (q.qtype || "MC") : q.type;
-  h += resumeBanner() + `<div class="card">${roundHeader(QT()[q.type] || q.type)}${greImgHTML(q)}${dataTableHTML(q)}<div class="q"><p class="qtext">${esc(q.prompt)}${qt === "MA" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
+  const useDISplit = greHasDIStimulus(q);
+  h += resumeBanner() + `<div class="card">${roundHeader(QT()[q.type] || q.type)}`;
+  let qBody = `<div class="q"><p class="qtext">${esc(q.prompt)}${qt === "MA" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
   if (qt === "NE") {
-    h += quantNeBoxes(q);
-    if (!R.done) h += confirmBar("qne", !!(R.neVal || "").trim(), L("Confirmar", "Confirm"));
+    qBody += quantNeBoxes(q);
+    if (!R.done) qBody += confirmBar("qne", !!(R.neVal || "").trim(), L("Confirmar", "Confirm"));
     afterHooks.push(() => {
       const sync = () => { R.neVal = readNeVal(); const b = $("[data-confirm]"); if (b) b.disabled = !String(R.neVal || "").trim(); };
       ["neans", "nenum", "neden"].forEach(id => { const e = $("#" + id); if (e && !R.done) e.addEventListener("input", sync); });
@@ -869,20 +887,22 @@ function rQuant() {
       let cls = ""; const want = q.answers || [];
       if (R.done) { if (want.includes(o)) cls = "ok"; else if ((R.picked || []).includes(o)) cls = "bad"; }
       else if ((R.picked || []).includes(o)) cls = "sel";
-      h += `<button class="btn opt ${cls}" data-act="qmapick" data-v="${k}" ${R.done ? "disabled" : ""}>${esc(o)}</button>`;
+      qBody += `<button class="btn opt ${cls}" data-act="qmapick" data-v="${k}" ${R.done ? "disabled" : ""}>${esc(o)}</button>`;
     });
-    if (!R.done) h += confirmBar("qmaconfirm", (R.picked || []).length >= 1, L("Confirmar", "Confirm"));
+    if (!R.done) qBody += confirmBar("qmaconfirm", (R.picked || []).length >= 1, L("Confirmar", "Confirm"));
   } else {
     (q.options || []).forEach((o, k) => {
       let cls = ""; if (R.done) { if (o === q.answer) cls = "ok"; else if ((R.picked || []).includes(o)) cls = "bad"; } else if ((R.picked || []).includes(o)) cls = "sel";
-      h += `<button class="btn opt ${cls}" data-act="qpick" data-v="${k}" ${R.done ? "disabled" : ""}><span class="mut">${k + 1}.</span> ${esc(o)}</button>`;
+      qBody += `<button class="btn opt ${cls}" data-act="qpick" data-v="${k}" ${R.done ? "disabled" : ""}><span class="mut">${k + 1}.</span> ${esc(o)}</button>`;
     });
-    if (!R.done) h += confirmBar("qconfirm", (R.picked || []).length === 1, L("Confirmar", "Confirm"));
+    if (!R.done) qBody += confirmBar("qconfirm", (R.picked || []).length === 1, L("Confirmar", "Confirm"));
   }
   if (R.done) {
     const ansShow = qt === "MA" ? (q.answers || []).join(", ") : q.answer;
-    h += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${rightWrong(R.lastOk)}</b> ${ansLbl()}: <b>${esc(ansShow)}</b>. ${esc(L(q.solution, q.solutionEn || q.solution))}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
+    qBody += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${rightWrong(R.lastOk)}</b> ${ansLbl()}: <b>${esc(ansShow)}</b>. ${esc(L(q.solution, q.solutionEn || q.solution))}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
   }
+  if (useDISplit) h += greSplitHTML(L("Dados", "Data"), greImgHTML(q) + dataTableHTML(q), qBody);
+  else h += greImgHTML(q) + dataTableHTML(q) + qBody;
   h += `</div>` + calcHTML();
   const st = statsFor("quant", x => (DATA.quant.find(q => q.id === x.id) || {}).type);
   h += `<div class="card"><h3 style="margin-top:0">${L("Desempenho por tipo (acumulado)", "Performance by type (all time)")}</h3><table class="mid"><tr><th>${L("Tipo", "Type")}</th><th>${L("Acertos", "Correct")}</th><th style="width:40%"></th></tr>` +
@@ -1062,6 +1082,15 @@ function dataTableHTML(q) {
     <table class="mid"><tr>${(t.headers || []).map(h => `<th>${esc(h)}</th>`).join("")}</tr>
     ${(t.rows || []).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
 }
+/** Real-GRE style split: left stimulus (passage / data) · right question. */
+function greSplitHTML(leftLabel, leftInner, rightInner) {
+  return `<div class="gresplit" data-gresplit="1">
+    <aside class="gresplit-pass" data-gresplit-pass="1"><div class="gresplit-lab">${esc(leftLabel)}</div><div class="gresplit-scroll">${leftInner}</div></aside>
+    <div class="gresplit-q" data-gresplit-q="1">${rightInner}</div>
+  </div>`;
+}
+function greHasPassage(it) { return !!(it && it.passage != null && it.passage !== "" && !(Array.isArray(it.passage) && !it.passage.length)); }
+function greHasDIStimulus(it) { return !!(it && it.type === "DI" && (it.table || it.image)); }
 /* Figuras de pacotes gre: caminho relativo (ex. img/foo.png) → goGreImage → data URL (WebView2). */
 const GRE_IMG = { cache: {}, inflight: {} };
 function greImgHTML(it) {
@@ -1177,27 +1206,45 @@ function verbalCheck() {
 }
 function verbalRenderQ() {
   const c = R.cur, it = c.item;
-  let h = resumeBanner() + `<div class="card">${roundHeader(it.type === "RC" ? "Reading Comprehension · " + (it.subtype || "single") : it.type === "TC" ? "Text Completion · " + (it.blanks || 1) + " " + L("lacuna(s)", "blank(s)") : "Sentence Equivalence")}${greImgHTML(it)}`;
+  let h = resumeBanner() + `<div class="card">${roundHeader(it.type === "RC" ? "Reading Comprehension · " + (it.subtype || "single") : it.type === "TC" ? "Text Completion · " + (it.blanks || 1) + " " + L("lacuna(s)", "blank(s)") : "Sentence Equivalence")}`;
   if (it.type === "RC") {
     const sents = c.sents || greSentenceList(it.passage);
+    let left = greImgHTML(it), right = "";
     if (it.subtype === "select") {
-      h += `<div class="passage sip" lang="en">${sents.map((s, i) => {
+      left += `<div class="passage sip" lang="en">${sents.map((s, i) => {
         let cls = "";
         if (R.done) { if (i === (Array.isArray(it.answers) ? it.answers[0] : it.answers)) cls = "ok"; else if (c.sip === i) cls = "bad"; }
         else if (c.sip === i) cls = "sel";
         return `<p data-act="vsip" data-v="${i}" class="${cls}">${rich(s)}</p>`;
-      }).join("")}</div><div class="q"><p class="qtext">${esc(it.question)}</p></div>`;
+      }).join("")}</div>`;
+      right = `<div class="q"><p class="qtext">${esc(it.question)}</p></div>`;
     } else {
-      h += `<div class="passage" lang="en">${parasHTML(it.passage)}</div><div class="q"><p class="qtext">${esc(it.question)}${it.subtype === "multi" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
+      left += `<div class="passage" lang="en">${parasHTML(it.passage)}</div>`;
+      right = `<div class="q"><p class="qtext">${esc(it.question)}${it.subtype === "multi" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
       (it.options || []).forEach((o, k) => {
         let cls = "";
         const want = it.answers || [];
         if (R.done) { if (want.includes(k)) cls = "ok"; else if ((c.picked || []).includes(k)) cls = "bad"; }
         else if ((c.picked || []).includes(k)) cls = "sel";
-        h += `<button class="btn opt ${cls}" data-act="vpicki" data-v="${k}" ${R.done ? "disabled" : ""}>${LET(k)} ${esc(o)}</button>`;
+        right += `<button class="btn opt ${cls}" data-act="vpicki" data-v="${k}" ${R.done ? "disabled" : ""}>${LET(k)} ${esc(o)}</button>`;
       });
     }
+    // confirm / feedback stay in the question pane (right)
+    let foot = "";
+    if (!R.done) {
+      let ready = false, lbl = L("Confirmar", "Confirm");
+      if (it.subtype === "select") ready = c.sip != null;
+      else if (it.subtype === "multi") ready = (c.picked || []).length >= 1;
+      else ready = (c.picked || []).length === 1;
+      foot = confirmBar("vconfirm", ready, lbl);
+    } else {
+      const exp = L(it.explanationPt || it.explanation || "", it.explanation || it.explanationPt || "");
+      foot = `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${rightWrong(R.lastOk)}</b>${exp ? " " + esc(exp) : ""}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
+    }
+    h += greSplitHTML(L("Passage", "Passage"), left, right + foot);
+    return h + `</div>`;
   } else if (it.type === "TC") {
+    h += greImgHTML(it);
     let sent = esc(it.sentence), n = 0;
     sent = sent.replace(/___/g, () => { const i = n++; return `<b class="w">[${i + 1}]</b>`; });
     h += `<div class="q" lang="en"><p class="qtext">${sent}</p></div>`;
@@ -1213,6 +1260,7 @@ function verbalRenderQ() {
       h += `</div>`;
     });
   } else { // SE
+    h += greImgHTML(it);
     h += `<div class="q" lang="en"><div class="qkind">${L("escolha 2 de 6", "choose 2 of 6")}</div><p class="qtext">${esc(it.sentence)}</p></div>`;
     (c.options || []).forEach((o, k) => {
       let cls = "";
@@ -1225,8 +1273,6 @@ function verbalRenderQ() {
     let ready = false, lbl = L("Confirmar", "Confirm");
     if (it.type === "TC") ready = (c.choices || []).every((_, i) => c.picked[i] != null);
     else if (it.type === "SE") { ready = (c.picked || []).length === 2; lbl = L("Confirmar", "Confirm") + ` (${(c.picked || []).length}/2)`; }
-    else if (it.type === "RC" && it.subtype === "select") ready = c.sip != null;
-    else if (it.type === "RC" && it.subtype === "multi") ready = (c.picked || []).length >= 1;
     else ready = (c.picked || []).length === 1;
     h += confirmBar("vconfirm", ready, lbl);
   } else {
@@ -1403,22 +1449,27 @@ function greRenderItem() {
   const a = (G.ans[sec.id] || {})[G.qi] || {};
   let h = `<div class="card"><div class="qmeta"><span class="pill">${esc(sec.id)} · ${esc(it.type)}${it.subtype ? "/" + it.subtype : ""}${it.qtype ? "/" + it.qtype : ""}</span>
     <span class="qn">${L("Questão", "Question")} ${G.qi + 1} ${L("de", "of")} ${G.items.length}</span>
-    <button class="btn sm" data-act="calctog">${L("Calculadora", "Calculator")}</button></div>${greImgHTML(it)}`;
-  if (sec.measure === "quant" || it.type === "DI") h += dataTableHTML(it);
-  // Verbal
-  if (it.type === "RC") {
+    <button class="btn sm" data-act="calctog">${L("Calculadora", "Calculator")}</button></div>`;
+  const navRow = `<div class="row" style="margin-top:12px"><button class="btn" data-act="greprev" ${G.qi ? "" : "disabled"}>${L("← Anterior", "← Previous")}</button>
+    <button class="btn pri" data-act="grenext">${G.qi < G.items.length - 1 ? L("Próxima →", "Next →") : L("Ir à revisão", "Go to review")}</button></div>`;
+  // Verbal RC (and any item with a passage): left passage · right question
+  if (it.type === "RC" || greHasPassage(it)) {
     const sents = greSentenceList(it.passage);
+    let left = greImgHTML(it), right = "";
     if (it.subtype === "select") {
-      h += `<div class="passage sip" lang="en">${sents.map((s, i) => `<p data-act="gresip" data-v="${i}" class="${a.sip === i ? "sel" : ""}">${rich(s)}</p>`).join("")}</div>
-        <div class="q"><p class="qtext">${esc(it.question)}</p></div>`;
+      left += `<div class="passage sip" lang="en">${sents.map((s, i) => `<p data-act="gresip" data-v="${i}" class="${a.sip === i ? "sel" : ""}">${rich(s)}</p>`).join("")}</div>`;
+      right = `<div class="q"><p class="qtext">${esc(it.question)}</p></div>`;
     } else {
-      h += `<div class="passage" lang="en">${parasHTML(it.passage)}</div><div class="q"><p class="qtext">${esc(it.question)}${it.subtype === "multi" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
+      left += `<div class="passage" lang="en">${parasHTML(it.passage)}</div>`;
+      right = `<div class="q"><p class="qtext">${esc(it.question)}${it.subtype === "multi" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
       (it.options || []).forEach((o, k) => {
         const sel = (a.picked || []).includes(k);
-        h += `<button class="btn opt ${sel ? "sel" : ""}" data-act="greopt" data-v="${k}">${LET(k)} ${esc(o)}</button>`;
+        right += `<button class="btn opt ${sel ? "sel" : ""}" data-act="greopt" data-v="${k}">${LET(k)} ${esc(o)}</button>`;
       });
     }
+    h += greSplitHTML(L("Passage", "Passage"), left, right + navRow) + `</div>`;
   } else if (it.type === "TC") {
+    h += greImgHTML(it);
     let sent = esc(it.sentence), n = 0;
     sent = sent.replace(/___/g, () => { const i = n++; return `<b class="w">[${i + 1}]</b>`; });
     h += `<div class="q" lang="en"><p class="qtext">${sent}</p></div>`;
@@ -1427,23 +1478,31 @@ function greRenderItem() {
       opts.forEach((o, oi) => h += `<button class="btn sm opt bl ${(a.blanks || [])[bi] === oi ? "sel" : ""}" data-act="greblank" data-b="${bi}" data-v="${oi}">${esc(o)}</button>`);
       h += `</div>`;
     });
+    h += navRow + `</div>`;
   } else if (it.type === "SE") {
+    h += greImgHTML(it);
     h += `<div class="q" lang="en"><div class="qkind">${L("escolha 2 de 6", "choose 2 of 6")}</div><p class="qtext">${esc(it.sentence)}</p></div>`;
     (it.options || []).forEach((o, k) => h += `<button class="btn opt ${(a.picked || []).includes(o) ? "sel" : ""}" data-act="grese" data-v="${k}"><span class="mut">${k + 1}.</span> ${esc(o)}</button>`);
-  } else if (it.type === "NE" || (it.type === "DI" && it.qtype === "NE")) {
-    h += `<div class="q"><p class="qtext">${esc(it.prompt)}</p></div>`;
-    const frac = !!it.fraction, parts = String(a.ne || "").split("/");
-    if (frac) h += `<div class="row"><div class="frac"><input type="text" id="grennum" value="${esc(parts[0] || "")}"><i class="fline"></i><input type="text" id="grenden" value="${esc(parts[1] || "")}"></div><input type="text" id="grene" placeholder="decimal" value="${esc((a.ne || "").includes("/") ? "" : (a.ne || ""))}"></div>`;
-    else h += `<div class="row"><input type="text" id="grene" value="${esc(a.ne || "")}" placeholder="${L("Sua resposta", "Your answer")}"></div>`;
-  } else if (it.type === "MA" || (it.type === "DI" && it.qtype === "MA")) {
-    h += `<div class="q"><p class="qtext">${esc(it.prompt)} <span class="mut">(${L("indique todas", "select all that apply")})</span></p></div>`;
-    (it.options || []).forEach((o, k) => h += `<button class="btn opt ${(a.picked || []).includes(o) ? "sel" : ""}" data-act="grema" data-v="${k}">${esc(o)}</button>`);
+    h += navRow + `</div>`;
   } else {
-    h += `<div class="q"><p class="qtext">${esc(it.prompt)}</p></div>`;
-    (it.options || []).forEach((o, k) => h += `<button class="btn opt ${(a.picked || [])[0] === o ? "sel" : ""}" data-act="gresql" data-v="${k}"><span class="mut">${k + 1}.</span> ${esc(o)}</button>`);
+    // Quant (incl. DI): split when DI has chart/table/image
+    let qBody = "";
+    if (it.type === "NE" || (it.type === "DI" && it.qtype === "NE")) {
+      qBody += `<div class="q"><p class="qtext">${esc(it.prompt)}</p></div>`;
+      const frac = !!it.fraction, parts = String(a.ne || "").split("/");
+      if (frac) qBody += `<div class="row"><div class="frac"><input type="text" id="grennum" value="${esc(parts[0] || "")}"><i class="fline"></i><input type="text" id="grenden" value="${esc(parts[1] || "")}"></div><input type="text" id="grene" placeholder="decimal" value="${esc((a.ne || "").includes("/") ? "" : (a.ne || ""))}"></div>`;
+      else qBody += `<div class="row"><input type="text" id="grene" value="${esc(a.ne || "")}" placeholder="${L("Sua resposta", "Your answer")}"></div>`;
+    } else if (it.type === "MA" || (it.type === "DI" && it.qtype === "MA")) {
+      qBody += `<div class="q"><p class="qtext">${esc(it.prompt)} <span class="mut">(${L("indique todas", "select all that apply")})</span></p></div>`;
+      (it.options || []).forEach((o, k) => qBody += `<button class="btn opt ${(a.picked || []).includes(o) ? "sel" : ""}" data-act="grema" data-v="${k}">${esc(o)}</button>`);
+    } else {
+      qBody += `<div class="q"><p class="qtext">${esc(it.prompt)}</p></div>`;
+      (it.options || []).forEach((o, k) => qBody += `<button class="btn opt ${(a.picked || [])[0] === o ? "sel" : ""}" data-act="gresql" data-v="${k}"><span class="mut">${k + 1}.</span> ${esc(o)}</button>`);
+    }
+    qBody += navRow;
+    if (greHasDIStimulus(it)) h += greSplitHTML(L("Dados", "Data"), greImgHTML(it) + dataTableHTML(it), qBody) + `</div>`;
+    else h += greImgHTML(it) + ((sec.measure === "quant" || it.type === "DI") ? dataTableHTML(it) : "") + qBody + `</div>`;
   }
-  h += `<div class="row" style="margin-top:12px"><button class="btn" data-act="greprev" ${G.qi ? "" : "disabled"}>${L("← Anterior", "← Previous")}</button>
-    <button class="btn pri" data-act="grenext">${G.qi < G.items.length - 1 ? L("Próxima →", "Next →") : L("Ir à revisão", "Go to review")}</button></div></div>`;
   afterHooks.push(() => {
     greLoadImages();
     ["grennum", "grenden", "grene"].forEach(id => {
