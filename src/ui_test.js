@@ -61,9 +61,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     await p.exposeFunction('goPackPick', () => { packCalls.push('pick'); return packPick ? JSON.parse(JSON.stringify(packPick)) : null; });
     await p.exposeFunction('goPackImportStart', () => { packCalls.push('import'); const pv = packPick; packPick = null; if (!pv) throw new Error('pac:nada_escolhido');
       return mkJob(() => { if (pv.fail) throw new Error(pv.fail); const pk = Object.assign({}, pv, { installed: '2026-11-02T12:00:00-03:00', dir: 'C:\\Users\\user\\AppData\\Roaming\\TreinoTalTech\\conteudo\\' + pv.id }); delete pk.file; delete pk.existing;
-        packs = packs.filter(x => x.id !== pv.id).concat(pk).sort((a, b) => a.id < b.id ? -1 : 1); if (pv.type === 'ets') etsMode = 'ok'; return pk; }, 3, { bytes: 4 << 20, total: 10 << 20 }); });
+        packs = packs.filter(x => x.id !== pv.id).concat(pk).sort((a, b) => a.id < b.id ? -1 : 1);
+        if (pv.type === 'ets') etsMode = 'ok';
+        if (pv.type === 'gre') grePackJSON = pv.greData || grePackJSON || '';
+        return pk; }, 3, { bytes: 4 << 20, total: 10 << 20 }); });
     await p.exposeFunction('goPackList', () => JSON.parse(JSON.stringify(packs)));
-    await p.exposeFunction('goPackRemove', id => { packCalls.push('rm:' + id); const pk = packs.find(x => x.id === id); if (!pk) throw new Error('pac:nao_instalado'); packs = packs.filter(x => x.id !== id); if (pk.type === 'ets') etsMode = 'none'; return null; });
+    await p.exposeFunction('goPackRemove', id => { packCalls.push('rm:' + id); const pk = packs.find(x => x.id === id); if (!pk) throw new Error('pac:nao_instalado'); packs = packs.filter(x => x.id !== id); if (pk.type === 'ets') etsMode = 'none'; if (pk.type === 'gre') grePackJSON = ''; return null; });
     await p.exposeFunction('goPackOpenFile', (id, rel) => { packCalls.push('open:' + id + ':' + rel); return null; });
     await p.exposeFunction('goPackOpenFolder', id => { packCalls.push('folder:' + id); if (packFolderErr) throw new Error(packFolderErr); return null; });
     // v1.6.0: atualizações (só expostas quando updMock, para não disparar a procura automática nos outros testes)
@@ -1453,6 +1456,77 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const q = (DATA.quant || []).find(x => x.id === 'syn-ne');
     return q && q.answer === '3600' && !(String(q.answer).includes(','));
   }), 'NE pack answer sem separador de milhar (3600)');
+  grePackJSON = ''; greImages = {};
+  await p.close();
+
+  console.log('36) v1.7.0: importar/remover pacote gre ao vivo (sem reiniciar)');
+  grePackJSON = ''; greImages = {};
+  const GRE_LIVE = {
+    verbal: [{ id: 'live-v1', type: 'SE', sentence: 'Live pack item is ___ and ___.', options: ['a', 'b', 'c', 'd', 'e', 'f'], answers: ['a', 'b'] }],
+    quant: [{ id: 'live-q1', type: 'QC', prompt: 'A vs B', options: ['A', 'B', 'Equal', 'Cannot'], answer: 'A' }],
+    issuePrompts: [{ id: 'live-iss', prompt: 'Live cities should fund museums.', instructions: 'Agree or disagree.' }],
+    forms: [{ id: 'live-form', title: 'Live GRE form', awa: { usePractice: true, issuePromptId: 'live-iss' }, sections: [{ id: 'V1', measure: 'verbal', minutes: 18, items: ['live-v1'] }] }]
+  };
+  const GRE_PV = { id: 'gre-live', name: 'GRE live pack', version: '1', type: 'gre', files: 2, bytes: 12000, tests: ['live-form'], file: 'gre-live.zip', existing: '', greData: JSON.stringify(GRE_LIVE) };
+  packs = packs.filter(x => x.type !== 'gre'); packCalls = []; packPick = null;
+  store = JSON.stringify(Object.assign(JSON.parse(store || '{}'), { ultimaVersaoVista: '1.7.0', settings: Object.assign({ theme: 'system', language: 'pt', autoSpeak: false, gravar: true, preferPackIssue: true }, JSON.parse(store || '{}').settings || {}) }));
+  p = await open('light'); await sleep(150);
+  const base = await p.evaluate(() => ({
+    v: (DATA.greVerbal || []).length, q: (DATA.quant || []).length, f: ((DATA.grePractice && DATA.grePractice.forms) || []).length,
+    hasLiveV: !!(DATA.greVerbal || []).find(x => x.id === 'live-v1'),
+    hasLiveF: !!((DATA.grePractice && DATA.grePractice.forms) || []).find(x => x.id === 'live-form'),
+    packN: ((DATA.greIssue && DATA.greIssue.packPrompts) || []).length
+  }));
+  ok(!base.hasLiveV && !base.hasLiveF && base.packN === 0, 'antes do import: sem itens/forms/prompts do pacote live');
+  await p.click_('[data-act=tab][data-v=settings]'); await sleep(200);
+  packPick = Object.assign({}, GRE_PV); await p.click_('[data-act=pkimport]'); await sleep(150);
+  ok(await p.cfOpen() && await p.$eval('#cfbox', e => /Importar este pacote\?/.test(e.innerText) && /GRE/.test(e.innerText) && /gre-live\.zip/.test(e.innerText)), 'confirmação do pacote gre');
+  await p.click_('#modal [data-act=cfok]'); await sleep(1700);
+  ok(packCalls.includes('import') && packs.some(x => x.id === 'gre-live'), 'goPackImportStart para pacote gre');
+  ok(await p.$$eval('.toast', a => a.some(e => /GRE live pack/.test(e.textContent) && /Forms e itens GRE já estão disponíveis|GRE forms and items are now available/.test(e.textContent))), 'toast gre: forms/itens disponíveis na hora');
+  ok(await p.evaluate(() => {
+    const v = (DATA.greVerbal || []).find(x => x.id === 'live-v1');
+    const q = (DATA.quant || []).find(x => x.id === 'live-q1');
+    const f = ((DATA.grePractice && DATA.grePractice.forms) || []).find(x => x.id === 'live-form');
+    const pack = ((DATA.greIssue && DATA.greIssue.packPrompts) || []).find(x => x.id === 'live-iss');
+    return !!(v && q && f && pack && pack.fromPack);
+  }), 'após import: verbal/quant/forms/issuePrompts do pacote sem reiniciar');
+  await p.click_('[data-act=tab][data-v=sim]'); await sleep(80);
+  await p.click_('[data-act=simkind][data-v=gre]'); await sleep(100);
+  ok(await p.$eval('#app', e => /Live GRE form/.test(e.innerText)), 'Simulados → GRE lista o form importado na hora');
+  await p.click_('[data-act=tab][data-v=writing]'); await sleep(80);
+  await p.click_('[data-act=wtask][data-v=issue]'); await sleep(80);
+  ok(await p.$eval('#app', e => /Live cities should fund museums/.test(e.innerText)), 'Writing Issue mostra prompt do pacote na hora');
+  // reimportar versão nova: troca contents sem deixar lixo
+  const GRE_LIVE2 = JSON.parse(JSON.stringify(GRE_LIVE));
+  GRE_LIVE2.verbal[0].sentence = 'Updated live pack item is ___ and ___.';
+  GRE_LIVE2.forms[0].title = 'Live GRE form v2';
+  GRE_LIVE2.issuePrompts.push({ id: 'live-iss-2', prompt: 'Second live prompt.', instructions: 'Agree or disagree.' });
+  await p.click_('[data-act=tab][data-v=settings]'); await sleep(200);
+  packPick = Object.assign({}, GRE_PV, { version: '2', existing: '1', greData: JSON.stringify(GRE_LIVE2) });
+  await p.click_('[data-act=pkimport]'); await sleep(150); await p.click_('#modal [data-act=cfok]'); await sleep(1700);
+  ok(await p.evaluate(() => {
+    const v = (DATA.greVerbal || []).find(x => x.id === 'live-v1');
+    const f = ((DATA.grePractice && DATA.grePractice.forms) || []).find(x => x.id === 'live-form');
+    const packs = (DATA.greIssue && DATA.greIssue.packPrompts) || [];
+    return v && /Updated live pack/.test(v.sentence) && f && f.title === 'Live GRE form v2' && packs.some(x => x.id === 'live-iss-2') && packs.length === 2;
+  }), 'reimport gre: conteúdo atualizado (idempotente, sem acumular stale)');
+  // remover: volta ao baseline embutido
+  await p.click_('[data-act=pkdel][data-v=gre-live]'); await sleep(150);
+  ok(await p.cfOpen(), 'remover pacote gre pede confirmação');
+  await p.click_('#modal [data-act=cfok]'); await sleep(400);
+  ok(packCalls.includes('rm:gre-live') && !packs.some(x => x.id === 'gre-live'), 'pacote gre removido da lista');
+  ok(await p.$$eval('.toast', a => a.some(e => /Pacote removido|Pack removed/.test(e.textContent) && /conteúdo embutido|built-in content/.test(e.textContent))), 'toast gre: voltou ao conteúdo embutido');
+  ok(await p.evaluate((baseV, baseQ, baseF) => {
+    const v = (DATA.greVerbal || []).length === baseV && !(DATA.greVerbal || []).find(x => x.id === 'live-v1');
+    const q = (DATA.quant || []).length === baseQ && !(DATA.quant || []).find(x => x.id === 'live-q1');
+    const f = ((DATA.grePractice && DATA.grePractice.forms) || []).length === baseF && !((DATA.grePractice && DATA.grePractice.forms) || []).find(x => x.id === 'live-form');
+    const pack = ((DATA.greIssue && DATA.greIssue.packPrompts) || []).length === 0;
+    return v && q && f && pack;
+  }, base.v, base.q, base.f), 'após remover: DATA volta ao baseline embutido (sem live-*)');
+  await p.click_('[data-act=tab][data-v=sim]'); await sleep(80);
+  await p.click_('[data-act=simkind][data-v=gre]'); await sleep(100);
+  ok(await p.$eval('#app', e => !/Live GRE form/.test(e.innerText)), 'lista GRE sem o form removido, sem reiniciar');
   grePackJSON = ''; greImages = {};
   await p.close();
 

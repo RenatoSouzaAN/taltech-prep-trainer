@@ -1015,6 +1015,12 @@ const GRE_BANK_V = () => (DATA.greVerbal || []);
 const GRE_BANK_Q = () => (DATA.quant || []);
 const GRE_FORMS = () => ((DATA.grePractice && DATA.grePractice.forms) || []);
 const GRE_FMT = () => DATA.grePractice || {};
+// Snapshot of built-in GRE banks (before any pack merge) so loadGrePack can reset on re-import/remove.
+const GRE_BASELINE = {
+  verbal: JSON.parse(JSON.stringify(DATA.greVerbal || [])),
+  quant: JSON.parse(JSON.stringify(DATA.quant || [])),
+  forms: JSON.parse(JSON.stringify((DATA.grePractice && DATA.grePractice.forms) || []))
+};
 let GREP = null; // installed gre packs' tests (merged), null = not loaded
 let GREP_STATE = "loading";
 const SIM_KIND = { kind: "toefl" }; // toefl | gre on Simulados tab
@@ -1617,6 +1623,14 @@ async function loadEts() {
 }
 
 async function loadGrePack() {
+  // Idempotent: always restore built-in banks, then merge whatever goGreData() returns (empty = pack removed).
+  DATA.greVerbal = JSON.parse(JSON.stringify(GRE_BASELINE.verbal));
+  DATA.quant = JSON.parse(JSON.stringify(GRE_BASELINE.quant));
+  if (!DATA.grePractice) DATA.grePractice = { forms: [] };
+  DATA.grePractice.forms = JSON.parse(JSON.stringify(GRE_BASELINE.forms));
+  if (DATA.greIssue) DATA.greIssue.packPrompts = [];
+  GRE_IMG.cache = {};
+  GRE_IMG.inflight = {};
   try {
     if (!has("goGreData")) return;
     const s = await window.goGreData();
@@ -1650,7 +1664,6 @@ async function loadGrePack() {
       });
       DATA.greIssue.packPrompts = Object.values(m);
     }
-    GRE_IMG.cache = {}; // pacote (re)carregado: limpar cache de figuras
   } catch (e) {}
 }
 
@@ -2842,8 +2855,10 @@ async function packImport() {
   try {
     const r = await jobRun(await window.goPackImportStart(), 1800000, s => { const b = box(); if (b) b.innerHTML = progLine(s, L("Importando…", "Importing…")); });
     if (box()) box().innerHTML = "";
-    await loadEts(); PACKS = null; await refreshPacks();
-    toast(L(`Pacote "${r.name}" importado.`, `Pack "${r.name}" imported.`) + (r.type === "ets" && ETS_STATE === "ok" ? L(" Os Simulados já estão disponíveis.", " Practice tests are now available.") : ""));
+    await loadEts(); await loadGrePack(); PACKS = null; await refreshPacks();
+    toast(L(`Pacote "${r.name}" importado.`, `Pack "${r.name}" imported.`)
+      + (r.type === "ets" && ETS_STATE === "ok" ? L(" Os Simulados já estão disponíveis.", " Practice tests are now available.")
+        : r.type === "gre" ? L(" Forms e itens GRE já estão disponíveis.", " GRE forms and items are now available.") : ""));
   } catch (e) { PACK_ERR = errText(e); const b = box(); if (b) b.innerHTML = `<p class="warnline">${esc(PACK_ERR)}</p>`; else toast(PACK_ERR); }
   if (TAB === "settings") render();
 }
@@ -3311,7 +3326,7 @@ document.addEventListener("click", async ev => {
     case "pkopen": try { await window.goPackOpenFile(el.dataset.id, v); } catch (e) { toast(errText(e)); } break;
     case "pkdel": { const pk = (PACKS || []).find(x => x.id === v); if (!pk) break;
       if (!(await appConfirm({ title: L(`Remover o pacote "${pk.name}"?`, `Remove the pack "${pk.name}"?`), body: cfP(L(`Os arquivos do pacote são apagados de conteudo\\${pk.id}. Seu progresso, simulados feitos e gravações continuam.`, `The pack files are deleted from conteudo\\${pk.id}. Your progress, finished practice tests and recordings are kept.`)) + ((pk.type === "ets" || pk.type === "simulados") ? cfP(L("Os Simulados voltam a pedir o pacote até você importar de novo.", "Practice tests will ask for the pack again until you re-import it.")) : ""), ok: L("Remover", "Remove"), cancel: L("Cancelar", "Cancel"), danger: true }))) break;
-      try { await window.goPackRemove(v); PACK_OPEN.delete(v); await loadEts(); PACKS = null; await refreshPacks(); render(); toast(L("Pacote removido.", "Pack removed.")); } catch (e) { toast(errText(e)); } break; }
+      try { await window.goPackRemove(v); PACK_OPEN.delete(v); await loadEts(); await loadGrePack(); PACKS = null; await refreshPacks(); render(); toast(L("Pacote removido.", "Pack removed.") + (pk.type === "gre" ? L(" A prática GRE voltou ao conteúdo embutido.", " GRE practice is back to built-in content.") : "")); } catch (e) { toast(errText(e)); } break; }
     case "updcheck": await updCheck(false); break;
     case "updauto": updCfg().auto = v === "on"; persist(true); updPaint(); toast(updCfg().auto ? L("Procura automática ligada.", "Automatic check on.") : L("Procura automática desligada.", "Automatic check off.")); break;
     case "updinstall": await updInstall(); break;
