@@ -202,6 +202,19 @@ textarea.rvnote{min-height:0;height:54px;font-size:14px}
   .gresplit-pass{border-right:0;border-bottom:1px solid var(--line)}
   .gresplit-scroll{max-height:42vh}
 }
+.greseccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0 4px}
+.greseccard{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.greseccard .big{font-size:1.2em;font-weight:700;display:block}
+.greseccard .mut{font-size:12px}
+.grervhead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin:0 0 8px}
+.grervbadge{display:inline-block;font-size:12px;font-weight:650;padding:2px 8px;border-radius:6px;border:1px solid var(--line);margin-left:4px}
+.grervbadge.ok{color:var(--ok-ink);border-color:var(--ok);background:var(--ok-bg,transparent)}
+.grervbadge.bad{color:var(--bad-ink);border-color:var(--bad);background:var(--bad-bg,transparent)}
+.grervbadge.mut{opacity:.85}
+.grervans{margin:6px 0;font-size:14px;line-height:1.45}
+.grervans .rvlbl{display:inline-block;min-width:4.5em;color:var(--mut);font-size:12px;font-weight:650;margin-right:6px}
+.grervpass{margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);max-height:280px;overflow:auto;font-size:14.5px;line-height:1.6}
+.grervsol{margin-top:8px;padding:8px 10px;border-left:3px solid var(--pri);background:var(--pri2);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -1550,66 +1563,351 @@ function rGreRun() {
   });
   return h;
 }
-function greResultHTML() {
-  const G = greA(); if (!G) return "";
-  let h = `<div class="card"><h2>${L("Resultado da prática GRE", "GRE practice result")}</h2>`;
-  let vok = 0, vn = 0, qok = 0, qn = 0;
-  Object.keys(G.secStats || {}).forEach(id => {
-    const s = G.secStats[id], sec = G.plan.find(x => x.id === id) || {};
-    if (sec.measure === "verbal") { vok += s.ok; vn += s.n; }
-    if (sec.measure === "quant") { qok += s.ok; qn += s.n; }
-    h += `<p><b>${esc(id)}</b>: ${s.ok}/${s.n} (${pct(s.ok, s.n)}%)${G.adapt[id] ? ` · ${G.adapt[id]}` : ""} · ${G.used[id] != null ? mmss(G.used[id]) : "-"}</p>`;
-  });
-  if (vn) h += greEstLine(vok, vn, "Verbal");
-  if (qn) h += greEstLine(qok, qn, "Quant");
-  const awa = G.plan.some(x => x.measure === "awa");
-  if (awa) {
-    h += `<div class="row"><span class="mut">${L("Autoavaliação AWA (0–6)", "AWA self-score (0–6)")}</span>
-      <select id="greawascore"><option value="">-</option>${[6,5.5,5,4.5,4,3.5,3,2.5,2,1.5,1,0.5,0].map(n => `<option ${String(G.selfAwa) === String(n) ? "selected" : ""}>${n}</option>`).join("")}</select></div>
-      <p class="mut">${words(G.essay || "")} ${L("palavras no Issue", "words in the Issue essay")}. ${L("A nota AWA abaixo, se preenchida, é a sua autoavaliação — não uma correção oficial.", "Any AWA score below is your self-score — not an official rating.")}</p>`;
+function greAnsAnswered(a) {
+  return !!(a && ((a.picked && a.picked.length) || (a.blanks && a.blanks.some(x => x != null && x !== "")) || (a.ne != null && String(a.ne).trim() !== "") || a.sip != null));
+}
+function greClone(x) { try { return JSON.parse(JSON.stringify(x)); } catch (e) { return x; } }
+/** Snapshot of an item so review survives pack edits. */
+function greSnapItem(it) {
+  if (!it) return null;
+  return {
+    id: it.id || "", type: it.type || "", subtype: it.subtype || "", qtype: it.qtype || "", difficulty: it.difficulty || "",
+    prompt: it.prompt || "", question: it.question || "", sentence: it.sentence || "",
+    passage: it.passage != null ? greClone(it.passage) : null,
+    options: it.options != null ? greClone(it.options) : null,
+    choices: it.choices != null ? greClone(it.choices) : null,
+    answer: it.answer, answers: it.answers != null ? greClone(it.answers) : null,
+    accept: it.accept != null ? greClone(it.accept) : null, fraction: !!it.fraction,
+    table: it.table != null ? greClone(it.table) : null, dataTitle: it.dataTitle || "", dataNote: it.dataNote || "",
+    image: it.image || "",
+    solution: it.solution || "", solutionEn: it.solutionEn || "",
+    explanation: it.explanation || "", explanationPt: it.explanationPt || ""
+  };
+}
+function greSectionItemIds(sec, adapt) {
+  let ids = sec.items || [];
+  if (sec.adaptiveFrom && (sec.itemsEasy || sec.itemsHard)) {
+    ids = adapt === "hard" ? (sec.itemsHard || sec.itemsEasy || ids) : (sec.itemsEasy || sec.itemsHard || ids);
   }
-  h += `<div class="estnote">${L("Estimativas Verbal/Quant usam uma escala linear simples 130–170 com base nos acertos desta prática. Não substituem POWERPREP nem a nota oficial.", "Verbal/Quant estimates use a simple linear 130–170 scale from this practice's correct answers. They do not replace POWERPREP or an official score.")}</div>
-    <div class="row" style="margin-top:12px"><button class="btn pri" data-act="gresave">${L("Salvar resultado", "Save result")}</button>
-    <button class="btn" data-act="grediscard">${L("Descartar", "Discard")}</button></div></div>`;
-  // mistake review
-  h += `<div class="card"><h3 style="margin-top:0">${L("Revisão das respostas", "Answer review")}</h3>`;
-  G.plan.forEach(sec => {
-    if (sec.measure === "awa") {
-      h += `<details><summary>AWA · Issue</summary><div class="rvtext">${esc(G.essay || L("(vazio)", "(empty)"))}</div></details>`;
-      return;
-    }
+  return ids || [];
+}
+/** Build per-question review payload from a live attempt (before discarding greAtual). */
+function greBuildReviewFromAttempt(G) {
+  const form = GRE_FORMS().find(f => f.id === G.formId) || GRE_FORMS()[0];
+  const sections = [];
+  (G.plan || []).forEach(sec => {
+    if (!sec || sec.measure === "awa") return;
+    const ids = greSectionItemIds(sec, (G.adapt || {})[sec.id]);
+    const ansMap = (G.ans || {})[sec.id] || {};
     const items = [];
-    // rebuild items list for review
-    const form = GRE_FORMS().find(f => f.id === G.formId) || GRE_FORMS()[0];
-    let ids = sec.items || [];
-    if (sec.adaptiveFrom) ids = G.adapt[sec.id] === "hard" ? (sec.itemsHard || ids) : (sec.itemsEasy || ids);
     ids.forEach((id, i) => {
       const it = greItemById(sec.measure, id); if (!it) return;
-      const a = (G.ans[sec.id] || {})[i] || {};
+      const a = greClone(ansMap[i] || {});
       const g = greGrade(it, a);
-      items.push({ i, it, a, g });
+      items.push(Object.assign(greSnapItem(it), { i, a, ok: !!g.ok, answered: greAnsAnswered(a) }));
     });
-    h += `<details open><summary>${esc(sec.id)} · ${items.filter(x => x.g.ok).length}/${items.length}</summary>`;
-    items.forEach(({ i, it, a, g }) => {
-      h += `<div class="rvq ${g.ok ? "ok" : "bad"}"><div class="rvqh">${g.ok ? "✓" : "✗"} <b>${i + 1}.</b> ${esc(it.type)}${it.subtype ? "/" + it.subtype : ""}</div>
-        <div class="mut">${esc(it.prompt || it.question || it.sentence || "").slice(0, 180)}</div></div>`;
-    });
-    h += `</details>`;
+    const st = (G.secStats || {})[sec.id] || { ok: items.filter(x => x.ok).length, n: items.length };
+    sections.push({ id: sec.id, measure: sec.measure, minutes: sec.minutes || 0, route: (G.adapt || {})[sec.id] || "", ok: st.ok, n: st.n, items });
   });
+  let awa = null;
+  if ((G.plan || []).some(s => s && s.measure === "awa")) {
+    const p = greFormIssuePrompt(form || {});
+    awa = { prompt: { id: p.id || "", statement: p.statement || "", instructions: p.instructions || "" }, essay: G.essay || "", words: words(G.essay || ""), selfAwa: G.selfAwa || "" };
+  }
+  return { sections, awa };
+}
+function greHasItemReview(r) {
+  return !!(r && r.review && Array.isArray(r.review.sections) && r.review.sections.some(s => (s.items || []).length));
+}
+function greSolText(it) {
+  const pt = it.explanationPt || it.solution || "";
+  const en = it.explanation || it.solutionEn || it.solution || "";
+  return L(pt || en, en || pt);
+}
+function greFmtPickedTexts(opts, picked) {
+  if (!Array.isArray(picked) || !picked.length) return L("(sem resposta)", "(no answer)");
+  if (typeof picked[0] === "number") return picked.map(i => (opts && opts[i] != null ? LET(i) + " " + opts[i] : String(i))).join("; ");
+  return picked.join("; ");
+}
+function greCorrectLabel(it) {
+  if (!it) return "—";
+  if (it.type === "TC") {
+    return (it.answers || []).map((ai, bi) => {
+      const w = (it.choices && it.choices[bi] && it.choices[bi][ai] != null) ? it.choices[bi][ai] : ai;
+      return `${L("Lacuna", "Blank")} ${bi + 1}: ${w}`;
+    }).join(" · ") || "—";
+  }
+  if (it.type === "SE") return (it.answers || []).join("; ") || "—";
+  if (it.type === "RC") {
+    if (it.subtype === "select") {
+      const idx = Array.isArray(it.answers) ? it.answers[0] : it.answers;
+      const sents = greSentenceList(it.passage);
+      return sents[idx] != null ? sents[idx] : String(idx);
+    }
+    if (it.subtype === "multi") return greFmtPickedTexts(it.options, it.answers || []);
+    const idx = Array.isArray(it.answers) ? it.answers[0] : it.answers;
+    return it.options && it.options[idx] != null ? LET(idx) + " " + it.options[idx] : String(idx);
+  }
+  if (it.type === "MA" || (it.type === "DI" && it.qtype === "MA")) return (it.answers || []).join("; ") || "—";
+  if (it.type === "NE" || (it.type === "DI" && it.qtype === "NE")) return (it.accept && it.accept.length ? it.accept.join(" / ") : (it.answer != null ? String(it.answer) : "—"));
+  return it.answer != null ? String(it.answer) : "—";
+}
+function greUserLabel(it, a) {
+  a = a || {};
+  if (!greAnsAnswered(a)) return L("(sem resposta)", "(no answer)");
+  if (it.type === "TC") {
+    return (it.choices || []).map((opts, bi) => {
+      const oi = (a.blanks || [])[bi];
+      const w = oi != null && opts && opts[oi] != null ? opts[oi] : (oi == null ? "—" : String(oi));
+      return `${L("Lacuna", "Blank")} ${bi + 1}: ${w}`;
+    }).join(" · ");
+  }
+  if (it.type === "SE" || it.type === "MA" || (it.type === "DI" && it.qtype === "MA")) return greFmtPickedTexts(it.options, a.picked || []);
+  if (it.type === "RC") {
+    if (it.subtype === "select") {
+      const sents = greSentenceList(it.passage);
+      return a.sip != null && sents[a.sip] != null ? sents[a.sip] : (a.sip != null ? String(a.sip) : L("(sem resposta)", "(no answer)"));
+    }
+    return greFmtPickedTexts(it.options, a.picked || []);
+  }
+  if (it.type === "NE" || (it.type === "DI" && it.qtype === "NE")) return String(a.ne || "");
+  return greFmtPickedTexts(it.options, a.picked || []);
+}
+function greRvChoicesHTML(it, a) {
+  a = a || {};
+  // Index-based RC options
+  if (it.type === "RC" && it.subtype !== "select" && Array.isArray(it.options)) {
+    const want = it.subtype === "multi"
+      ? (it.answers || []).slice().sort((x, y) => x - y)
+      : [Array.isArray(it.answers) ? it.answers[0] : it.answers];
+    const got = (a.picked || []).slice();
+    return it.options.map((o, i) => {
+      const isAns = want.includes(i), isGot = got.includes(i);
+      const c = isAns ? "ok" : isGot ? "bad" : "";
+      return `<div class="rvo ${c}"><span>${LET(i)} ${esc(o)}</span>${isGot ? `<span class="rvtag ${isAns ? "ok" : "bad"}">${L("sua resposta", "your answer")}</span>` : ""}${isAns ? `<span class="rvtag ok">${L("correta", "correct")}</span>` : ""}</div>`;
+    }).join("") + (!got.length ? `<p class="rvnone">${L("Sem resposta (conta como erro).", "No answer (counts as wrong).")}</p>` : "");
+  }
+  // Text-based options (QC/MC/MA/SE/DI-MC)
+  if (Array.isArray(it.options) && it.type !== "TC") {
+    let want = [];
+    if (it.type === "SE" || it.type === "MA" || (it.type === "DI" && it.qtype === "MA")) want = (it.answers || []).slice();
+    else if (it.answer != null) want = [it.answer];
+    const got = (a.picked || []).slice();
+    return it.options.map((o, i) => {
+      const isAns = want.includes(o), isGot = got.includes(o);
+      const c = isAns ? "ok" : isGot ? "bad" : "";
+      return `<div class="rvo ${c}"><span><span class="mut">${i + 1}.</span> ${esc(o)}</span>${isGot ? `<span class="rvtag ${isAns ? "ok" : "bad"}">${L("sua resposta", "your answer")}</span>` : ""}${isAns ? `<span class="rvtag ok">${L("correta", "correct")}</span>` : ""}</div>`;
+    }).join("") + (!got.length ? `<p class="rvnone">${L("Sem resposta (conta como erro).", "No answer (counts as wrong).")}</p>` : "");
+  }
+  if (it.type === "TC" && Array.isArray(it.choices)) {
+    return it.choices.map((opts, bi) => {
+      const want = (it.answers || [])[bi], got = (a.blanks || [])[bi];
+      return `<div class="rvgrp"><div class="qkind">${L("Lacuna", "Blank")} ${bi + 1}</div>` + opts.map((o, oi) => {
+        const isAns = oi === want, isGot = oi === got;
+        const c = isAns ? "ok" : isGot ? "bad" : "";
+        return `<div class="rvo ${c}"><span>${esc(o)}</span>${isGot ? `<span class="rvtag ${isAns ? "ok" : "bad"}">${L("sua", "yours")}</span>` : ""}${isAns ? `<span class="rvtag ok">${L("correta", "correct")}</span>` : ""}</div>`;
+      }).join("") + `</div>`;
+    }).join("");
+  }
+  // NE / SIP / fallback: plain yours vs correct
+  return `<div class="grervans"><span class="rvlbl">${L("Sua", "Yours")}</span><span class="${(it && greGrade(it, a).ok) ? "rvok" : "rvbad"}">${esc(greUserLabel(it, a))}</span></div>
+    <div class="grervans"><span class="rvlbl">${L("Correta", "Correct")}</span><span class="rvok">${esc(greCorrectLabel(it))}</span></div>`;
+}
+function greRouteLabel(route) {
+  if (!route) return "";
+  return ` (${esc(route)})`;
+}
+function greSecTitle(sec) {
+  if (!sec) return "";
+  if (sec.measure === "awa" || sec.id === "AWA") return "AWA";
+  return esc(sec.id) + greRouteLabel(sec.route);
+}
+function greStatusBadge(it) {
+  if (!it.answered) return `<span class="grervbadge mut">${L("Sem resposta", "Unanswered")}</span>`;
+  return it.ok ? `<span class="grervbadge ok">${L("Correta", "Correct")}</span>` : `<span class="grervbadge bad">${L("Incorreta", "Incorrect")}</span>`;
+}
+function greTypeBadge(it) {
+  let t = it.type || "";
+  if (it.subtype) t += "/" + it.subtype;
+  else if (it.qtype) t += "/" + it.qtype;
+  return `<span class="pill">${esc(t)}</span>`;
+}
+function greItemCardHTML(secId, it) {
+  const stem = it.prompt || it.question || it.sentence || "";
+  let body = `<div class="rvq ${it.ok ? "ok" : "bad"}" data-greitem="${esc(it.id || "")}" data-gresec="${esc(secId)}" data-greok="${it.ok ? "1" : "0"}">
+    <div class="grervhead">${rvMark(!!(it.answered && it.ok))}<b>${(it.i != null ? it.i : 0) + 1}.</b> ${greTypeBadge(it)} <span class="pill">${esc(secId)}</span>${greStatusBadge(it)}</div>`;
+  if (greHasPassage(it)) {
+    if (it.subtype === "select") {
+      const want = Array.isArray(it.answers) ? it.answers[0] : it.answers;
+      const got = it.a && it.a.sip;
+      body += `<div class="grervpass passage sip" lang="en">${greSentenceList(it.passage).map((s, i) => {
+        const cls = [i === want ? "ok" : "", got === i ? (i === want ? "sel" : "bad sel") : ""].filter(Boolean).join(" ");
+        return `<p class="${cls}">${rich(s)}</p>`;
+      }).join("")}</div>`;
+    } else body += `<div class="grervpass" lang="en">${parasHTML(it.passage)}</div>`;
+  }
+  if (it.image || it.table) body += greImgHTML(it) + dataTableHTML(it);
+  if (stem) body += `<div class="q"><p class="qtext" lang="en">${it.type === "TC" ? (() => { let n = 0; return esc(stem).replace(/___/g, () => { const i = n++; return `<b class="w">[${i + 1}]</b>`; }); })() : esc(stem)}</p></div>`;
+  body += greRvChoicesHTML(it, it.a || {});
+  const sol = greSolText(it);
+  if (sol) body += `<div class="grervsol"><b>${L("Explicação", "Explanation")}:</b> ${esc(sol)}</div>`;
+  return body + `</div>`;
+}
+function greSummaryCardsHTML(r) {
+  const cards = [];
+  const stats = r.secStats || {};
+  const adapt = r.adapt || {};
+  const reviewSecs = (r.review && r.review.sections) || [];
+  const order = (r.plan || Object.keys(stats)).slice();
+  order.forEach(id => {
+    if (id === "AWA") {
+      if (r.review && r.review.awa) cards.push({ id: "AWA", label: "AWA", sub: (r.review.awa.words || r.essayWords || 0) + " " + L("palavras", "words") + (r.selfAwa !== "" && r.selfAwa != null ? " · " + L("auto", "self") + " " + r.selfAwa : ""), ok: null, n: null });
+      return;
+    }
+    const st = stats[id] || reviewSecs.find(s => s.id === id);
+    if (!st) return;
+    const route = adapt[id] || (reviewSecs.find(s => s.id === id) || {}).route || "";
+    cards.push({ id, label: id + (route ? " (" + route + ")" : ""), sub: (st.ok != null && st.n != null) ? `${st.ok}/${st.n} (${pct(st.ok, st.n)}%)` : "", ok: st.ok, n: st.n });
+  });
+  if (!cards.length && Object.keys(stats).length) {
+    Object.keys(stats).forEach(id => {
+      const st = stats[id], route = adapt[id] || "";
+      cards.push({ id, label: id + (route ? " (" + route + ")" : ""), sub: `${st.ok}/${st.n} (${pct(st.ok, st.n)}%)`, ok: st.ok, n: st.n });
+    });
+  }
+  if (!cards.length) return "";
+  return `<div class="greseccards" id="greseccards">${cards.map(c => `<div class="greseccard" data-gresec-card="${esc(c.id)}"><span class="mut">${esc(c.label)}</span><span class="big">${c.ok != null ? `${c.ok}/${c.n}` : "—"}</span><span class="mut">${esc(c.sub)}</span></div>`).join("")}</div>`;
+}
+function greReviewFiltersHTML(r, V) {
+  const sec = (V && V.greSec) || "all";
+  const status = (V && V.greStatus) || "all";
+  const secs = ["all"].concat((r.plan || Object.keys(r.secStats || {})).filter(id => id !== "AWA"));
+  if ((r.review && r.review.awa) || (r.plan || []).includes("AWA") || r.essayWords) secs.push("AWA");
+  const uniq = [];
+  secs.forEach(s => { if (!uniq.includes(s)) uniq.push(s); });
+  return `<div class="seg rvsecs" id="grervsecs">${uniq.map(s => `<button class="btn sm ${s === sec ? "on" : ""}" data-act="grervsec" data-v="${esc(s)}">${s === "all" ? L("Todas", "All") : esc(s)}</button>`).join("")}</div>
+    <div class="seg rvfilt" id="grervfilt"><button class="btn sm ${status === "all" ? "on" : ""}" data-act="grervfilt" data-v="all">${L("Todas", "All")}</button>
+      <button class="btn sm ${status === "wrong" ? "on" : ""}" data-act="grervfilt" data-v="wrong">${L("Só incorretas", "Incorrect only")}</button>
+      <button class="btn sm ${status === "ok" ? "on" : ""}" data-act="grervfilt" data-v="ok">${L("Só corretas", "Correct only")}</button></div>`;
+}
+function greAwaReviewHTML(awa, r) {
+  if (!awa && !(r && (r.essayWords || (r.plan || []).includes("AWA")))) return "";
+  const prompt = (awa && awa.prompt) || {};
+  const essay = (awa && awa.essay) || "";
+  const wc = (awa && awa.words != null) ? awa.words : (r && r.essayWords) || words(essay);
+  const self = (awa && awa.selfAwa != null && awa.selfAwa !== "") ? awa.selfAwa : (r && r.selfAwa);
+  return `<div class="card" id="greawa" data-greawa="1"><div class="mhead"><h3 style="margin:0">AWA · Analyze an Issue</h3>${self !== "" && self != null ? `<span class="pill">${L("autoavaliação", "self-score")} ${esc(self)}</span>` : `<span class="pill" style="opacity:.6">${L("sem nota", "not scored")}</span>`}</div>
+    ${prompt.statement ? `<div class="prompt" lang="en"><b>${esc(prompt.statement)}</b>${prompt.instructions ? `<br><br>${esc(prompt.instructions)}` : ""}</div>` : `<p class="mut">${L("Tema do Issue não foi guardado nesta tentativa.", "Issue prompt was not stored for this attempt.")}</p>`}
+    <p class="mut">${wc} ${L("palavras", "words")}</p>
+    <div class="rvtext" lang="en">${esc(essay || L("(vazio)", "(empty)"))}</div></div>`;
+}
+/** Shared GRE result review (saved record or live attempt converted to record-shaped object). */
+function greReviewBodyHTML(r, V) {
+  V = V || {};
+  const secF = V.greSec || "all";
+  const statusF = V.greStatus || "all";
+  const hasItems = greHasItemReview(r);
+  let h = "";
+  if (!hasItems) {
+    h += `<p class="rvnote0" id="grervlegacy">${L("Esta tentativa antiga só guardou totais por seção (acertos/itens). A revisão questão a questão não está disponível — salve novas práticas nesta versão para inspecionar cada item.", "This older attempt only stored section totals (correct/items). Question-by-question review is not available — save new practices in this version to inspect each item.")}</p>`;
+    h += greSummaryCardsHTML(r);
+    if ((r.plan || []).includes("AWA") || r.essayWords) h += greAwaReviewHTML(null, r);
+    return h;
+  }
+  h += greReviewFiltersHTML(r, V);
+  const showAwa = secF === "all" || secF === "AWA";
+  const showItems = secF !== "AWA";
+  if (showAwa && r.review.awa) h += greAwaReviewHTML(r.review.awa, r);
+  if (!showItems) return h;
+  let shown = 0;
+  (r.review.sections || []).forEach(sec => {
+    if (secF !== "all" && sec.id !== secF) return;
+    let items = sec.items || [];
+    if (statusF === "wrong") items = items.filter(x => !x.ok);
+    else if (statusF === "ok") items = items.filter(x => x.ok && x.answered);
+    if (!items.length && statusF !== "all") return;
+    h += `<div class="card rvmod" data-gresec-block="${esc(sec.id)}"><div class="mhead"><h3 style="margin:0">${greSecTitle(sec)}</h3><span class="pill">${sec.ok}/${sec.n} (${pct(sec.ok, sec.n)}%)</span></div>`;
+    if (!items.length) h += `<p class="mut rvallok">${statusF === "wrong" ? L("Nenhuma incorreta nesta seção.", "No incorrect items in this section.") : L("Nenhuma questão nesta seção.", "No items in this section.")}</p>`;
+    else items.forEach(it => { h += greItemCardHTML(sec.id, it); shown++; });
+    h += `</div>`;
+  });
+  if (statusF === "wrong" && !shown && secF !== "AWA") h += `<div class="card empty" id="grernoerr"><h3>${L("Nenhuma incorreta com este filtro.", "No incorrect items with this filter.")}</h3></div>`;
+  afterHooks.push(() => greLoadImages());
+  return h;
+}
+function greRecordFromAttempt(G) {
+  const review = greBuildReviewFromAttempt(G);
+  let vok = 0, vn = 0, qok = 0, qn = 0;
+  (G.plan || []).forEach(sec => {
+    const st = (G.secStats || {})[sec.id]; if (!st) return;
+    if (sec.measure === "verbal") { vok += st.ok; vn += st.n; }
+    if (sec.measure === "quant") { qok += st.ok; qn += st.n; }
+  });
+  return {
+    id: G.id, t: now(), t0: G.t0, formId: G.formId, mode: G.mode,
+    plan: (G.plan || []).map(s => s.id),
+    planMeta: (G.plan || []).map(s => ({ id: s.id, measure: s.measure, minutes: s.minutes || 0 })),
+    secStats: greClone(G.secStats || {}), adapt: greClone(G.adapt || {}), used: greClone(G.used || {}),
+    selfAwa: G.selfAwa || "", essayWords: words(G.essay || ""),
+    est: { verbal: greEstVQ(vok, vn), quant: greEstVQ(qok, qn) },
+    review
+  };
+}
+function greResultHeadHTML(r, opts) {
+  opts = opts || {};
+  const form = GRE_FORMS().find(f => f.id === r.formId);
+  const formTitle = form ? (LANG() === "pt" ? (form.titlePt || form.title) : form.title) : (r.formId || "");
+  let h = `<div class="card" id="grerec" data-grerec="${esc(r.id || "")}"><div class="mhead"><h2>${opts.live ? L("Resultado da prática GRE", "GRE practice result") : L("Resultado GRE", "GRE result")}</h2>
+    ${opts.back ? `<button class="btn ghost" data-act="grehome">← ${L("Voltar", "Back")}</button>` : ""}</div>
+    <p class="mut" style="margin-top:0">${r.t ? fmtDT(r.t) : ""} · ${esc(r.mode || "")}${formTitle ? " · " + esc(formTitle) : ""}</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px">
+      <span class="pill">Verbal ≈ ${r.est && r.est.verbal != null ? r.est.verbal : "—"} <span class="mut">(${L("estimativa", "estimate")})</span></span>
+      <span class="pill">Quant ≈ ${r.est && r.est.quant != null ? r.est.quant : "—"} <span class="mut">(${L("estimativa", "estimate")})</span></span>
+      ${r.selfAwa !== "" && r.selfAwa != null ? `<span class="pill">AWA ${esc(r.selfAwa)} <span class="mut">(${L("autoavaliação", "self-score")})</span></span>` : ""}
+    </div>`;
+  h += greSummaryCardsHTML(r);
+  h += `<div class="estnote">${L("Estimativas Verbal/Quant usam uma escala linear simples 130–170 com base nos acertos desta prática. Não substituem POWERPREP nem a nota oficial.", "Verbal/Quant estimates use a simple linear 130–170 scale from this practice's correct answers. They do not replace POWERPREP or an official score.")}</div>`;
+  if (opts.live) {
+    const awa = (r.review && r.review.awa) || ((r.plan || []).includes("AWA"));
+    if (awa) {
+      h += `<div class="row" style="margin-top:10px"><span class="mut">${L("Autoavaliação AWA (0–6)", "AWA self-score (0–6)")}</span>
+        <select id="greawascore"><option value="">-</option>${[6,5.5,5,4.5,4,3.5,3,2.5,2,1.5,1,0.5,0].map(n => `<option ${String(r.selfAwa) === String(n) ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+        <p class="mut">${(r.review && r.review.awa && r.review.awa.words) || r.essayWords || 0} ${L("palavras no Issue", "words in the Issue essay")}. ${L("A nota AWA, se preenchida, é a sua autoavaliação — não uma correção oficial.", "Any AWA score is your self-score — not an official rating.")}</p>`;
+    }
+    h += `<div class="row" style="margin-top:12px"><button class="btn pri" data-act="gresave">${L("Salvar resultado", "Save result")}</button>
+      <button class="btn" data-act="grediscard">${L("Descartar", "Discard")}</button></div>`;
+  }
   return h + `</div>`;
+}
+function greResultHTML() {
+  const G = greA(); if (!G) return "";
+  const r = greRecordFromAttempt(G);
+  const V = { greSec: G.rvSec || "all", greStatus: G.rvStatus || "all" };
+  return greResultHeadHTML(r, { live: true }) + `<div class="card"><h3 style="margin-top:0">${L("Revisão das respostas", "Answer review")}</h3>${greReviewBodyHTML(r, V)}</div>`;
 }
 function greSaveResult() {
   const G = greA(); if (!G || G.phase !== "done") return;
   const sel = $("#greawascore"); if (sel) G.selfAwa = sel.value;
-  const rec = { id: G.id, t: now(), t0: G.t0, formId: G.formId, mode: G.mode, plan: G.plan.map(s => s.id), secStats: G.secStats, adapt: G.adapt, used: G.used, selfAwa: G.selfAwa, essayWords: words(G.essay || ""),
-    est: { verbal: greEstVQ(Object.keys(G.secStats).filter(id => (G.plan.find(s => s.id === id) || {}).measure === "verbal").reduce((a, id) => a + G.secStats[id].ok, 0), Object.keys(G.secStats).filter(id => (G.plan.find(s => s.id === id) || {}).measure === "verbal").reduce((a, id) => a + G.secStats[id].n, 0)),
-           quant: greEstVQ(Object.keys(G.secStats).filter(id => (G.plan.find(s => s.id === id) || {}).measure === "quant").reduce((a, id) => a + G.secStats[id].ok, 0), Object.keys(G.secStats).filter(id => (G.plan.find(s => s.id === id) || {}).measure === "quant").reduce((a, id) => a + G.secStats[id].n, 0)) } };
+  const rec = greRecordFromAttempt(G);
+  if (rec.review && rec.review.awa) rec.review.awa.selfAwa = G.selfAwa || "";
+  rec.selfAwa = G.selfAwa || "";
+  let essayId = "";
   if (G.essay && G.essay.trim()) {
-    P.redacoes.push({ id: "e" + Date.now(), t: now(), tarefa: "issue", tema: -1, titulo: L("GRE prática · Issue", "GRE practice · Issue"), texto: G.essay, palavras: words(G.essay), segundos: G.used.AWA || 0, nota: G.selfAwa || "", enunciado: "GRE practice Issue" });
+    essayId = "e" + Date.now();
+    const form = GRE_FORMS().find(f => f.id === G.formId) || {};
+    const p = (rec.review && rec.review.awa && rec.review.awa.prompt) || greFormIssuePrompt(form);
+    P.redacoes.push({ id: essayId, t: now(), tarefa: "issue", tema: -1, titulo: L("GRE prática · Issue", "GRE practice · Issue"), texto: G.essay, palavras: words(G.essay), segundos: G.used.AWA || 0, nota: G.selfAwa || "", enunciado: (p && p.statement) || "GRE practice Issue" });
+    rec.essayId = essayId;
   }
   if (!Array.isArray(P.greResultados)) P.greResultados = [];
-  P.greResultados.push(rec); P.greAtual = null; persist(true); SIM.view = { greRec: rec.id }; render();
+  P.greResultados.push(rec); P.greAtual = null; persist(true);
+  SIM.view = { greRec: rec.id, greSec: "all", greStatus: "all" }; render();
   toast(L("Resultado GRE salvo.", "GRE result saved."));
+}
+function greSavedResultHTML(r) {
+  if (!r) return `<div class="card"><button class="btn sm" data-act="grehome">← ${L("Voltar", "Back")}</button><p class="mut">${L("Resultado não encontrado.", "Result not found.")}</p></div>`;
+  const V = { greSec: (SIM.view && SIM.view.greSec) || "all", greStatus: (SIM.view && SIM.view.greStatus) || "all" };
+  return greResultHeadHTML(r, { back: true }) + `<div class="card" id="grerv"><h3 style="margin-top:0">${L("Revisão das respostas", "Answer review")}</h3>${greReviewBodyHTML(r, V)}</div>`;
 }
 function rGreHome() {
   const forms = GRE_FORMS();
@@ -1650,10 +1948,7 @@ function rGre() {
   const G = greA();
   if (SIM.view && SIM.view.greRec) {
     const r = (P.greResultados || []).find(x => x.id === SIM.view.greRec);
-    return `<div class="card"><button class="btn sm" data-act="grehome">← ${L("Voltar", "Back")}</button><h2>${L("Resultado GRE", "GRE result")}</h2>
-      <p>${fmtDT(r && r.t)} · ${esc(r && r.mode)} · V≈${r && r.est && r.est.verbal != null ? r.est.verbal : "—"} · Q≈${r && r.est && r.est.quant != null ? r.est.quant : "—"}
-      <span class="mut">(${L("estimativas", "estimates")})</span></p>
-      <pre class="mut" style="white-space:pre-wrap">${esc(JSON.stringify(r && r.secStats, null, 2))}</pre></div>`;
+    return greSavedResultHTML(r);
   }
   if (!G) return rGreHome();
   if (G.phase === "intro") {
@@ -3239,7 +3534,17 @@ document.addEventListener("click", async ev => {
       greFinishSec(); break;
     }
     case "gresave": greSaveResult(); break;
-    case "grerec": SIM.view = { greRec: v }; render(); break;
+    case "grerec": SIM.view = { greRec: v, greSec: "all", greStatus: "all" }; render(); window.scrollTo(0, 0); break;
+    case "grervsec": {
+      if (SIM.view && typeof SIM.view === "object" && SIM.view.greRec) { SIM.view.greSec = v || "all"; render(); break; }
+      { const G = greA(); if (G && G.phase === "done") { G.rvSec = v || "all"; render(); } }
+      break;
+    }
+    case "grervfilt": {
+      if (SIM.view && typeof SIM.view === "object" && SIM.view.greRec) { SIM.view.greStatus = v || "all"; render(); break; }
+      { const G = greA(); if (G && G.phase === "done") { G.rvStatus = v || "all"; render(); } }
+      break;
+    }
     case "greqi": { const G = greA(); if (!G) break; G.qi = +v; G.review = false; persist(); render(); break; }
     case "gremark": { const G = greA(), sec = greCurSec(); if (!G || !sec) break; G.mark[sec.id] = G.mark[sec.id] || {}; G.mark[sec.id][G.qi] = !G.mark[sec.id][G.qi]; persist(); render(); break; }
     case "grereview": { const G = greA(); if (!G) break; G.review = !G.review; render(); break; }

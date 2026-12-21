@@ -1613,6 +1613,98 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.evaluate(() => { T.stop(); T.total = 0; P.greAtual = null; persist(true); SIM.view = null; SIM_KIND.kind = 'gre'; render(); });
   await p.close();
 
+  console.log('38) v1.7.0: GRE result review (per-question save + history + legacy)');
+  p = await open('light'); await sleep(150);
+  await p.click_('[data-act=tab][data-v=sim]'); await sleep(60);
+  await p.click_('[data-act=simkind][data-v=gre]'); await sleep(80);
+  // Build a short finished attempt with mixed correct/incorrect answers, then save
+  const savedShape = await p.evaluate(() => {
+    const form = (DATA.grePractice.forms || [])[0];
+    const v1 = (form.sections || []).find(s => s.id === 'V1') || { id: 'V1', measure: 'verbal', minutes: 18, items: ['gv1', 'gv6'] };
+    const ids = (v1.items || ['gv1', 'gv6']).slice(0, 3);
+    const items = ids.map(id => (DATA.greVerbal || []).find(x => x.id === id)).filter(Boolean);
+    const ans = { V1: {} };
+    items.forEach((it, i) => {
+      if (it.type === 'TC') ans.V1[i] = { blanks: i === 0 ? (it.answers || []).slice() : [(it.answers || [0])[0] === 0 ? 1 : 0] };
+      else if (it.type === 'SE') ans.V1[i] = { picked: i === 0 ? (it.answers || []).slice() : [(it.options || [])[0]] };
+      else if (it.type === 'RC') {
+        if (it.subtype === 'select') ans.V1[i] = { sip: i === 0 ? (Array.isArray(it.answers) ? it.answers[0] : it.answers) : 0 };
+        else if (it.subtype === 'multi') ans.V1[i] = { picked: i === 0 ? (it.answers || []).slice() : [0] };
+        else ans.V1[i] = { picked: i === 0 ? [Array.isArray(it.answers) ? it.answers[0] : it.answers] : [0] };
+      } else ans.V1[i] = {};
+    });
+    // force at least one wrong if all somehow correct
+    let okN = 0;
+    items.forEach((it, i) => { if (greGrade(it, ans.V1[i]).ok) okN++; });
+    if (okN === items.length && items[0]) {
+      if (items[0].type === 'TC') ans.V1[0] = { blanks: [((items[0].answers || [0])[0] + 1) % Math.max(2, ((items[0].choices || [[]])[0] || []).length)] };
+      else if (items[0].type === 'RC' && items[0].subtype !== 'select') ans.V1[0] = { picked: [((Array.isArray(items[0].answers) ? items[0].answers[0] : items[0].answers) + 1) % Math.max(2, (items[0].options || []).length)] };
+      else if (items[0].type === 'SE') ans.V1[0] = { picked: [(items[0].options || [])[0]] };
+    }
+    okN = 0; items.forEach((it, i) => { if (greGrade(it, ans.V1[i]).ok) okN++; });
+    SIM_KIND.kind = 'gre';
+    P.greAtual = {
+      id: 'grev-test', t0: now(), formId: form.id, mode: 'section', phase: 'done', si: 1, qi: 0,
+      plan: [{ id: 'V1', measure: 'verbal', minutes: 18, items: ids }],
+      items: [], ans, mark: {}, left: 0, used: { V1: 120 }, secStats: { V1: { ok: okN, n: items.length } },
+      adapt: {}, essay: '', selfAwa: '', review: false
+    };
+    persist(true); SIM.view = 'run'; render();
+    return { n: items.length, ok: okN, ids: items.map(x => x.id) };
+  });
+  await sleep(150);
+  ok(await p.has('#grerec') && await p.has('.greseccards') && await p.has('[data-gresec-card=V1]'), 'resultado ao vivo: cards de seção (sem JSON cru)');
+  ok(!(await p.has('#grerec pre, #app > pre')) && await p.has('[data-greitem]'), 'resultado ao vivo: revisão item a item, sem <pre> JSON');
+  ok(await p.has('#grervsecs') && await p.has('#grervfilt'), 'resultado ao vivo: filtros de seção e status');
+  await p.click_('[data-act=gresave]'); await sleep(200);
+  const persisted = await p.evaluate(() => {
+    const r = (P.greResultados || []).find(x => x.id === 'grev-test');
+    if (!r) return null;
+    return {
+      hasReview: !!(r.review && r.review.sections && r.review.sections[0] && (r.review.sections[0].items || []).length),
+      itemIds: ((r.review && r.review.sections && r.review.sections[0] && r.review.sections[0].items) || []).map(x => x.id),
+      hasAns: ((r.review && r.review.sections && r.review.sections[0] && r.review.sections[0].items) || []).every(x => x.a != null && typeof x.ok === 'boolean'),
+      hasSnap: ((r.review && r.review.sections && r.review.sections[0] && r.review.sections[0].items) || []).every(x => x.type && (x.prompt || x.question || x.sentence || x.passage)),
+      secStats: r.secStats
+    };
+  });
+  ok(!!persisted && persisted.hasReview && persisted.hasAns && persisted.hasSnap, 'salvar GRE: persiste review com respostas, ok e snapshot');
+  ok(await p.has('#grerec') && await p.has('#grerv') && await p.has('[data-greitem]'), 'após salvar: abre revisão formatada (não JSON)');
+  ok(!(await p.evaluate(() => /"V1"\s*:\s*\{\s*"ok"/.test(document.body.innerText))), 'após salvar: sem dump JSON de secStats na tela');
+  // Filter by section + incorrect only
+  await p.click_('[data-act=grervsec][data-v=V1]'); await sleep(80);
+  ok(await p.has('[data-gresec-block=V1]') && await p.has('[data-greitem]'), 'filtro seção V1: mostra bloco e itens');
+  await p.click_('[data-act=grervfilt][data-v=wrong]'); await sleep(80);
+  const wrongOnly = await p.evaluate(() => {
+    const cards = [...document.querySelectorAll('#grerv [data-greitem]')];
+    return { n: cards.length, allBad: cards.every(c => c.getAttribute('data-greok') === '0') };
+  });
+  ok(wrongOnly.n >= 1 && wrongOnly.allBad, 'filtro Só incorretas: só itens errados');
+  await p.click_('[data-act=grervfilt][data-v=all]'); await sleep(60);
+  // Reopen from history list
+  await p.click_('[data-act=grehome]'); await sleep(100);
+  ok(await p.has('[data-act=grerec][data-v=grev-test]'), 'histórico GRE lista a tentativa salva');
+  await p.click_('[data-act=grerec][data-v=grev-test]'); await sleep(120);
+  ok(await p.has('#grerec') && await p.has('.greseccards') && await p.has('#grerv [data-greitem]') && !(await p.has('#grerec pre, #grerv pre')), 'reabrir do histórico: cards + revisão, sem JSON');
+  // Legacy attempt: only secStats {ok,n}
+  await p.evaluate(() => {
+    P.greResultados.push({
+      id: 'gre-legacy', t: now(), t0: now(), formId: 'starter', mode: 'section', plan: ['V1', 'Q1'],
+      secStats: { V1: { ok: 9, n: 12 }, Q1: { ok: 7, n: 12 } }, adapt: { V2: 'hard' }, used: { V1: 900, Q1: 1000 },
+      selfAwa: '', essayWords: 0, est: { verbal: 160, quant: 153 }
+    });
+    persist(true); SIM.view = { greRec: 'gre-legacy', greSec: 'all', greStatus: 'all' }; render();
+  });
+  await sleep(120);
+  ok(await p.has('#grervlegacy') && await p.has('.greseccards') && await p.has('[data-gresec-card=V1]') && await p.has('[data-gresec-card=Q1]'), 'legado: nota + cards de seção');
+  ok(!(await p.has('#grerec pre, #app pre')) && !(await p.evaluate(() => /"ok"\s*:\s*9/.test(document.body.innerText))), 'legado: sem JSON cru e sem crash');
+  ok(!(await p.has('#grerv [data-greitem]')), 'legado: sem cards de questão (só totais)');
+  await p.evaluate(() => {
+    P.greResultados = (P.greResultados || []).filter(x => x.id !== 'grev-test' && x.id !== 'gre-legacy');
+    P.greAtual = null; persist(true); SIM.view = null; SIM_KIND.kind = 'gre'; render();
+  });
+  await p.close();
+
   await b.close();
   ok(nativeDialogs.length === 0, 'v1.4.3: nenhum diálogo nativo (confirm/alert/prompt) durante os testes');
   console.log(`\nRESULTADO: ${pass} ok, ${fail} falhas | erros JS: ${errors.length ? errors.join(' | ') : 'nenhum'}`);
