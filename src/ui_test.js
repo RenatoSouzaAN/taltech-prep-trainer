@@ -162,7 +162,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.has('[data-act=again]'), 'fim da rodada de frases');
 
   console.log('4) Quant MC/QC e Numeric Entry');
-  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qtype][data-v=MC]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); await p.click_('[data-act=qtype][data-v=MC]');
   h0 = await p.hist();
   ok(await p.confirmDisabled(), 'Quant: Confirmar desabilitado');
   ok(await p.$eval('.qmeta .pill', e => e.innerText === 'Múltipla escolha') && await p.$eval('.card .q', e => !e.querySelector('.pill') && !!e.querySelector('.qtext')), 'v1.3: Quant — tipo na linha de meta, enunciado limpo');
@@ -315,7 +315,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   const it = await p.evaluate('R.cur.item'); if (it.type === 'SE') await p.click_('[data-act=vpick][data-v="1"]');
   await p.enter();
   ok(await p.$eval('.fb', (e, x) => e.innerText.includes(x.explanationEn) && !e.innerText.includes(x.explanation), it), 'explicação TC/SE em inglês');
-  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qtype][data-v=MC]'); await p.click_('[data-act=qpick][data-v="0"]'); await p.enter();
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); await p.click_('[data-act=qtype][data-v=MC]'); await p.click_('[data-act=qpick][data-v="0"]'); await p.enter();
   const qi = await p.evaluate('R.cur.item'); ok(await p.$eval('.fb', (e, x) => e.innerText.includes(x.solutionEn), qi), 'solução Quant em inglês');
   await p.click_('[data-act=tab][data-v=prog]'); ok(await p.$eval('#app', e => /Plan milestones/.test(e.innerText) && /W1 · Nov 2–8/.test(e.innerText)), 'marcos em inglês');
   await p.close(); p = await open('light');
@@ -561,11 +561,11 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.hist() === hh, 'trocar de aba não registra nem apaga respostas');
   ok(await p.$eval('[data-act=vmode][data-v=def]', e => /5\/60/.test(e.innerText)), 'botão Definições mostra a sessão em andamento (5/60)');
   // menu de cima: Quant e Writing e volta
-  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qtype][data-v=MC]'); await p.click_('[data-act=qpick][data-v="0"]'); await p.click_('[data-act=qconfirm]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); await p.click_('[data-act=qtype][data-v=MC]'); await p.click_('[data-act=qpick][data-v="0"]'); await p.click_('[data-act=qconfirm]');
   const qa = await st();
   await p.click_('[data-act=tab][data-v=writing]'); await p.click_('[data-act=tab][data-v=prog]'); await p.click_('[data-act=tab][data-v=vocab]');
   b2 = await st(); ok(b2.ids === a.ids && b2.i === 5 && b2.n === 5, 'Quant/Writing/Progresso e volta: Definições intacta');
-  await p.click_('[data-act=tab][data-v=quant]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]');
   let qb = await st(); ok(qb.key === 'quant:MC' && qb.ids === qa.ids && qb.n === 1 && qb.done && await p.has('.fb') && !(await p.has('[data-act=qconfirm]')), 'GRE Quant também guarda a sessão (questão respondida continua respondida)');
   await p.click_('[data-act=qtype][data-v=QC]'); ok((await st()).n === 0, 'Quant: outro tipo = outra sessão');
   await p.click_('[data-act=qtype][data-v=MC]'); ok((await st()).ids === qa.ids && (await st()).n === 1, 'Quant: voltar ao tipo MC retoma');
@@ -588,7 +588,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.enter(); b2 = await st();
   ok(await p.hist() === hh && b2.i === 6 && b2.n === 6 && !b2.done && !(await p.has('#resume')), 'Enter avança sem recontar; aviso some');
   await answer(0); ok(await p.hist() === hh + 1 && (await st()).n === 7, 'nova resposta conta uma vez (7)');
-  await p.click_('[data-act=tab][data-v=quant]'); qb = await st();
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); qb = await st();
   ok(qb.key === 'quant:MC' && qb.ids === qa.ids && qb.n === 1 && qb.done, 'Quant MC também retomado após reabrir');
   await sleep(900); await p.close();
   // reabrir e começar nova sessão
@@ -1370,6 +1370,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=vtype][data-v=TC]'); await sleep(80);
   ok(await p.has('[data-act=vblank]') || await p.has('[data-act=vconfirm]') || await p.has('.qtext'), 'Verbal GRE TC: renderiza');
   await p.click_('[data-act=tab][data-v=quant]');
+  await p.click_('[data-act=qmode][data-v=drill]');
   await p.click_('[data-act=qtype][data-v=MA]'); await sleep(80);
   ok(await p.has('[data-act=qmapick]') || await p.has('.qtext'), 'Quant MA: opções');
   await p.click_('[data-act=qtype][data-v=DI]'); await sleep(80);
@@ -1435,7 +1436,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.$eval('.greimgwrap img.greimg', e => e.src.startsWith('data:image/png;base64,')), 'Verbal: figura carregada como data URL');
   await p.click_('[data-act=tab][data-v=quant]'); await sleep(60);
   await p.evaluate(() => {
-    Q.type = 'QC';
+    Q.mode = 'drill'; Q.type = 'QC';
     const it = (DATA.quant || []).find(x => x.id === 'syn-img-q');
     useQuant();
     R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeQuantQ(it); R.done = false; R.key = qKey('QC');
@@ -1576,7 +1577,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   // Quant QC: no split; DI: split
   await p.click_('[data-act=tab][data-v=quant]'); await sleep(60);
   await p.evaluate(() => {
-    Q.type = 'QC';
+    Q.mode = 'drill'; Q.type = 'QC';
     const it = (DATA.quant || []).find(x => x.type === 'QC');
     useQuant();
     R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeQuantQ(it); R.done = false; R.key = qKey('QC');
@@ -1585,7 +1586,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await sleep(100);
   ok(!(await p.has('[data-gresplit]')) && await p.has('.qtext'), 'Quant QC: layout padrão (sem split)');
   await p.evaluate(() => {
-    Q.type = 'DI';
+    Q.mode = 'drill'; Q.type = 'DI';
     const it = (DATA.quant || []).find(x => x.type === 'DI' && x.table);
     useQuant();
     R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeQuantQ(it); R.done = false; R.key = qKey('DI');
@@ -1611,6 +1612,101 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await sleep(150);
   ok(await p.has('[data-gresplit]') && await p.has('[data-gresplit-pass] .passage') && await p.has('[data-gresplit-q] [data-act=grenext]'), 'prática cronometrada RC: split + nav no painel da questão');
   await p.evaluate(() => { T.stop(); T.total = 0; P.greAtual = null; persist(true); SIM.view = null; SIM_KIND.kind = 'gre'; render(); });
+  await p.close();
+
+  console.log('39) v1.7.0: GRE Quant Learn (lessons + guided practice)');
+  p = await open('light'); await sleep(150);
+  // Inject synthetic lessons + topic/method/optionNotes (original fixture, never ETS)
+  await p.evaluate(() => {
+    DATA.greQuantLessons = [{
+      topic: 'exponents-roots', order: 1,
+      title: { pt: 'Potências e raízes', en: 'Exponents & roots' },
+      body: { pt: '## Ideia\n\nUse `a^m · a^n = a^(m+n)`.\n\n- Some os expoentes\n\n<script>alert(1)</script>', en: '## Idea\n\nUse `a^m · a^n = a^(m+n)`.\n\n- Add the exponents\n\n<script>alert(1)</script>' },
+      examples: [{
+        problem: { pt: 'Simplifique `x^2 · x^3`.', en: 'Simplify `x^2 · x^3`.' },
+        steps: { pt: ['Some os expoentes.', 'Resultado `x^5`.'], en: ['Add the exponents.', 'Result `x^5`.'] },
+        answer: { pt: '`x^5`', en: '`x^5`' }
+      }]
+    }];
+    const base = (DATA.quant || []).filter(q => q.id !== 'learn-mc1' && q.id !== 'learn-mc2');
+    DATA.quant = base.concat([
+      { id: 'learn-mc1', type: 'MC', topic: 'exponents-roots', prompt: 'What is 2^3?', options: ['6', '8', '9'], answer: '8',
+        solution: '2×2×2 = 8.', solutionEn: '2×2×2 = 8.',
+        method: { pt: ['Multiplique 2 por si três vezes.', 'Obtenha 8.'], en: ['Multiply 2 by itself three times.', 'Get 8.'] },
+        optionNotes: [
+          { pt: 'Isso seria 2×3.', en: 'That would be 2×3.' },
+          { pt: 'Correto: 2³ = 8.', en: 'Correct: 2³ = 8.' },
+          { pt: 'Isso é 3².', en: 'That is 3².' }
+        ] },
+      { id: 'learn-mc2', type: 'MC', topic: 'exponents-roots', prompt: 'What is 3^2?', options: ['5', '6', '9'], answer: '9',
+        solution: '3×3 = 9.', solutionEn: '3×3 = 9.',
+        method: { pt: ['Multiplique 3×3.'], en: ['Multiply 3×3.'] },
+        optionNotes: [
+          { pt: '3+2.', en: '3+2.' },
+          { pt: '3×2.', en: '3×2.' },
+          { pt: 'Correto.', en: 'Correct.' }
+        ] }
+    ]);
+    Q.mode = 'learn'; Q.learnView = 'home'; Q.topic = '';
+    render();
+  });
+  await sleep(100);
+  await p.click_('[data-act=tab][data-v=quant]'); await sleep(80);
+  ok(await p.has('[data-act=qmode][data-v=learn].on') && await p.has('#qlearnhome'), 'Quant abre em Aprender com lista de tópicos');
+  ok(await p.has('[data-act=qtopic][data-v=exponents-roots]'), 'card do tópico exponents-roots');
+  ok(await p.has('[data-act=qtopic][data-v=outros]') || await p.$eval('#qlearnhome', e => /Outros|Other/.test(e.innerText)), 'itens sem topic em Outros (ou rótulo presente)');
+  await p.click_('[data-act=qtopic][data-v=exponents-roots]'); await sleep(100);
+  ok(await p.has('#qlesson') && await p.has('.mdbody'), 'lição renderiza markdown');
+  ok(await p.evaluate(() => {
+    const md = document.querySelector('.mdbody');
+    if (!md || document.querySelector('#qlesson script')) return false;
+    // escaped tags appear as text; no live <script> node
+    return /&lt;script&gt;/.test(md.innerHTML) && md.textContent.includes('<script>') && md.querySelectorAll('script').length === 0;
+  }), 'markdown seguro: HTML cru escapado');
+  ok(await p.has('[data-act=qexreveal]'), 'exemplo: botão Ver passo a passo');
+  await p.click_('[data-act=qexreveal]'); await sleep(60);
+  ok(await p.has('.qexsteps li') && await p.has('[data-act=qexstep]'), 'exemplo: primeiro passo + Próximo passo');
+  await p.click_('[data-act=qexstep]'); await sleep(60);
+  ok(await p.has('.fb.ok') && await p.$eval('.fb.ok', e => /x\^5/.test(e.textContent)), 'exemplo: resposta após todos os passos');
+  await p.click_('[data-act=qpractice]'); await sleep(120);
+  ok(await p.has('#qitem') && await p.has('[data-act=qmethod]'), 'prática guiada: Como resolver visível');
+  await p.click_('[data-act=qmethod]'); await sleep(50);
+  ok(await p.has('.qmethod .qexsteps li') && !(await p.$eval('#qitem', e => /Resposta:|Answer:/i.test(e.innerText) && e.querySelector('.fb'))), 'método revela passos sem gabarito');
+  // answer wrong first item then correct path
+  const ansIdx = await p.evaluate(() => {
+    const q = R.cur.item; const i = (q.options || []).indexOf(q.answer);
+    return i >= 0 ? i : 0;
+  });
+  // pick a wrong option if possible
+  const wrongIdx = await p.evaluate((right) => {
+    const q = R.cur.item; const opts = q.options || [];
+    for (let i = 0; i < opts.length; i++) if (i !== right) return i;
+    return right;
+  }, ansIdx);
+  await p.click_('[data-act=qpick][data-v="' + wrongIdx + '"]'); await p.click_('[data-act=qconfirm]'); await sleep(80);
+  ok(await p.has('.fb.bad') && await p.has('.qoptnote'), 'após erro: feedback + optionNotes');
+  ok(await p.evaluate(() => P.historico.some(h => h.mod === 'quantLearn' && h.set === 'exponents-roots' && h.ok === false)), 'progresso quantLearn persiste erro');
+  await p.click_('[data-act=next]'); await sleep(80);
+  // answer correctly
+  const ans2 = await p.evaluate(() => (R.cur.item.options || []).indexOf(R.cur.item.answer));
+  await p.click_('[data-act=qpick][data-v="' + ans2 + '"]'); await p.click_('[data-act=qconfirm]'); await sleep(80);
+  ok(await p.has('.fb.ok'), 'segunda questão correta');
+  await p.click_('[data-act=next]'); await sleep(100);
+  ok(await p.has('#qlearnend') && await p.has('[data-act=qretrywrong]'), 'fim do tópico: opção de refazer erros');
+  // drill mode still available
+  await p.click_('[data-act=qmode][data-v=drill]'); await sleep(80);
+  ok(await p.has('[data-act=qtype][data-v=MC]') && await p.has('.qtext'), 'Treino cronometrado/por tipo ainda disponível');
+  // items without method: hide button
+  await p.evaluate(() => {
+    const it = { id: 'learn-bare', type: 'MC', topic: 'exponents-roots', prompt: '1+1?', options: ['1', '2'], answer: '2', solution: '2', solutionEn: '2' };
+    if (!(DATA.quant || []).some(x => x.id === 'learn-bare')) DATA.quant.push(it);
+    Q.mode = 'learn'; Q.topic = 'exponents-roots'; Q.learnView = 'practice'; Q.retryIds = null; Q.methodOpen = false;
+    delete SESS[qLearnKey('exponents-roots')];
+    startQuantLearn('exponents-roots', ['learn-bare']);
+    render();
+  });
+  await sleep(100);
+  ok(!(await p.has('[data-act=qmethod]')) && await p.has('.qtext'), 'sem method: botão Como resolver oculto');
   await p.close();
 
   console.log('38) v1.7.0: GRE result review (per-question save + history + legacy)');

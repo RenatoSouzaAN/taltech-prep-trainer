@@ -319,3 +319,42 @@ func TestGreFormIDsIssuePromptsOnly(t *testing.T) {
 		t.Fatal("empty gre_tests should fail")
 	}
 }
+
+func TestPackGreLessonsAndTopics(t *testing.T) {
+	t.Setenv("APPDATA", t.TempDir())
+	greJSON := []string{
+		`{"quant":[`,
+		`{"id":"learn-q1","type":"MC","topic":"exponents-roots","prompt":"What is 2^3?","options":["6","8","9"],"answer":"8",`,
+		`"solution":"2*2*2=8","solutionEn":"2*2*2=8",`,
+		`"method":{"pt":["Multiplique 2 tres vezes."],"en":["Multiply 2 three times."]},`,
+		`"optionNotes":[{"pt":"2*3=6","en":"2*3=6"},{"pt":"Correto.","en":"Correct."},{"pt":"3^2.","en":"That is 3^2."}]},`,
+		`{"id":"learn-q2","type":"NE","topic":"exponents-roots","prompt":"3^2 =","accept":["9"],"answer":"9"},`,
+		`{"id":"learn-q3","type":"QC","prompt":"A: 1 B: 2","options":["A","B","Equal","Cannot"],"answer":"B"}`,
+		`],`,
+		`"lessons":[`,
+		`{"topic":"exponents-roots","order":1,"title":{"pt":"Potencias","en":"Exponents"},`,
+		`"body":{"pt":"## Ideia\n\nUse am.\n","en":"## Idea\n\nUse am.\n"},`,
+		`"examples":[{"problem":{"pt":"2^2","en":"2^2"},"steps":{"pt":["2*2"],"en":["2*2"]},"answer":{"pt":"4","en":"4"}}]},`,
+		`{"topic":"unknown-custom-topic","order":99,"title":{"pt":"Custom","en":"Custom"},"body":{"pt":"x","en":"x"},"examples":[]}`,
+		`]}`,
+	}
+	zp := mkZip(t, map[string]string{
+		"manifest.json":  manifest("gre-learn", "gre", "1.3.0"),
+		"gre_tests.json": strings.Join(greJSON, ""),
+	})
+	pv, err := previewPack(zp)
+	if err != nil || pv.Type != "gre" || len(pv.Tests) != 1 || pv.Tests[0] != "bank" {
+		t.Fatalf("preview %+v %v", pv, err)
+	}
+	if _, err := importPack(zp, nil); err != nil {
+		t.Fatal(err)
+	}
+	d := greData()
+	if d == "" || !strings.Contains(d, `"learn-q1"`) || !strings.Contains(d, `"lessons"`) || !strings.Contains(d, `"exponents-roots"`) || !strings.Contains(d, `"unknown-custom-topic"`) || !strings.Contains(d, `"method"`) || !strings.Contains(d, `"optionNotes"`) {
+		t.Fatalf("greData lessons/topics missing: %q", d)
+	}
+	ids, err := greFormIDs([]byte(`{"lessons":[{"topic":"circles","order":1,"title":{"pt":"C","en":"C"},"body":{"pt":"b","en":"b"}}]}`))
+	if err != nil || len(ids) != 1 || ids[0] != "lessons" {
+		t.Fatalf("lessons-only ids %v %v", ids, err)
+	}
+}

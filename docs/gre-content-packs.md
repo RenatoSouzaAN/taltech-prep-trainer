@@ -31,12 +31,38 @@ The importer extracts the **whole** zip under `%APPDATA%\TreinoTalTech\conteudo\
 
 ## `gre_tests.json`
 
-Any combination of `verbal`, `quant`, `forms`, and `issuePrompts` is accepted (at least one must be non-empty).
+Any combination of `verbal`, `quant`, `forms`, `issuePrompts`, and `lessons` is accepted (at least one must be non-empty).
 
 ```json
 {
   "verbal": [ { "id": "v1", "type": "TC", "blanks": 1, "sentence": "… ___ …", "choices": [["a","b","c","d","e"]], "answers": [0], "explanation": "…", "image": "img/chart1.png" } ],
-  "quant": [ { "id": "q1", "type": "QC", "prompt": "Quantity A: … | Quantity B: …", "options": ["Quantity A is greater","Quantity B is greater","The two quantities are equal","The relationship cannot be determined from the information given"], "answer": "Quantity A is greater", "solution": "…", "image": "img/chart1.png" } ],
+  "quant": [ {
+    "id": "q1", "type": "QC",
+    "topic": "quantitative-comparison-strategy",
+    "prompt": "Quantity A: … | Quantity B: …",
+    "options": ["Quantity A is greater","Quantity B is greater","The two quantities are equal","The relationship cannot be determined from the information given"],
+    "answer": "Quantity A is greater",
+    "solution": "…", "solutionEn": "…",
+    "method": { "pt": ["Compare sem calcular…"], "en": ["Compare without full calculation…"] },
+    "optionNotes": [
+      { "pt": "…", "en": "…" },
+      { "pt": "…", "en": "…" },
+      { "pt": "…", "en": "…" },
+      { "pt": "…", "en": "…" }
+    ],
+    "image": "img/chart1.png"
+  } ],
+  "lessons": [ {
+    "topic": "exponents-roots",
+    "order": 1,
+    "title": { "pt": "Potências e raízes", "en": "Exponents & roots" },
+    "body": { "pt": "## Ideia\n\nUse `a^m · a^n = a^(m+n)`.\n", "en": "## Idea\n\nUse `a^m · a^n = a^(m+n)`.\n" },
+    "examples": [ {
+      "problem": { "pt": "Simplifique `x^2 · x^3`.", "en": "Simplify `x^2 · x^3`." },
+      "steps": { "pt": ["Some os expoentes.", "Obtenha `x^5`."], "en": ["Add the exponents.", "Get `x^5`."] },
+      "answer": { "pt": "`x^5`", "en": "`x^5`" }
+    } ]
+  } ],
   "issuePrompts": [
     { "id": "iss-pack-1", "prompt": "…", "instructions": "Write a response in which you discuss the extent to which you agree or disagree…" }
   ],
@@ -108,10 +134,35 @@ In Settings → **GRE · Issue prompts**, you can prefer pack prompts when prese
 | `NE` | Numeric entry; optional `"fraction": true` for numerator/denominator boxes; `accept` lists equivalent strings. **Pack answers use no thousands separators** (write `"3600"`, not `"3,600"`). |
 | `DI` | Data Interpretation; include `table` / `dataTitle`, and `qtype` of `MC`, `MA`, or `NE`. Optional `image` for a chart/figure in addition to or instead of `table`. |
 
+### Optional Quant learning fields
+
+Used by **GRE Quant → Aprender** (Learn). All optional; older packs keep working.
+
+| Field | Notes |
+|-------|--------|
+| `topic` | Topic id (see list below). Unknown ids are tolerated and shown as their own card. Items without `topic` go under **Outros / Other**. |
+| `method` | `{ "pt": ["…"], "en": ["…"] }` — strategy steps shown before answering (never reveals the answer). |
+| `optionNotes` | Array aligned with `options` (same length/order); each `{ "pt", "en" }`. Shown after submit under each choice. Omit for numeric entry. |
+| `solution` / `solutionEn` | Full explanation after submit (pt / en). |
+
+Suggested `topic` ids: `number-properties`, `fractions-percents-ratios`, `exponents-roots`, `algebra-equations`, `inequalities-absolute-value`, `functions-sequences`, `word-problems-rates-work`, `coordinate-geometry`, `lines-angles-triangles`, `polygons-quadrilaterals`, `circles`, `solids-3d`, `statistics-distributions`, `sets-counting-probability`, `data-interpretation`, `quantitative-comparison-strategy`.
+
+### `lessons` (Quant Learn)
+
+Top-level array merged by `topic` (pack wins on conflict). Order on the Learn home screen follows `order` ascending.
+
+| Field | Notes |
+|-------|--------|
+| `topic` | Required merge key (same ids as item `topic`). |
+| `order` | Sort key (number). |
+| `title` | `{ "pt", "en" }`. |
+| `body` | `{ "pt", "en" }` markdown (headings `#`/`##`/`###`, lists `- `, `` `code` ``, `**bold**`). No raw HTML. |
+| `examples` | Optional worked examples: `problem`, `steps` (`{pt,en}` string arrays), `answer` — each bilingual like `title`. |
+
 ### Timed forms
 
 Section ids commonly used by the app: `AWA`, `V1`, `Q1`, `V2`, `Q2`. For section-level adaptivity on section 2, provide `itemsEasy`, `itemsHard`, and `adaptiveFrom` (e.g. `"V1"`).
 
-Imported verbal/quant items are merged into the in-app banks by `id` (pack wins on conflict). Forms and `issuePrompts` are merged the same way. Forms appear under Simulados → GRE General.
+Imported verbal/quant items are merged into the in-app banks by `id` (pack wins on conflict). Forms, `issuePrompts`, and `lessons` are merged the same way (lessons by `topic`). Forms appear under Simulados → GRE General.
 
-Older packs without `image` or `issuePrompts` keep working unchanged.
+Older packs without `image`, `issuePrompts`, `lessons`, `topic`, `method`, or `optionNotes` keep working unchanged.

@@ -215,6 +215,15 @@ textarea.rvnote{min-height:0;height:54px;font-size:14px}
 .grervans .rvlbl{display:inline-block;min-width:4.5em;color:var(--mut);font-size:12px;font-weight:650;margin-right:6px}
 .grervpass{margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);max-height:280px;overflow:auto;font-size:14.5px;line-height:1.6}
 .grervsol{margin-top:8px;padding:8px 10px;border-left:3px solid var(--pri);background:var(--pri2);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.5}
+.qtopicgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
+.qtopic{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;width:100%}
+.qtopic:hover{border-color:var(--acc);background:var(--pri2)}.qtopic.weak{border-color:var(--bad);box-shadow:inset 3px 0 0 var(--bad)}
+.qtopic-t{font-weight:650;font-size:15px;line-height:1.3}.qtopic-p{font-size:13px;color:var(--mut)}
+.qtopic .bar,.qtopic .prog{width:100%;margin-top:4px}
+.mdbody{line-height:1.55;margin:8px 0 14px}.mdbody .mdp{margin:0 0 10px}.mdbody .mdh{margin:14px 0 6px;font-size:1.05em}.mdbody .mdul{margin:0 0 10px;padding-left:1.2em}.mdbody code{font-family:Consolas,monospace;font-size:.92em;background:var(--pri2);padding:1px 5px;border-radius:4px}
+.qex{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.qexsteps{margin:8px 0;padding-left:1.3em;line-height:1.5}.qexsteps li{margin:4px 0}
+.qmethod{margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;background:var(--bg)}
+.qoptnote{font-size:13px;line-height:1.4;margin:-2px 0 8px 8px;padding:6px 10px;border-radius:6px}.qoptnote.ok{background:var(--okb);color:var(--ok-ink)}.qoptnote.bad{background:var(--badb);color:var(--bad-ink)}
 </style>
 </head>
 <body>
@@ -637,7 +646,7 @@ let afterHooks = []; function afterRender() { const h = afterHooks; afterHooks =
    então uma resposta confirmada e o estado "já respondida" são gravados juntos (nunca conta duas vezes). */
 let R = null; // sessão ativa: {key, mod, kind, label, set, queue, i, ok, n, cur, done, picked, makeQ, ...}
 let SESS = {};
-const SESS_FIELDS = ["mod", "kind", "label", "set", "i", "ok", "n", "done", "picked", "lastOk", "missed", "neVal", "spokenI", "saved", "t0"];
+const SESS_FIELDS = ["mod", "kind", "label", "set", "i", "ok", "n", "done", "picked", "lastOk", "missed", "missedItems", "neVal", "spokenI", "saved", "t0"];
 function closeRound(r) {
   r = r || R;
   if (r && r.n > 0 && !r.saved) { P.rodadas.push({ t: now(), mod: r.mod, conjunto: r.label, acertos: r.ok, total: r.n }); r.saved = true; persist(); }
@@ -729,12 +738,15 @@ function restoreSessions() {
     if (["", "TC", "SE", "RC"].includes(u.vtype)) V.vtype = u.vtype || "";
     if (u.vset && typeof u.vset === "object") ["def", "frase"].forEach(m => { const n = +u.vset[m]; if (n >= 0 && n <= 4) V.sets[m] = n; });
     if (["", "QC", "MC", "MA", "NE", "DI"].includes(u.qtype)) Q.type = u.qtype;
+    if (u.qmode === "learn" || u.qmode === "drill") Q.mode = u.qmode;
+    if (typeof u.qtopic === "string") Q.topic = u.qtopic;
+    if (["home", "lesson", "practice"].includes(u.qlearnView)) Q.learnView = u.qlearnView;
     const bl = DATA.toeflWriting.buildSentence.practice, b = u.build;
     if (b && b.idx >= 0 && b.idx < bl.length) { B.idx = b.idx; B.done = !!b.done; B.ok = !!b.ok; B.built = Array.isArray(b.built) ? b.built.filter(x => x >= 0 && x < bl[b.idx].chunks.length) : []; }
   }
   V.set = V.sets[V.mode] || 0;
 }
-function uiState() { return { vmode: V.mode, vset: Object.assign({}, V.sets), vtype: V.vtype || "", qtype: Q.type, build: { idx: B.idx, built: B.built.slice(), done: B.done, ok: B.ok } }; }
+function uiState() { return { vmode: V.mode, vset: Object.assign({}, V.sets), vtype: V.vtype || "", qtype: Q.type, qmode: Q.mode, qtopic: Q.topic || "", qlearnView: Q.learnView || "home", build: { idx: B.idx, built: B.built.slice(), done: B.done, ok: B.ok } }; }
 function roundEnd() {
   return `<div class="card"><h2>${L("Rodada concluída", "Round complete")}</h2><p class="score">${R.ok}/${R.n} <span class="mut" style="font-size:17px;font-weight:400">${pct(R.ok, R.n)}%</span></p>${R.missed && R.missed.length ? `<div class="missed"><div class="mut" style="margin-bottom:4px">${L("Palavras que você errou nesta rodada", "Words you missed this round")}</div><div>${[...new Set(R.missed)].map(w => `<span class="chip">${esc(w)}${spk(w)}</span>`).join("")}</div></div>` : ""}<p class="mut">${L("Resultado salvo no seu progresso.", "Result saved to your progress.")}</p><button class="btn pri" data-act="again">${L("Nova rodada", "New round")}</button></div>`;
 }
@@ -868,25 +880,248 @@ function vocabCheck() {
   render();
 }
 
-/* ---------- GRE QUANT ---------- */
-const Q = { type: "" };
+/* ---------- GRE QUANT (aprender + treino) ---------- */
+const Q = { type: "", mode: "learn", topic: "", learnView: "home", exI: 0, stepI: 0, methodOpen: false, methodI: 0, retryIds: null };
 const QT = () => ({ QC: "Quantitative Comparison", MC: L("Múltipla escolha", "Multiple choice"), MA: L("Múltiplas respostas", "Multiple answers"), NE: "Numeric Entry", DI: "Data Interpretation" });
+const GRE_TOPIC_OTHER = "outros";
+const GRE_TOPIC_LABELS = {
+  "number-properties": { pt: "Propriedades dos números", en: "Number properties" },
+  "fractions-percents-ratios": { pt: "Frações, porcentagens e razões", en: "Fractions, percents & ratios" },
+  "exponents-roots": { pt: "Potências e raízes", en: "Exponents & roots" },
+  "algebra-equations": { pt: "Álgebra e equações", en: "Algebra & equations" },
+  "inequalities-absolute-value": { pt: "Inequações e valor absoluto", en: "Inequalities & absolute value" },
+  "functions-sequences": { pt: "Funções e sequências", en: "Functions & sequences" },
+  "word-problems-rates-work": { pt: "Problemas verbais (taxas e trabalho)", en: "Word problems (rates & work)" },
+  "coordinate-geometry": { pt: "Geometria analítica", en: "Coordinate geometry" },
+  "lines-angles-triangles": { pt: "Retas, ângulos e triângulos", en: "Lines, angles & triangles" },
+  "polygons-quadrilaterals": { pt: "Polígonos e quadriláteros", en: "Polygons & quadrilaterals" },
+  "circles": { pt: "Círculos", en: "Circles" },
+  "solids-3d": { pt: "Sólidos 3D", en: "3D solids" },
+  "statistics-distributions": { pt: "Estatística e distribuições", en: "Statistics & distributions" },
+  "sets-counting-probability": { pt: "Conjuntos, contagem e probabilidade", en: "Sets, counting & probability" },
+  "data-interpretation": { pt: "Interpretação de dados", en: "Data interpretation" },
+  "quantitative-comparison-strategy": { pt: "Estratégia de comparação quantitativa", en: "Quantitative comparison strategy" },
+  [GRE_TOPIC_OTHER]: { pt: "Outros", en: "Other" }
+};
+function locField(obj) {
+  if (obj == null) return "";
+  if (typeof obj === "string") return obj;
+  if (typeof obj !== "object") return String(obj);
+  const pt = obj.pt != null ? String(obj.pt) : "", en = obj.en != null ? String(obj.en) : "";
+  return L(pt || en, en || pt);
+}
+function locSteps(obj) {
+  if (!obj) return [];
+  if (Array.isArray(obj)) return obj.map(x => String(x == null ? "" : x));
+  if (typeof obj !== "object") return [];
+  const pt = Array.isArray(obj.pt) ? obj.pt : [], en = Array.isArray(obj.en) ? obj.en : [];
+  const a = LANG() === "pt" ? (pt.length ? pt : en) : (en.length ? en : pt);
+  return a.map(x => String(x == null ? "" : x));
+}
+function greTopicId(q) { const t = q && String(q.topic || "").trim(); return t || GRE_TOPIC_OTHER; }
+function greTopicTitle(id) {
+  const lab = GRE_TOPIC_LABELS[id];
+  if (lab) return L(lab.pt, lab.en);
+  const lesson = greLessonByTopic(id);
+  if (lesson) return locField(lesson.title) || id;
+  return id;
+}
+function greLessons() { return Array.isArray(DATA.greQuantLessons) ? DATA.greQuantLessons : []; }
+function greLessonByTopic(topic) { return greLessons().find(l => l && l.topic === topic) || null; }
+function greQuantByTopic(topic) {
+  return (DATA.quant || []).filter(q => greTopicId(q) === topic);
+}
+function greTopicOrderList() {
+  const lessons = greLessons().slice().sort((a, b) => (+a.order || 0) - (+b.order || 0) || String(a.topic).localeCompare(String(b.topic)));
+  const seen = {};
+  const out = [];
+  lessons.forEach(l => { if (l && l.topic && !seen[l.topic]) { seen[l.topic] = true; out.push(l.topic); } });
+  (DATA.quant || []).forEach(q => {
+    const id = greTopicId(q);
+    if (id !== GRE_TOPIC_OTHER && !seen[id]) { seen[id] = true; out.push(id); }
+  });
+  if ((DATA.quant || []).some(q => greTopicId(q) === GRE_TOPIC_OTHER) && !seen[GRE_TOPIC_OTHER]) out.push(GRE_TOPIC_OTHER);
+  return out;
+}
+function greTopicStats(topic) {
+  const st = statsFor("quantLearn", h => h.set);
+  return st[topic] || { ok: 0, n: 0 };
+}
+function greWeakTopics(topics) {
+  let best = null;
+  topics.forEach(id => {
+    const s = greTopicStats(id);
+    if (s.n < 2) return;
+    const rate = s.ok / s.n;
+    if (!best || rate < best.rate) best = { id, rate, n: s.n };
+  });
+  return best;
+}
+function inlineMd(s) {
+  return esc(String(s == null ? "" : s)).replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+}
+/** Safe markdown subset for lesson bodies (no raw HTML). */
+function mdLite(s) {
+  const src = String(s == null ? "" : s).replace(/\r\n/g, "\n").trim();
+  if (!src) return "";
+  return src.split(/\n{2,}/).map(block => {
+    const lines = block.split("\n");
+    if (lines.length === 1) {
+      const hm = lines[0].match(/^(#{1,3})\s+(.*)$/);
+      if (hm) { const n = Math.min(3, hm[1].length) + 2; return `<h${n} class="mdh">${inlineMd(hm[2])}</h${n}>`; }
+    }
+    if (lines.length && lines.every(l => /^[-*]\s+/.test(l))) {
+      return `<ul class="mdul">${lines.map(l => `<li>${inlineMd(l.replace(/^[-*]\s+/, ""))}</li>`).join("")}</ul>`;
+    }
+    return `<p class="mdp">${lines.map(inlineMd).join("<br>")}</p>`;
+  }).join("");
+}
 function makeQuantQ(q) { return makeQuantQ2(q); }
 const qKey = t => "quant:" + (t || "");
+const qLearnKey = t => "quantLearn:" + (t || GRE_TOPIC_OTHER);
 function startQuant() { return newRound(qKey(Q.type), "quant", "Quant · " + (Q.type || L("todos", "all")), Q.type, DATA.quant.filter(q => !Q.type || q.type === Q.type), makeQuantQ, "quant"); }
 function useQuant() { return useRound(qKey(Q.type), startQuant); }
+function startQuantLearn(topic, ids) {
+  const list = ids && ids.length
+    ? ids.map(id => (DATA.quant || []).find(q => q.id === id)).filter(Boolean)
+    : greQuantByTopic(topic);
+  return newRound(qLearnKey(topic), "quantLearn", L("Prática · ", "Practice · ") + greTopicTitle(topic), topic, list, makeQuantQ, "quant");
+}
+function useQuantLearn() {
+  const topic = Q.topic || GRE_TOPIC_OTHER, ids = Q.retryIds;
+  const r = useRound(qLearnKey(topic), () => startQuantLearn(topic, ids));
+  Q.retryIds = null;
+  return r;
+}
 function rQuant() {
+  let h = `<div class="card" id="qhome"><h2>GRE Quant</h2>
+    <div class="row"><span class="mut">${L("Modo", "Mode")}:</span>
+      <button class="btn sm ${Q.mode === "learn" ? "on" : ""}" data-act="qmode" data-v="learn">${L("Aprender", "Learn")}</button>
+      <button class="btn sm ${Q.mode === "drill" ? "on" : ""}" data-act="qmode" data-v="drill">${L("Treino", "Drill")}</button>
+    </div>
+    <p class="mut" style="margin:8px 0 0">${Q.mode === "learn"
+      ? L("Estude por tópico (lição + exemplos + prática guiada). Importe um pacote gre com lessons para o conteúdo completo.", "Study by topic (lesson + examples + guided practice). Import a gre pack with lessons for full content.")
+      : L("Treino por tipo de questão (QC, MC, MA, NE, DI), como antes.", "Drill by question type (QC, MC, MA, NE, DI), as before.")}</p></div>`;
+  if (Q.mode === "drill") return h + rQuantDrill();
+  return h + rQuantLearn();
+}
+function rQuantDrill() {
   if (!R || R.key !== qKey(Q.type)) useQuant();
   const nAll = DATA.quant.length;
-  let h = `<div class="card"><h2>GRE Quant</h2><div class="row"><span class="mut">${L("Tipo", "Type")}:</span>` +
+  let h = `<div class="card"><div class="row"><span class="mut">${L("Tipo", "Type")}:</span>` +
     [["", L("Todos", "All") + ` (${nAll})`], ["QC", "QC"], ["MC", "MC"], ["MA", "MA"], ["NE", "NE"], ["DI", "DI"]].map(([k, l]) => `<button class="btn sm ${Q.type === k ? "on" : ""}" data-act="qtype" data-v="${k}">${l}${progDot(SESS[qKey(k)])}</button>`).join("") +
     `</div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="calctog">${L("Calculadora na tela", "On-screen calculator")}</button>
     <span class="mut">${L("No GRE real a calculadora está disponível nas seções Quant. Dica: ~1:30–1:45 por questão.", "On the real GRE the calculator is available in Quant sections. Tip: ~1:30–1:45 per question.")}</span></div></div>`;
   if (!R.cur) return h + roundEnd() + calcHTML();
+  h += resumeBanner() + quantItemCardHTML(false) + calcHTML();
+  const st = statsFor("quant", x => (DATA.quant.find(q => q.id === x.id) || {}).type);
+  h += `<div class="card"><h3 style="margin-top:0">${L("Desempenho por tipo (acumulado)", "Performance by type (all time)")}</h3><table class="mid"><tr><th>${L("Tipo", "Type")}</th><th>${L("Acertos", "Correct")}</th><th style="width:40%"></th></tr>` +
+    ["QC","MC","MA","NE","DI"].map(t => { const a = st[t] || {ok:0,n:0}; return `<tr><td>${QT()[t]}</td><td class="nw">${a.ok}/${a.n} (${pct(a.ok,a.n)}%)</td><td>${bar(pct(a.ok,a.n))}</td></tr>`; }).join("") + `</table></div>`;
+  afterHooks.push(() => { calcPaint(); greLoadImages(); });
+  return h;
+}
+function rQuantLearn() {
+  if (Q.learnView === "lesson") return rQuantLesson();
+  if (Q.learnView === "practice") return rQuantLearnPractice();
+  return rQuantLearnHome();
+}
+function rQuantLearnHome() {
+  const topics = greTopicOrderList();
+  const weak = greWeakTopics(topics);
+  let h = `<div class="card" id="qlearnhome"><h3 style="margin-top:0">${L("Tópicos", "Topics")}</h3>`;
+  if (!topics.length) {
+    h += `<p class="mut">${L("Nenhum tópico ainda. Importe um pacote gre com lessons e itens com campo topic, ou use o Treino por tipo.", "No topics yet. Import a gre pack with lessons and items that have a topic field, or use Drill by type.")}</p>
+      <div class="row"><button class="btn" data-act="qmode" data-v="drill">${L("Abrir Treino", "Open Drill")}</button>
+      <button class="btn" data-act="tab" data-v="settings">${L("Importar pacote", "Import pack")}</button></div></div>`;
+    return h;
+  }
+  if (weak) h += `<p class="mut" id="qweak">${L("Tópico mais fraco", "Weakest topic")}: <b>${esc(greTopicTitle(weak.id))}</b> (${Math.round(weak.rate * 100)}% · ${weak.n} ${L("respostas", "answers")})</p>`;
+  h += `<div class="qtopicgrid">`;
+  topics.forEach(id => {
+    const nQ = greQuantByTopic(id).length, st = greTopicStats(id), lesson = greLessonByTopic(id);
+    const title = greTopicTitle(id);
+    const weakCls = weak && weak.id === id ? " weak" : "";
+    h += `<button class="qtopic${weakCls}" data-act="qtopic" data-v="${esc(id)}">
+      <span class="qtopic-t">${esc(title)}</span>
+      <span class="mut">${nQ} ${nQ === 1 ? L("questão", "question") : L("questões", "questions")}${lesson ? "" : " · " + L("sem lição", "no lesson")}</span>
+      <span class="qtopic-p">${st.n ? `${st.ok}/${st.n} (${pct(st.ok, st.n)}%)` : L("ainda não praticado", "not practiced yet")}</span>
+      ${st.n ? bar(pct(st.ok, st.n)) : ""}</button>`;
+  });
+  return h + `</div></div>`;
+}
+function rQuantLesson() {
+  const topic = Q.topic || GRE_TOPIC_OTHER;
+  const lesson = greLessonByTopic(topic);
+  const title = greTopicTitle(topic);
+  let h = `<div class="card" id="qlesson" data-topic="${esc(topic)}"><div class="mhead"><h2>${esc(title)}</h2>
+    <button class="btn ghost" data-act="qlearnback">← ${L("Tópicos", "Topics")}</button></div>`;
+  if (!lesson) {
+    h += `<p class="mut">${L("Não há lição neste pacote para este tópico. Você ainda pode praticar as questões.", "There is no lesson for this topic in the pack. You can still practice the questions.")}</p>`;
+  } else {
+    h += `<div class="mdbody" lang="${LANG() === "en" ? "en" : "pt-BR"}">${mdLite(locField(lesson.body))}</div>`;
+    const examples = Array.isArray(lesson.examples) ? lesson.examples : [];
+    if (examples.length) {
+      const ex = examples[Math.min(Q.exI, examples.length - 1)] || examples[0];
+      const steps = locSteps(ex.steps);
+      const showAll = Q.stepI >= steps.length;
+      h += `<div class="qex" id="qex"><h3>${L("Exemplo trabalhado", "Worked example")} ${Q.exI + 1}/${examples.length}</h3>
+        <div class="prompt">${mdLite(locField(ex.problem))}</div>`;
+      if (Q.stepI === 0 && !showAll) {
+        h += `<div class="row"><button class="btn pri" data-act="qexreveal">${L("Ver passo a passo", "Show step by step")}</button></div>`;
+      } else {
+        h += `<ol class="qexsteps">${steps.slice(0, Math.min(Q.stepI, steps.length)).map(s => `<li>${inlineMd(s)}</li>`).join("")}</ol>`;
+        if (!showAll) h += `<div class="row"><button class="btn pri" data-act="qexstep">${L("Próximo passo", "Next step")}</button>
+          <span class="mut">${Math.min(Q.stepI, steps.length)}/${steps.length}</span></div>`;
+        else h += `<div class="fb ok"><b>${L("Resposta", "Answer")}:</b> ${inlineMd(locField(ex.answer))}</div>
+          <div class="row">${Q.exI < examples.length - 1 ? `<button class="btn" data-act="qexnext">${L("Próximo exemplo", "Next example")}</button>` : ""}</div>`;
+      }
+      h += `</div>`;
+    }
+  }
+  const nQ = greQuantByTopic(topic).length;
+  h += `<div class="row" style="margin-top:14px"><button class="btn pri" data-act="qpractice" ${nQ ? "" : "disabled"}>${L("Praticar questões deste tópico", "Practice questions from this topic")}</button>
+    <span class="mut">${nQ} ${L("no pacote", "in pack")}</span></div></div>`;
+  return h;
+}
+function rQuantLearnPractice() {
+  const topic = Q.topic || GRE_TOPIC_OTHER;
+  if (!R || R.key !== qLearnKey(topic)) useQuantLearn();
+  let h = `<div class="card"><div class="mhead"><h3 style="margin:0">${L("Prática guiada", "Guided practice")} · ${esc(greTopicTitle(topic))}</h3>
+    <button class="btn ghost" data-act="qlearnback">← ${L("Lição", "Lesson")}</button></div></div>`;
+  if (!R.cur) {
+    const missed = (R.missedItems || []).slice();
+    h += `<div class="card" id="qlearnend"><h2>${L("Tópico concluído", "Topic complete")}</h2>
+      <p class="score">${R.ok}/${R.n} <span class="mut" style="font-size:17px;font-weight:400">${pct(R.ok, R.n)}%</span></p>`;
+    if (missed.length) h += `<div class="row"><button class="btn pri" data-act="qretrywrong">${L("Refazer as que errei", "Retry missed questions")} (${missed.length})</button></div>`;
+    h += `<div class="row" style="margin-top:10px"><button class="btn" data-act="qpractice">${L("Praticar de novo", "Practice again")}</button>
+      <button class="btn" data-act="qlearnback">${L("Voltar ao tópico", "Back to topic")}</button></div></div>` + calcHTML();
+    afterHooks.push(() => calcPaint());
+    return h;
+  }
+  h += resumeBanner() + quantItemCardHTML(true) + calcHTML();
+  afterHooks.push(() => { calcPaint(); greLoadImages(); });
+  return h;
+}
+/** Shared Quant item card for drill + guided practice. guided=true enables method / optionNotes. */
+function quantItemCardHTML(guided) {
   const q = R.cur.item, qt = q.type === "DI" ? (q.qtype || "MC") : q.type;
   const useDISplit = greHasDIStimulus(q);
-  h += resumeBanner() + `<div class="card">${roundHeader(QT()[q.type] || q.type)}`;
+  let h = `<div class="card" id="qitem">${roundHeader(QT()[q.type] || q.type)}`;
   let qBody = `<div class="q"><p class="qtext">${esc(q.prompt)}${qt === "MA" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
+  if (guided && !R.done) {
+    const steps = locSteps(q.method);
+    if (steps.length) {
+      qBody += `<div class="qmethod" id="qmethod">`;
+      if (!Q.methodOpen) qBody += `<button class="btn sm" data-act="qmethod">${L("Como resolver", "How to solve")}</button>
+        <span class="mut">${L("Estratégia apenas — não revela a resposta.", "Strategy only — does not reveal the answer.")}</span>`;
+      else {
+        qBody += `<div class="qkind">${L("Como resolver", "How to solve")}</div><ol class="qexsteps">${steps.slice(0, Q.methodI).map(s => `<li>${inlineMd(s)}</li>`).join("")}</ol>`;
+        if (Q.methodI < steps.length) qBody += `<button class="btn sm" data-act="qmethodstep">${L("Próximo passo", "Next step")}</button>
+          <span class="mut">${Q.methodI}/${steps.length}</span>`;
+      }
+      qBody += `</div>`;
+    }
+  }
   if (qt === "NE") {
     qBody += quantNeBoxes(q);
     if (!R.done) qBody += confirmBar("qne", !!(R.neVal || "").trim(), L("Confirmar", "Confirm"));
@@ -901,27 +1136,33 @@ function rQuant() {
       if (R.done) { if (want.includes(o)) cls = "ok"; else if ((R.picked || []).includes(o)) cls = "bad"; }
       else if ((R.picked || []).includes(o)) cls = "sel";
       qBody += `<button class="btn opt ${cls}" data-act="qmapick" data-v="${k}" ${R.done ? "disabled" : ""}>${esc(o)}</button>`;
+      if (R.done && guided) qBody += quantOptionNoteHTML(q, k, want.includes(o));
     });
     if (!R.done) qBody += confirmBar("qmaconfirm", (R.picked || []).length >= 1, L("Confirmar", "Confirm"));
   } else {
     (q.options || []).forEach((o, k) => {
       let cls = ""; if (R.done) { if (o === q.answer) cls = "ok"; else if ((R.picked || []).includes(o)) cls = "bad"; } else if ((R.picked || []).includes(o)) cls = "sel";
       qBody += `<button class="btn opt ${cls}" data-act="qpick" data-v="${k}" ${R.done ? "disabled" : ""}><span class="mut">${k + 1}.</span> ${esc(o)}</button>`;
+      if (R.done && guided) qBody += quantOptionNoteHTML(q, k, o === q.answer);
     });
     if (!R.done) qBody += confirmBar("qconfirm", (R.picked || []).length === 1, L("Confirmar", "Confirm"));
   }
   if (R.done) {
-    const ansShow = qt === "MA" ? (q.answers || []).join(", ") : q.answer;
-    qBody += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${rightWrong(R.lastOk)}</b> ${ansLbl()}: <b>${esc(ansShow)}</b>. ${esc(L(q.solution, q.solutionEn || q.solution))}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
+    const ansShow = qt === "MA" ? (q.answers || []).join(", ") : (qt === "NE" ? (q.accept && q.accept.length ? q.accept.join(" / ") : q.answer) : q.answer);
+    const sol = L(q.solution || q.solutionEn || "", q.solutionEn || q.solution || "");
+    qBody += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${rightWrong(R.lastOk)}</b> ${ansLbl()}: <b>${esc(ansShow)}</b>${sol ? `. ${esc(sol)}` : ""}</div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima questão", "Next question")} →</button></div>`;
   }
   if (useDISplit) h += greSplitHTML(L("Dados", "Data"), greImgHTML(q) + dataTableHTML(q), qBody);
   else h += greImgHTML(q) + dataTableHTML(q) + qBody;
-  h += `</div>` + calcHTML();
-  const st = statsFor("quant", x => (DATA.quant.find(q => q.id === x.id) || {}).type);
-  h += `<div class="card"><h3 style="margin-top:0">${L("Desempenho por tipo (acumulado)", "Performance by type (all time)")}</h3><table class="mid"><tr><th>${L("Tipo", "Type")}</th><th>${L("Acertos", "Correct")}</th><th style="width:40%"></th></tr>` +
-    ["QC","MC","MA","NE","DI"].map(t => { const a = st[t] || {ok:0,n:0}; return `<tr><td>${QT()[t]}</td><td class="nw">${a.ok}/${a.n} (${pct(a.ok,a.n)}%)</td><td>${bar(pct(a.ok,a.n))}</td></tr>`; }).join("") + `</table></div>`;
-  afterHooks.push(() => { calcPaint(); greLoadImages(); });
-  return h;
+  return h + `</div>`;
+}
+function quantOptionNoteHTML(q, i, isCorrect) {
+  const notes = q.optionNotes;
+  if (!Array.isArray(notes) || !notes[i]) return "";
+  const txt = locField(notes[i]);
+  if (!txt) return "";
+  return `<div class="qoptnote ${isCorrect ? "ok" : "bad"}"><span class="mut">${isCorrect ? L("Por que correta", "Why correct") : L("Por que incorreta", "Why incorrect")}:</span> ${inlineMd(txt)}</div>`;
 }
 function quantCheck(val) {
   const q = R.cur.item; let ok;
@@ -935,7 +1176,12 @@ function quantCheck(val) {
     ok = got.length === want.length && got.every((x, i) => x === want[i]);
   } else { R.picked = [val]; ok = val === q.answer; }
   R.done = true; R.lastOk = ok; R.n++; if (ok) R.ok++; R.ask = false;
-  logAnswer("quant", q.id, q.type, ok); render();
+  Q.methodOpen = false; Q.methodI = 0;
+  if (R.mod === "quantLearn") {
+    if (!ok) { R.missedItems = R.missedItems || []; if (!R.missedItems.includes(q.id)) R.missedItems.push(q.id); }
+    logAnswer("quantLearn", q.id, greTopicId(q), ok, { type: q.type });
+  } else logAnswer("quant", q.id, q.type, ok);
+  persist(true); render();
 }
 
 /* ---------- WRITING ---------- */
@@ -1052,8 +1298,10 @@ const GRE_FMT = () => DATA.grePractice || {};
 const GRE_BASELINE = {
   verbal: JSON.parse(JSON.stringify(DATA.greVerbal || [])),
   quant: JSON.parse(JSON.stringify(DATA.quant || [])),
-  forms: JSON.parse(JSON.stringify((DATA.grePractice && DATA.grePractice.forms) || []))
+  forms: JSON.parse(JSON.stringify((DATA.grePractice && DATA.grePractice.forms) || [])),
+  lessons: JSON.parse(JSON.stringify(DATA.greQuantLessons || []))
 };
+if (!Array.isArray(DATA.greQuantLessons)) DATA.greQuantLessons = [];
 let GREP = null; // installed gre packs' tests (merged), null = not loaded
 let GREP_STATE = "loading";
 const SIM_KIND = { kind: "toefl" }; // toefl | gre on Simulados tab
@@ -1980,6 +2228,7 @@ async function loadGrePack() {
   // Idempotent: always restore built-in banks, then merge whatever goGreData() returns (empty = pack removed).
   DATA.greVerbal = JSON.parse(JSON.stringify(GRE_BASELINE.verbal));
   DATA.quant = JSON.parse(JSON.stringify(GRE_BASELINE.quant));
+  DATA.greQuantLessons = JSON.parse(JSON.stringify(GRE_BASELINE.lessons || []));
   if (!DATA.grePractice) DATA.grePractice = { forms: [] };
   DATA.grePractice.forms = JSON.parse(JSON.stringify(GRE_BASELINE.forms));
   if (DATA.greIssue) DATA.greIssue.packPrompts = [];
@@ -2017,6 +2266,12 @@ async function loadGrePack() {
         if (n.id) m[n.id] = n; else m["pack:" + Object.keys(m).length] = n;
       });
       DATA.greIssue.packPrompts = Object.values(m);
+    }
+    if (Array.isArray(o.lessons) && o.lessons.length) {
+      const m = {};
+      (DATA.greQuantLessons || []).forEach(x => { if (x && x.topic) m[x.topic] = x; });
+      o.lessons.forEach(x => { if (x && x.topic) m[x.topic] = x; });
+      DATA.greQuantLessons = Object.values(m);
     }
   } catch (e) {}
 }
@@ -3483,12 +3738,16 @@ document.addEventListener("click", async ev => {
     case "autospeak": P.settings.autoSpeak = v === "on"; persist(true); render(); toast(P.settings.autoSpeak ? L("Pronúncia automática ligada.", "Auto pronunciation on.") : L("Pronúncia automática desligada.", "Auto pronunciation off.")); break;
     case "preferpackissue": P.settings.preferPackIssue = v === "on"; persist(true); render(); toast(preferPackIssue() ? L("Temas do pacote têm prioridade.", "Pack prompts are preferred.") : L("Temas embutidos têm prioridade.", "Built-in prompts are preferred.")); break;
     case "saytest": sayEn("The storm finally began to abate after midnight.", RATE_NORMAL); break;
-    case "again": if (TAB === "vocab") startVocab(); else startQuant(); persist(true); render(); break;
+    case "again":
+      if (TAB === "vocab") startVocab();
+      else if (Q.mode === "learn") { Q.retryIds = null; delete SESS[qLearnKey(Q.topic || GRE_TOPIC_OTHER)]; useQuantLearn(); }
+      else startQuant();
+      persist(true); render(); break;
     case "rcont": if (R) R.ask = false; render(); break;
     case "rnew": if (R && R.n > 0 && R.cur && !(await appConfirm({ title: L("Começar uma nova sessão?", "Start a new session?"), body: cfP(L(`A atual (${R.n}/${R.queue.length} respondidas) vai para "Últimas rodadas"; as respostas já confirmadas continuam contando.`, `The current one (${R.n}/${R.queue.length} answered) goes to "Recent rounds"; answers already confirmed still count.`)), ok: L("Nova sessão", "New session"), cancel: L("Continuar esta", "Keep this one") }))) break;
     // fallthrough
     case "rnewnow": if (TAB === "vocab") startVocab(); else if (TAB === "quant") startQuant(); persist(true); render(); window.scrollTo(0, 0); break;
-    case "next": nextQ(); break;
+    case "next": Q.methodOpen = false; Q.methodI = 0; nextQ(); break;
     case "vmode": setVMode(v); useVocab(); persist(true); render(); break;
     case "vset": V.set = V.sets[V.mode] = +v; useVocab(); persist(true); render(); break;
     case "vtype": V.vtype = v; useVocab(); persist(true); render(); break;
@@ -3513,7 +3772,36 @@ document.addEventListener("click", async ev => {
       if (R.picked.length === R.cur.need) vocabCheck();
       break;
     }
-    case "qtype": Q.type = v; useQuant(); persist(true); render(); break;
+    case "qmode":
+      Q.mode = v === "drill" ? "drill" : "learn";
+      if (Q.mode === "learn") { Q.learnView = "home"; Q.retryIds = null; }
+      else { Q.learnView = "home"; useQuant(); }
+      persist(true); render(); window.scrollTo(0, 0); break;
+    case "qtype": Q.mode = "drill"; Q.type = v; useQuant(); persist(true); render(); break;
+    case "qtopic":
+      Q.mode = "learn"; Q.topic = v || GRE_TOPIC_OTHER; Q.learnView = "lesson";
+      Q.exI = 0; Q.stepI = 0; Q.methodOpen = false; Q.methodI = 0; Q.retryIds = null;
+      persist(true); render(); window.scrollTo(0, 0); break;
+    case "qlearnback":
+      if (Q.learnView === "practice") { Q.learnView = "lesson"; Q.methodOpen = false; Q.methodI = 0; }
+      else { Q.learnView = "home"; Q.topic = ""; }
+      persist(true); render(); window.scrollTo(0, 0); break;
+    case "qexreveal": Q.stepI = 1; render(); break;
+    case "qexstep": Q.stepI = (Q.stepI || 0) + 1; render(); break;
+    case "qexnext": Q.exI = (Q.exI || 0) + 1; Q.stepI = 0; render(); window.scrollTo(0, 0); break;
+    case "qpractice":
+      Q.mode = "learn"; Q.learnView = "practice"; Q.retryIds = null; Q.methodOpen = false; Q.methodI = 0;
+      delete SESS[qLearnKey(Q.topic || GRE_TOPIC_OTHER)];
+      useQuantLearn(); persist(true); render(); window.scrollTo(0, 0); break;
+    case "qretrywrong": {
+      const ids = (R && R.missedItems) ? R.missedItems.slice() : [];
+      if (!ids.length) break;
+      Q.retryIds = ids; Q.learnView = "practice"; Q.methodOpen = false; Q.methodI = 0;
+      delete SESS[qLearnKey(Q.topic || GRE_TOPIC_OTHER)];
+      useQuantLearn(); persist(true); render(); window.scrollTo(0, 0); break;
+    }
+    case "qmethod": Q.methodOpen = true; Q.methodI = 1; render(); break;
+    case "qmethodstep": Q.methodI = (Q.methodI || 0) + 1; render(); break;
     case "qpick": { if (R.done) break; const o = R.cur.options[+v]; R.picked = R.picked[0] === o ? [] : [o]; render(); break; }
     case "qmapick": { if (R.done) break; const o = R.cur.options[+v]; R.picked = (R.picked || []).includes(o) ? R.picked.filter(x => x !== o) : (R.picked || []).concat(o); render(); break; }
     case "qconfirm": if (!R.done && R.picked.length === 1) quantCheck(R.picked[0]); break;
