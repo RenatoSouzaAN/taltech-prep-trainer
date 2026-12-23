@@ -2,6 +2,11 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [1.8.5] - 2026-12-23
+
+### Fixed
+- Inline `$...$` math inside `- ` / numbered list items, paragraphs, and Step lines stays inline (no empty `<li>`, no `.katex-display`); math segments are protected before list/line splitting and restored after. Only `$$...$$` is display. Commas inside `$x, y > 1$` no longer break the item.
+
 ## [1.8.4] - 2026-12-23
 
 ### Fixed

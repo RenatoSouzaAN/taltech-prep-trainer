@@ -252,6 +252,10 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 9; // progresso.json (…; 8 = v1.8 Sessão de hoje Quant; 9 = v1.8.1 Não sei + Verbal leve / vocab SRS)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true };
 const NOVIDADES = {
+  "1.8.5": {
+    pt: ["<b>Fórmulas em listas</b>: <code>$...$</code> inline permanece dentro do item da lista (sem bullet vazio nem quebra em bloco); só <code>$$...$$</code> é display."],
+    en: ["<b>Math in lists</b>: inline <code>$...$</code> stays inside the list item (no empty bullet or block split); only <code>$$...$$</code> is display."]
+  },
   "1.8.4": {
     pt: ["<b>Sessão de hoje</b>: ao retomar com lacunas (questões puladas), o contador inclui todas as respondidas do dia e a próxima questão pula as já feitas — sem card duplicado de “sessão em andamento”."],
     en: ["<b>Today's session</b>: when resuming with gaps (skipped items), the counter includes every answered item today and Next skips already-done ones — no duplicate “session in progress” card."]
@@ -1802,15 +1806,19 @@ function rQuantDailyRun() {
 }
 /* ---------- pack-agnostic rich text (KaTeX + light structure) ----------
    Applies to ANY pack / built-in GRE content (stems, choices, hints, notes, explanations, reviews).
-   Explicit math: $...$ (inline), $$...$$ (display), \$ = literal dollar.
+   Explicit math: $...$ (inline span, displayMode false), $$...$$ (display / .katex-display), \$ = literal dollar.
+   Order: protect math spans with placeholders → list/Step/•/caret structure → restore KaTeX
+   (so "- $xy=27$." stays one <li>; commas inside $x, y > 1$ never split the item).
    Safety: a lone $ (US$249, $5) is never math; $...$ is math only when a closing $ exists
    on the same string and the inner text is not just a number.
    Without $ math: caret exponents (2^x, 2^(d − 1)) → <sup>; break lines at " • " and "Step N:"/"Passo N:".
    On KaTeX parse error → show the raw delimiters/text (never blank/crash). */
 const _PH_DOLLAR = "\uE000", _PH_SUP_O = "\uE001", _PH_SUP_C = "\uE002", _PH_CODE = "\uE003";
+const _PH_MATH_O = "\uE010", _PH_MATH_C = "\uE011"; // opaque math slots (survive esc / list parse)
 function katexHTML(tex, display) {
   try {
     if (typeof katex === "undefined" || !katex.renderToString) return null;
+    // $...$ → inline span (displayMode false); $$...$$ → block (.katex-display)
     return katex.renderToString(String(tex), { throwOnError: true, displayMode: !!display, strict: "ignore" });
   } catch (e) { return null; }
 }
@@ -1917,16 +1925,22 @@ function applyPlainBreaks(s) {
   t = t.replace(/(^|[^\n])((?:Step|Passo)\s+\d+\s*:)/gi, (m, a, b) => (a === "" || a === "\n" ? a : a + "\n") + b);
   return t;
 }
+/**
+ * Extract $...$ / $$...$$ into opaque placeholders, run list/line structure on the
+ * protected string, then restore KaTeX HTML. Keeps inline math inside <li>/Step lines
+ * (avoids empty bullets and block-splitting when math sits mid-item).
+ */
 function fmtWithMath(s) {
-  const parts = [];
-  let i = 0;
+  const slots = [];
+  let i = 0, masked = "";
   while (i < s.length) {
     if (s.startsWith("$$", i)) {
       const j = s.indexOf("$$", i + 2);
       if (j >= 0) {
         const tex = s.slice(i + 2, j).replace(new RegExp(_PH_DOLLAR, "g"), "\\$");
         const html = katexHTML(tex, true);
-        parts.push(html || esc("$$" + tex + "$$"));
+        slots.push(html || esc("$$" + tex + "$$"));
+        masked += _PH_MATH_O + (slots.length - 1) + _PH_MATH_C;
         i = j + 2; continue;
       }
     }
@@ -1934,28 +1948,27 @@ function fmtWithMath(s) {
       const j = s.indexOf("$", i + 1);
       if (j > i) {
         const inner = s.slice(i + 1, j);
+        // Whole span including commas (e.g. $x, y > 1$) is one slot — never split on ",".
         if (inner.length && !/^\s*\d+(\.\d+)?\s*$/.test(inner)) {
           const tex = inner.replace(new RegExp(_PH_DOLLAR, "g"), "\\$");
           const html = katexHTML(tex, false);
-          parts.push(html || esc("$" + inner + "$"));
+          slots.push(html || esc("$" + inner + "$"));
+          masked += _PH_MATH_O + (slots.length - 1) + _PH_MATH_C;
           i = j + 1; continue;
         }
       }
-      parts.push({ text: "$" }); i++; continue;
+      masked += "$"; i++; continue;
     }
     let k = i;
     while (k < s.length && s[k] !== "$") k++;
-    parts.push({ text: s.slice(i, k).replace(new RegExp(_PH_DOLLAR, "g"), "$") });
+    masked += s.slice(i, k).replace(new RegExp(_PH_DOLLAR, "g"), "$");
     i = k;
   }
-  // Merge adjacent text chunks, format text with structure; math already HTML
-  let out = "", buf = "";
-  const flush = () => { if (buf) { out += fmtTextSegment(buf); buf = ""; } };
-  parts.forEach(p => {
-    if (typeof p === "string") { flush(); out += p; }
-    else buf += p.text;
-  });
-  flush();
+  // Structure (lists / Step / • / carets) sees placeholders as plain tokens inside the line.
+  let t = applyPlainBreaks(masked);
+  t = applyCaretSup(t);
+  let out = fmtTextSegment(t);
+  out = out.replace(new RegExp(_PH_MATH_O + "(\\d+)" + _PH_MATH_C, "g"), (_, id) => slots[+id] || "");
   return out;
 }
 /** Main entry: pack-agnostic formatter for GRE question text / choices / explanations. */

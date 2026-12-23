@@ -103,8 +103,8 @@ The renderer is **pack-agnostic**: the same rules apply to every gre pack and to
 
 | Syntax | Meaning |
 |--------|---------|
-| `$...$` | Inline math (LaTeX), e.g. `$n = 5q + r$`, `$2^{d-1}$` |
-| `$$...$$` | Display (block) math, e.g. `$$\frac{2\cdot3\cdot4}{39y}$$` |
+| `$...$` | Inline math (LaTeX span), e.g. `$n = 5q + r$`, `$x, y > 1$` — stays inside list items / Step lines |
+| `$$...$$` | Display (block) math only, e.g. `$$\frac{2\cdot3\cdot4}{39y}$$` |
 | `\$` | Literal dollar sign |
 | `\n` in the JSON string | Line break |
 | Line starting with `- ` or `1. ` | Simple list item |
@@ -118,7 +118,7 @@ The renderer is **pack-agnostic**: the same rules apply to every gre pack and to
 #### How to write explanations
 
 - One step per line (`\n` in JSON), or use `1. ` / `- ` list markers.
-- Put every formula in `$...$` (or `$$...$$` for a centered block).
+- Put every formula in `$...$` (or `$$...$$` for a centered block). Inline `$...$` may sit mid-sentence inside a list item (including commas like `$x, y > 1$`); the renderer keeps it inside that `<li>`.
 - Keep `method` steps and `optionNotes` the same way — they use the same formatter.
 
 ```json
