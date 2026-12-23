@@ -21,12 +21,13 @@ func greSources() []fs.FS {
 	return out
 }
 
-// greData junta gre_tests.json dos pacotes num único JSON {verbal, quant, forms, issuePrompts, lessons}.
+// greData junta gre_tests.json dos pacotes num único JSON {verbal, quant, forms, issuePrompts, lessons, vocab}.
 // Bancos embutidos no data.json ficam no HTML; isto só acrescenta pacotes importados.
 // lessons são mescladas por topic (primeiro pacote ganha); tópicos desconhecidos são aceitos.
+// vocab (flashcards da Sessão de hoje) é mesclado por id; só vem de pacotes (não do banco embutido).
 func greData() string {
-	var verbal, quant, forms, issues, lessons []json.RawMessage
-	seenV, seenQ, seenF, seenI, seenL := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}
+	var verbal, quant, forms, issues, lessons, vocab []json.RawMessage
+	seenV, seenQ, seenF, seenI, seenL, seenVoc := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, src := range greSources() {
 		b, err := fs.ReadFile(src, "gre_tests.json")
 		if err != nil {
@@ -38,6 +39,7 @@ func greData() string {
 			Forms        []json.RawMessage `json:"forms"`
 			IssuePrompts []json.RawMessage `json:"issuePrompts"`
 			Lessons      []json.RawMessage `json:"lessons"`
+			Vocab        []json.RawMessage `json:"vocab"`
 		}
 		if json.Unmarshal(b, &o) != nil {
 			continue
@@ -92,8 +94,19 @@ func greData() string {
 			seenL[id.Topic] = true
 			lessons = append(lessons, raw)
 		}
+		for _, raw := range o.Vocab {
+			var id struct {
+				ID   string `json:"id"`
+				Word string `json:"word"`
+			}
+			if json.Unmarshal(raw, &id) != nil || id.ID == "" || id.Word == "" || seenVoc[id.ID] {
+				continue
+			}
+			seenVoc[id.ID] = true
+			vocab = append(vocab, raw)
+		}
 	}
-	if len(verbal) == 0 && len(quant) == 0 && len(forms) == 0 && len(issues) == 0 && len(lessons) == 0 {
+	if len(verbal) == 0 && len(quant) == 0 && len(forms) == 0 && len(issues) == 0 && len(lessons) == 0 && len(vocab) == 0 {
 		return ""
 	}
 	out, err := json.Marshal(map[string]any{
@@ -102,6 +115,7 @@ func greData() string {
 		"forms":        forms,
 		"issuePrompts": issues,
 		"lessons":      lessons,
+		"vocab":        vocab,
 	})
 	if err != nil {
 		return ""

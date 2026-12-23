@@ -244,9 +244,15 @@ textarea.rvnote{min-height:0;height:54px;font-size:14px}
 "use strict";
 const DATA = /*__DATA__*/null;
 const APP_VERSION = /*__VER__*/"dev";
-const SCHEMA = 8; // progresso.json (…; 7 = v1.7 GRE cronometrada; 8 = v1.8 Sessão de hoje Quant)
+const SCHEMA = 9; // progresso.json (…; 8 = v1.8 Sessão de hoje Quant; 9 = v1.8.1 Não sei + Verbal leve / vocab SRS)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true };
 const NOVIDADES = {
+  "1.8.1": {
+    pt: ["GRE Quant: botão <b>Não sei</b> (atalho <b>0</b> ou <b>N</b>) no Aprender e no Treino — registra como erro, mostra a correção e não conta nos acertos.",
+      "<b>Sessão de hoje</b>: depois do Quant, bloco leve de Verbal (~10 flashcards Leitner do pacote + 4 TC/SE ou 1 RC em dias alternados). Dá para pular. Sábado = erros Verbal da semana + vocab devido."],
+    en: ["GRE Quant: <b>Don't know</b> button (shortcut <b>0</b> or <b>N</b>) in Learn and Drill — records a miss, shows the solution, and does not count toward Correct.",
+      "<b>Today's session</b>: after Quant, a light Verbal block (~10 Leitner flashcards from the pack + 4 TC/SE or 1 RC on alternating days). Skippable. Saturday = week's Verbal misses + due vocab."]
+  },
   "1.8.0": {
     pt: ["<b>Sessão de hoje</b> no GRE Quant: um botão <b>Continuar sessão</b> segue o plano do dia (Aprender → Treino cronometrado leve), lembra onde você parou ao fechar o app e mostra a revisão dos erros no fim.",
       "Sábado = só os erros da semana; domingo = aviso (você faz blocos cronometrados à mão) com atalho para revisar erros. Agenda editável por data; a partir de jan/2027 escolhe os tópicos mais fracos sozinho.",
@@ -539,7 +545,7 @@ function applyLang() {
 /* ---------- progresso (salvo em %APPDATA%\TreinoTalTech\progresso.json) ---------- */
 const EMPTY = () => ({ app: "TreinoTalTech", schemaVersion: SCHEMA, appVersion: APP_VERSION, ultimaVersaoVista: APP_VERSION, criado: now(), atualizado: now(),
   settings: Object.assign({}, DEFAULT_SETTINGS), historico: [], rodadas: [], erros: {}, redacoes: [], rascunhos: {}, falas: [], marcos: {}, sessoes: {}, sessaoUI: null, simulados: [], simuladoAtual: null, falaAtual: null, greAtual: null, greResultados: [],
-  quantHoje: null, quantQStats: {}, quantStudiedTopics: [] });
+  quantHoje: null, quantQStats: {}, quantStudiedTopics: [], vocabSRS: {}, verbalQStats: {} });
 let P = EMPTY();
 let saveTimer = null, saving = Promise.resolve(), LAST_SAVED = null;
 function setSaveStatus(t) { const e = $("#savest"); if (e) e.textContent = t; }
@@ -594,6 +600,11 @@ const MIGRATIONS = {
     if (!o.quantQStats || typeof o.quantQStats !== "object" || Array.isArray(o.quantQStats)) o.quantQStats = {};
     if (!Array.isArray(o.quantStudiedTopics)) o.quantStudiedTopics = [];
     return o;
+  },
+  8: o => { // v1.8.0 -> schema 9 (v1.8.1): vocab SRS + verbal daily stats
+    if (!o.vocabSRS || typeof o.vocabSRS !== "object" || Array.isArray(o.vocabSRS)) o.vocabSRS = {};
+    if (!o.verbalQStats || typeof o.verbalQStats !== "object" || Array.isArray(o.verbalQStats)) o.verbalQStats = {};
+    return o;
   }
 };
 const LOADINFO = { migrated: null, backup: null, newer: false };
@@ -616,6 +627,8 @@ function adopt(o) { // objeto carregado/importado -> P (mantém campos desconhec
   if (np.quantHoje != null && (typeof np.quantHoje !== "object" || Array.isArray(np.quantHoje))) np.quantHoje = null;
   if (!np.quantQStats || typeof np.quantQStats !== "object" || Array.isArray(np.quantQStats)) np.quantQStats = {};
   if (!Array.isArray(np.quantStudiedTopics)) np.quantStudiedTopics = [];
+  if (!np.vocabSRS || typeof np.vocabSRS !== "object" || Array.isArray(np.vocabSRS)) np.vocabSRS = {};
+  if (!np.verbalQStats || typeof np.verbalQStats !== "object" || Array.isArray(np.verbalQStats)) np.verbalQStats = {};
   return np;
 }
 async function loadP() {
@@ -668,7 +681,7 @@ let afterHooks = []; function afterRender() { const h = afterHooks; afterHooks =
    então uma resposta confirmada e o estado "já respondida" são gravados juntos (nunca conta duas vezes). */
 let R = null; // sessão ativa: {key, mod, kind, label, set, queue, i, ok, n, cur, done, picked, makeQ, ...}
 let SESS = {};
-const SESS_FIELDS = ["mod", "kind", "label", "set", "i", "ok", "n", "done", "picked", "lastOk", "missed", "missedItems", "neVal", "spokenI", "saved", "t0"];
+const SESS_FIELDS = ["mod", "kind", "label", "set", "i", "ok", "n", "done", "picked", "lastOk", "lastIdk", "missed", "missedItems", "neVal", "spokenI", "saved", "t0"];
 function closeRound(r) {
   r = r || R;
   if (r && r.n > 0 && !r.saved) { P.rodadas.push({ t: now(), mod: r.mod, conjunto: r.label, acertos: r.ok, total: r.n }); r.saved = true; persist(); }
@@ -689,7 +702,7 @@ function useRound(key, create) {
   return create();
 }
 function nextQ() {
-  R.i++; R.picked = []; R.done = false; R.neVal = ""; R.ask = false;
+  R.i++; R.picked = []; R.done = false; R.neVal = ""; R.ask = false; R.lastIdk = false;
   if (R.i < R.queue.length) {
     R.cur = R.makeQ(R.queue[R.i]);
     if (Q.mode === "daily" && P.quantHoje && (P.quantHoje.part === "drill" || P.quantHoje.part === "sat")) quantDailyTimerReset();
@@ -712,6 +725,7 @@ function roundLabel(r) {
   if (m === "quantDaily") {
     if (f === "learn") return L("Sessão · Aprender", "Session · Learn");
     if (f === "drill") return L("Sessão · Treino", "Session · Drill");
+    if (f === "verbal") return L("Sessão · Verbal", "Session · Verbal");
     if (f === "sat") return L("Sessão · Erros da semana", "Session · Week's misses");
   }
   if (m === "verbal") return "Verbal GRE" + (f ? " · " + f : L(" · todos", " · all"));
@@ -1006,8 +1020,14 @@ function greWeakTopics(topics) {
 const QUANT_DAILY_PLAN = {
   learnN: 20,
   drillN: 15,
-  satN: 10,
+  satN: 10, // legacy quant Saturday size (weekday quant still primary)
   drillSec: 105, // ~1:45 soft target (shown, not a hard stop)
+  vocabN: 10,
+  verbalTcseN: 4,
+  satVocabN: 8,
+  satVerbalN: 6,
+  // Leitner intervals (days) by box index after a successful "Sabia"
+  vocabIntervals: [1, 3, 7, 14, 30],
   weakFrom: "2027-01-04",
   weakMinSample: 2,
   weakCount: 2,
@@ -1024,6 +1044,7 @@ const QUANT_DAILY_PLAN = {
     "2027-01-01": { weak: 1 }
   }
 };
+const grePackVocab = () => Array.isArray(DATA.grePackVocab) ? DATA.grePackVocab : [];
 function quantTodayYMD() {
   try { if (typeof window !== "undefined" && window.__quantToday) return String(window.__quantToday); } catch (e) {}
   const d = new Date();
@@ -1040,18 +1061,22 @@ function quantTopicPool(topics) {
 }
 function quantQStat(id) {
   const s = (P.quantQStats && P.quantQStats[id]) || {};
-  return { seen: !!s.seen, attempts: +s.attempts || 0, lastOk: s.lastOk !== false, timeMs: +s.timeMs || 0, lastDate: s.lastDate || "" };
+  return { seen: !!s.seen, attempts: +s.attempts || 0, lastOk: s.lastOk !== false, timeMs: +s.timeMs || 0, lastDate: s.lastDate || "", idk: !!s.idk };
 }
-function quantTouchStat(id, ok, timeMs) {
+function quantTouchStat(id, ok, timeMs, extra) {
   if (!P.quantQStats || typeof P.quantQStats !== "object") P.quantQStats = {};
   const prev = quantQStat(id);
-  P.quantQStats[id] = {
+  const o = {
     seen: true,
     attempts: prev.attempts + 1,
     lastOk: !!ok,
     timeMs: prev.timeMs + Math.max(0, +timeMs || 0),
     lastDate: quantTodayYMD()
   };
+  if (extra && extra.idk) o.idk = true;
+  else if (prev.idk && !ok) o.idk = true; // keep prior idk flag until a real correct answer
+  else if (!ok) o.idk = false;
+  P.quantQStats[id] = o;
 }
 function greWeakTopicsRanked(topics, minN) {
   const min = minN == null ? QUANT_DAILY_PLAN.weakMinSample : minN;
@@ -1132,7 +1157,7 @@ function quantResolveDayPlan(ymd, manualTopics) {
   const wd = quantWeekday(ymd);
   const entry = (QUANT_DAILY_PLAN.days || {})[ymd] || null;
   if (wd === 0) return { kind: "sun", topics: [], learnN: 0, drillN: 0, satN: 0, label: L("Domingo — sem sessão automática", "Sunday — no automatic session") };
-  if (wd === 6) return { kind: "sat", topics: [], learnN: 0, drillN: 0, satN: QUANT_DAILY_PLAN.satN, label: L("Sábado — erros da semana", "Saturday — week's misses") };
+  if (wd === 6) return { kind: "sat", topics: [], learnN: 0, drillN: 0, satN: QUANT_DAILY_PLAN.satN, label: L("Sábado — vocab + erros Verbal", "Saturday — vocab + Verbal misses") };
   let topics = manualTopics && manualTopics.length ? manualTopics.slice() : null;
   let learnN = QUANT_DAILY_PLAN.learnN, drillN = QUANT_DAILY_PLAN.drillN;
   if (!topics) {
@@ -1147,21 +1172,42 @@ function quantResolveDayPlan(ymd, manualTopics) {
 }
 function quantDailyTarget(h) {
   if (!h) return 0;
-  if (h.kind === "sat") return (h.satIds && h.satIds.length) || QUANT_DAILY_PLAN.satN;
-  if (h.kind === "sun") return 0;
-  return (h.learnIds ? h.learnIds.length : h.learnN || 0) + (h.drillIds ? h.drillIds.length : h.drillN || 0);
+  if (h.kind === "sun" && !h.verbalOptIn) return 0;
+  if (h.kind === "sat") {
+    return (h.vocabIds ? h.vocabIds.length : 0) + (h.verbalIds ? h.verbalIds.length : 0);
+  }
+  let n = (h.learnIds ? h.learnIds.length : h.learnN || 0) + (h.drillIds ? h.drillIds.length : h.drillN || 0);
+  if (!h.verbalSkipped) {
+    n += (h.vocabIds ? h.vocabIds.length : 0) + (h.verbalIds ? h.verbalIds.length : 0);
+  }
+  return n;
 }
 function quantDailyDoneCount(h) {
   if (!h) return 0;
-  const learn = SESS[qDailyKey("learn")], drill = SESS[qDailyKey("drill")], sat = SESS[qDailyKey("sat")];
-  if (h.kind === "sat" || (h.kind === "sun" && h.part === "sat")) return sat ? (sat.n || 0) : 0;
+  const learn = SESS[qDailyKey("learn")], drill = SESS[qDailyKey("drill")], verbal = SESS[qDailyKey("verbal")];
   if (h.part === "done" || h.part === "review") return quantDailyTarget(h);
-  const learnCount = (h.part === "drill")
-    ? (h.learnIds || []).length
-    : (learn ? (learn.n || 0) : 0);
-  const drillCount = drill ? (drill.n || 0) : 0;
-  if (h.part === "learn") return learn ? (learn.n || 0) : 0;
-  return learnCount + drillCount;
+  let n = 0;
+  if (h.kind === "weekday" || (h.kind === "sun" && h.verbalOptIn)) {
+    if (h.part === "learn") return learn ? (learn.n || 0) : 0;
+    const learnDone = (h.part === "drill" || h.part === "vocab" || h.part === "verbal" || h.part === "review")
+      ? (h.learnIds || []).length : (learn ? learn.n : 0);
+    const drillDone = (h.part === "vocab" || h.part === "verbal" || h.part === "review")
+      ? (h.drillIds || []).length : (drill ? drill.n : 0);
+    n = (h.part === "drill" ? (learn ? (h.learnIds || []).length : 0) : learnDone);
+    if (h.part === "drill") n = (h.learnIds || []).length + (drill ? drill.n : 0);
+    else if (h.part === "learn") n = learn ? learn.n : 0;
+    else n = (h.learnIds || []).length + (h.drillIds || []).length;
+    if (h.part === "vocab") n += (h.vocabI || 0);
+    else if (h.part === "verbal" || h.part === "review") {
+      n += (h.vocabIds || []).length;
+      n += verbal ? (verbal.n || 0) : 0;
+    }
+    return n;
+  }
+  // sat / optional sun light block
+  if (h.part === "vocab") return h.vocabI || 0;
+  if (h.part === "verbal") return (h.vocabIds || []).length + (verbal ? verbal.n : 0);
+  return (h.vocabIds || []).length + (verbal ? verbal.n : 0);
 }
 function quantEnsureToday() {
   const ymd = quantTodayYMD();
@@ -1174,21 +1220,135 @@ function quantEnsureToday() {
     learnN: plan.learnN,
     drillN: plan.drillN,
     satN: plan.satN,
-    part: plan.kind === "sun" ? "hub" : "hub",
+    part: "hub",
     learnIds: null,
     drillIds: null,
     satIds: null,
+    vocabIds: null,
+    verbalIds: null,
+    verbalMode: null, // "tcse" | "rc"
+    vocabI: 0,
+    vocabReveal: false,
     misses: [],
+    verbalMisses: [],
+    verbalSkipped: false,
+    verbalOptIn: false,
     manual: false,
     label: plan.label
   };
   return P.quantHoje;
 }
+function vocabSRSGet(id) {
+  const s = (P.vocabSRS && P.vocabSRS[id]) || {};
+  return { box: Math.max(0, +s.box || 0), due: s.due || "", seen: +s.seen || 0, wrong: +s.wrong || 0 };
+}
+function vocabAddDays(ymd, days) {
+  const p = String(ymd).split("-").map(Number);
+  const d = new Date(p[0], p[1] - 1, p[2]);
+  d.setDate(d.getDate() + days);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function vocabPickDue(n, ymd) {
+  const bank = grePackVocab();
+  if (!bank.length) return [];
+  const due = [], fresh = [], later = [];
+  bank.forEach(v => {
+    const st = vocabSRSGet(v.id);
+    if (!st.seen) fresh.push(v);
+    else if (!st.due || st.due <= ymd) due.push(v);
+    else later.push(v);
+  });
+  // prefer due (incl. wrongs restarted at box 0), then new, then soonest later
+  later.sort((a, b) => String(vocabSRSGet(a.id).due).localeCompare(String(vocabSRSGet(b.id).due)));
+  const out = [];
+  const take = (arr) => { while (arr.length && out.length < n) out.push(arr.shift()); };
+  take(shuffle(due)); take(shuffle(fresh)); take(later);
+  return out.slice(0, n);
+}
+function vocabGrade(id, knew) {
+  if (!P.vocabSRS || typeof P.vocabSRS !== "object") P.vocabSRS = {};
+  const prev = vocabSRSGet(id);
+  const ymd = quantTodayYMD();
+  let box = prev.box;
+  if (knew) {
+    box = Math.min((QUANT_DAILY_PLAN.vocabIntervals || []).length, box + 1);
+  } else {
+    box = 0;
+  }
+  const intervals = QUANT_DAILY_PLAN.vocabIntervals || [1, 3, 7, 14, 30];
+  const gap = knew ? (intervals[Math.max(0, box - 1)] || intervals[intervals.length - 1] || 1) : 1;
+  P.vocabSRS[id] = {
+    box,
+    due: vocabAddDays(ymd, gap),
+    seen: prev.seen + 1,
+    wrong: prev.wrong + (knew ? 0 : 1)
+  };
+}
+function verbalQStat(id) {
+  const s = (P.verbalQStats && P.verbalQStats[id]) || {};
+  return { seen: !!s.seen, attempts: +s.attempts || 0, lastOk: s.lastOk !== false, lastDate: s.lastDate || "", idk: !!s.idk };
+}
+function verbalTouchStat(id, ok, idk) {
+  if (!P.verbalQStats || typeof P.verbalQStats !== "object") P.verbalQStats = {};
+  const prev = verbalQStat(id);
+  P.verbalQStats[id] = {
+    seen: true,
+    attempts: prev.attempts + 1,
+    lastOk: !!ok,
+    lastDate: quantTodayYMD(),
+    idk: !!idk
+  };
+}
+function verbalWeekMissItems(ymd) {
+  const p = String(ymd).split("-").map(Number);
+  const end = new Date(p[0], p[1] - 1, p[2], 23, 59, 59).getTime();
+  const start = end - 7 * 86400000;
+  const byId = {};
+  (DATA.greVerbal || []).forEach(q => { if (q && q.id) byId[q.id] = q; });
+  const out = [], seen = {};
+  (P.historico || []).forEach(h => {
+    if (!h || (h.mod !== "verbal" && h.mod !== "verbalDaily") || h.ok) return;
+    const t = h.t ? Date.parse(h.t) : NaN;
+    if (!(t >= start && t <= end) || !byId[h.id] || seen[h.id]) return;
+    seen[h.id] = true; out.push(byId[h.id]);
+  });
+  Object.keys(P.verbalQStats || {}).forEach(id => {
+    if (seen[id] || !byId[id]) return;
+    const st = verbalQStat(id);
+    if (st.seen && !st.lastOk) { seen[id] = true; out.push(byId[id]); }
+  });
+  return out;
+}
+function verbalPickDaily(h) {
+  const all = (DATA.greVerbal || []).slice();
+  if (!all.length) return { mode: null, ids: [] };
+  // alternate by date: even day-of-month → TC/SE block; odd → one RC item
+  const dayNum = +String(h.date).slice(-2);
+  const wantRc = dayNum % 2 === 1;
+  if (wantRc) {
+    const rcs = all.filter(x => x.type === "RC");
+    const unseen = rcs.filter(x => !verbalQStat(x.id).seen);
+    const pool = unseen.length ? unseen : rcs.filter(x => !verbalQStat(x.id).lastOk).concat(rcs);
+    const pick = shuffle(pool.slice())[0];
+    return pick ? { mode: "rc", ids: [pick.id] } : { mode: null, ids: [] };
+  }
+  const tcse = all.filter(x => x.type === "TC" || x.type === "SE");
+  const scored = tcse.map(q => {
+    const st = verbalQStat(q.id);
+    let rank = 2;
+    if (!st.seen) rank = 0;
+    else if (!st.lastOk) rank = 1;
+    return { q, rank, rnd: Math.random() };
+  }).sort((a, b) => a.rank - b.rank || a.rnd - b.rnd);
+  return { mode: "tcse", ids: scored.slice(0, QUANT_DAILY_PLAN.verbalTcseN || 4).map(x => x.q.id) };
+}
 function quantDailyBuildLists(h) {
-  if (h.kind === "sat") {
-    if (!h.satIds) {
-      const pool = quantWeekMissQuestions(h.date);
-      h.satIds = quantPickIds(pool, h.satN || QUANT_DAILY_PLAN.satN, "wrong-then-unseen").map(q => q.id);
+  if (h.kind === "sat" || (h.kind === "sun" && h.verbalOptIn)) {
+    if (!h.vocabIds) h.vocabIds = vocabPickDue(h.kind === "sat" ? (QUANT_DAILY_PLAN.satVocabN || 8) : (QUANT_DAILY_PLAN.vocabN || 10), h.date).map(v => v.id);
+    if (!h.verbalIds) {
+      const misses = verbalWeekMissItems(h.date);
+      h.verbalIds = misses.slice(0, QUANT_DAILY_PLAN.satVerbalN || 6).map(q => q.id);
+      h.verbalMode = "misses";
     }
     return;
   }
@@ -1204,24 +1364,48 @@ function quantDailyBuildLists(h) {
     if (pool.length < (h.drillN || 5)) pool = (DATA.quant || []).filter(q => quantHasTopic(q) && !(h.learnIds || []).includes(q.id));
     h.drillIds = quantPickIds(pool, h.drillN, "wrong-then-unseen").map(q => q.id);
   }
+  if (!h.verbalSkipped) {
+    if (!h.vocabIds) h.vocabIds = vocabPickDue(QUANT_DAILY_PLAN.vocabN || 10, h.date).map(v => v.id);
+    if (!h.verbalIds) {
+      const pick = verbalPickDaily(h);
+      h.verbalMode = pick.mode;
+      h.verbalIds = pick.ids;
+    }
+  }
 }
 function qDailyKey(part) { return "quantDaily:" + part; }
 function startQuantDaily(part) {
   const h = quantEnsureToday();
   quantDailyBuildLists(h);
+  if (part === "verbal") {
+    const ids = h.verbalIds || [];
+    const list = ids.map(id => (DATA.greVerbal || []).find(q => q.id === id)).filter(Boolean);
+    return newRound(qDailyKey("verbal"), "verbalDaily", L("Sessão · Verbal", "Session · Verbal"), h.verbalMode || "verbal", list, makeVerbalQ, "verbal");
+  }
   const ids = part === "learn" ? h.learnIds : part === "drill" ? h.drillIds : h.satIds;
   const list = (ids || []).map(id => (DATA.quant || []).find(q => q.id === id)).filter(Boolean);
   const mod = part === "learn" ? "quantLearn" : "quant";
   const label = part === "learn"
     ? L("Sessão · Aprender", "Session · Learn")
     : part === "drill" ? L("Sessão · Treino", "Session · Drill")
-    : L("Sessão · Erros da semana", "Session · Week's misses");
+    : L("Sessão · Quant (erros)", "Session · Quant (misses)");
   const r = newRound(qDailyKey(part), mod, label, h.topics && h.topics[0] || part, list, makeQuantQ, "quant");
-  if (part === "drill" || part === "sat") quantDailyTimerReset();
+  if (part === "drill") quantDailyTimerReset();
   return r;
 }
 function useQuantDaily(part) {
   return useRound(qDailyKey(part), () => startQuantDaily(part));
+}
+function dailyHasVocab(h) { return !!(h && !h.verbalSkipped && grePackVocab().length && (h.vocabIds || vocabPickDue(1, h.date)).length); }
+function dailyHasVerbal(h) { return !!(h && !h.verbalSkipped && (DATA.greVerbal || []).length && (h.verbalIds || verbalPickDaily(h).ids).length); }
+function dailyAdvanceAfterQuant(h) {
+  quantDailyBuildLists(h);
+  if (h.verbalSkipped) { h.part = "review"; return; }
+  if (grePackVocab().length && (h.vocabIds || []).length) {
+    h.part = "vocab"; h.vocabI = h.vocabI || 0; h.vocabReveal = false; return;
+  }
+  if ((h.verbalIds || []).length) { h.part = "verbal"; delete SESS[qDailyKey("verbal")]; useQuantDaily("verbal"); return; }
+  h.part = "review";
 }
 function quantDailyTimerReset() {
   Q.qTimerAt = Date.now();
@@ -1249,14 +1433,15 @@ function quantDailySoftTimerHTML() {
   });
   return `<span class="qsofttimer${over ? " over" : ""}" id="qsofttmr" title="${L("Alvo leve ~1:45 por questão (não interrompe)", "Soft ~1:45 per question (does not stop you)")}">${mmss(elapsed)} / ${mmss(budget)}</span>`;
 }
-function quantDailyRecordMiss(q, ok, picked) {
+function quantDailyRecordMiss(q, ok, picked, idk) {
   const h = P.quantHoje; if (!h) return;
   if (ok) return;
   h.misses = h.misses || [];
   if (h.misses.some(m => m.id === q.id && m.part === h.part)) return;
   const qt = q.type === "DI" ? (q.qtype || "MC") : q.type;
   const correct = qt === "MA" ? (q.answers || []).join(", ") : (qt === "NE" ? (q.accept && q.accept.length ? q.accept.join(" / ") : q.answer) : q.answer);
-  h.misses.push({ id: q.id, part: h.part, prompt: String(q.prompt || "").slice(0, 240), your: Array.isArray(picked) ? picked.join(", ") : String(picked || ""), correct: String(correct || ""), topic: greTopicId(q) });
+  const your = idk ? L("Não sei", "Don't know") : (Array.isArray(picked) ? picked.join(", ") : String(picked || ""));
+  h.misses.push({ id: q.id, part: h.part, prompt: String(q.prompt || "").slice(0, 240), your, correct: String(correct || ""), topic: greTopicId(q), idk: !!idk });
 }
 function quantDailyOnPartEnd() {
   const h = P.quantHoje; if (!h || Q.mode !== "daily") return;
@@ -1267,33 +1452,49 @@ function quantDailyOnPartEnd() {
     useQuantDaily("drill");
     return;
   }
-  if (h.part === "drill" || h.part === "sat") {
+  if (h.part === "drill") {
+    dailyAdvanceAfterQuant(h);
+    return;
+  }
+  if (h.part === "verbal") {
     h.part = "review";
   }
 }
 function quantDailyStart(forceNew) {
   const h = quantEnsureToday();
-  if (h.kind === "sun" && !forceNew) { Q.mode = "daily"; persist(true); render(); return; }
+  if (h.kind === "sun" && !forceNew && !h.verbalOptIn) { Q.mode = "daily"; persist(true); render(); return; }
   Q.mode = "daily";
   if (forceNew || h.part === "hub" || h.part === "done") {
     if (forceNew) {
-      delete SESS[qDailyKey("learn")]; delete SESS[qDailyKey("drill")]; delete SESS[qDailyKey("sat")];
-      h.learnIds = null; h.drillIds = null; h.satIds = null; h.misses = [];
+      delete SESS[qDailyKey("learn")]; delete SESS[qDailyKey("drill")]; delete SESS[qDailyKey("verbal")]; delete SESS[qDailyKey("sat")];
+      h.learnIds = null; h.drillIds = null; h.satIds = null; h.vocabIds = null; h.verbalIds = null;
+      h.misses = []; h.verbalMisses = []; h.vocabI = 0; h.vocabReveal = false; h.verbalSkipped = false;
     }
-    if (h.kind === "sat") { h.part = "sat"; useQuantDaily("sat"); }
-    else if (h.kind === "sun") { h.part = "sat"; useQuantDaily("sat"); } // optional misses from Sunday shortcut
-    else {
-      // resume mid-lists if present
-      const learn = SESS[qDailyKey("learn")], drill = SESS[qDailyKey("drill")];
-      if (!forceNew && drill && drill.cur) { h.part = "drill"; useQuantDaily("drill"); }
+    if (h.kind === "sat" || (h.kind === "sun" && h.verbalOptIn)) {
+      quantDailyBuildLists(h);
+      if (grePackVocab().length && (h.vocabIds || []).length) { h.part = "vocab"; h.vocabI = 0; h.vocabReveal = false; }
+      else if ((h.verbalIds || []).length) { h.part = "verbal"; useQuantDaily("verbal"); }
+      else { h.part = "review"; }
+    } else {
+      const learn = SESS[qDailyKey("learn")], drill = SESS[qDailyKey("drill")], verbal = SESS[qDailyKey("verbal")];
+      if (!forceNew && h.part === "vocab") { /* keep */ }
+      else if (!forceNew && verbal && verbal.cur) { h.part = "verbal"; useQuantDaily("verbal"); }
+      else if (!forceNew && drill && drill.cur) { h.part = "drill"; useQuantDaily("drill"); }
       else if (!forceNew && learn && learn.cur) { h.part = "learn"; useQuantDaily("learn"); }
-      else if (!forceNew && learn && !learn.cur && h.learnIds) { h.part = "drill"; useQuantDaily("drill"); }
+      else if (!forceNew && learn && !learn.cur && h.learnIds && (!drill || !drill.cur)) {
+        if (drill && !drill.cur && h.drillIds) dailyAdvanceAfterQuant(h);
+        else { h.part = "drill"; useQuantDaily("drill"); }
+      }
       else { h.part = "learn"; delete SESS[qDailyKey("learn")]; useQuantDaily("learn"); }
     }
   } else if (h.part === "review") {
-    /* stay on review */
+    /* stay */
+  } else if (h.part === "vocab") {
+    /* stay */
+  } else if (h.part === "verbal") {
+    useQuantDaily("verbal");
   } else {
-    useQuantDaily(h.part === "drill" ? "drill" : h.part === "sat" ? "sat" : "learn");
+    useQuantDaily(h.part === "drill" ? "drill" : "learn");
   }
   persist(true); render(); window.scrollTo(0, 0);
 }
@@ -1309,12 +1510,12 @@ function quantTopicAccuracyHTML(topics) {
 }
 function rQuantDailyHub() {
   const h = quantEnsureToday();
-  const target = quantDailyTarget(h) || (h.kind === "weekday" ? (h.learnN + h.drillN) : h.kind === "sat" ? h.satN : 0);
+  const target = quantDailyTarget(h) || (h.kind === "weekday" ? (h.learnN + h.drillN) : 0);
   const done = quantDailyDoneCount(h);
   let body = "";
-  if (h.kind === "sun") {
-    body = `<p>${L("Domingo não tem sessão automática — use blocos cronometrados ou um teste de prática na aba Simulados.", "Sunday has no automatic session — use timed blocks or a practice test on the Practice tests tab.")}</p>
-      <div class="row"><button class="btn" data-act="qdaily-miss">${L("Revisar erros da semana", "Review week's misses")}</button>
+  if (h.kind === "sun" && !h.verbalOptIn) {
+    body = `<p>${L("Domingo não tem sessão automática — use blocos cronometrados ou um teste de prática. Opcional: revisão leve de Verbal/vocab.", "Sunday has no automatic session — use timed blocks or a practice test. Optional: a light Verbal/vocab review.")}</p>
+      <div class="row"><button class="btn" data-act="qdaily-miss">${L("Revisão leve (vocab + erros Verbal)", "Light review (vocab + Verbal misses)")}</button>
       <button class="btn" data-act="qmode" data-v="learn">${L("Abrir Aprender", "Open Learn")}</button>
       <button class="btn" data-act="qmode" data-v="drill">${L("Abrir Treino", "Open Drill")}</button></div>`;
   } else if (h.part === "done" || h.part === "review") {
@@ -1322,11 +1523,16 @@ function rQuantDailyHub() {
       <div class="row"><button class="btn pri" data-act="qdaily-review">${L("Ver revisão dos erros", "Open miss review")}</button>
       <button class="btn" data-act="qdaily-new">${L("Recomeçar sessão de hoje", "Restart today's session")}</button></div>`;
   } else {
-    const resumable = (h.part && h.part !== "hub") || inProgress(SESS[qDailyKey("learn")]) || inProgress(SESS[qDailyKey("drill")]) || inProgress(SESS[qDailyKey("sat")]);
-    body = `<p class="mut">${h.kind === "sat" ? L("Só os erros da semana (~10).", "Week's misses only (~10).") : L("Aprender (guiado) → Treino misto com timer leve ~1:45.", "Learn (guided) → mixed Drill with a soft ~1:45 timer.")}</p>
+    const resumable = (h.part && h.part !== "hub") || inProgress(SESS[qDailyKey("learn")]) || inProgress(SESS[qDailyKey("drill")]) || inProgress(SESS[qDailyKey("verbal")]);
+    const blurb = h.kind === "sat"
+      ? L("Sábado leve: vocab devido + erros Verbal da semana (pode pular).", "Light Saturday: due vocab + week's Verbal misses (skippable).")
+      : L("Quant (Aprender → Treino) e depois Verbal leve (vocab + TC/SE ou RC). Dá para pular o Verbal.", "Quant (Learn → Drill), then light Verbal (vocab + TC/SE or RC). Verbal is skippable.");
+    body = `<p class="mut">${blurb}</p>
       <div class="qhoje-meta"><span class="qhoje-prog">${L("Hoje", "Today")}: <b>${done}/${target || (h.learnN + h.drillN)}</b></span>
-      ${h.kind === "weekday" ? quantTopicAccuracyHTML(h.topics) : ""}</div>
+      ${h.kind === "weekday" ? quantTopicAccuracyHTML(h.topics) : ""}
+      ${grePackVocab().length ? `<span class="pill">${grePackVocab().length} ${L("vocab no pacote", "pack vocab")}</span>` : `<span class="mut">${L("Sem vocab no pacote — passo de flashcards oculto.", "No pack vocab — flashcard step hidden.")}</span>`}</div>
       <div class="row"><button class="btn pri" data-act="qdaily-go">${resumable ? L("Continuar sessão", "Continue session") : L("Começar sessão de hoje", "Start today's session")}</button>
+      ${h.kind === "weekday" ? `<button class="btn sm" data-act="qdaily-skipverbal">${L("Pular Verbal hoje", "Skip Verbal today")}</button>` : ""}
       <button class="btn sm" data-act="qdaily-skip">${L("Escolher outro tópico…", "Choose another topic…")}</button></div>`;
     if (Q.dailyPicking) {
       const topics = greTopicOrderList().filter(t => t !== GRE_TOPIC_OTHER);
@@ -1341,13 +1547,13 @@ function rQuantDailyHub() {
 }
 function rQuantDailyReview() {
   const h = quantEnsureToday();
-  const misses = (h.misses || []).slice();
+  const misses = (h.misses || []).concat(h.verbalMisses || []);
   let html = `<div class="card" id="qdailyrev"><div class="mhead"><h2>${L("Revisão · erros de hoje", "Review · today's misses")}</h2>
     <button class="btn ghost" data-act="qdaily-hub">← ${L("Sessão de hoje", "Today's session")}</button></div>
     <p class="score">${L("Erros", "Misses")}: <b>${misses.length}</b></p>`;
   if (!misses.length) html += `<p class="mut">${L("Nenhum erro nesta sessão. Bom trabalho.", "No misses this session. Nice work.")}</p>`;
   else misses.forEach((m, i) => {
-    html += `<div class="qhoje-miss" data-mid="${esc(m.id)}"><div class="mut">${i + 1}. ${esc(greTopicTitle(m.topic))} · ${esc(m.part)}</div>
+    html += `<div class="qhoje-miss" data-mid="${esc(m.id)}"><div class="mut">${i + 1}. ${esc(m.topic ? greTopicTitle(m.topic) : (m.area || "Verbal"))} · ${esc(m.part)}${m.idk ? " · " + L("Não sei", "Don't know") : ""}</div>
       <p class="qtext">${esc(m.prompt)}</p>
       <div class="grervans"><span class="rvlbl">${L("Sua", "Yours")}</span> <span class="bad">${esc(m.your || "—")}</span></div>
       <div class="grervans"><span class="rvlbl">${L("Correta", "Correct")}</span> <span class="ok">${esc(m.correct || "—")}</span></div></div>`;
@@ -1357,26 +1563,57 @@ function rQuantDailyReview() {
     <button class="btn" data-act="qdaily-new">${L("Nova sessão hoje", "New session today")}</button></div></div>`;
   return html;
 }
+function rQuantDailyVocab() {
+  const h = quantEnsureToday();
+  quantDailyBuildLists(h);
+  const ids = h.vocabIds || [];
+  if (!ids.length) { dailyAdvanceAfterQuant(Object.assign(h, { vocabIds: [] })); if (h.part !== "vocab") return rQuantDailyRun(); }
+  if (h.vocabI >= ids.length) {
+    if ((h.verbalIds || []).length) { h.part = "verbal"; delete SESS[qDailyKey("verbal")]; useQuantDaily("verbal"); return rQuantDailyRun(); }
+    h.part = "review"; return rQuantDailyReview();
+  }
+  const card = grePackVocab().find(v => v.id === ids[h.vocabI]) || { id: ids[h.vocabI], word: ids[h.vocabI], definition: "", example: "" };
+  const target = quantDailyTarget(h), done = quantDailyDoneCount(h);
+  let html = `<div class="card" id="qdailyvocab"><div class="mhead"><h3 style="margin:0">${L("Vocab · flashcards", "Vocab · flashcards")}
+    <span class="mut"> · ${h.vocabI + 1}/${ids.length} · ${L("hoje", "today")} ${done}/${target || "—"}</span></h3>
+    <button class="btn ghost" data-act="qdaily-hub">← ${L("Sessão", "Session")}</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" data-act="qdaily-skipverbal">${L("Pular Verbal", "Skip Verbal")}</button></div>
+    <p class="qtext" style="font-size:1.6em;font-weight:700;margin:18px 0 8px">${esc(card.word)}${card.pos ? ` <span class="mut" style="font-size:.55em;font-weight:500">${esc(card.pos)}</span>` : ""}${spk(card.word)}</p>`;
+  if (!h.vocabReveal) {
+    html += `<div class="row"><button class="btn pri" data-act="qvocab-reveal">${L("Mostrar definição", "Show definition")}</button></div>`;
+  } else {
+    html += `<p>${esc(card.definition || "")}</p>
+      ${card.example ? `<p class="mut" lang="en">${esc(card.example)}</p>` : ""}
+      ${Array.isArray(card.synonyms) && card.synonyms.length ? `<p class="mut">${L("Sinônimos", "Synonyms")}: ${esc(card.synonyms.join(", "))}</p>` : ""}
+      <div class="row" style="margin-top:12px"><button class="btn pri" data-act="qvocab-knew">${L("Sabia", "Knew it")}</button>
+      <button class="btn" data-act="qvocab-miss">${L("Não sabia", "Didn't know")}</button></div>`;
+  }
+  return html + `</div>`;
+}
 function rQuantDailyRun() {
   const h = quantEnsureToday();
   if (h.part === "review" || h.part === "done") return rQuantDailyReview();
-  const part = h.part === "sat" ? "sat" : h.part === "drill" ? "drill" : "learn";
+  if (h.part === "vocab") return rQuantDailyVocab();
+  const part = h.part === "verbal" ? "verbal" : h.part === "drill" ? "drill" : "learn";
   if (!R || R.key !== qDailyKey(part)) useQuantDaily(part);
-  const guided = part === "learn" || part === "sat";
+  const guided = part === "learn";
   const target = quantDailyTarget(h);
   const done = quantDailyDoneCount(h);
-  let htop = `<div class="card"><div class="mhead"><h3 style="margin:0">${part === "learn" ? L("Aprender", "Learn") : part === "drill" ? L("Treino", "Drill") : L("Erros da semana", "Week's misses")}
+  const title = part === "learn" ? L("Aprender", "Learn") : part === "drill" ? L("Treino", "Drill") : L("Verbal", "Verbal");
+  let htop = `<div class="card"><div class="mhead"><h3 style="margin:0">${title}
     <span class="mut"> · ${L("hoje", "today")} ${done}/${target || "—"}</span></h3>
     <button class="btn ghost" data-act="qdaily-hub">← ${L("Sessão", "Session")}</button></div>
     ${part === "drill" ? `<div class="row" style="margin-top:8px">${quantDailySoftTimerHTML()}<span class="mut">${L("Timer leve — não interrompe a questão.", "Soft timer — does not stop the question.")}</span></div>` : ""}
-    <div class="row" style="margin-top:8px"><button class="btn sm" data-act="calctog">${L("Calculadora na tela", "On-screen calculator")}</button></div></div>`;
+    <div class="row" style="margin-top:8px">${part !== "verbal" ? `<button class="btn sm" data-act="calctog">${L("Calculadora na tela", "On-screen calculator")}</button>` : ""}
+      ${(part === "learn" || part === "drill") ? `<button class="btn sm" data-act="qdaily-skipverbal">${L("Pular Verbal depois", "Skip Verbal later")}</button>` : `<button class="btn sm" data-act="qdaily-skipverbal">${L("Pular Verbal", "Skip Verbal")}</button>`}</div></div>`;
   if (!R.cur) {
-    // part just ended without going through nextQ (empty list)
     if (part === "learn" && !(h.learnIds || []).length) { h.part = "drill"; return rQuantDailyRun(); }
-    if ((part === "drill" || part === "sat") && h.part !== "review") { h.part = "review"; return rQuantDailyReview(); }
-    return htop + `<div class="card empty mut">${L("Sem questões para esta parte (importe um pacote com tópicos).", "No questions for this part (import a pack with topics).")}</div>` + calcHTML();
+    if (part === "drill") { dailyAdvanceAfterQuant(h); return rQuantDailyRun(); }
+    if (part === "verbal") { h.part = "review"; return rQuantDailyReview(); }
+    return htop + `<div class="card empty mut">${L("Sem questões para esta parte.", "No questions for this part.")}</div>` + calcHTML();
   }
   afterHooks.push(() => { calcPaint(); greLoadImages(); });
+  if (part === "verbal") return htop + verbalRenderQ();
   return htop + resumeBanner() + quantItemCardHTML(guided) + calcHTML();
 }
 function inlineMd(s) {
@@ -1554,7 +1791,7 @@ function quantItemCardHTML(guided) {
   }
   if (qt === "NE") {
     qBody += quantNeBoxes(q);
-    if (!R.done) qBody += confirmBar("qne", !!(R.neVal || "").trim(), L("Confirmar", "Confirm"));
+    if (!R.done) qBody += quantConfirmBar("qne", !!(R.neVal || "").trim());
     afterHooks.push(() => {
       const sync = () => { R.neVal = readNeVal(); const b = $("[data-confirm]"); if (b) b.disabled = !String(R.neVal || "").trim(); };
       ["neans", "nenum", "neden"].forEach(id => { const e = $("#" + id); if (e && !R.done) e.addEventListener("input", sync); });
@@ -1568,19 +1805,20 @@ function quantItemCardHTML(guided) {
       qBody += `<button class="btn opt ${cls}" data-act="qmapick" data-v="${k}" ${R.done ? "disabled" : ""}>${esc(o)}</button>`;
       if (R.done && guided) qBody += quantOptionNoteHTML(q, k, want.includes(o));
     });
-    if (!R.done) qBody += confirmBar("qmaconfirm", (R.picked || []).length >= 1, L("Confirmar", "Confirm"));
+    if (!R.done) qBody += quantConfirmBar("qmaconfirm", (R.picked || []).length >= 1);
   } else {
     (q.options || []).forEach((o, k) => {
       let cls = ""; if (R.done) { if (o === q.answer) cls = "ok"; else if ((R.picked || []).includes(o)) cls = "bad"; } else if ((R.picked || []).includes(o)) cls = "sel";
       qBody += `<button class="btn opt ${cls}" data-act="qpick" data-v="${k}" ${R.done ? "disabled" : ""}><span class="mut">${k + 1}.</span> ${esc(o)}</button>`;
       if (R.done && guided) qBody += quantOptionNoteHTML(q, k, o === q.answer);
     });
-    if (!R.done) qBody += confirmBar("qconfirm", (R.picked || []).length === 1, L("Confirmar", "Confirm"));
+    if (!R.done) qBody += quantConfirmBar("qconfirm", (R.picked || []).length === 1);
   }
   if (R.done) {
     const ansShow = qt === "MA" ? (q.answers || []).join(", ") : (qt === "NE" ? (q.accept && q.accept.length ? q.accept.join(" / ") : q.answer) : q.answer);
     const sol = L(q.solution || q.solutionEn || "", q.solutionEn || q.solution || "");
-    qBody += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${rightWrong(R.lastOk)}</b> ${ansLbl()}: <b>${esc(ansShow)}</b>${sol ? `. ${esc(sol)}` : ""}</div>
+    const fbHead = R.lastIdk ? L("Não sei.", "Don't know.") : rightWrong(R.lastOk);
+    qBody += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${fbHead}</b> ${ansLbl()}: <b>${esc(ansShow)}</b>${sol ? `. ${esc(sol)}` : ""}</div>
       <div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima questão", "Next question")} →</button></div>`;
   }
   if (useDISplit) h += greSplitHTML(L("Dados", "Data"), greImgHTML(q) + dataTableHTML(q), qBody);
@@ -1594,10 +1832,16 @@ function quantOptionNoteHTML(q, i, isCorrect) {
   if (!txt) return "";
   return `<div class="qoptnote ${isCorrect ? "ok" : "bad"}"><span class="mut">${isCorrect ? L("Por que correta", "Why correct") : L("Por que incorreta", "Why incorrect")}:</span> ${inlineMd(txt)}</div>`;
 }
-function quantCheck(val) {
+function quantCheck(val, opts) {
+  opts = opts || {};
+  const idk = !!opts.idk;
   const q = R.cur.item; let ok;
   const qt = q.type === "DI" ? (q.qtype || "MC") : q.type;
-  if (qt === "NE") {
+  if (idk) {
+    ok = false;
+    R.picked = [];
+    R.neVal = "";
+  } else if (qt === "NE") {
     R.neVal = val; const ne = s => String(s).trim().toLowerCase().replace(/\s+/g, "").replace(/,/g, ".");
     const num = s => { const m = String(s).match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/); return m ? +m[1] / +m[2] : (s === "" ? NaN : +s); };
     const v = ne(val); ok = (q.accept || [q.answer]).some(a => ne(a) === v || (!isNaN(num(v)) && !isNaN(num(ne(a))) && Math.abs(num(v) - num(ne(a))) < 1e-9)); R.picked = [val];
@@ -1605,18 +1849,26 @@ function quantCheck(val) {
     const got = (R.picked || []).slice().sort(), want = (q.answers || []).slice().sort();
     ok = got.length === want.length && got.every((x, i) => x === want[i]);
   } else { R.picked = [val]; ok = val === q.answer; }
-  R.done = true; R.lastOk = ok; R.n++; if (ok) R.ok++; R.ask = false;
+  R.done = true; R.lastOk = ok; R.lastIdk = idk; R.n++; if (ok) R.ok++; R.ask = false;
   Q.methodOpen = false; Q.methodI = 0;
   const spent = Q.qTimerAt ? Math.max(0, Date.now() - Q.qTimerAt) : 0;
-  quantTouchStat(q.id, ok, spent);
-  if (Q.mode === "daily") quantDailyRecordMiss(q, ok, R.picked);
+  quantTouchStat(q.id, ok, spent, idk ? { idk: true } : null);
+  if (Q.mode === "daily") quantDailyRecordMiss(q, ok, R.picked, idk);
+  const extra = { type: q.type };
+  if (idk) extra.idk = true;
   if (R.mod === "quantLearn" || (Q.mode === "daily" && P.quantHoje && P.quantHoje.part === "learn")) {
     if (!ok) { R.missedItems = R.missedItems || []; if (!R.missedItems.includes(q.id)) R.missedItems.push(q.id); }
-    logAnswer(Q.mode === "daily" ? "quantDaily" : "quantLearn", q.id, greTopicId(q), ok, { type: q.type, part: Q.mode === "daily" ? "learn" : undefined });
+    if (Q.mode === "daily") extra.part = "learn";
+    logAnswer(Q.mode === "daily" ? "quantDaily" : "quantLearn", q.id, greTopicId(q), ok, extra);
   } else if (Q.mode === "daily") {
-    logAnswer("quantDaily", q.id, greTopicId(q), ok, { type: q.type, part: (P.quantHoje && P.quantHoje.part) || "drill" });
-  } else logAnswer("quant", q.id, q.type, ok);
+    extra.part = (P.quantHoje && P.quantHoje.part) || "drill";
+    logAnswer("quantDaily", q.id, greTopicId(q), ok, extra);
+  } else logAnswer("quant", q.id, q.type, ok, idk ? { idk: true } : undefined);
   persist(true); render();
+}
+function quantDontKnow() {
+  if (!R || R.done || !R.cur || R.kind !== "quant") return;
+  quantCheck(null, { idk: true });
 }
 
 /* ---------- WRITING ---------- */
@@ -1737,6 +1989,7 @@ const GRE_BASELINE = {
   lessons: JSON.parse(JSON.stringify(DATA.greQuantLessons || []))
 };
 if (!Array.isArray(DATA.greQuantLessons)) DATA.greQuantLessons = [];
+if (!Array.isArray(DATA.grePackVocab)) DATA.grePackVocab = [];
 let GREP = null; // installed gre packs' tests (merged), null = not loaded
 let GREP_STATE = "loading";
 const SIM_KIND = { kind: "toefl" }; // toefl | gre on Simulados tab
@@ -1877,9 +2130,42 @@ function verbalItems() {
   if (!V.vtype) return all.slice();
   return all.filter(x => x.type === V.vtype);
 }
-function verbalCheck() {
-  const c = R.cur, it = c.item; let ok = false;
+function verbalAnswerShow(it) {
   if (it.type === "TC") {
+    return (it.answers || []).map((a, i) => ((it.choices || [])[i] || [])[a]).filter(x => x != null).join(" / ");
+  }
+  if (it.type === "SE") return (it.answers || []).join(", ");
+  if (it.type === "RC") {
+    if (it.subtype === "select") return L("frase ", "sentence ") + ((Array.isArray(it.answers) ? it.answers[0] : it.answers) + 1);
+    if (it.subtype === "multi") return (it.answers || []).map(i => LET(i)).join(", ");
+    const ai = Array.isArray(it.answers) ? it.answers[0] : it.answers;
+    return (it.options && it.options[ai] != null) ? it.options[ai] : String(ai);
+  }
+  return "";
+}
+function verbalYourShow(c, it, idk) {
+  if (idk) return L("Não sei", "Don't know");
+  if (it.type === "TC") {
+    return (c.choices || []).map((opts, i) => (c.picked[i] != null ? opts[c.picked[i]] : "—")).join(" / ");
+  }
+  if (it.type === "SE") return (c.picked || []).join(", ");
+  if (it.type === "RC") {
+    if (it.subtype === "select") return c.sip != null ? L("frase ", "sentence ") + (c.sip + 1) : "—";
+    if (it.subtype === "multi") return (c.picked || []).map(i => LET(i)).join(", ");
+    const i = (c.picked || [])[0];
+    return i != null && it.options ? it.options[i] : "—";
+  }
+  return "";
+}
+function verbalCheck(opts) {
+  opts = opts || {};
+  const idk = !!opts.idk;
+  const c = R.cur, it = c.item; let ok = false;
+  if (idk) {
+    ok = false;
+    c.picked = [];
+    c.sip = null;
+  } else if (it.type === "TC") {
     ok = (it.answers || []).every((a, i) => {
       const picked = c.picked[i];
       if (picked == null || !c.choices || !c.choices[i]) return false;
@@ -1896,9 +2182,41 @@ function verbalCheck() {
       ok = got.length === want.length && got.every((x, i) => x === want[i]);
     } else ok = c.picked[0] === (Array.isArray(it.answers) ? it.answers[0] : it.answers);
   }
-  R.done = true; R.lastOk = ok; R.n++; if (ok) R.ok++;
-  logAnswer("verbal", it.id, it.type + (it.subtype ? "-" + it.subtype : ""), ok);
-  render();
+  R.done = true; R.lastOk = ok; R.lastIdk = idk; R.n++; if (ok) R.ok++;
+  verbalTouchStat(it.id, ok, idk);
+  const daily = Q.mode === "daily" && R.mod === "verbalDaily";
+  if (daily && !ok) {
+    const h = P.quantHoje;
+    if (h) {
+      h.verbalMisses = h.verbalMisses || [];
+      if (!h.verbalMisses.some(m => m.id === it.id)) {
+        h.verbalMisses.push({
+          id: it.id, part: "verbal", area: it.type, prompt: String(it.sentence || it.question || it.passage || "").slice(0, 240),
+          your: verbalYourShow(c, it, idk), correct: verbalAnswerShow(it), idk: !!idk
+        });
+      }
+    }
+  }
+  const extra = idk ? { idk: true } : undefined;
+  logAnswer(daily ? "verbalDaily" : "verbal", it.id, it.type + (it.subtype ? "-" + it.subtype : ""), ok, extra);
+  persist(true); render();
+}
+function verbalDontKnow() {
+  if (!R || R.done || !R.cur || R.cur.kind !== "verbal") return;
+  verbalCheck({ idk: true });
+}
+function verbalDailyBar() { return R && R.mod === "verbalDaily"; }
+function verbalConfirmBar(act, enabled, label) {
+  if (!verbalDailyBar()) return confirmBar(act, enabled, label || L("Confirmar", "Confirm"));
+  return `<div class="row" style="margin-top:10px"><button class="btn pri" data-act="${act}" data-confirm="1" ${enabled ? "" : "disabled"}>${label || L("Confirmar", "Confirm")}</button>
+    <button class="btn" data-act="vidk" title="${L("Atalho: 0 ou N", "Shortcut: 0 or N")}">${L("Não sei", "Don't know")}</button>
+    <span class="mut">${L("Enter confirma · 0/N = não sei", "Enter confirms · 0/N = don't know")}</span></div>`;
+}
+function verbalFbHTML(it) {
+  const exp = L(it.explanationPt || it.explanation || "", it.explanation || it.explanationPt || "");
+  const head = R.lastIdk ? L("Não sei.", "Don't know.") : rightWrong(R.lastOk);
+  const ans = verbalAnswerShow(it);
+  return `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${head}</b>${ans ? ` ${ansLbl()}: <b>${esc(ans)}</b>` : ""}${exp ? " " + esc(exp) : ""}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
 }
 function verbalRenderQ() {
   const c = R.cur, it = c.item;
@@ -1925,18 +2243,14 @@ function verbalRenderQ() {
         right += `<button class="btn opt ${cls}" data-act="vpicki" data-v="${k}" ${R.done ? "disabled" : ""}>${LET(k)} ${esc(o)}</button>`;
       });
     }
-    // confirm / feedback stay in the question pane (right)
     let foot = "";
     if (!R.done) {
       let ready = false, lbl = L("Confirmar", "Confirm");
       if (it.subtype === "select") ready = c.sip != null;
       else if (it.subtype === "multi") ready = (c.picked || []).length >= 1;
       else ready = (c.picked || []).length === 1;
-      foot = confirmBar("vconfirm", ready, lbl);
-    } else {
-      const exp = L(it.explanationPt || it.explanation || "", it.explanation || it.explanationPt || "");
-      foot = `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${rightWrong(R.lastOk)}</b>${exp ? " " + esc(exp) : ""}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
-    }
+      foot = verbalConfirmBar("vconfirm", ready, lbl);
+    } else foot = verbalFbHTML(it);
     h += greSplitHTML(L("Passage", "Passage"), left, right + foot);
     return h + `</div>`;
   } else if (it.type === "TC") {
@@ -1970,11 +2284,8 @@ function verbalRenderQ() {
     if (it.type === "TC") ready = (c.choices || []).every((_, i) => c.picked[i] != null);
     else if (it.type === "SE") { ready = (c.picked || []).length === 2; lbl = L("Confirmar", "Confirm") + ` (${(c.picked || []).length}/2)`; }
     else ready = (c.picked || []).length === 1;
-    h += confirmBar("vconfirm", ready, lbl);
-  } else {
-    const exp = L(it.explanationPt || it.explanation || "", it.explanation || it.explanationPt || "");
-    h += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${rightWrong(R.lastOk)}</b>${exp ? " " + esc(exp) : ""}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
-  }
+    h += verbalConfirmBar("vconfirm", ready, lbl);
+  } else h += verbalFbHTML(it);
   return h + `</div>`;
 }
 
@@ -2664,6 +2975,7 @@ async function loadGrePack() {
   DATA.greVerbal = JSON.parse(JSON.stringify(GRE_BASELINE.verbal));
   DATA.quant = JSON.parse(JSON.stringify(GRE_BASELINE.quant));
   DATA.greQuantLessons = JSON.parse(JSON.stringify(GRE_BASELINE.lessons || []));
+  DATA.grePackVocab = [];
   if (!DATA.grePractice) DATA.grePractice = { forms: [] };
   DATA.grePractice.forms = JSON.parse(JSON.stringify(GRE_BASELINE.forms));
   if (DATA.greIssue) DATA.greIssue.packPrompts = [];
@@ -2707,6 +3019,22 @@ async function loadGrePack() {
       (DATA.greQuantLessons || []).forEach(x => { if (x && x.topic) m[x.topic] = x; });
       o.lessons.forEach(x => { if (x && x.topic) m[x.topic] = x; });
       DATA.greQuantLessons = Object.values(m);
+    }
+    if (Array.isArray(o.vocab) && o.vocab.length) {
+      const m = {};
+      o.vocab.forEach(x => {
+        if (!x || !x.id || !x.word) return;
+        const row = {
+          id: String(x.id),
+          word: String(x.word),
+          definition: String(x.definition || ""),
+          example: x.example != null ? String(x.example) : "",
+          pos: x.pos != null ? String(x.pos) : ""
+        };
+        if (Array.isArray(x.synonyms) && x.synonyms.length) row.synonyms = x.synonyms.map(s => String(s));
+        m[row.id] = row;
+      });
+      DATA.grePackVocab = Object.values(m);
     }
   } catch (e) {}
 }
@@ -4101,6 +4429,12 @@ async function confirmReset() {
 function confirmBar(act, enabled, label) {
   return `<div class="row" style="margin-top:10px"><button class="btn pri" data-act="${act}" data-confirm="1" ${enabled ? "" : "disabled"}>${label}</button><span class="mut">${L("Enter confirma", "Enter confirms")}${act === "qne" || act === "bcheck" ? "" : L(" · teclas 1–6 escolhem", " · keys 1–6 pick")}</span></div>`;
 }
+/** Quant confirm row: Confirmar + Não sei + updated keyboard hint. */
+function quantConfirmBar(act, enabled) {
+  return `<div class="row" style="margin-top:10px"><button class="btn pri" data-act="${act}" data-confirm="1" ${enabled ? "" : "disabled"}>${L("Confirmar", "Confirm")}</button>
+    <button class="btn" data-act="qidk" title="${L("Atalho: 0 ou N", "Shortcut: 0 or N")}">${L("Não sei", "Don't know")}</button>
+    <span class="mut">${L("Enter confirma · teclas 1–6 escolhem · 0/N = não sei", "Enter confirms · keys 1–6 pick · 0/N = don't know")}</span></div>`;
+}
 function cmpVer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; }
 function openModal() { if (CONFIRM) CONFIRM(false); const m = $("#modal"); $("#modalc").classList.remove("cf"); m.style.display = "flex"; m.dataset.news = ""; }
 // confirmação no estilo do app (substitui o confirm() nativo): resolve true/false; Enter confirma, Esc cancela, foco preso no modal
@@ -4157,6 +4491,10 @@ document.addEventListener("keydown", ev => {
   }
   if (!modalOpen && tag !== "input" && /^[1-6]$/.test(ev.key)) {
     const b = $("#app").querySelector(`[data-act=vpick][data-v="${+ev.key - 1}"]:not(:disabled), [data-act=qpick][data-v="${+ev.key - 1}"]:not(:disabled), [data-key="${+ev.key - 1}"]:not(:disabled)`);
+    if (b) { ev.preventDefault(); b.click(); }
+  }
+  if (!modalOpen && tag !== "input" && (ev.key === "0" || ev.key === "n" || ev.key === "N")) {
+    const b = $("#app").querySelector('[data-act=qidk]:not(:disabled), [data-act=vidk]:not(:disabled)');
     if (b) { ev.preventDefault(); b.click(); }
   }
 });
@@ -4232,12 +4570,36 @@ document.addEventListener("click", async ev => {
       Q.mode = "daily"; if (P.quantHoje) P.quantHoje.part = "review"; persist(true); render(); window.scrollTo(0, 0); break;
     case "qdaily-miss": {
       const h = quantEnsureToday();
-      h.kind = h.kind === "sun" ? "sun" : "sat";
-      h.satN = QUANT_DAILY_PLAN.satN;
-      h.satIds = null; h.misses = h.misses || [];
-      h.part = "sat"; Q.mode = "daily";
-      delete SESS[qDailyKey("sat")];
-      useQuantDaily("sat"); persist(true); render(); window.scrollTo(0, 0); break;
+      h.verbalOptIn = true;
+      h.verbalSkipped = false;
+      h.vocabIds = null; h.verbalIds = null; h.vocabI = 0; h.vocabReveal = false;
+      h.misses = h.misses || []; h.verbalMisses = h.verbalMisses || [];
+      Q.mode = "daily";
+      quantDailyBuildLists(h);
+      if (grePackVocab().length && (h.vocabIds || []).length) { h.part = "vocab"; }
+      else if ((h.verbalIds || []).length) { h.part = "verbal"; delete SESS[qDailyKey("verbal")]; useQuantDaily("verbal"); }
+      else { h.part = "review"; toast(L("Nada para revisar (sem vocab no pacote e sem erros Verbal).", "Nothing to review (no pack vocab and no Verbal misses).")); }
+      persist(true); render(); window.scrollTo(0, 0); break;
+    }
+    case "qdaily-skipverbal": {
+      const h = quantEnsureToday();
+      h.verbalSkipped = true;
+      h.vocabIds = []; h.verbalIds = [];
+      if (h.part === "vocab" || h.part === "verbal") h.part = "review";
+      toast(L("Verbal pulado hoje.", "Verbal skipped for today."));
+      persist(true); render(); break;
+    }
+    case "qvocab-reveal": {
+      const h = P.quantHoje; if (!h || h.part !== "vocab") break;
+      h.vocabReveal = true; persist(true); render(); break;
+    }
+    case "qvocab-knew": case "qvocab-miss": {
+      const h = P.quantHoje; if (!h || h.part !== "vocab" || !(h.vocabIds || []).length) break;
+      const id = h.vocabIds[h.vocabI];
+      if (id) vocabGrade(id, a === "qvocab-knew");
+      h.vocabI = (h.vocabI || 0) + 1;
+      h.vocabReveal = false;
+      persist(true); render(); break;
     }
     case "qdaily-skip":
       Q.dailyPicking = !Q.dailyPicking;
@@ -4248,9 +4610,10 @@ document.addEventListener("click", async ev => {
       const tid = v || GRE_TOPIC_OTHER;
       const h = quantEnsureToday();
       h.topics = [tid]; h.manual = true; h.label = greTopicTitle(tid);
-      h.learnIds = null; h.drillIds = null; h.misses = []; h.part = "hub";
+      h.learnIds = null; h.drillIds = null; h.vocabIds = null; h.verbalIds = null;
+      h.misses = []; h.verbalMisses = []; h.part = "hub"; h.verbalSkipped = false;
       h.kind = "weekday"; h.learnN = QUANT_DAILY_PLAN.learnN; h.drillN = QUANT_DAILY_PLAN.drillN;
-      delete SESS[qDailyKey("learn")]; delete SESS[qDailyKey("drill")];
+      delete SESS[qDailyKey("learn")]; delete SESS[qDailyKey("drill")]; delete SESS[qDailyKey("verbal")];
       Q.dailyPicking = false; Q.mode = "daily";
       persist(true); render();
       toast(L("Plano de hoje: ", "Today's plan: ") + greTopicTitle(tid));
@@ -4286,6 +4649,8 @@ document.addEventListener("click", async ev => {
     case "qconfirm": if (!R.done && R.picked.length === 1) quantCheck(R.picked[0]); break;
     case "qmaconfirm": if (!R.done && (R.picked || []).length) quantCheck(R.picked); break;
     case "qne": { const val = readNeVal(); if (!R.done && String(val || "").trim()) quantCheck(val); break; }
+    case "qidk": if (!R.done) quantDontKnow(); break;
+    case "vidk": if (!R.done) verbalDontKnow(); break;
     case "calctog": CALC.shown = !CALC.shown; calcPaint(); if (!$("#grecalc")) render(); else calcPaint(); break;
     case "calcx": CALC.shown = false; calcPaint(); break;
     case "calck": calcKey(v); break;

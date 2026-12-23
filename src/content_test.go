@@ -358,3 +358,48 @@ func TestPackGreLessonsAndTopics(t *testing.T) {
 		t.Fatalf("lessons-only ids %v %v", ids, err)
 	}
 }
+
+// Tiny 5-word vocab example for Sessão de hoje flashcards (not a full bank; tests only).
+func TestPackGreVocab(t *testing.T) {
+	t.Setenv("APPDATA", t.TempDir())
+	greJSON := `{
+  "vocab":[
+    {"id":"ex-abate","word":"abate","pos":"v.","definition":"to become less intense","example":"The storm finally began to abate.","synonyms":["subside","ease"]},
+    {"id":"ex-cogent","word":"cogent","pos":"adj.","definition":"convincing","example":"a cogent argument"},
+    {"id":"ex-banal","word":"banal","definition":"trite","example":"a banal remark"},
+    {"id":"ex-candid","word":"candid","definition":"frank","example":"a candid reply"},
+    {"id":"ex-defer","word":"defer","definition":"to postpone","example":"They decided to defer the meeting."}
+  ]
+}`
+	zp := mkZip(t, map[string]string{
+		"manifest.json":  manifest("gre-vocab-ex", "gre", "1"),
+		"gre_tests.json": greJSON,
+	})
+	pv, err := previewPack(zp)
+	if err != nil || pv.Type != "gre" || len(pv.Tests) != 1 || pv.Tests[0] != "vocab" {
+		t.Fatalf("preview %+v %v", pv, err)
+	}
+	if _, err := importPack(zp, nil); err != nil {
+		t.Fatal(err)
+	}
+	d := greData()
+	if d == "" || !strings.Contains(d, `"ex-abate"`) || !strings.Contains(d, `"vocab"`) || !strings.Contains(d, `"abate"`) {
+		t.Fatalf("greData vocab missing: %q", d)
+	}
+	ids, err := greFormIDs([]byte(greJSON))
+	if err != nil || len(ids) != 1 || ids[0] != "vocab" {
+		t.Fatalf("vocab-only ids %v %v", ids, err)
+	}
+	// entries without id/word are skipped by greData merge
+	zp2 := mkZip(t, map[string]string{
+		"manifest.json":  manifest("gre-vocab-bad", "gre", "1"),
+		"gre_tests.json": `{"vocab":[{"id":"ok-1","word":"zeal","definition":"enthusiasm"},{"id":"","word":"nope","definition":"x"},{"word":"noid","definition":"x"}]}`,
+	})
+	if _, err := importPack(zp2, nil); err != nil {
+		t.Fatal(err)
+	}
+	d2 := greData()
+	if !strings.Contains(d2, `"ok-1"`) || strings.Contains(d2, `"nope"`) || strings.Contains(d2, `"noid"`) {
+		t.Fatalf("vocab merge should keep only valid ids: %q", d2)
+	}
+}

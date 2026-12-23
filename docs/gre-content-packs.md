@@ -31,7 +31,26 @@ The importer extracts the **whole** zip under `%APPDATA%\TreinoTalTech\conteudo\
 
 ## `gre_tests.json`
 
-Any combination of `verbal`, `quant`, `forms`, `issuePrompts`, and `lessons` is accepted (at least one must be non-empty).
+Any combination of `verbal`, `quant`, `forms`, `issuePrompts`, `lessons`, and `vocab` is accepted (at least one must be non-empty).
+
+### `vocab` (optional — Sessão de hoje flashcards)
+
+Used only by **Sessão de hoje** (light Verbal block). Merged by `id` across gre packs. If no imported pack provides `vocab`, the vocab step is hidden. The public app does **not** ship a large vocab bank for this feature.
+
+| Field | Required | Notes |
+|-------|----------|--------|
+| `id` | yes | Stable id (merge key). |
+| `word` | yes | Headword shown on the card front. |
+| `definition` | yes | Shown after reveal. |
+| `example` | recommended | Example sentence after reveal. |
+| `pos` | no | Part of speech (e.g. `adj.`). |
+| `synonyms` | no | String array. |
+
+```json
+"vocab": [
+  { "id": "pack-abate", "word": "abate", "pos": "v.", "definition": "to become less intense", "example": "The storm finally began to abate.", "synonyms": ["subside", "ease"] }
+]
+```
 
 ```json
 {

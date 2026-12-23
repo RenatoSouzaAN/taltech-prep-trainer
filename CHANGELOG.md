@@ -2,6 +2,15 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [1.8.1] - 2026-12-23
+
+### Added
+- GRE Quant **Não sei** button (shortcut `0` / `N`) in Aprender and Treino: records a miss, shows the solution like a wrong answer, and does not count toward Correct x/y.
+- **Sessão de hoje** light Verbal after Quant (skippable): ~10 Leitner vocab flashcards from an optional pack `vocab` array, plus 4 TC/SE or 1 RC on alternating weekdays; Saturday = due vocab + week's Verbal misses; Sunday optional. Vocab step is hidden when no pack provides `vocab`. Schema 9 adds `vocabSRS` and `verbalQStats`.
+
+### Unchanged
+- Schema 8 `progresso.json` files migrate to schema 9 with a `.bak` backup; optional `idk` flags remain additive.
+
 ## [1.8.0] - 2026-12-23
 
 ### Added
