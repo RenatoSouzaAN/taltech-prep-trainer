@@ -25,6 +25,14 @@ var indexHTML string
 //go:embed data.json
 var dataJSON string
 
+// KaTeX (local, offline): CSS has fonts inlined as data-URIs; injected into the page at startup.
+//
+//go:embed katex/katex.bundle.css
+var katexCSS string
+
+//go:embed katex/katex.min.js
+var katexJS string
+
 var (
 	user32           = windows.NewLazySystemDLL("user32.dll")
 	kernel32         = windows.NewLazySystemDLL("kernel32.dll")
@@ -298,6 +306,9 @@ func main() {
 	safe := strings.ReplaceAll(dataJSON, "</", "<\\/")
 	html := strings.Replace(indexHTML, "/*__DATA__*/null", safe, 1)
 	html = strings.Replace(html, `/*__VER__*/"dev"`, `"`+appVersion+`"`, 1)
+	// KaTeX offline: inject CSS+JS (escape </script> inside the JS payload).
+	katexTag := "<style>" + katexCSS + "</style><script>" + strings.ReplaceAll(katexJS, "</", "<\\/") + "</script>"
+	html = strings.Replace(html, "<!--__KATEX__-->", katexTag, 1)
 	startAudioSessionNamer(appName)
 	// v1.5.0: a página é servida de https://app.treinotaltech.example (host virtual mapeado para uma pasta
 	// local) em vez de NavigateToString. Motivo: NavigateToString dá origem nula, sem contexto seguro, e aí

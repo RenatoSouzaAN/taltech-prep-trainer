@@ -2,6 +2,13 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [1.8.2] - 2026-12-23
+
+### Added
+- Offline **KaTeX** typesetting for GRE stems, choices, tables, How to solve, why correct/incorrect, explanations, lessons (Markdown), miss review, and GRE result review. Pack-agnostic: `$...$` / `$$...$$`, `\$` literal dollar; `\n` line breaks; `- ` / `1. ` list lines. Safe `$` heuristic so `US$249` / `$5` stay plain text. Without `$`, caret exponents (`2^x`, `2^(d − 1)`) become superscripts and explanations split on ` • ` / `Step N:` / `Passo N:`. KaTeX errors fall back to raw text.
+- Numeric-entry scoring normalizes `\$` / `$...$` / light LaTeX in `accept`/`answer` so `36` and `$36` both match `\$36`.
+- Built-in Quant sample items converted to `$...$` where math appears (answer keys unchanged).
+
 ## [1.8.1] - 2026-12-23
 
 ### Added

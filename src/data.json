@@ -872,7 +872,7 @@
   {
    "id": "q2",
    "type": "QC",
-   "prompt": "x > 0.   Quantity A: x²   |   Quantity B: x",
+   "prompt": "x > 0.   Quantity A: $x^{2}$   |   Quantity B: $x$",
    "options": [
     "Quantity A is greater",
     "Quantity B is greater",
@@ -914,7 +914,7 @@
   {
    "id": "q5",
    "type": "QC",
-   "prompt": "Quantity A: (0.9)²   |   Quantity B: 0.9",
+   "prompt": "Quantity A: $(0.9)^{2}$   |   Quantity B: $0.9$",
    "options": [
     "Quantity A is greater",
     "Quantity B is greater",
@@ -922,8 +922,8 @@
     "The relationship cannot be determined from the information given"
    ],
    "answer": "Quantity B is greater",
-   "solution": "0.9² = 0.81. Número entre 0 e 1 elevado ao quadrado diminui.",
-   "solutionEn": "0.9² = 0.81. Squaring a number between 0 and 1 makes it smaller."
+   "solution": "$(0.9)^{2} = 0.81$. Número entre 0 e 1 elevado ao quadrado diminui.",
+   "solutionEn": "$(0.9)^{2} = 0.81$. Squaring a number between 0 and 1 makes it smaller."
   },
   {
    "id": "q6",
@@ -994,16 +994,16 @@
     "10",
     "12",
     "14",
-    "√48"
+    "$\\sqrt{48}$"
    ],
    "answer": "10",
-   "solution": "√(36 + 64) = √100 = 10.",
-   "solutionEn": "√(36 + 64) = √100 = 10."
+   "solution": "$\\sqrt{36 + 64} = \\sqrt{100} = 10$.",
+   "solutionEn": "$\\sqrt{36 + 64} = \\sqrt{100} = 10$."
   },
   {
    "id": "q11",
    "type": "MC",
-   "prompt": "If 2^x = 32, what is the value of 2^(x − 2)?",
+   "prompt": "If $2^{x} = 32$, what is the value of $2^{x - 2}$?",
    "options": [
     "4",
     "8",
@@ -1012,8 +1012,8 @@
     "64"
    ],
    "answer": "8",
-   "solution": "x = 5 → 2³ = 8 (ou 32/4 = 8).",
-   "solutionEn": "x = 5 → 2³ = 8 (or 32/4 = 8)."
+   "solution": "x = 5 → $2^{3} = 8$ (ou $32/4 = 8$).",
+   "solutionEn": "x = 5 → $2^{3} = 8$ (or $32/4 = 8$)."
   },
   {
    "id": "q12",
@@ -1083,7 +1083,7 @@
   {
    "id": "q17",
    "type": "MA",
-   "prompt": "If x is an integer and 2 < x < 9, which of the following could be the value of x²? Indicate all such values.",
+   "prompt": "If x is an integer and 2 < x < 9, which of the following could be the value of $x^{2}$? Indicate all such values.",
    "options": [
     "4",
     "9",
@@ -1096,8 +1096,8 @@
     "16",
     "25"
    ],
-   "solution": "x pode ser 3..8; x² ∈ {9,16,25,36,49,64}. Das opções: 9,16,25.",
-   "solutionEn": "x can be 3..8; x² ∈ {9,16,25,36,49,64}. From the options: 9, 16, 25."
+   "solution": "x pode ser 3..8; $x^{2} \\in \\{9,16,25,36,49,64\\}$. Das opções: 9,16,25.",
+   "solutionEn": "x can be 3..8; $x^{2} \\in \\{9,16,25,36,49,64\\}$. From the options: 9, 16, 25."
   },
   {
    "id": "q18",
@@ -1323,8 +1323,8 @@
     "11",
     "17"
    ],
-   "solution": "2, 11 e 17 são primos; 9=3² e 15=3×5.",
-   "solutionEn": "2, 11 and 17 are prime; 9=3² and 15=3×5."
+   "solution": "2, 11 e 17 são primos; $9=3^{2}$ e $15=3\\times5$.",
+   "solutionEn": "2, 11 and 17 are prime; $9=3^{2}$ and $15=3\\times5$."
   },
   {
    "id": "q26",
@@ -1410,20 +1410,20 @@
   {
    "id": "q32",
    "type": "MA",
-   "prompt": "Which of the following equal 2³? Indicate all that apply.",
+   "prompt": "Which of the following equal $2^{3}$? Indicate all that apply.",
    "options": [
     "8",
     "4+4",
     "2×2×2",
     "16/2",
-    "3² − 1"
+    "$3^{2} - 1$"
    ],
    "answers": [
     "8",
     "4+4",
     "2×2×2",
     "16/2",
-    "3² − 1"
+    "$3^{2} - 1$"
    ],
    "solution": "Todas igualam 8.",
    "solutionEn": "All equal 8."
@@ -1446,7 +1446,7 @@
   {
    "id": "q34",
    "type": "QC",
-   "prompt": "Quantity A: √49 + √16   |   Quantity B: √(49+16)",
+   "prompt": "Quantity A: $\\sqrt{49} + \\sqrt{16}$   |   Quantity B: $\\sqrt{49+16}$",
    "options": [
     "Quantity A is greater",
     "Quantity B is greater",
@@ -1454,8 +1454,8 @@
     "The relationship cannot be determined from the information given"
    ],
    "answer": "Quantity A is greater",
-   "solution": "7+4=11; √65≈8.06.",
-   "solutionEn": "7+4=11; √65≈8.06."
+   "solution": "7+4=11; $\\sqrt{65}\\approx8.06$.",
+   "solutionEn": "7+4=11; $\\sqrt{65}\\approx8.06$."
   },
   {
    "id": "q35",

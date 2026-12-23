@@ -97,6 +97,38 @@ Used only by **Sessão de hoje** (light Verbal block). Merged by `id` across gre
 }
 ```
 
+### Math & multi-step text (recommended for new packs)
+
+The renderer is **pack-agnostic**: the same rules apply to every gre pack and to built-in items. Prefer this syntax for new content.
+
+| Syntax | Meaning |
+|--------|---------|
+| `$...$` | Inline math (LaTeX), e.g. `$n = 5q + r$`, `$2^{d-1}$` |
+| `$$...$$` | Display (block) math, e.g. `$$\frac{2\cdot3\cdot4}{39y}$$` |
+| `\$` | Literal dollar sign |
+| `\n` in the JSON string | Line break |
+| Line starting with `- ` or `1. ` | Simple list item |
+
+**Dollar safety (do not break prices):** a lone `$` is never math (`US$249`, `$5`). `$...$` is math only when a closing `$` exists on the **same** string and the inner text is **not** just a number (so `$5$` stays plain). Use `\$` for a literal dollar in any field (prompts, options, table cells, solutions, lessons). On any KaTeX parse error the app shows the raw text (never blanks the card).
+
+**Numeric entry answers:** `accept` / `answer` may use `\$36` for currency. Scoring unescapes `\$` → `$`, strips `$...$` / `$$...$$` / leftover `$`, and lightly unwraps LaTeX before compare — so typing `36` or `$36` both match.
+
+**Without `$` (existing packs still look good):** caret exponents become superscripts (`2^x`, `x^2`, `2^(d − 1)`); explanations also split into lines at ` • ` and at `Step N:` / `Passo N:`. Lines starting with `- ` or `1. ` become list items. Nothing else is guessed (no automatic fractions). Carets inside `` `code` `` stay literal.
+
+#### How to write explanations
+
+- One step per line (`\n` in JSON), or use `1. ` / `- ` list markers.
+- Put every formula in `$...$` (or `$$...$$` for a centered block).
+- Keep `method` steps and `optionNotes` the same way — they use the same formatter.
+
+```json
+"solution": "Step 1: write $n = 5q + r$.\nStep 2: then $$\\frac{2\\cdot3\\cdot4}{39y}$$.\nStep 3: conclude $2^{d-1}$.",
+"solutionEn": "Step 1: write $n = 5q + r$.\nStep 2: then $$\\frac{2\\cdot3\\cdot4}{39y}$$.\nStep 3: conclude $2^{d-1}$.",
+"method": {
+  "en": ["Compare $A$ and $B$ without expanding.", "Cancel the common factor $2^{d-1}$."]
+}
+```
+
 ### Optional item images
 
 Verbal and Quant items (including QC and Data Interpretation) may include:

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Treino TalTech | GRE + TOEFL</title>
+<!--__KATEX__-->
 <style>
 :root,[data-theme=light]{color-scheme:light;
  --bg:#f4f6fa;--card:#fff;--ink:#1d2433;--mut:#5d6778;--line:#dde3ec;--field:#fff;
@@ -224,6 +225,10 @@ textarea.rvnote{min-height:0;height:54px;font-size:14px}
 .qex{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.qexsteps{margin:8px 0;padding-left:1.3em;line-height:1.5}.qexsteps li{margin:4px 0}
 .qmethod{margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;background:var(--bg)}
 .qoptnote{font-size:13px;line-height:1.4;margin:-2px 0 8px 8px;padding:6px 10px;border-radius:6px}.qoptnote.ok{background:var(--okb);color:var(--ok-ink)}.qoptnote.bad{background:var(--badb);color:var(--bad-ink)}
+/* KaTeX / multi-step explanations */
+.fmt-lines{margin:0}.fmt-lines>li,.fmt-lines>div{margin:0.35em 0}.fmt-lines>li:first-child,.fmt-lines>div:first-child{margin-top:0}
+.katex{font-size:1.05em}.katex-display{margin:0.55em 0;overflow-x:auto;overflow-y:hidden}
+.fb .fmt-lines,.grervsol .fmt-lines,.qoptnote .fmt-lines{margin-top:0.25em}
 .qhoje{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px;background:linear-gradient(135deg,var(--pri2),var(--card))}
 .qhoje h2{margin:0 0 6px;font-size:1.25em}.qhoje .qhoje-meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 10px}
 .qhoje .qhoje-prog{font-weight:650}.qsofttimer{font:600 18px/1 Consolas,monospace;padding:4px 10px;border-radius:8px;background:var(--timer);color:var(--timer-ink);border:1px solid var(--line)}
@@ -247,6 +252,10 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 9; // progresso.json (…; 8 = v1.8 Sessão de hoje Quant; 9 = v1.8.1 Não sei + Verbal leve / vocab SRS)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true };
 const NOVIDADES = {
+  "1.8.2": {
+    pt: ["<b>Fórmulas tipográficas</b> (KaTeX offline) em enunciados, alternativas, “Como resolver”, por que certa/errada e explicações: use <code>$...$</code> / <code>$$...$$</code>; explicações em vários passos (uma linha por passo). Texto sem <code>$</code> continua igual, com expoentes <code>2^x</code> e quebras em <code> • </code> / Passo N."],
+    en: ["<b>Typeset math</b> (offline KaTeX) in stems, choices, How to solve, why correct/incorrect, and explanations: use <code>$...$</code> / <code>$$...$$</code>; multi-step explanations (one step per line). Text without <code>$</code> stays the same, with caret exponents <code>2^x</code> and breaks at <code> • </code> / Step N."]
+  },
   "1.8.1": {
     pt: ["GRE Quant: botão <b>Não sei</b> (atalho <b>0</b> ou <b>N</b>) no Aprender e no Treino — registra como erro, mostra a correção e não conta nos acertos.",
       "<b>Sessão de hoje</b>: depois do Quant, bloco leve de Verbal (~10 flashcards Leitner do pacote + 4 TC/SE ou 1 RC em dias alternados). Dá para pular. Sábado = erros Verbal da semana + vocab devido."],
@@ -1554,9 +1563,9 @@ function rQuantDailyReview() {
   if (!misses.length) html += `<p class="mut">${L("Nenhum erro nesta sessão. Bom trabalho.", "No misses this session. Nice work.")}</p>`;
   else misses.forEach((m, i) => {
     html += `<div class="qhoje-miss" data-mid="${esc(m.id)}"><div class="mut">${i + 1}. ${esc(m.topic ? greTopicTitle(m.topic) : (m.area || "Verbal"))} · ${esc(m.part)}${m.idk ? " · " + L("Não sei", "Don't know") : ""}</div>
-      <p class="qtext">${esc(m.prompt)}</p>
-      <div class="grervans"><span class="rvlbl">${L("Sua", "Yours")}</span> <span class="bad">${esc(m.your || "—")}</span></div>
-      <div class="grervans"><span class="rvlbl">${L("Correta", "Correct")}</span> <span class="ok">${esc(m.correct || "—")}</span></div></div>`;
+      <p class="qtext">${fmtText(m.prompt)}</p>
+      <div class="grervans"><span class="rvlbl">${L("Sua", "Yours")}</span> <span class="bad">${fmtText(m.your || "—")}</span></div>
+      <div class="grervans"><span class="rvlbl">${L("Correta", "Correct")}</span> <span class="ok">${fmtText(m.correct || "—")}</span></div></div>`;
   });
   h.part = "done";
   html += `<div class="row" style="margin-top:12px"><button class="btn pri" data-act="qdaily-hub">${L("Concluir", "Done")}</button>
@@ -1616,9 +1625,182 @@ function rQuantDailyRun() {
   if (part === "verbal") return htop + verbalRenderQ();
   return htop + resumeBanner() + quantItemCardHTML(guided) + calcHTML();
 }
-function inlineMd(s) {
-  return esc(String(s == null ? "" : s)).replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+/* ---------- pack-agnostic rich text (KaTeX + light structure) ----------
+   Applies to ANY pack / built-in GRE content (stems, choices, hints, notes, explanations, reviews).
+   Explicit math: $...$ (inline), $$...$$ (display), \$ = literal dollar.
+   Safety: a lone $ (US$249, $5) is never math; $...$ is math only when a closing $ exists
+   on the same string and the inner text is not just a number.
+   Without $ math: caret exponents (2^x, 2^(d − 1)) → <sup>; break lines at " • " and "Step N:"/"Passo N:".
+   On KaTeX parse error → show the raw delimiters/text (never blank/crash). */
+const _PH_DOLLAR = "\uE000", _PH_SUP_O = "\uE001", _PH_SUP_C = "\uE002", _PH_CODE = "\uE003";
+function katexHTML(tex, display) {
+  try {
+    if (typeof katex === "undefined" || !katex.renderToString) return null;
+    return katex.renderToString(String(tex), { throwOnError: true, displayMode: !!display, strict: "ignore" });
+  } catch (e) { return null; }
 }
+function hasExplicitMath(s) {
+  const t = String(s).replace(/\\\$/g, "");
+  if (/\$\$[^$]*\$\$/.test(t)) return true;
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] !== "$") continue;
+    if (t.startsWith("$$", i)) { i++; continue; }
+    const j = t.indexOf("$", i + 1);
+    if (j < 0) return false;
+    const inner = t.slice(i + 1, j);
+    if (inner.length && !/^\s*\d+(\.\d+)?\s*$/.test(inner)) return true;
+    i = j;
+  }
+  return false;
+}
+function fmtInlineDecor(escaped) {
+  return String(escaped)
+    .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(new RegExp(_PH_SUP_O + "([\\s\\S]*?)" + _PH_SUP_C, "g"), (_, exp) => `<sup>${exp}</sup>`);
+}
+function fmtLinesHTML(lines) {
+  const out = [];
+  let list = null; // { ol: bool, items: [] }
+  const flush = () => {
+    if (!list) return;
+    out.push(list.ol
+      ? `<ol class="fmt-lines">${list.items.map(x => `<li>${x}</li>`).join("")}</ol>`
+      : `<ul class="fmt-lines">${list.items.map(x => `<li>${x}</li>`).join("")}</ul>`);
+    list = null;
+  };
+  lines.forEach(line => {
+    const ul = line.match(/^[-*•]\s+(.*)$/);
+    const ol = line.match(/^(\d+)\.\s+(.*)$/);
+    if (ul) {
+      if (!list || list.ol) { flush(); list = { ol: false, items: [] }; }
+      list.items.push(ul[1]); return;
+    }
+    if (ol) {
+      if (!list || !list.ol) { flush(); list = { ol: true, items: [] }; }
+      list.items.push(ol[2]); return;
+    }
+    flush();
+    if (line === "") out.push("<br>");
+    else out.push(`<div class="fmt-line">${line}</div>`);
+  });
+  flush();
+  if (out.length === 1 && out[0].startsWith("<div")) return out[0].replace(/^<div class="fmt-line">/, "").replace(/<\/div>$/, "");
+  return out.join("");
+}
+function fmtTextSegment(raw) {
+  // raw may contain caret placeholders; escape then decorate; structure by newlines
+  const lines = String(raw == null ? "" : raw).replace(/\r\n/g, "\n").split("\n").map(line => fmtInlineDecor(esc(line)));
+  if (lines.length === 1) return lines[0];
+  return fmtLinesHTML(lines);
+}
+function applyCaretSup(s) {
+  // 2^x, x^2, 5^x, 2^(d − 1), 2^(x - 2) — conservative, no fraction guessing.
+  // Leave caret intact inside `code` spans (lessons/Markdown).
+  const codes = [];
+  let t = String(s).replace(/`([^`\n]+)`/g, (_, c) => {
+    codes.push(c);
+    return "`" + _PH_CODE + codes.length + "`";
+  });
+  t = t.replace(/([A-Za-z0-9)\]])\^(\((?:[^()]|\([^)]*\))+\)|[A-Za-z0-9]+)/g, (_, base, exp) => {
+    const inner = exp.charAt(0) === "(" ? exp.slice(1, -1) : exp;
+    return base + _PH_SUP_O + inner + _PH_SUP_C;
+  });
+  if (codes.length) t = t.replace(new RegExp("`" + _PH_CODE + "(\\d+)`", "g"), (_, i) => "`" + codes[+i - 1] + "`");
+  return t;
+}
+/** Normalize numeric-entry keys for compare: unescape \$, strip $...$ / $$...$$ / lone $, light LaTeX → plain. */
+function neCmpKey(s) {
+  let t = String(s == null ? "" : s);
+  t = t.replace(/\\\$/g, "$");
+  t = t.replace(/\$\$([\s\S]*?)\$\$/g, "$1");
+  t = t.replace(/\$([^$\n]*)\$/g, "$1");
+  t = t.replace(/\$/g, "");
+  t = t.replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "$1/$2");
+  t = t.replace(/\\sqrt\s*\{([^{}]*)\}/g, "$1");
+  t = t.replace(/\\cdot/g, "*").replace(/\\times/g, "*");
+  t = t.replace(/\\[a-zA-Z]+/g, "");
+  t = t.replace(/[{}]/g, "");
+  return t.trim().toLowerCase().replace(/\s+/g, "").replace(/,/g, ".");
+}
+function neNum(s) {
+  const m = String(s).match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/);
+  return m ? +m[1] / +m[2] : (s === "" ? NaN : +s);
+}
+function neAccepts(acceptList, answer, userVal) {
+  const list = (acceptList && acceptList.length) ? acceptList : [answer];
+  const v = neCmpKey(userVal);
+  const nv = neNum(v);
+  return list.some(a => {
+    const ax = neCmpKey(a);
+    return ax === v || (!isNaN(nv) && !isNaN(neNum(ax)) && Math.abs(nv - neNum(ax)) < 1e-9);
+  });
+}
+function applyPlainBreaks(s) {
+  let t = String(s).replace(/\r\n/g, "\n");
+  t = t.replace(/ • /g, "\n• ");
+  t = t.replace(/(^|[^\n])((?:Step|Passo)\s+\d+\s*:)/gi, (m, a, b) => (a === "" || a === "\n" ? a : a + "\n") + b);
+  return t;
+}
+function fmtWithMath(s) {
+  const parts = [];
+  let i = 0;
+  while (i < s.length) {
+    if (s.startsWith("$$", i)) {
+      const j = s.indexOf("$$", i + 2);
+      if (j >= 0) {
+        const tex = s.slice(i + 2, j).replace(new RegExp(_PH_DOLLAR, "g"), "\\$");
+        const html = katexHTML(tex, true);
+        parts.push(html || esc("$$" + tex + "$$"));
+        i = j + 2; continue;
+      }
+    }
+    if (s[i] === "$") {
+      const j = s.indexOf("$", i + 1);
+      if (j > i) {
+        const inner = s.slice(i + 1, j);
+        if (inner.length && !/^\s*\d+(\.\d+)?\s*$/.test(inner)) {
+          const tex = inner.replace(new RegExp(_PH_DOLLAR, "g"), "\\$");
+          const html = katexHTML(tex, false);
+          parts.push(html || esc("$" + inner + "$"));
+          i = j + 1; continue;
+        }
+      }
+      parts.push({ text: "$" }); i++; continue;
+    }
+    let k = i;
+    while (k < s.length && s[k] !== "$") k++;
+    parts.push({ text: s.slice(i, k).replace(new RegExp(_PH_DOLLAR, "g"), "$") });
+    i = k;
+  }
+  // Merge adjacent text chunks, format text with structure; math already HTML
+  let out = "", buf = "";
+  const flush = () => { if (buf) { out += fmtTextSegment(buf); buf = ""; } };
+  parts.forEach(p => {
+    if (typeof p === "string") { flush(); out += p; }
+    else buf += p.text;
+  });
+  flush();
+  return out;
+}
+/** Main entry: pack-agnostic formatter for GRE question text / choices / explanations. */
+function fmtText(raw) {
+  const s0 = String(raw == null ? "" : raw);
+  if (!s0) return "";
+  const protected$ = s0.replace(/\\\$/g, _PH_DOLLAR);
+  if (hasExplicitMath(protected$)) return fmtWithMath(protected$);
+  // No explicit math delimiters: conservative auto-format (carets + step/bullet breaks)
+  let t = protected$.replace(new RegExp(_PH_DOLLAR, "g"), "$");
+  t = applyPlainBreaks(t);
+  t = applyCaretSup(t);
+  return fmtTextSegment(t);
+}
+function fmtTC(sentence) {
+  // Fill blanks after formatting so ___ is never eaten by math
+  let n = 0;
+  return fmtText(sentence).replace(/___/g, () => { const i = n++; return `<b class="w">[${i + 1}]</b>`; });
+}
+function inlineMd(s) { return fmtText(s); }
 /** Safe markdown subset for lesson bodies (no raw HTML). */
 function mdLite(s) {
   const src = String(s == null ? "" : s).replace(/\r\n/g, "\n").trim();
@@ -1627,12 +1809,12 @@ function mdLite(s) {
     const lines = block.split("\n");
     if (lines.length === 1) {
       const hm = lines[0].match(/^(#{1,3})\s+(.*)$/);
-      if (hm) { const n = Math.min(3, hm[1].length) + 2; return `<h${n} class="mdh">${inlineMd(hm[2])}</h${n}>`; }
+      if (hm) { const n = Math.min(3, hm[1].length) + 2; return `<h${n} class="mdh">${fmtText(hm[2])}</h${n}>`; }
     }
     if (lines.length && lines.every(l => /^[-*]\s+/.test(l))) {
-      return `<ul class="mdul">${lines.map(l => `<li>${inlineMd(l.replace(/^[-*]\s+/, ""))}</li>`).join("")}</ul>`;
+      return `<ul class="mdul">${lines.map(l => `<li>${fmtText(l.replace(/^[-*]\s+/, ""))}</li>`).join("")}</ul>`;
     }
-    return `<p class="mdp">${lines.map(inlineMd).join("<br>")}</p>`;
+    return `<p class="mdp">${lines.map(l => fmtText(l)).join("<br>")}</p>`;
   }).join("");
 }
 function makeQuantQ(q) { return makeQuantQ2(q); }
@@ -1774,7 +1956,7 @@ function quantItemCardHTML(guided) {
   const q = R.cur.item, qt = q.type === "DI" ? (q.qtype || "MC") : q.type;
   const useDISplit = greHasDIStimulus(q);
   let h = `<div class="card" id="qitem">${roundHeader(QT()[q.type] || q.type)}`;
-  let qBody = `<div class="q"><p class="qtext">${esc(q.prompt)}${qt === "MA" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
+  let qBody = `<div class="q"><p class="qtext">${fmtText(q.prompt)}${qt === "MA" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
   if (guided && !R.done) {
     const steps = locSteps(q.method);
     if (steps.length) {
@@ -1782,7 +1964,7 @@ function quantItemCardHTML(guided) {
       if (!Q.methodOpen) qBody += `<button class="btn sm" data-act="qmethod">${L("Como resolver", "How to solve")}</button>
         <span class="mut">${L("Estratégia apenas — não revela a resposta.", "Strategy only — does not reveal the answer.")}</span>`;
       else {
-        qBody += `<div class="qkind">${L("Como resolver", "How to solve")}</div><ol class="qexsteps">${steps.slice(0, Q.methodI).map(s => `<li>${inlineMd(s)}</li>`).join("")}</ol>`;
+        qBody += `<div class="qkind">${L("Como resolver", "How to solve")}</div><ol class="qexsteps">${steps.slice(0, Q.methodI).map(s => `<li>${fmtText(s)}</li>`).join("")}</ol>`;
         if (Q.methodI < steps.length) qBody += `<button class="btn sm" data-act="qmethodstep">${L("Próximo passo", "Next step")}</button>
           <span class="mut">${Q.methodI}/${steps.length}</span>`;
       }
@@ -1802,14 +1984,14 @@ function quantItemCardHTML(guided) {
       let cls = ""; const want = q.answers || [];
       if (R.done) { if (want.includes(o)) cls = "ok"; else if ((R.picked || []).includes(o)) cls = "bad"; }
       else if ((R.picked || []).includes(o)) cls = "sel";
-      qBody += `<button class="btn opt ${cls}" data-act="qmapick" data-v="${k}" ${R.done ? "disabled" : ""}>${esc(o)}</button>`;
+      qBody += `<button class="btn opt ${cls}" data-act="qmapick" data-v="${k}" ${R.done ? "disabled" : ""}>${fmtText(o)}</button>`;
       if (R.done && guided) qBody += quantOptionNoteHTML(q, k, want.includes(o));
     });
     if (!R.done) qBody += quantConfirmBar("qmaconfirm", (R.picked || []).length >= 1);
   } else {
     (q.options || []).forEach((o, k) => {
       let cls = ""; if (R.done) { if (o === q.answer) cls = "ok"; else if ((R.picked || []).includes(o)) cls = "bad"; } else if ((R.picked || []).includes(o)) cls = "sel";
-      qBody += `<button class="btn opt ${cls}" data-act="qpick" data-v="${k}" ${R.done ? "disabled" : ""}><span class="mut">${k + 1}.</span> ${esc(o)}</button>`;
+      qBody += `<button class="btn opt ${cls}" data-act="qpick" data-v="${k}" ${R.done ? "disabled" : ""}><span class="mut">${k + 1}.</span> ${fmtText(o)}</button>`;
       if (R.done && guided) qBody += quantOptionNoteHTML(q, k, o === q.answer);
     });
     if (!R.done) qBody += quantConfirmBar("qconfirm", (R.picked || []).length === 1);
@@ -1818,7 +2000,7 @@ function quantItemCardHTML(guided) {
     const ansShow = qt === "MA" ? (q.answers || []).join(", ") : (qt === "NE" ? (q.accept && q.accept.length ? q.accept.join(" / ") : q.answer) : q.answer);
     const sol = L(q.solution || q.solutionEn || "", q.solutionEn || q.solution || "");
     const fbHead = R.lastIdk ? L("Não sei.", "Don't know.") : rightWrong(R.lastOk);
-    qBody += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${fbHead}</b> ${ansLbl()}: <b>${esc(ansShow)}</b>${sol ? `. ${esc(sol)}` : ""}</div>
+    qBody += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${fbHead}</b> ${ansLbl()}: <b>${fmtText(ansShow)}</b>${sol ? `<div class="fmt-sol">${fmtText(sol)}</div>` : ""}</div>
       <div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima questão", "Next question")} →</button></div>`;
   }
   if (useDISplit) h += greSplitHTML(L("Dados", "Data"), greImgHTML(q) + dataTableHTML(q), qBody);
@@ -1830,7 +2012,7 @@ function quantOptionNoteHTML(q, i, isCorrect) {
   if (!Array.isArray(notes) || !notes[i]) return "";
   const txt = locField(notes[i]);
   if (!txt) return "";
-  return `<div class="qoptnote ${isCorrect ? "ok" : "bad"}"><span class="mut">${isCorrect ? L("Por que correta", "Why correct") : L("Por que incorreta", "Why incorrect")}:</span> ${inlineMd(txt)}</div>`;
+  return `<div class="qoptnote ${isCorrect ? "ok" : "bad"}"><span class="mut">${isCorrect ? L("Por que correta", "Why correct") : L("Por que incorreta", "Why incorrect")}:</span> ${fmtText(txt)}</div>`;
 }
 function quantCheck(val, opts) {
   opts = opts || {};
@@ -1842,9 +2024,7 @@ function quantCheck(val, opts) {
     R.picked = [];
     R.neVal = "";
   } else if (qt === "NE") {
-    R.neVal = val; const ne = s => String(s).trim().toLowerCase().replace(/\s+/g, "").replace(/,/g, ".");
-    const num = s => { const m = String(s).match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/); return m ? +m[1] / +m[2] : (s === "" ? NaN : +s); };
-    const v = ne(val); ok = (q.accept || [q.answer]).some(a => ne(a) === v || (!isNaN(num(v)) && !isNaN(num(ne(a))) && Math.abs(num(v) - num(ne(a))) < 1e-9)); R.picked = [val];
+    R.neVal = val; ok = neAccepts(q.accept, q.answer, val); R.picked = [val];
   } else if (qt === "MA") {
     const got = (R.picked || []).slice().sort(), want = (q.answers || []).slice().sort();
     ok = got.length === want.length && got.every((x, i) => x === want[i]);
@@ -2027,9 +2207,9 @@ function calcKey(k) {
 function dataTableHTML(q) {
   if (!q || !q.table) return "";
   const t = q.table;
-  return `<div class="datablk"><div class="qkind">${esc(q.dataTitle || L("Dados", "Data"))}</div>${q.dataNote ? `<p class="mut">${esc(q.dataNote)}</p>` : ""}
-    <table class="mid"><tr>${(t.headers || []).map(h => `<th>${esc(h)}</th>`).join("")}</tr>
-    ${(t.rows || []).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  return `<div class="datablk"><div class="qkind">${fmtText(q.dataTitle || L("Dados", "Data"))}</div>${q.dataNote ? `<p class="mut">${fmtText(q.dataNote)}</p>` : ""}
+    <table class="mid"><tr>${(t.headers || []).map(h => `<th>${fmtText(h)}</th>`).join("")}</tr>
+    ${(t.rows || []).map(r => `<tr>${r.map(c => `<td>${fmtText(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
 }
 /** Real-GRE style split: left stimulus (passage / data) · right question. */
 function greSplitHTML(leftLabel, leftInner, rightInner) {
@@ -2216,7 +2396,7 @@ function verbalFbHTML(it) {
   const exp = L(it.explanationPt || it.explanation || "", it.explanation || it.explanationPt || "");
   const head = R.lastIdk ? L("Não sei.", "Don't know.") : rightWrong(R.lastOk);
   const ans = verbalAnswerShow(it);
-  return `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${head}</b>${ans ? ` ${ansLbl()}: <b>${esc(ans)}</b>` : ""}${exp ? " " + esc(exp) : ""}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
+  return `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${head}</b>${ans ? ` ${ansLbl()}: <b>${fmtText(ans)}</b>` : ""}${exp ? `<div class="fmt-sol">${fmtText(exp)}</div>` : ""}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
 }
 function verbalRenderQ() {
   const c = R.cur, it = c.item;
@@ -2231,16 +2411,16 @@ function verbalRenderQ() {
         else if (c.sip === i) cls = "sel";
         return `<p data-act="vsip" data-v="${i}" class="${cls}">${rich(s)}</p>`;
       }).join("")}</div>`;
-      right = `<div class="q"><p class="qtext">${esc(it.question)}</p></div>`;
+      right = `<div class="q"><p class="qtext">${fmtText(it.question)}</p></div>`;
     } else {
       left += `<div class="passage" lang="en">${parasHTML(it.passage)}</div>`;
-      right = `<div class="q"><p class="qtext">${esc(it.question)}${it.subtype === "multi" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
+      right = `<div class="q"><p class="qtext">${fmtText(it.question)}${it.subtype === "multi" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
       (it.options || []).forEach((o, k) => {
         let cls = "";
         const want = it.answers || [];
         if (R.done) { if (want.includes(k)) cls = "ok"; else if ((c.picked || []).includes(k)) cls = "bad"; }
         else if ((c.picked || []).includes(k)) cls = "sel";
-        right += `<button class="btn opt ${cls}" data-act="vpicki" data-v="${k}" ${R.done ? "disabled" : ""}>${LET(k)} ${esc(o)}</button>`;
+        right += `<button class="btn opt ${cls}" data-act="vpicki" data-v="${k}" ${R.done ? "disabled" : ""}>${LET(k)} ${fmtText(o)}</button>`;
       });
     }
     let foot = "";
@@ -2255,9 +2435,7 @@ function verbalRenderQ() {
     return h + `</div>`;
   } else if (it.type === "TC") {
     h += greImgHTML(it);
-    let sent = esc(it.sentence), n = 0;
-    sent = sent.replace(/___/g, () => { const i = n++; return `<b class="w">[${i + 1}]</b>`; });
-    h += `<div class="q" lang="en"><p class="qtext">${sent}</p></div>`;
+    h += `<div class="q" lang="en"><p class="qtext">${fmtTC(it.sentence)}</p></div>`;
     (c.choices || []).forEach((opts, bi) => {
       h += `<div class="blankrow"><span class="mut">${L("Lacuna", "Blank")} ${bi + 1}</span>`;
       const rightVal = ((it.choices || [])[bi] || [])[it.answers[bi]];
@@ -2265,18 +2443,18 @@ function verbalRenderQ() {
         let cls = "";
         if (R.done) { if (o === rightVal) cls = "ok"; else if (c.picked[bi] === oi) cls = "bad"; }
         else if (c.picked[bi] === oi) cls = "sel";
-        h += `<button class="btn sm opt bl ${cls}" data-act="vblank" data-b="${bi}" data-v="${oi}" ${R.done ? "disabled" : ""}>${esc(o)}</button>`;
+        h += `<button class="btn sm opt bl ${cls}" data-act="vblank" data-b="${bi}" data-v="${oi}" ${R.done ? "disabled" : ""}>${fmtText(o)}</button>`;
       });
       h += `</div>`;
     });
   } else { // SE
     h += greImgHTML(it);
-    h += `<div class="q" lang="en"><div class="qkind">${L("escolha 2 de 6", "choose 2 of 6")}</div><p class="qtext">${esc(it.sentence)}</p></div>`;
+    h += `<div class="q" lang="en"><div class="qkind">${L("escolha 2 de 6", "choose 2 of 6")}</div><p class="qtext">${fmtText(it.sentence)}</p></div>`;
     (c.options || []).forEach((o, k) => {
       let cls = "";
       if (R.done) { if ((it.answers || []).includes(o)) cls = "ok"; else if ((c.picked || []).includes(o)) cls = "bad"; }
       else if ((c.picked || []).includes(o)) cls = "sel";
-      h += `<button class="btn opt ${cls}" data-act="vpick" data-v="${k}" ${R.done ? "disabled" : ""}><span class="mut">${k + 1}.</span> ${esc(o)}</button>`;
+      h += `<button class="btn opt ${cls}" data-act="vpick" data-v="${k}" ${R.done ? "disabled" : ""}><span class="mut">${k + 1}.</span> ${fmtText(o)}</button>`;
     });
   }
   if (!R.done) {
@@ -2413,11 +2591,7 @@ function greGrade(it, a) {
     return { ok: got.length === want.length && got.every((x, i) => x === want[i]) };
   }
   if (it.type === "NE" || (it.type === "DI" && it.qtype === "NE")) {
-    const ne = s => String(s).trim().toLowerCase().replace(/\s+/g, "").replace(/,/g, ".");
-    const num = s => { const m = String(s).match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/); return m ? +m[1] / +m[2] : (s === "" ? NaN : +s); };
-    const v = ne(a.ne || "");
-    const ok = (it.accept || [it.answer]).some(x => { const ax = ne(x); return ax === v || (!isNaN(num(v)) && !isNaN(num(ax)) && Math.abs(num(v) - num(ax)) < 1e-9); });
-    return { ok };
+    return { ok: neAccepts(it.accept, it.answer, a.ne || "") };
   }
   // QC / MC / DI-MC
   return { ok: a.picked && a.picked[0] === it.answer };
@@ -2465,46 +2639,44 @@ function greRenderItem() {
     let left = greImgHTML(it), right = "";
     if (it.subtype === "select") {
       left += `<div class="passage sip" lang="en">${sents.map((s, i) => `<p data-act="gresip" data-v="${i}" class="${a.sip === i ? "sel" : ""}">${rich(s)}</p>`).join("")}</div>`;
-      right = `<div class="q"><p class="qtext">${esc(it.question)}</p></div>`;
+      right = `<div class="q"><p class="qtext">${fmtText(it.question)}</p></div>`;
     } else {
       left += `<div class="passage" lang="en">${parasHTML(it.passage)}</div>`;
-      right = `<div class="q"><p class="qtext">${esc(it.question)}${it.subtype === "multi" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
+      right = `<div class="q"><p class="qtext">${fmtText(it.question)}${it.subtype === "multi" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
       (it.options || []).forEach((o, k) => {
         const sel = (a.picked || []).includes(k);
-        right += `<button class="btn opt ${sel ? "sel" : ""}" data-act="greopt" data-v="${k}">${LET(k)} ${esc(o)}</button>`;
+        right += `<button class="btn opt ${sel ? "sel" : ""}" data-act="greopt" data-v="${k}">${LET(k)} ${fmtText(o)}</button>`;
       });
     }
     h += greSplitHTML(L("Passage", "Passage"), left, right + navRow) + `</div>`;
   } else if (it.type === "TC") {
     h += greImgHTML(it);
-    let sent = esc(it.sentence), n = 0;
-    sent = sent.replace(/___/g, () => { const i = n++; return `<b class="w">[${i + 1}]</b>`; });
-    h += `<div class="q" lang="en"><p class="qtext">${sent}</p></div>`;
+    h += `<div class="q" lang="en"><p class="qtext">${fmtTC(it.sentence)}</p></div>`;
     (it.choices || []).forEach((opts, bi) => {
       h += `<div class="blankrow"><span class="mut">${L("Lacuna", "Blank")} ${bi + 1}</span>`;
-      opts.forEach((o, oi) => h += `<button class="btn sm opt bl ${(a.blanks || [])[bi] === oi ? "sel" : ""}" data-act="greblank" data-b="${bi}" data-v="${oi}">${esc(o)}</button>`);
+      opts.forEach((o, oi) => h += `<button class="btn sm opt bl ${(a.blanks || [])[bi] === oi ? "sel" : ""}" data-act="greblank" data-b="${bi}" data-v="${oi}">${fmtText(o)}</button>`);
       h += `</div>`;
     });
     h += navRow + `</div>`;
   } else if (it.type === "SE") {
     h += greImgHTML(it);
-    h += `<div class="q" lang="en"><div class="qkind">${L("escolha 2 de 6", "choose 2 of 6")}</div><p class="qtext">${esc(it.sentence)}</p></div>`;
-    (it.options || []).forEach((o, k) => h += `<button class="btn opt ${(a.picked || []).includes(o) ? "sel" : ""}" data-act="grese" data-v="${k}"><span class="mut">${k + 1}.</span> ${esc(o)}</button>`);
+    h += `<div class="q" lang="en"><div class="qkind">${L("escolha 2 de 6", "choose 2 of 6")}</div><p class="qtext">${fmtText(it.sentence)}</p></div>`;
+    (it.options || []).forEach((o, k) => h += `<button class="btn opt ${(a.picked || []).includes(o) ? "sel" : ""}" data-act="grese" data-v="${k}"><span class="mut">${k + 1}.</span> ${fmtText(o)}</button>`);
     h += navRow + `</div>`;
   } else {
     // Quant (incl. DI): split when DI has chart/table/image
     let qBody = "";
     if (it.type === "NE" || (it.type === "DI" && it.qtype === "NE")) {
-      qBody += `<div class="q"><p class="qtext">${esc(it.prompt)}</p></div>`;
+      qBody += `<div class="q"><p class="qtext">${fmtText(it.prompt)}</p></div>`;
       const frac = !!it.fraction, parts = String(a.ne || "").split("/");
       if (frac) qBody += `<div class="row"><div class="frac"><input type="text" id="grennum" value="${esc(parts[0] || "")}"><i class="fline"></i><input type="text" id="grenden" value="${esc(parts[1] || "")}"></div><input type="text" id="grene" placeholder="decimal" value="${esc((a.ne || "").includes("/") ? "" : (a.ne || ""))}"></div>`;
       else qBody += `<div class="row"><input type="text" id="grene" value="${esc(a.ne || "")}" placeholder="${L("Sua resposta", "Your answer")}"></div>`;
     } else if (it.type === "MA" || (it.type === "DI" && it.qtype === "MA")) {
-      qBody += `<div class="q"><p class="qtext">${esc(it.prompt)} <span class="mut">(${L("indique todas", "select all that apply")})</span></p></div>`;
-      (it.options || []).forEach((o, k) => qBody += `<button class="btn opt ${(a.picked || []).includes(o) ? "sel" : ""}" data-act="grema" data-v="${k}">${esc(o)}</button>`);
+      qBody += `<div class="q"><p class="qtext">${fmtText(it.prompt)} <span class="mut">(${L("indique todas", "select all that apply")})</span></p></div>`;
+      (it.options || []).forEach((o, k) => qBody += `<button class="btn opt ${(a.picked || []).includes(o) ? "sel" : ""}" data-act="grema" data-v="${k}">${fmtText(o)}</button>`);
     } else {
-      qBody += `<div class="q"><p class="qtext">${esc(it.prompt)}</p></div>`;
-      (it.options || []).forEach((o, k) => qBody += `<button class="btn opt ${(a.picked || [])[0] === o ? "sel" : ""}" data-act="gresql" data-v="${k}"><span class="mut">${k + 1}.</span> ${esc(o)}</button>`);
+      qBody += `<div class="q"><p class="qtext">${fmtText(it.prompt)}</p></div>`;
+      (it.options || []).forEach((o, k) => qBody += `<button class="btn opt ${(a.picked || [])[0] === o ? "sel" : ""}" data-act="gresql" data-v="${k}"><span class="mut">${k + 1}.</span> ${fmtText(o)}</button>`);
     }
     qBody += navRow;
     if (greHasDIStimulus(it)) h += greSplitHTML(L("Dados", "Data"), greImgHTML(it) + dataTableHTML(it), qBody) + `</div>`;
@@ -2678,7 +2850,7 @@ function greRvChoicesHTML(it, a) {
     return it.options.map((o, i) => {
       const isAns = want.includes(i), isGot = got.includes(i);
       const c = isAns ? "ok" : isGot ? "bad" : "";
-      return `<div class="rvo ${c}"><span>${LET(i)} ${esc(o)}</span>${isGot ? `<span class="rvtag ${isAns ? "ok" : "bad"}">${L("sua resposta", "your answer")}</span>` : ""}${isAns ? `<span class="rvtag ok">${L("correta", "correct")}</span>` : ""}</div>`;
+      return `<div class="rvo ${c}"><span>${LET(i)} ${fmtText(o)}</span>${isGot ? `<span class="rvtag ${isAns ? "ok" : "bad"}">${L("sua resposta", "your answer")}</span>` : ""}${isAns ? `<span class="rvtag ok">${L("correta", "correct")}</span>` : ""}</div>`;
     }).join("") + (!got.length ? `<p class="rvnone">${L("Sem resposta (conta como erro).", "No answer (counts as wrong).")}</p>` : "");
   }
   // Text-based options (QC/MC/MA/SE/DI-MC)
@@ -2690,7 +2862,7 @@ function greRvChoicesHTML(it, a) {
     return it.options.map((o, i) => {
       const isAns = want.includes(o), isGot = got.includes(o);
       const c = isAns ? "ok" : isGot ? "bad" : "";
-      return `<div class="rvo ${c}"><span><span class="mut">${i + 1}.</span> ${esc(o)}</span>${isGot ? `<span class="rvtag ${isAns ? "ok" : "bad"}">${L("sua resposta", "your answer")}</span>` : ""}${isAns ? `<span class="rvtag ok">${L("correta", "correct")}</span>` : ""}</div>`;
+      return `<div class="rvo ${c}"><span><span class="mut">${i + 1}.</span> ${fmtText(o)}</span>${isGot ? `<span class="rvtag ${isAns ? "ok" : "bad"}">${L("sua resposta", "your answer")}</span>` : ""}${isAns ? `<span class="rvtag ok">${L("correta", "correct")}</span>` : ""}</div>`;
     }).join("") + (!got.length ? `<p class="rvnone">${L("Sem resposta (conta como erro).", "No answer (counts as wrong).")}</p>` : "");
   }
   if (it.type === "TC" && Array.isArray(it.choices)) {
@@ -2699,13 +2871,13 @@ function greRvChoicesHTML(it, a) {
       return `<div class="rvgrp"><div class="qkind">${L("Lacuna", "Blank")} ${bi + 1}</div>` + opts.map((o, oi) => {
         const isAns = oi === want, isGot = oi === got;
         const c = isAns ? "ok" : isGot ? "bad" : "";
-        return `<div class="rvo ${c}"><span>${esc(o)}</span>${isGot ? `<span class="rvtag ${isAns ? "ok" : "bad"}">${L("sua", "yours")}</span>` : ""}${isAns ? `<span class="rvtag ok">${L("correta", "correct")}</span>` : ""}</div>`;
+        return `<div class="rvo ${c}"><span>${fmtText(o)}</span>${isGot ? `<span class="rvtag ${isAns ? "ok" : "bad"}">${L("sua", "yours")}</span>` : ""}${isAns ? `<span class="rvtag ok">${L("correta", "correct")}</span>` : ""}</div>`;
       }).join("") + `</div>`;
     }).join("");
   }
   // NE / SIP / fallback: plain yours vs correct
-  return `<div class="grervans"><span class="rvlbl">${L("Sua", "Yours")}</span><span class="${(it && greGrade(it, a).ok) ? "rvok" : "rvbad"}">${esc(greUserLabel(it, a))}</span></div>
-    <div class="grervans"><span class="rvlbl">${L("Correta", "Correct")}</span><span class="rvok">${esc(greCorrectLabel(it))}</span></div>`;
+  return `<div class="grervans"><span class="rvlbl">${L("Sua", "Yours")}</span><span class="${(it && greGrade(it, a).ok) ? "rvok" : "rvbad"}">${fmtText(greUserLabel(it, a))}</span></div>
+    <div class="grervans"><span class="rvlbl">${L("Correta", "Correct")}</span><span class="rvok">${fmtText(greCorrectLabel(it))}</span></div>`;
 }
 function greRouteLabel(route) {
   if (!route) return "";
@@ -2741,10 +2913,10 @@ function greItemCardHTML(secId, it) {
     } else body += `<div class="grervpass" lang="en">${parasHTML(it.passage)}</div>`;
   }
   if (it.image || it.table) body += greImgHTML(it) + dataTableHTML(it);
-  if (stem) body += `<div class="q"><p class="qtext" lang="en">${it.type === "TC" ? (() => { let n = 0; return esc(stem).replace(/___/g, () => { const i = n++; return `<b class="w">[${i + 1}]</b>`; }); })() : esc(stem)}</p></div>`;
+  if (stem) body += `<div class="q"><p class="qtext" lang="en">${it.type === "TC" ? fmtTC(stem) : fmtText(stem)}</p></div>`;
   body += greRvChoicesHTML(it, it.a || {});
   const sol = greSolText(it);
-  if (sol) body += `<div class="grervsol"><b>${L("Explicação", "Explanation")}:</b> ${esc(sol)}</div>`;
+  if (sol) body += `<div class="grervsol"><b>${L("Explicação", "Explanation")}:</b> ${fmtText(sol)}</div>`;
   return body + `</div>`;
 }
 function greSummaryCardsHTML(r) {
