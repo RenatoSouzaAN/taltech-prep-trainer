@@ -252,6 +252,10 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 9; // progresso.json (…; 8 = v1.8 Sessão de hoje Quant; 9 = v1.8.1 Não sei + Verbal leve / vocab SRS)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true };
 const NOVIDADES = {
+  "1.8.3": {
+    pt: ["<b>Sessão de hoje</b>: progresso (sessões <code>quantDaily:*</code>) não se perde mais ao atualizar; Continuar retoma a primeira questão ainda sem resposta do dia; o contador Hoje x/y usa só o que você realmente respondeu."],
+    en: ["<b>Today's session</b>: in-progress <code>quantDaily:*</code> sessions no longer disappear on update; Continue resumes at the first unanswered question of the day; the Today x/y counter only counts what you actually answered."]
+  },
   "1.8.2": {
     pt: ["<b>Fórmulas tipográficas</b> (KaTeX offline) em enunciados, alternativas, “Como resolver”, por que certa/errada e explicações: use <code>$...$</code> / <code>$$...$$</code>; explicações em vários passos (uma linha por passo). Texto sem <code>$</code> continua igual, com expoentes <code>2^x</code> e quebras em <code> • </code> / Passo N."],
     en: ["<b>Typeset math</b> (offline KaTeX) in stems, choices, How to solve, why correct/incorrect, and explanations: use <code>$...$</code> / <code>$$...$$</code>; multi-step explanations (one step per line). Text without <code>$</code> stays the same, with caret exponents <code>2^x</code> and breaks at <code> • </code> / Step N."]
@@ -652,10 +656,17 @@ async function loadP() {
       o = upgrade(o).o; LOADINFO.migrated = old;
     } else if (old > SCHEMA) LOADINFO.newer = true; // arquivo de versão mais nova: não rebaixa nada
     P = adopt(o);
-    if (!LOADINFO.newer) { P.schemaVersion = SCHEMA; restoreSessions(); } // antes de qualquer persist (que regrava P.sessoes)
-    if (LOADINFO.migrated) persist(true);
+    // Defer restoreSessions + migrate persist until after gre packs merge into DATA
+    // (quantDaily queues often hold pack IDs; reviving before loadGrePack drops those sessions).
+    if (!LOADINFO.newer) P.schemaVersion = SCHEMA;
   }
   if (P.historico.length > 20000) P.historico = P.historico.slice(-20000);
+}
+/** Call after loadEts/loadGrePack so pack question IDs exist when reviving quantDaily sessions. */
+function finishProgressLoad() {
+  if (LOADINFO.newer) return;
+  restoreSessions();
+  if (LOADINFO.migrated) persist(true);
 }
 function logAnswer(mod, id, set, ok, extra) { P.historico.push(Object.assign({ t: now(), mod, id, set, ok }, extra || {})); persist(); }
 function markWrong(word) { const e = P.erros[word] || { n: 0, pendente: true }; e.n++; e.ultima = now(); e.pendente = true; P.erros[word] = e; }
@@ -690,7 +701,16 @@ let afterHooks = []; function afterRender() { const h = afterHooks; afterHooks =
    então uma resposta confirmada e o estado "já respondida" são gravados juntos (nunca conta duas vezes). */
 let R = null; // sessão ativa: {key, mod, kind, label, set, queue, i, ok, n, cur, done, picked, makeQ, ...}
 let SESS = {};
+/** Raw session blobs that failed revive (e.g. pack ids not in DATA yet). Kept across persist until they revive. */
+let SESS_RAW = {};
 const SESS_FIELDS = ["mod", "kind", "label", "set", "i", "ok", "n", "done", "picked", "lastOk", "lastIdk", "missed", "missedItems", "neVal", "spokenI", "saved", "t0"];
+function sessRawKeepable(key, o) {
+  if (!o || typeof o !== "object" || Array.isArray(o) || !Array.isArray(o.ids) || !o.ids.length) return false;
+  // Only pack-backed banks: built-in vocab/frase ids are never "pending a pack".
+  if (o.kind === "quant" || o.kind === "verbal") return true;
+  const k = String(key || "");
+  return k.startsWith("quantDaily:") || k.startsWith("quantLearn:") || k.startsWith("verbal:");
+}
 function closeRound(r) {
   r = r || R;
   if (r && r.n > 0 && !r.saved) { P.rodadas.push({ t: now(), mod: r.mod, conjunto: r.label, acertos: r.ok, total: r.n }); r.saved = true; persist(); }
@@ -759,22 +779,39 @@ function qWith(kind, item, options) {
 const makeQFor = kind => kind === "def" ? makeDefQ : kind === "frase" ? makeSentQ : kind === "verbal" ? makeVerbalQ : makeQuantQ;
 function serializeSessions() {
   const out = {};
+  // Preserve unresolved raw sessions (pack ids may appear after a later loadGrePack / restore).
+  Object.keys(SESS_RAW || {}).forEach(k => {
+    if (SESS_RAW[k] && typeof SESS_RAW[k] === "object" && !Array.isArray(SESS_RAW[k])) out[k] = SESS_RAW[k];
+  });
   for (const k in SESS) {
     const r = SESS[k]; if (!inProgress(r)) continue;
     const opts = Array.isArray(r.cur.options) ? r.cur.options.slice() : (Array.isArray(r.cur.choices) ? r.cur.choices : []);
     const o = { ids: r.queue.map(x => x.id), cur: { id: r.cur.item.id, options: opts }, salvo: now() };
     SESS_FIELDS.forEach(f => { if (r[f] !== undefined) o[f] = r[f]; });
-    out[k] = o;
+    out[k] = o; // live session wins over raw
   }
   return out;
 }
 function sameSet(a, b) { return a.length === b.length && a.every(x => b.includes(x)); }
 function reviveSession(key, o) {
   if (!o || typeof o !== "object" || !KIND_LIST[o.kind] || !Array.isArray(o.ids) || !o.ids.length) return null;
-  const list = KIND_LIST[o.kind](), byId = {}; list.forEach(x => byId[x.id] = x);
-  const queue = o.ids.map(id => byId[id]);
-  const i = parseInt(o.i, 10);
-  if (queue.some(x => !x) || !(i >= 0 && i < queue.length)) return null;
+  const list = KIND_LIST[o.kind](), byId = {}; list.forEach(x => { if (x && x.id) byId[x.id] = x; });
+  const mapped = o.ids.map(id => byId[id]);
+  const packBacked = o.kind === "quant" || o.kind === "verbal";
+  // Vocab/frase: strict (any missing id → drop). Quant/verbal (packs): filter gaps so a late pack merge can still resume.
+  if (!packBacked && mapped.some(x => !x)) return null;
+  const queue = mapped.filter(Boolean);
+  if (!queue.length) return null;
+  let i = parseInt(o.i, 10);
+  const curId = o.cur && o.cur.id;
+  if (packBacked) {
+    if (curId && byId[curId]) i = queue.findIndex(x => x.id === curId);
+    else {
+      const prefixSurvived = o.ids.slice(0, Math.max(0, isNaN(i) ? 0 : i)).filter(id => byId[id]).length;
+      i = Math.min(prefixSurvived, queue.length - 1);
+    }
+  }
+  if (!(i >= 0 && i < queue.length)) return null;
   const r = { key, queue, makeQ: makeQFor(o.kind), cur: null, picked: [] };
   SESS_FIELDS.forEach(f => { if (o[f] !== undefined) r[f] = o[f]; });
   r.i = i; r.ok = Math.max(0, parseInt(o.ok, 10) || 0); r.n = Math.max(r.ok, parseInt(o.n, 10) || 0); r.done = !!o.done;
@@ -790,8 +827,18 @@ function reviveSession(key, o) {
 }
 function restoreSessions() {
   SESS = {}; R = null;
-  const src = P.sessoes && typeof P.sessoes === "object" ? P.sessoes : {};
-  for (const k in src) { try { const r = reviveSession(k, src[k]); if (r) SESS[k] = r; } catch (e) {} }
+  const src = Object.assign({}, SESS_RAW || {}, (P.sessoes && typeof P.sessoes === "object" && !Array.isArray(P.sessoes)) ? P.sessoes : {});
+  SESS_RAW = {};
+  for (const k in src) {
+    try {
+      const r = reviveSession(k, src[k]);
+      if (r) SESS[k] = r;
+      else if (sessRawKeepable(k, src[k]))
+        SESS_RAW[k] = src[k]; // pack-backed quant/verbal: retry after loadGrePack
+    } catch (e) {
+      if (sessRawKeepable(k, src[k])) SESS_RAW[k] = src[k];
+    }
+  }
   const u = P.sessaoUI;
   if (u && typeof u === "object") {
     if (["def", "frase", "revisao", "verbal"].includes(u.vmode)) V.mode = u.vmode;
@@ -941,7 +988,7 @@ function vocabCheck() {
 }
 
 /* ---------- GRE QUANT (aprender + treino) ---------- */
-const Q = { type: "", mode: "learn", topic: "", learnView: "home", exI: 0, stepI: 0, methodOpen: false, methodI: 0, retryIds: null, qTimerAt: 0, qTimerOver: false, _qTmr: null, dailyPicking: false };
+const Q = { type: "", mode: "learn", topic: "", learnView: "home", exI: 0, stepI: 0, methodOpen: false, methodI: 0, retryIds: null, qTimerAt: 0, qTimerOver: false, _qTmr: null, dailyPicking: false, dailyShowHub: false };
 const QT = () => ({ QC: "Quantitative Comparison", MC: L("Múltipla escolha", "Multiple choice"), MA: L("Múltiplas respostas", "Multiple answers"), NE: "Numeric Entry", DI: "Data Interpretation" });
 const GRE_TOPIC_OTHER = "outros";
 const GRE_TOPIC_LABELS = {
@@ -1191,32 +1238,65 @@ function quantDailyTarget(h) {
   }
   return n;
 }
+/** Ids answered today (quantQStats lastDate + today's misses). Used for resume + hub counters. */
+function quantIdsAnsweredToday() {
+  const ymd = quantTodayYMD(), set = new Set();
+  Object.keys(P.quantQStats || {}).forEach(id => {
+    const st = P.quantQStats[id];
+    if (st && st.seen && st.lastDate === ymd) set.add(id);
+  });
+  (P.quantHoje && P.quantHoje.misses || []).forEach(m => { if (m && m.id) set.add(m.id); });
+  return set;
+}
+function verbalIdsAnsweredToday() {
+  const ymd = quantTodayYMD(), set = new Set();
+  Object.keys(P.verbalQStats || {}).forEach(id => {
+    const st = P.verbalQStats[id];
+    if (st && st.seen && st.lastDate === ymd) set.add(id);
+  });
+  (P.quantHoje && P.quantHoje.verbalMisses || []).forEach(m => { if (m && m.id) set.add(m.id); });
+  return set;
+}
+function quantDailyAnsweredFromStats(h) {
+  if (!h) return 0;
+  const aq = quantIdsAnsweredToday(), av = verbalIdsAnsweredToday();
+  const inList = (ids, set) => (ids || []).filter(id => set.has(id)).length;
+  if (h.kind === "sat" || (h.kind === "sun" && h.verbalOptIn)) {
+    return (h.vocabI || 0) + inList(h.verbalIds, av);
+  }
+  let n = inList(h.learnIds, aq) + inList(h.drillIds, aq);
+  if (!h.verbalSkipped) {
+    n += Math.min(h.vocabI || 0, (h.vocabIds || []).length);
+    n += inList(h.verbalIds, av);
+  }
+  return n;
+}
 function quantDailyDoneCount(h) {
   if (!h) return 0;
   const learn = SESS[qDailyKey("learn")], drill = SESS[qDailyKey("drill")], verbal = SESS[qDailyKey("verbal")];
   if (h.part === "done" || h.part === "review") return quantDailyTarget(h);
-  let n = 0;
+  // Hub view must never treat full learnIds/drillIds lengths as completed (bug: showed 35/46 after session loss).
+  if (h.part === "hub" || Q.dailyShowHub) return quantDailyAnsweredFromStats(h);
+  const aq = quantIdsAnsweredToday(), av = verbalIdsAnsweredToday();
+  const answeredIn = (ids, set) => (ids || []).filter(id => set.has(id)).length;
   if (h.kind === "weekday" || (h.kind === "sun" && h.verbalOptIn)) {
-    if (h.part === "learn") return learn ? (learn.n || 0) : 0;
-    const learnDone = (h.part === "drill" || h.part === "vocab" || h.part === "verbal" || h.part === "review")
-      ? (h.learnIds || []).length : (learn ? learn.n : 0);
-    const drillDone = (h.part === "vocab" || h.part === "verbal" || h.part === "review")
-      ? (h.drillIds || []).length : (drill ? drill.n : 0);
-    n = (h.part === "drill" ? (learn ? (h.learnIds || []).length : 0) : learnDone);
-    if (h.part === "drill") n = (h.learnIds || []).length + (drill ? drill.n : 0);
-    else if (h.part === "learn") n = learn ? learn.n : 0;
-    else n = (h.learnIds || []).length + (h.drillIds || []).length;
+    if (h.part === "learn") return learn ? (learn.n || 0) : answeredIn(h.learnIds, aq);
+    if (h.part === "drill") {
+      const learnDone = (h.learnIds || []).length;
+      return learnDone + (drill ? (drill.n || 0) : answeredIn(h.drillIds, aq));
+    }
+    let n = (h.learnIds || []).length + (h.drillIds || []).length;
     if (h.part === "vocab") n += (h.vocabI || 0);
-    else if (h.part === "verbal" || h.part === "review") {
+    else if (h.part === "verbal") {
       n += (h.vocabIds || []).length;
-      n += verbal ? (verbal.n || 0) : 0;
+      n += verbal ? (verbal.n || 0) : answeredIn(h.verbalIds, av);
     }
     return n;
   }
   // sat / optional sun light block
   if (h.part === "vocab") return h.vocabI || 0;
-  if (h.part === "verbal") return (h.vocabIds || []).length + (verbal ? verbal.n : 0);
-  return (h.vocabIds || []).length + (verbal ? verbal.n : 0);
+  if (h.part === "verbal") return (h.vocabIds || []).length + (verbal ? verbal.n : answeredIn(h.verbalIds, av));
+  return quantDailyAnsweredFromStats(h);
 }
 function quantEnsureToday() {
   const ymd = quantTodayYMD();
@@ -1383,13 +1463,36 @@ function quantDailyBuildLists(h) {
   }
 }
 function qDailyKey(part) { return "quantDaily:" + part; }
+/** Seek a freshly created daily round to the first unanswered id (stats/misses for today). */
+function quantDailySeekUnanswered(r, ids, answeredSet) {
+  if (!r || !r.queue || !r.queue.length || !answeredSet || !answeredSet.size) return r;
+  const byId = {};
+  r.queue.forEach(q => { if (q && q.id) byId[q.id] = q; });
+  // Prefer plan order (learnIds/drillIds) over shuffled queue so resume is stable.
+  const ordered = (ids || []).map(id => byId[id]).filter(Boolean);
+  if (ordered.length) r.queue = ordered;
+  let idx = 0;
+  while (idx < r.queue.length && answeredSet.has(r.queue[idx].id)) idx++;
+  const prior = r.queue.slice(0, idx);
+  r.i = Math.min(idx, Math.max(0, r.queue.length - 1));
+  r.n = prior.length;
+  r.ok = prior.filter(q => { const st = quantQStat(q.id); return st.lastOk && !st.idk; }).length;
+  r.done = false;
+  r.picked = [];
+  r.lastIdk = false;
+  if (idx >= r.queue.length) { r.cur = null; r.i = r.queue.length; }
+  else { r.cur = r.makeQ(r.queue[idx]); r.i = idx; }
+  r.ask = r.n > 0;
+  return r;
+}
 function startQuantDaily(part) {
   const h = quantEnsureToday();
   quantDailyBuildLists(h);
   if (part === "verbal") {
     const ids = h.verbalIds || [];
     const list = ids.map(id => (DATA.greVerbal || []).find(q => q.id === id)).filter(Boolean);
-    return newRound(qDailyKey("verbal"), "verbalDaily", L("Sessão · Verbal", "Session · Verbal"), h.verbalMode || "verbal", list, makeVerbalQ, "verbal");
+    const r = newRound(qDailyKey("verbal"), "verbalDaily", L("Sessão · Verbal", "Session · Verbal"), h.verbalMode || "verbal", list, makeVerbalQ, "verbal");
+    return quantDailySeekUnanswered(r, ids, verbalIdsAnsweredToday());
   }
   const ids = part === "learn" ? h.learnIds : part === "drill" ? h.drillIds : h.satIds;
   const list = (ids || []).map(id => (DATA.quant || []).find(q => q.id === id)).filter(Boolean);
@@ -1399,6 +1502,7 @@ function startQuantDaily(part) {
     : part === "drill" ? L("Sessão · Treino", "Session · Drill")
     : L("Sessão · Quant (erros)", "Session · Quant (misses)");
   const r = newRound(qDailyKey(part), mod, label, h.topics && h.topics[0] || part, list, makeQuantQ, "quant");
+  quantDailySeekUnanswered(r, ids, quantIdsAnsweredToday());
   if (part === "drill") quantDailyTimerReset();
   return r;
 }
@@ -1469,8 +1573,19 @@ function quantDailyOnPartEnd() {
     h.part = "review";
   }
 }
+function quantDailyResumeFromStats(h) {
+  // When sessions were lost but today has answers, continue at first unanswered part/item.
+  quantDailyBuildLists(h);
+  const aq = quantIdsAnsweredToday();
+  const learnLeft = (h.learnIds || []).some(id => !aq.has(id));
+  if (learnLeft) { h.part = "learn"; delete SESS[qDailyKey("learn")]; useQuantDaily("learn"); return; }
+  const drillLeft = (h.drillIds || []).some(id => !aq.has(id));
+  if (drillLeft) { h.part = "drill"; delete SESS[qDailyKey("drill")]; useQuantDaily("drill"); return; }
+  dailyAdvanceAfterQuant(h);
+}
 function quantDailyStart(forceNew) {
   const h = quantEnsureToday();
+  Q.dailyShowHub = false;
   if (h.kind === "sun" && !forceNew && !h.verbalOptIn) { Q.mode = "daily"; persist(true); render(); return; }
   Q.mode = "daily";
   if (forceNew || h.part === "hub" || h.part === "done") {
@@ -1493,8 +1608,9 @@ function quantDailyStart(forceNew) {
       else if (!forceNew && learn && !learn.cur && h.learnIds && (!drill || !drill.cur)) {
         if (drill && !drill.cur && h.drillIds) dailyAdvanceAfterQuant(h);
         else { h.part = "drill"; useQuantDaily("drill"); }
-      }
-      else { h.part = "learn"; delete SESS[qDailyKey("learn")]; useQuantDaily("learn"); }
+      } else if (!forceNew && quantIdsAnsweredToday().size && (h.learnIds || h.drillIds)) {
+        quantDailyResumeFromStats(h);
+      } else { h.part = "learn"; delete SESS[qDailyKey("learn")]; useQuantDaily("learn"); }
     }
   } else if (h.part === "review") {
     /* stay */
@@ -1503,7 +1619,12 @@ function quantDailyStart(forceNew) {
   } else if (h.part === "verbal") {
     useQuantDaily("verbal");
   } else {
-    useQuantDaily(h.part === "drill" ? "drill" : "learn");
+    // part is learn/drill but session may be missing after a bad migrate — recreate + seek.
+    const key = qDailyKey(h.part === "drill" ? "drill" : "learn");
+    if (!SESS[key] || !SESS[key].cur) {
+      if (quantIdsAnsweredToday().size) quantDailyResumeFromStats(h);
+      else useQuantDaily(h.part === "drill" ? "drill" : "learn");
+    } else useQuantDaily(h.part === "drill" ? "drill" : "learn");
   }
   persist(true); render(); window.scrollTo(0, 0);
 }
@@ -1532,7 +1653,7 @@ function rQuantDailyHub() {
       <div class="row"><button class="btn pri" data-act="qdaily-review">${L("Ver revisão dos erros", "Open miss review")}</button>
       <button class="btn" data-act="qdaily-new">${L("Recomeçar sessão de hoje", "Restart today's session")}</button></div>`;
   } else {
-    const resumable = (h.part && h.part !== "hub") || inProgress(SESS[qDailyKey("learn")]) || inProgress(SESS[qDailyKey("drill")]) || inProgress(SESS[qDailyKey("verbal")]);
+    const resumable = (h.part && h.part !== "hub") || inProgress(SESS[qDailyKey("learn")]) || inProgress(SESS[qDailyKey("drill")]) || inProgress(SESS[qDailyKey("verbal")]) || quantIdsAnsweredToday().size > 0 || verbalIdsAnsweredToday().size > 0 || (h.vocabI || 0) > 0;
     const blurb = h.kind === "sat"
       ? L("Sábado leve: vocab devido + erros Verbal da semana (pode pular).", "Light Saturday: due vocab + week's Verbal misses (skippable).")
       : L("Quant (Aprender → Treino) e depois Verbal leve (vocab + TC/SE ou RC). Dá para pular o Verbal.", "Quant (Learn → Drill), then light Verbal (vocab + TC/SE or RC). Verbal is skippable.");
@@ -1616,7 +1737,10 @@ function rQuantDailyRun() {
     <div class="row" style="margin-top:8px">${part !== "verbal" ? `<button class="btn sm" data-act="calctog">${L("Calculadora na tela", "On-screen calculator")}</button>` : ""}
       ${(part === "learn" || part === "drill") ? `<button class="btn sm" data-act="qdaily-skipverbal">${L("Pular Verbal depois", "Skip Verbal later")}</button>` : `<button class="btn sm" data-act="qdaily-skipverbal">${L("Pular Verbal", "Skip Verbal")}</button>`}</div></div>`;
   if (!R.cur) {
-    if (part === "learn" && !(h.learnIds || []).length) { h.part = "drill"; return rQuantDailyRun(); }
+    if (part === "learn") {
+      if (!(h.learnIds || []).length) { h.part = "drill"; return rQuantDailyRun(); }
+      quantDailyOnPartEnd(); return rQuantDailyRun();
+    }
     if (part === "drill") { dailyAdvanceAfterQuant(h); return rQuantDailyRun(); }
     if (part === "verbal") { h.part = "review"; return rQuantDailyReview(); }
     return htop + `<div class="card empty mut">${L("Sem questões para esta parte.", "No questions for this part.")}</div>` + calcHTML();
@@ -1837,7 +1961,8 @@ function useQuantLearn() {
 function rQuant() {
   if (Q.mode === "daily") {
     const h = quantEnsureToday();
-    if (h.part === "hub" || h.kind === "sun" && h.part === "hub") return rQuantDailyHub() + `<div class="card"><div class="row"><button class="btn sm" data-act="qmode" data-v="learn">${L("Aprender (manual)", "Learn (manual)")}</button>
+    const showHub = Q.dailyShowHub || h.part === "hub" || (h.kind === "sun" && !h.verbalOptIn);
+    if (showHub) return rQuantDailyHub() + `<div class="card"><div class="row"><button class="btn sm" data-act="qmode" data-v="learn">${L("Aprender (manual)", "Learn (manual)")}</button>
       <button class="btn sm" data-act="qmode" data-v="drill">${L("Treino (manual)", "Drill (manual)")}</button></div></div>`;
     return rQuantDailyRun();
   }
@@ -3209,6 +3334,11 @@ async function loadGrePack() {
       DATA.grePackVocab = Object.values(m);
     }
   } catch (e) {}
+  // Note: early `return`s above skip this — finishProgressLoad() after boot still restores once packs are in DATA.
+  if (SESS_RAW && Object.keys(SESS_RAW).length) {
+    restoreSessions();
+    persist(true);
+  }
 }
 
 const URLS = { toeflReg: "https://www.ets.org/toefl/test-takers/ibt/register.html", toeflScores: "https://www.ets.org/toefl/test-takers/ibt/scores/get-scores.html",
@@ -4724,19 +4854,26 @@ document.addEventListener("click", async ev => {
       break;
     }
     case "qmode":
-      if (v === "daily") { Q.mode = "daily"; quantEnsureToday(); if (P.quantHoje) P.quantHoje.part = P.quantHoje.part === "done" ? "done" : "hub"; persist(true); render(); window.scrollTo(0, 0); break; }
+      if (v === "daily") {
+        Q.mode = "daily"; quantEnsureToday();
+        // Show hub without wiping learn/drill part (Continue must keep working).
+        Q.dailyShowHub = true;
+        persist(true); render(); window.scrollTo(0, 0); break;
+      }
       Q.mode = v === "drill" ? "drill" : "learn";
+      Q.dailyShowHub = false;
       if (Q.mode === "learn") { Q.learnView = "home"; Q.retryIds = null; }
       else { Q.learnView = "home"; useQuant(); }
       persist(true); render(); window.scrollTo(0, 0); break;
-    case "qdaily-go": quantDailyStart(false); break;
+    case "qdaily-go": Q.dailyShowHub = false; quantDailyStart(false); break;
     case "qdaily-new":
       if (!(await appConfirm({ title: L("Recomeçar a sessão de hoje?", "Restart today's session?"), body: cfP(L("A lista de questões será sorteada de novo.", "The question list will be reshuffled.")), ok: L("Recomeçar", "Restart"), cancel: L("Cancelar", "Cancel") }))) break;
-      quantDailyStart(true); break;
+      Q.dailyShowHub = false; quantDailyStart(true); break;
     case "qdaily-hub":
       Q.mode = "daily";
-      if (P.quantHoje && P.quantHoje.part !== "done" && P.quantHoje.part !== "review") P.quantHoje.part = "hub";
-      else if (P.quantHoje) P.quantHoje.part = "done";
+      Q.dailyShowHub = true;
+      // Keep part (learn/drill/…) so progress is not silently reset to hub.
+      if (P.quantHoje && (P.quantHoje.part === "done" || P.quantHoje.part === "review")) P.quantHoje.part = "done";
       persist(true); render(); window.scrollTo(0, 0); break;
     case "qdaily-review":
       Q.mode = "daily"; if (P.quantHoje) P.quantHoje.part = "review"; persist(true); render(); window.scrollTo(0, 0); break;
@@ -5029,7 +5166,9 @@ setInterval(() => { const A = simA(); if (A && A.phase === "run" && T.running() 
 applyTheme(); // tema do sistema já antes de carregar (evita piscar)
 (async function init() {
   if (!DATA) { $("#app").innerHTML = '<div class="card">Dados não encontrados.</div>'; return; }
-  await Promise.all([loadP(), loadEts(), loadGrePack()]); applyTheme(); applyLang(); $("#ver").textContent = "v" + APP_VERSION; render();
+  await Promise.all([loadP(), loadEts(), loadGrePack()]);
+  finishProgressLoad(); // restore sessions after packs so quantDaily pack ids revive
+  applyTheme(); applyLang(); $("#ver").textContent = "v" + APP_VERSION; render();
   if (LOADINFO.newer) toast(L("Este progresso foi salvo por uma versão mais nova do app; nada será apagado.", "This progress was saved by a newer app version; nothing will be deleted."));
   showNews(false); updBar(); updAuto();
   if (!LOADINFO.migrated) setSaveStatus(API.native() ? L("progresso salvo localmente", "progress saved locally") : L("modo navegador (localStorage)", "browser mode (localStorage)"));

@@ -2,6 +2,11 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [1.8.3] - 2026-12-23
+
+### Fixed
+- Today's session: `quantDaily:*` sessions no longer dropped on schema 8→9 / app update (restore after gre pack merge; resilient revive). Hub no longer rewrites `part` to `hub` (Continue preserved). Resume skips ids already answered today via `quantQStats`/misses. Hub "Today x/y" counts real answers, not full `learnIds`/`drillIds` lengths.
+
 ## [1.8.2] - 2026-12-23
 
 ### Added
