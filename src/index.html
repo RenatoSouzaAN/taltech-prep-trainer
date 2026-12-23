@@ -252,6 +252,10 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 9; // progresso.json (…; 8 = v1.8 Sessão de hoje Quant; 9 = v1.8.1 Não sei + Verbal leve / vocab SRS)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true };
 const NOVIDADES = {
+  "1.8.4": {
+    pt: ["<b>Sessão de hoje</b>: ao retomar com lacunas (questões puladas), o contador inclui todas as respondidas do dia e a próxima questão pula as já feitas — sem card duplicado de “sessão em andamento”."],
+    en: ["<b>Today's session</b>: when resuming with gaps (skipped items), the counter includes every answered item today and Next skips already-done ones — no duplicate “session in progress” card."]
+  },
   "1.8.3": {
     pt: ["<b>Sessão de hoje</b>: progresso (sessões <code>quantDaily:*</code>) não se perde mais ao atualizar; Continuar retoma a primeira questão ainda sem resposta do dia; o contador Hoje x/y usa só o que você realmente respondeu."],
     en: ["<b>Today's session</b>: in-progress <code>quantDaily:*</code> sessions no longer disappear on update; Continue resumes at the first unanswered question of the day; the Today x/y counter only counts what you actually answered."]
@@ -666,6 +670,13 @@ async function loadP() {
 function finishProgressLoad() {
   if (LOADINFO.newer) return;
   restoreSessions();
+  // Fix n/ok and seek past answered gaps using today's quantQStats (rebuild after update).
+  try {
+    ["learn", "drill", "verbal", "sat"].forEach(part => {
+      const r = SESS[qDailyKey(part)];
+      if (r) quantDailySyncProgress(r, part);
+    });
+  } catch (e) {}
   if (LOADINFO.migrated) persist(true);
 }
 function logAnswer(mod, id, set, ok, extra) { P.historico.push(Object.assign({ t: now(), mod, id, set, ok }, extra || {})); persist(); }
@@ -731,7 +742,14 @@ function useRound(key, create) {
   return create();
 }
 function nextQ() {
-  R.i++; R.picked = []; R.done = false; R.neVal = ""; R.ask = false; R.lastIdk = false;
+  R.picked = []; R.done = false; R.neVal = ""; R.ask = false; R.lastIdk = false;
+  // Daily: jump to next unanswered-today id (gaps from a rebuilt session must not re-serve answered items).
+  if (Q.mode === "daily" && R.key && String(R.key).startsWith("quantDaily:")) {
+    const answered = String(R.key).endsWith(":verbal") ? verbalIdsAnsweredToday() : quantIdsAnsweredToday();
+    let i = R.i + 1;
+    while (i < R.queue.length && answered.has(R.queue[i].id)) i++;
+    R.i = i;
+  } else R.i++;
   if (R.i < R.queue.length) {
     R.cur = R.makeQ(R.queue[R.i]);
     if (Q.mode === "daily" && P.quantHoje && (P.quantHoje.part === "drill" || P.quantHoje.part === "sat")) quantDailyTimerReset();
@@ -1463,36 +1481,60 @@ function quantDailyBuildLists(h) {
   }
 }
 function qDailyKey(part) { return "quantDaily:" + part; }
+function quantDailyAnsweredOkCount(answeredInQ, verbal) {
+  return answeredInQ.filter(q => {
+    if (verbal) {
+      const st = (P.verbalQStats && P.verbalQStats[q.id]) || {};
+      return !!st.seen && st.lastOk === true;
+    }
+    const st = (P.quantQStats && P.quantQStats[q.id]) || {};
+    return !!st.seen && st.lastOk === true;
+  }).length;
+}
+/** Sync n/ok from today's stats (all answered in queue, including after gaps) and seek to first unanswered. */
+function quantDailySyncProgress(r, part) {
+  if (!r || !r.queue || !r.queue.length) return r;
+  const verbal = part === "verbal";
+  const answeredSet = verbal ? verbalIdsAnsweredToday() : quantIdsAnsweredToday();
+  const answeredInQ = r.queue.filter(q => answeredSet.has(q.id));
+  r.n = answeredInQ.length;
+  r.ok = quantDailyAnsweredOkCount(answeredInQ, verbal);
+  if (r.done) return r;
+  // If current item is already answered (or no cur), jump to next gap.
+  const curId = r.cur && r.cur.item && r.cur.item.id;
+  let idx = typeof r.i === "number" ? r.i : 0;
+  if (!curId || answeredSet.has(curId) || (r.queue[idx] && answeredSet.has(r.queue[idx].id))) {
+    idx = 0;
+    while (idx < r.queue.length && answeredSet.has(r.queue[idx].id)) idx++;
+    r.picked = []; r.lastIdk = false; r.done = false;
+    if (idx >= r.queue.length) { r.cur = null; r.i = r.queue.length; }
+    else { r.i = idx; r.cur = r.makeQ(r.queue[idx]); }
+  }
+  r.ask = false;
+  return r;
+}
 /** Seek a freshly created daily round to the first unanswered id (stats/misses for today). */
-function quantDailySeekUnanswered(r, ids, answeredSet) {
+function quantDailySeekUnanswered(r, ids, answeredSet, verbal) {
   if (!r || !r.queue || !r.queue.length || !answeredSet || !answeredSet.size) return r;
   const byId = {};
   r.queue.forEach(q => { if (q && q.id) byId[q.id] = q; });
   // Prefer plan order (learnIds/drillIds) over shuffled queue so resume is stable.
   const ordered = (ids || []).map(id => byId[id]).filter(Boolean);
   if (ordered.length) r.queue = ordered;
-  let idx = 0;
-  while (idx < r.queue.length && answeredSet.has(r.queue[idx].id)) idx++;
-  const prior = r.queue.slice(0, idx);
-  r.i = Math.min(idx, Math.max(0, r.queue.length - 1));
-  r.n = prior.length;
-  r.ok = prior.filter(q => { const st = quantQStat(q.id); return st.lastOk && !st.idk; }).length;
-  r.done = false;
-  r.picked = [];
-  r.lastIdk = false;
-  if (idx >= r.queue.length) { r.cur = null; r.i = r.queue.length; }
-  else { r.cur = r.makeQ(r.queue[idx]); r.i = idx; }
-  r.ask = r.n > 0;
-  return r;
+  return quantDailySyncProgress(r, verbal ? "verbal" : "learn");
 }
 function startQuantDaily(part) {
   const h = quantEnsureToday();
   quantDailyBuildLists(h);
+  const key = qDailyKey(part);
+  const prev = SESS[key] || SESS_RAW[key] || (P.sessoes && P.sessoes[key]);
+  const keepT0 = prev && prev.t0;
   if (part === "verbal") {
     const ids = h.verbalIds || [];
     const list = ids.map(id => (DATA.greVerbal || []).find(q => q.id === id)).filter(Boolean);
-    const r = newRound(qDailyKey("verbal"), "verbalDaily", L("Sessão · Verbal", "Session · Verbal"), h.verbalMode || "verbal", list, makeVerbalQ, "verbal");
-    return quantDailySeekUnanswered(r, ids, verbalIdsAnsweredToday());
+    const r = newRound(key, "verbalDaily", L("Sessão · Verbal", "Session · Verbal"), h.verbalMode || "verbal", list, makeVerbalQ, "verbal");
+    if (keepT0) r.t0 = keepT0;
+    return quantDailySeekUnanswered(r, ids, verbalIdsAnsweredToday(), true);
   }
   const ids = part === "learn" ? h.learnIds : part === "drill" ? h.drillIds : h.satIds;
   const list = (ids || []).map(id => (DATA.quant || []).find(q => q.id === id)).filter(Boolean);
@@ -1501,13 +1543,21 @@ function startQuantDaily(part) {
     ? L("Sessão · Aprender", "Session · Learn")
     : part === "drill" ? L("Sessão · Treino", "Session · Drill")
     : L("Sessão · Quant (erros)", "Session · Quant (misses)");
-  const r = newRound(qDailyKey(part), mod, label, h.topics && h.topics[0] || part, list, makeQuantQ, "quant");
-  quantDailySeekUnanswered(r, ids, quantIdsAnsweredToday());
+  const r = newRound(key, mod, label, h.topics && h.topics[0] || part, list, makeQuantQ, "quant");
+  if (keepT0) r.t0 = keepT0;
+  quantDailySeekUnanswered(r, ids, quantIdsAnsweredToday(), false);
   if (part === "drill") quantDailyTimerReset();
   return r;
 }
 function useQuantDaily(part) {
-  return useRound(qDailyKey(part), () => startQuantDaily(part));
+  const key = qDailyKey(part);
+  const existing = SESS[key];
+  if (existing && existing.cur && existing.queue && existing.queue.length) {
+    quantDailySyncProgress(existing, part);
+    R = existing;
+    return existing;
+  }
+  return useRound(key, () => startQuantDaily(part));
 }
 function dailyHasVocab(h) { return !!(h && !h.verbalSkipped && grePackVocab().length && (h.vocabIds || vocabPickDue(1, h.date)).length); }
 function dailyHasVerbal(h) { return !!(h && !h.verbalSkipped && (DATA.greVerbal || []).length && (h.verbalIds || verbalPickDaily(h).ids).length); }
@@ -1747,7 +1797,8 @@ function rQuantDailyRun() {
   }
   afterHooks.push(() => { calcPaint(); greLoadImages(); });
   if (part === "verbal") return htop + verbalRenderQ();
-  return htop + resumeBanner() + quantItemCardHTML(guided) + calcHTML();
+  // No resumeBanner here: the active question is already on screen (hub has Continue).
+  return htop + quantItemCardHTML(guided) + calcHTML();
 }
 /* ---------- pack-agnostic rich text (KaTeX + light structure) ----------
    Applies to ANY pack / built-in GRE content (stems, choices, hints, notes, explanations, reviews).

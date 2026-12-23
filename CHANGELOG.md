@@ -2,6 +2,11 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [1.8.4] - 2026-12-23
+
+### Fixed
+- Today's session resume with gaps: `n`/`ok` count all answered-today ids in the queue (not only the prefix before the first gap); Next skips already-answered items; no duplicate “Session in progress” card while the question is on screen; preserves original `t0` when rebuilding.
+
 ## [1.8.3] - 2026-12-23
 
 ### Fixed
