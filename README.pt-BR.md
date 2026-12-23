@@ -267,6 +267,7 @@ O conteúdo de prática do app foi criado especificamente para a preparação pa
 - **Vocabulário do GRE**: a lista de 60 palavras, as definições e as frases de exemplo são itens originais, criados para este app
 - **Text Completion e Sentence Equivalence**: frases de prática originais, pensadas para fixar o vocabulário
 - **GRE Quantitative / Verbal**: questões originais nos tipos do GRE General atual (TC com várias lacunas, RC, MA, DI, NE com fração)
+- **Sessão de hoje (Quant)**: um botão segue o plano do dia (Aprender → Treino com timer leve), lembra onde você parou e revisa os erros no fim
 - **Redações Issue do GRE**: prompts legados podem citar o pool publicado; a prática cronometrada também inclui temas originais
 - **Writing e Speaking do TOEFL**: tarefas e enunciados originais
 - **Rubricas**: resumos baseados nos guias oficiais de pontuação da ETS

@@ -2,6 +2,16 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [1.8.0] - 2026-12-23
+
+### Added
+- GRE Quant **Sessão de hoje** (Today's session): one-button daily plan with Aprender (topic questions, guided) then Treino (mixed ~1:45/question soft timer), Saturday misses review, Sunday note; resume mid-session after close/reopen.
+- Editable daily schedule (`QUANT_DAILY_PLAN`) by date/topic; from 2027-01-04 weekdays auto-pick weakest topics. Per-question stats and day state in `progresso.json` (schema 8).
+- Quant Learn mode (topics, lessons, guided practice) and GRE result review / RC–DI split from the 1.7 line, packaged as 1.8.0.
+
+### Unchanged
+- TOEFL features remain compatible; schema 7 files migrate automatically with a `.bak` backup.
+
 ## [1.7.0] - 2026-03-17
 
 ### Added

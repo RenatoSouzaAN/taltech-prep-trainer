@@ -147,6 +147,8 @@ Used by **GRE Quant → Aprender** (Learn). All optional; older packs keep worki
 
 Suggested `topic` ids: `number-properties`, `fractions-percents-ratios`, `exponents-roots`, `algebra-equations`, `inequalities-absolute-value`, `functions-sequences`, `word-problems-rates-work`, `coordinate-geometry`, `lines-angles-triangles`, `polygons-quadrilaterals`, `circles`, `solids-3d`, `statistics-distributions`, `sets-counting-probability`, `data-interpretation`, `quantitative-comparison-strategy`.
 
+**Sessão de hoje** (app v1.8+) uses these topic ids in the editable `QUANT_DAILY_PLAN` schedule inside `src/index.html`. Items **without** a `topic` are excluded from the daily session (they remain available under Learn → Outros and Drill by type).
+
 ### `lessons` (Quant Learn)
 
 Top-level array merged by `topic` (pack wins on conflict). Order on the Learn home screen follows `order` ascending.

@@ -266,6 +266,7 @@ The practice content in this app was created specifically for GRE and TOEFL prep
 - **GRE Vocabulary**: The 60-word vocabulary list, definitions, and example sentences are original practice items created for this app
 - **Text Completion & Sentence Equivalence**: Original practice sentences designed to reinforce vocabulary learning
 - **GRE Quantitative / Verbal**: Original practice questions covering the current GRE General item types (including multi-blank TC, RC, MA, DI, fraction NE)
+- **Today's session (Quant)**: one button follows the day's plan (Learn → soft-timed Drill), resumes where you left off, and reviews misses at the end
 - **GRE Issue Essays**: Legacy prompts may quote the published Issue pool; timed GRE practice also includes original practice prompts
 - **TOEFL Writing & Speaking**: Original practice tasks and prompts
 - **Scoring Rubrics**: Rubric summaries based on official ETS scoring guides
