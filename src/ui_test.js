@@ -2541,6 +2541,43 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   if (await p.modal()) { await p.keyboard.press('Enter'); await sleep(80); }
   await p.close();
 
+  console.log('48) v1.9.0: hub → Open miss review abre #qdailyrev');
+  p = await open('light'); await sleep(150);
+  ok(await p.evaluate(() => {
+    window.__quantToday = '2026-12-24';
+    P.learnedSubjects = { 'rev-sub': { date: '2026-12-24', n: 3, ok: 0, recent: [0, 0, 0], hardUnlocked: false } };
+    const misses = [];
+    for (let i = 1; i <= 5; i++) {
+      misses.push({ id: 'qm-' + i, part: 'learn', prompt: 'Q miss ' + i, your: 'A', correct: 'C', topic: 'number-properties', subtopic: 'rev-sub' });
+    }
+    const verbalMisses = [];
+    for (let i = 1; i <= 3; i++) {
+      verbalMisses.push({ id: 'vm-' + i, part: 'verbal', prompt: 'V miss ' + i, your: 'x', correct: 'y', area: 'TC' });
+    }
+    P.quantHoje = {
+      date: '2026-12-24', kind: 'weekday', part: 'done', label: 'done',
+      subjectIds: ['rev-sub'], subjectQs: { 'rev-sub': ['qm-1', 'qm-2', 'qm-3'] }, subjectI: 1,
+      learnIds: ['qm-1', 'qm-2', 'qm-3'], drillIds: [], vocabIds: [], verbalIds: [],
+      misses, verbalMisses, verbalSkipped: true, t0: Date.now() - 60000
+    };
+    TAB = 'quant'; Q.mode = 'daily'; Q.dailyShowHub = true; Q.dailyPicking = false;
+    persist(true); render();
+    return !!document.querySelector('[data-act=qdaily-review]');
+  }), 'hub pós-sessão mostra Open miss review');
+  await p.click_('[data-act=qdaily-review]'); await sleep(120);
+  ok(await p.evaluate(() => {
+    const card = document.querySelector('#qdailyrev');
+    if (!card) return false;
+    const score = card.querySelector('.score');
+    const n = (P.quantHoje.misses || []).length + (P.quantHoje.verbalMisses || []).length;
+    return Q.dailyShowHub === false && P.quantHoje.part === 'done'
+      && score && score.textContent.includes(String(n))
+      && card.querySelectorAll('.qhoje-miss').length === n;
+  }), 'Open miss review: #qdailyrev com N erros (hub limpo)');
+  await p.click_('[data-act=qdaily-hub]'); await sleep(80);
+  ok(await p.evaluate(() => Q.dailyShowHub === true && !!document.querySelector('[data-act=qdaily-review]') && !document.querySelector('#qdailyrev')), 'Concluir volta ao hub');
+  await p.close();
+
   await b.close();
   ok(nativeDialogs.length === 0, 'v1.4.3: nenhum diálogo nativo (confirm/alert/prompt) durante os testes');
   console.log(`\nRESULTADO: ${pass} ok, ${fail} falhas | erros JS: ${errors.length ? errors.join(' | ') : 'nenhum'}`);

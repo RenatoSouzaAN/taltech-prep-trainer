@@ -5352,7 +5352,12 @@ document.addEventListener("click", async ev => {
       if (P.quantHoje && (P.quantHoje.part === "done" || P.quantHoje.part === "review")) P.quantHoje.part = "done";
       persist(true); render(); window.scrollTo(0, 0); break;
     case "qdaily-review":
-      Q.mode = "daily"; Q.dailyReviewLesson = false; if (P.quantHoje) P.quantHoje.part = "review"; persist(true); render(); window.scrollTo(0, 0); break;
+      Q.mode = "daily";
+      Q.dailyShowHub = false;
+      Q.dailyPicking = false;
+      Q.dailyReviewLesson = false;
+      if (P.quantHoje) P.quantHoje.part = "review";
+      persist(true); render(); window.scrollTo(0, 0); break;
     case "qdaily-gotit": {
       const h = quantEnsureToday();
       if (Q.dailyReviewLesson) {
@@ -5380,7 +5385,7 @@ document.addEventListener("click", async ev => {
       h.verbalSkipped = false;
       h.vocabIds = null; h.verbalIds = null; h.drillIds = null; h.vocabI = 0; h.vocabReveal = false;
       h.misses = h.misses || []; h.verbalMisses = h.verbalMisses || [];
-      Q.mode = "daily"; Q.dailyReviewLesson = false;
+      Q.mode = "daily"; Q.dailyShowHub = false; Q.dailyPicking = false; Q.dailyReviewLesson = false;
       quantDailyBuildLists(h);
       if (grePackVocab().length && (h.vocabIds || []).length) { h.part = "vocab"; }
       else if ((h.verbalIds || []).length) { h.part = "verbal"; delete SESS[qDailyKey("verbal")]; useQuantDaily("verbal"); }
@@ -5392,7 +5397,11 @@ document.addEventListener("click", async ev => {
       const h = quantEnsureToday();
       h.verbalSkipped = true;
       h.vocabIds = []; h.verbalIds = []; h.verbalSubjectId = null;
-      if (h.part === "vocab" || h.part === "verbal" || h.part === "verbal-lesson") h.part = "review";
+      if (h.part === "vocab" || h.part === "verbal" || h.part === "verbal-lesson") {
+        h.part = "review";
+        Q.dailyShowHub = false;
+        Q.dailyPicking = false;
+      }
       toast(L("Verbal pulado hoje.", "Verbal skipped for today."));
       persist(true); render(); break;
     }

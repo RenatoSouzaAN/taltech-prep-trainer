@@ -9,6 +9,9 @@ All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented i
 - Lessons v2: `id`, `section`, `keyFormulas`, `requires`; questions may set `subtopic`. Legacy lessons (topic-only) keep working (`id = topic`). Topic-only questions (no `subtopic`) are mixed practice on the last subject of that topic. Easier-first uses higher `pplus` first; missing `pplus` sorts to the middle.
 - **Adaptive difficulty** per subject from `pplus` bands (easy ≥70, medium 50–69 or missing, hard <50). Mastery = last 5 answers on that subject; hard unlocks at ≥80% (4/5) and locks again below 60%. Hub shows mastery (e.g. `3/5 · hard locked`).
 
+### Fixed
+- Today's session hub: **Open miss review** clears `Q.dailyShowHub` so `#qdailyrev` actually opens after Concluir / Sessão de hoje (same for skip-verbal → review and `qdaily-miss`).
+
 ## [1.8.5] - 2026-12-23
 
 ### Fixed
