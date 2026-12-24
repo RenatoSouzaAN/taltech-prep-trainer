@@ -191,31 +191,38 @@ Used by **GRE Quant → Aprender** (Learn). All optional; older packs keep worki
 
 | Field | Notes |
 |-------|--------|
-| `topic` | Topic id (see list below). Unknown ids are tolerated and shown as their own card. Items without `topic` go under **Outros / Other**. |
-| `method` | `{ "pt": ["…"], "en": ["…"] }` — strategy steps shown before answering (never reveals the answer). |
-| `optionNotes` | Array aligned with `options` (same length/order); each `{ "pt", "en" }`. Shown after submit under each choice. Omit for numeric entry. |
+| `topic` | Broad topic id (see list below). Unknown ids are tolerated. Items without `topic` and without `subtopic` are **never** used in Sessão de hoje learn/drill (they remain under Learn → Outros and Drill by type). |
+| `subtopic` | Lesson id (v1.9+). Tags the question to a curriculum subject. |
+| `pplus` | Optional number (ETS % correct). Bands: easy ≥70, medium 50–69 (also if missing), hard <50. Practice/drill start with easy+medium; **hard unlocks** for a subject when mastery of the last 5 answers is ≥80%, and locks again if mastery drops below 60%. Within a band, higher `pplus` comes first. |
+| `method` | `{ "pt": ["…"], "en": ["…"] }` — strategy steps (fallback when the subject has no `keyFormulas`). |
+| `optionNotes` | Array aligned with `options`; each `{ "pt", "en" }`. Shown after submit. |
 | `solution` / `solutionEn` | Full explanation after submit (pt / en). |
 
 Suggested `topic` ids: `number-properties`, `fractions-percents-ratios`, `exponents-roots`, `algebra-equations`, `inequalities-absolute-value`, `functions-sequences`, `word-problems-rates-work`, `coordinate-geometry`, `lines-angles-triangles`, `polygons-quadrilaterals`, `circles`, `solids-3d`, `statistics-distributions`, `sets-counting-probability`, `data-interpretation`, `quantitative-comparison-strategy`.
 
-**Sessão de hoje** (app v1.8+) uses these topic ids in the editable `QUANT_DAILY_PLAN` schedule inside `src/index.html`. Items **without** a `topic` are excluded from the daily session (they remain available under Learn → Outros and Drill by type).
+**Sessão de hoje** (app v1.9+): curriculum of subjects (lessons) in `order`. Weekdays take 3 untaught subjects, Sunday 6, Saturday = review only (configurable in `QUANT_DAILY_PLAN`). Each subject: lesson → practice (3–6 questions, or fewer if that is all the pack has) → next. Drill only from taught subjects. Verbal: one subject/day + vocab SRS.
 
-### `lessons` (Quant Learn)
+### `lessons` (v2 curriculum + Quant Learn)
 
-Top-level array merged by `topic` (pack wins on conflict). Order on the Learn home screen follows `order` ascending.
+Set `"lessonsSchema": 2` on `gre_tests.json` when using v2 fields. Lessons merge by **`id`** (fallback: `topic` for legacy packs). First pack wins on conflict. Curriculum order follows `order` ascending.
 
 | Field | Notes |
 |-------|--------|
-| `topic` | Required merge key (same ids as item `topic`). |
-| `order` | Sort key (number). |
-| `title` | `{ "pt", "en" }`. |
-| `body` | `{ "pt", "en" }` markdown (headings `#`/`##`/`###`, lists `- `, `` `code` ``, `**bold**`). No raw HTML. |
-| `examples` | Optional worked examples: `problem`, `steps` (`{pt,en}` string arrays), `answer` — each bilingual like `title`. |
+| `id` | Subject id (v2). Legacy lessons without `id` use `topic` as id. |
+| `section` | `"quant"` (default) or `"verbal"`. |
+| `topic` | Broad topic id (same as item `topic`). |
+| `order` | Global curriculum sort key (number). |
+| `title` / `body` | `{ "pt", "en" }`. Body is markdown (`#`/`##`/`###`, lists `- `, `` `code` ``, `**bold**`, `$...$` / `$$...$$`). No raw HTML. |
+| `keyFormulas` | Optional string array (often with `$...$`). Used as hints in Sessão de hoje instead of per-item `method` when present. |
+| `requires` | Optional lesson ids that must be taught first. |
+| `examples` | Optional worked examples (Learn manual mode): `problem`, `steps`, `answer`. |
+
+**Fallbacks:** questions with `topic` but no `subtopic` are mixed practice at the end of the **last** subject of that topic (and enter drill once all subjects of that topic are taught). Old topic-only lessons remain one subject each.
 
 ### Timed forms
 
 Section ids commonly used by the app: `AWA`, `V1`, `Q1`, `V2`, `Q2`. For section-level adaptivity on section 2, provide `itemsEasy`, `itemsHard`, and `adaptiveFrom` (e.g. `"V1"`).
 
-Imported verbal/quant items are merged into the in-app banks by `id` (pack wins on conflict). Forms, `issuePrompts`, and `lessons` are merged the same way (lessons by `topic`). Forms appear under Simulados → GRE General.
+Imported verbal/quant items are merged into the in-app banks by `id` (pack wins on conflict). Forms, `issuePrompts`, and `lessons` are merged the same way (lessons by `id` / `topic`). Forms appear under Simulados → GRE General.
 
-Older packs without `image`, `issuePrompts`, `lessons`, `topic`, `method`, or `optionNotes` keep working unchanged.
+Older packs without `image`, `issuePrompts`, `lessons`, `topic`, `subtopic`, `method`, or `optionNotes` keep working unchanged.

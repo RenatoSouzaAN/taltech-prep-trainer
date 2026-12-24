@@ -21,28 +21,33 @@ func greSources() []fs.FS {
 	return out
 }
 
-// greData junta gre_tests.json dos pacotes num único JSON {verbal, quant, forms, issuePrompts, lessons, vocab}.
+// greData junta gre_tests.json dos pacotes num único JSON {verbal, quant, forms, issuePrompts, lessons, vocab, lessonsSchema}.
 // Bancos embutidos no data.json ficam no HTML; isto só acrescenta pacotes importados.
-// lessons são mescladas por topic (primeiro pacote ganha); tópicos desconhecidos são aceitos.
+// lessons v2: mescladas por id (fallback topic para packs antigos); primeiro pacote ganha.
 // vocab (flashcards da Sessão de hoje) é mesclado por id; só vem de pacotes (não do banco embutido).
 func greData() string {
 	var verbal, quant, forms, issues, lessons, vocab []json.RawMessage
 	seenV, seenQ, seenF, seenI, seenL, seenVoc := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}
+	lessonsSchema := 0
 	for _, src := range greSources() {
 		b, err := fs.ReadFile(src, "gre_tests.json")
 		if err != nil {
 			continue
 		}
 		var o struct {
-			Verbal       []json.RawMessage `json:"verbal"`
-			Quant        []json.RawMessage `json:"quant"`
-			Forms        []json.RawMessage `json:"forms"`
-			IssuePrompts []json.RawMessage `json:"issuePrompts"`
-			Lessons      []json.RawMessage `json:"lessons"`
-			Vocab        []json.RawMessage `json:"vocab"`
+			Verbal        []json.RawMessage `json:"verbal"`
+			Quant         []json.RawMessage `json:"quant"`
+			Forms         []json.RawMessage `json:"forms"`
+			IssuePrompts  []json.RawMessage `json:"issuePrompts"`
+			Lessons       []json.RawMessage `json:"lessons"`
+			Vocab         []json.RawMessage `json:"vocab"`
+			LessonsSchema int               `json:"lessonsSchema"`
 		}
 		if json.Unmarshal(b, &o) != nil {
 			continue
+		}
+		if o.LessonsSchema > lessonsSchema {
+			lessonsSchema = o.LessonsSchema
 		}
 		for _, raw := range o.Verbal {
 			var id struct {
@@ -86,12 +91,20 @@ func greData() string {
 		}
 		for _, raw := range o.Lessons {
 			var id struct {
+				ID    string `json:"id"`
 				Topic string `json:"topic"`
 			}
-			if json.Unmarshal(raw, &id) != nil || id.Topic == "" || seenL[id.Topic] {
+			if json.Unmarshal(raw, &id) != nil {
 				continue
 			}
-			seenL[id.Topic] = true
+			key := strings.TrimSpace(id.ID)
+			if key == "" {
+				key = strings.TrimSpace(id.Topic)
+			}
+			if key == "" || seenL[key] {
+				continue
+			}
+			seenL[key] = true
 			lessons = append(lessons, raw)
 		}
 		for _, raw := range o.Vocab {
@@ -109,14 +122,18 @@ func greData() string {
 	if len(verbal) == 0 && len(quant) == 0 && len(forms) == 0 && len(issues) == 0 && len(lessons) == 0 && len(vocab) == 0 {
 		return ""
 	}
-	out, err := json.Marshal(map[string]any{
+	payload := map[string]any{
 		"verbal":       verbal,
 		"quant":        quant,
 		"forms":        forms,
 		"issuePrompts": issues,
 		"lessons":      lessons,
 		"vocab":        vocab,
-	})
+	}
+	if lessonsSchema > 0 {
+		payload["lessonsSchema"] = lessonsSchema
+	}
+	out, err := json.Marshal(payload)
 	if err != nil {
 		return ""
 	}

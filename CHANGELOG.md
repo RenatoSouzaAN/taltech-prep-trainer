@@ -2,6 +2,13 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [1.9.0] - 2026-12-24
+
+### Added
+- **Today's session by subjects** (curriculum): each day takes the next untaught subjects in `order` (weekday 3, Sunday 6, configurable). Per subject: full lesson → 3–6 questions (or fewer if that is all the pack has) → mark taught → next lesson. Drill (10–15) only from taught subjects; Verbal: one subject/day + vocab SRS. Hints prefer `keyFormulas`. Schema 10 adds `learnedSubjects` (migration does not mark subjects taught — restart from basics).
+- Lessons v2: `id`, `section`, `keyFormulas`, `requires`; questions may set `subtopic`. Legacy lessons (topic-only) keep working (`id = topic`). Topic-only questions (no `subtopic`) are mixed practice on the last subject of that topic. Easier-first uses higher `pplus` first; missing `pplus` sorts to the middle.
+- **Adaptive difficulty** per subject from `pplus` bands (easy ≥70, medium 50–69 or missing, hard <50). Mastery = last 5 answers on that subject; hard unlocks at ≥80% (4/5) and locks again below 60%. Hub shows mastery (e.g. `3/5 · hard locked`).
+
 ## [1.8.5] - 2026-12-23
 
 ### Fixed

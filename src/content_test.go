@@ -360,6 +360,32 @@ func TestPackGreLessonsAndTopics(t *testing.T) {
 }
 
 // Tiny 5-word vocab example for Sessão de hoje flashcards (not a full bank; tests only).
+func TestPackGreLessonsV2ByID(t *testing.T) {
+	t.Setenv("APPDATA", t.TempDir())
+	greJSON := `{
+  "lessonsSchema": 2,
+  "lessons":[
+    {"id":"np-div","section":"quant","topic":"number-properties","order":1,"title":{"pt":"Div","en":"Div"},"body":{"pt":"b","en":"b"},"keyFormulas":["$a|b$"],"requires":[]},
+    {"id":"np-primes","section":"quant","topic":"number-properties","order":2,"title":{"pt":"Primos","en":"Primes"},"body":{"pt":"p","en":"p"},"keyFormulas":[],"requires":["np-div"]},
+    {"topic":"circles","order":3,"title":{"pt":"C","en":"C"},"body":{"pt":"c","en":"c"}}
+  ],
+  "quant":[
+    {"id":"q1","type":"MC","topic":"number-properties","subtopic":"np-div","prompt":"x?","options":["A","B"],"answer":"B","pplus":72}
+  ]
+}`
+	zp := mkZip(t, map[string]string{
+		"manifest.json":  manifest("gre-lessons-v2", "gre", "2.0.0"),
+		"gre_tests.json": greJSON,
+	})
+	if _, err := importPack(zp, nil); err != nil {
+		t.Fatal(err)
+	}
+	d := greData()
+	if d == "" || !strings.Contains(d, `"np-div"`) || !strings.Contains(d, `"keyFormulas"`) || !strings.Contains(d, `"lessonsSchema":2`) || !strings.Contains(d, `"subtopic"`) || !strings.Contains(d, `"circles"`) {
+		t.Fatalf("greData lessons v2 missing: %q", d)
+	}
+}
+
 func TestPackGreVocab(t *testing.T) {
 	t.Setenv("APPDATA", t.TempDir())
 	greJSON := `{
