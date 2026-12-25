@@ -29,7 +29,7 @@ Built entirely in Go using WebView2, the app runs as a native Windows applicatio
 ## Features
 
 ### GRE Preparation
-- **Vocabulary (60 words in 4 sets)**: Definition quizzes, text completion (TC) and sentence equivalence (SE) practice
+- **Single GRE tab** with Today · Lessons · Quant · Verbal · Vocab: vocabulary (60 words in 4 sets), Verbal drills (TC/SE/RC), Quant Learn/Drill, curriculum session, and Lessons library
 - **Verbal Reasoning drills**: Text Completion (1–3 blanks), Sentence Equivalence, Reading Comprehension (single, multi-answer, select-in-passage)
 - **Review mistakes**: Track and practice words you got wrong
 - **Pronunciation support**: IPA transcription and Web Speech API audio (slow mode available)

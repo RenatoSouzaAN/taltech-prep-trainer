@@ -234,6 +234,8 @@ textarea.rvnote{min-height:0;height:54px;font-size:14px}
 .qhoje h2{margin:0 0 6px;font-size:1.25em}.qhoje .qhoje-meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 10px}
 .qhoje .qhoje-prog{font-weight:650}.qsofttimer{font:600 18px/1 Consolas,monospace;padding:4px 10px;border-radius:8px;background:var(--timer);color:var(--timer-ink);border:1px solid var(--line)}
 .qsofttimer.over{background:var(--timer-low);color:#fff}.qhoje-miss{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:var(--bg)}
+.qhoje-miss details.qmiss-exp{margin-top:8px}.qhoje-miss details.qmiss-exp>summary{cursor:pointer;font-weight:650;color:var(--acc)}
+.qhoje-miss .qmiss-body{margin-top:8px}.gresec-nav{display:flex;flex-wrap:wrap;gap:6px}
 </style>
 </head>
 <body>
@@ -254,10 +256,10 @@ const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curri
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true };
 const NOVIDADES = {
   "1.9.0": {
-    pt: ["Aba <b>GRE</b> (antes GRE Quant): Sessão de hoje, biblioteca de Lições (Quant/Verbal) e Treino. Markdown de lição com títulos e listas; <code>$16$</code> tipográfico; <code>keyFormulas</code> em pt/en.",
-      "<b>Sessão de hoje por matérias</b>: lição → prática → próxima; Treino só do aprendido; dificuldade adaptativa por <code>pplus</code> (hard só com domínio ≥80%). Schema 10 (<code>learnedSubjects</code>)."],
-    en: ["<b>GRE</b> tab (was GRE Quant): Today's session, Lessons library (Quant/Verbal), and Drill. Lesson markdown headings/lists; typeset <code>$16$</code>; <code>keyFormulas</code> as pt/en.",
-      "<b>Today's session by subjects</b>: lesson → practice → next; Drill from taught only; adaptive difficulty via <code>pplus</code> (hard unlocks at ≥80% mastery). Schema 10 (<code>learnedSubjects</code>)."]
+    pt: ["Uma aba <b>GRE</b>: Hoje · Lições · Quant · Verbal · Vocab (vocab unificado; sem aba GRE Vocab separada). Revisão de erros com explicação e ‘Rever lição’.",
+      "<b>Sessão de hoje por matérias</b>: lição → prática → próxima; Treino só do aprendido; dificuldade adaptativa por <code>pplus</code>. Schema 10 (<code>learnedSubjects</code>)."],
+    en: ["One <b>GRE</b> tab: Today · Lessons · Quant · Verbal · Vocab (vocab merged; no separate GRE Vocab tab). Miss review with explanations and ‘Review lesson’.",
+      "<b>Today's session by subjects</b>: lesson → practice → next; Drill from taught only; adaptive difficulty via <code>pplus</code>. Schema 10 (<code>learnedSubjects</code>)."]
   },
   "1.8.5": {
     pt: ["<b>Fórmulas em listas</b>: <code>$...$</code> inline permanece dentro do item da lista (sem bullet vazio nem quebra em bloco); só <code>$$...$$</code> é display."],
@@ -711,15 +713,27 @@ const T = { left: 0, total: 0, id: null, onEnd: null,
 };
 
 /* ---------- navegação ---------- */
-const TABS = () => [["vocab","GRE Vocab"],["quant","GRE"],["writing","Writing"],["speaking","Speaking"],["sim",L("Simulados","Practice tests")],["prog",L("Progresso","Progress")]];
-let TAB = "vocab";
-function go(tab) { if (SIM_AUDIO.playing && String(SIM_AUDIO.playing).startsWith("rv:")) simStopAudio(); if (REC.cur && REC.cur.startsWith("sp:")) spRecStop(); REC.release(); if (simA()) { simLeave(); persist(true); } if (greA() && greA().phase === "run") greLeave(); R = null; T.stop(); T.total = 0; try { speechSynthesis.cancel(); } catch (e) {} TAB = tab; render(); window.scrollTo(0, 0); }
+const TABS = () => [["quant","GRE"],["writing","Writing"],["speaking","Speaking"],["sim",L("Simulados","Practice tests")],["prog",L("Progresso","Progress")]];
+let TAB = "quant";
+/** In-tab GRE sections: today | lessons | quant | verbal | vocab (default vocab = prior GRE Vocab tab). */
+const GRE = { sec: "vocab" };
+function go(tab) {
+  if (SIM_AUDIO.playing && String(SIM_AUDIO.playing).startsWith("rv:")) simStopAudio();
+  if (REC.cur && REC.cur.startsWith("sp:")) spRecStop(); REC.release();
+  if (simA()) { simLeave(); persist(true); }
+  if (greA() && greA().phase === "run") greLeave();
+  R = null; T.stop(); T.total = 0; try { speechSynthesis.cancel(); } catch (e) {}
+  // Legacy: old "GRE Vocab" top tab → GRE · Vocab section
+  if (tab === "vocab") { TAB = "quant"; GRE.sec = "vocab"; if (V.mode === "verbal") setVMode("def"); }
+  else TAB = tab;
+  render(); window.scrollTo(0, 0);
+}
 function renderNav() {
   $("#nav").innerHTML = TABS().map(([k, l]) => `<button data-act="tab" data-v="${k}" class="${k === TAB ? "on" : ""}">${l}</button>`).join("");
   const g = $("#gear"); g.classList.toggle("on", TAB === "settings"); g.title = L("Configurações", "Settings"); g.setAttribute("aria-label", g.title);
   $("#ver").title = L("O que há de novo", "What's new");
 }
-function render() { renderNav(); const f = { vocab: rVocab, quant: rQuant, writing: rWriting, speaking: rSpeaking, sim: rSim, prog: rProg, settings: rSettings }[TAB]; $("#app").innerHTML = f(); T.paint(); afterRender(); }
+function render() { renderNav(); const f = { vocab: rVocab, quant: rGRE, writing: rWriting, speaking: rSpeaking, sim: rSim, prog: rProg, settings: rSettings }[TAB]; $("#app").innerHTML = f(); T.paint(); afterRender(); }
 let afterHooks = []; function afterRender() { const h = afterHooks; afterHooks = []; h.forEach(f => f()); }
 
 /* ---------- rodadas de quiz (Vocab / Quant) ----------
@@ -885,12 +899,15 @@ function restoreSessions() {
     if (typeof u.qlessonId === "string") Q.lessonId = u.qlessonId;
     if (["home", "lesson", "practice"].includes(u.qlearnView)) Q.learnView = u.qlearnView;
     if (["home", "lesson", "practice"].includes(u.qlessonView)) Q.lessonView = u.qlessonView;
+    // greSec is authoritative when present. Do not infer from qmode+vmode — both are always saved together
+    // and guessing (e.g. qmode=daily while vmode=def) would open Today's session on load and can reset another day's quantHoje.
+    if (["today", "lessons", "quant", "verbal", "vocab"].includes(u.greSec)) GRE.sec = u.greSec;
     const bl = DATA.toeflWriting.buildSentence.practice, b = u.build;
     if (b && b.idx >= 0 && b.idx < bl.length) { B.idx = b.idx; B.done = !!b.done; B.ok = !!b.ok; B.built = Array.isArray(b.built) ? b.built.filter(x => x >= 0 && x < bl[b.idx].chunks.length) : []; }
   }
   V.set = V.sets[V.mode] || 0;
 }
-function uiState() { return { vmode: V.mode, vset: Object.assign({}, V.sets), vtype: V.vtype || "", qtype: Q.type, qmode: Q.mode, qtopic: Q.topic || "", qlearnView: Q.learnView || "home", qlessonId: Q.lessonId || "", qlessonView: Q.lessonView || "home", build: { idx: B.idx, built: B.built.slice(), done: B.done, ok: B.ok } }; }
+function uiState() { return { vmode: V.mode, vset: Object.assign({}, V.sets), vtype: V.vtype || "", qtype: Q.type, qmode: Q.mode, qtopic: Q.topic || "", qlearnView: Q.learnView || "home", qlessonId: Q.lessonId || "", qlessonView: Q.lessonView || "home", greSec: GRE.sec || "vocab", build: { idx: B.idx, built: B.built.slice(), done: B.done, ok: B.ok } }; }
 function roundEnd() {
   return `<div class="card"><h2>${L("Rodada concluída", "Round complete")}</h2><p class="score">${R.ok}/${R.n} <span class="mut" style="font-size:17px;font-weight:400">${pct(R.ok, R.n)}%</span></p>${R.missed && R.missed.length ? `<div class="missed"><div class="mut" style="margin-bottom:4px">${L("Palavras que você errou nesta rodada", "Words you missed this round")}</div><div>${[...new Set(R.missed)].map(w => `<span class="chip">${esc(w)}${spk(w)}</span>`).join("")}</div></div>` : ""}<p class="mut">${L("Resultado salvo no seu progresso.", "Result saved to your progress.")}</p><button class="btn pri" data-act="again">${L("Nova rodada", "New round")}</button></div>`;
 }
@@ -925,31 +942,21 @@ function startVocab() {
   const label = V.mode === "revisao" ? L("Revisão de erros", "Mistake review") : (V.mode === "def" ? L("Definições", "Definitions") : L("Frases TC/SE", "TC/SE sentences")) + (V.set ? L(" · conjunto ", " · set ") + V.set : L(" · todos", " · all"));
   return newRound(vKey(V.mode, V.set), V.mode === "revisao" ? "revisao" : V.mode === "def" ? "vocab" : "frases", label, V.set, vocabItems(), V.mode === "frase" ? makeSentQ : makeDefQ, V.mode === "frase" ? "frase" : "def");
 }
-function rVocab() {
-  if (V.mode === "verbal") { if (!R || R.key !== vKey("verbal", V.vtype || "")) useVocab(); }
-  else if (!R || R.key !== vKey(V.mode, V.set)) useVocab();
+/** Vocab section body (definitions / TC-SE sentences / mistake review). Embedded under GRE · Vocab. */
+function rVocabFlash() {
+  if (V.mode === "verbal") setVMode("def");
+  if (!R || R.key !== vKey(V.mode, V.set)) useVocab();
   const pend = Object.keys(P.erros).filter(w => P.erros[w].pendente).length;
-  let h = `<div class="card"><h2>GRE Vocab / Verbal</h2><div class="row">
+  let h = `<div class="card" id="gvocab"><h3 style="margin-top:0">${L("Vocabulário", "Vocabulary")}</h3><div class="row">
     <button class="btn ${V.mode === "def" ? "on" : ""}" data-act="vmode" data-v="def">${L("Definições (60 palavras)", "Definitions (60 words)")}${progPill(SESS[vKey("def", V.sets.def)])}</button>
     <button class="btn ${V.mode === "frase" ? "on" : ""}" data-act="vmode" data-v="frase">${L("Frases TC / SE (16)", "TC / SE sentences (16)")}${progPill(SESS[vKey("frase", V.sets.frase)])}</button>
-    <button class="btn ${V.mode === "verbal" ? "on" : ""}" data-act="vmode" data-v="verbal">${L("Verbal GRE (TC/SE/RC)", "GRE Verbal (TC/SE/RC)")}${progPill(SESS[vKey("verbal", V.vtype || "")])}</button>
     <button class="btn ${V.mode === "revisao" ? "on" : ""}" data-act="vmode" data-v="revisao">${L("Revisar erros", "Review mistakes")} (${pend})${progPill(SESS.revisao)}</button></div>`;
-  if (V.mode === "verbal") h += `<div class="row" style="margin-top:8px"><span class="mut">${L("Tipo", "Type")}:</span>` + [["", L("Todos", "All")], ["TC", "TC"], ["SE", "SE"], ["RC", "RC"]].map(([k, l]) => `<button class="btn sm ${V.vtype === k ? "on" : ""}" data-act="vtype" data-v="${k}">${l}${progDot(SESS[vKey("verbal", k)])}</button>`).join("") + `</div>`;
-  else if (V.mode !== "revisao") h += `<div class="row" style="margin-top:8px"><span class="mut">${L("Conjunto", "Set")}:</span>` + [0,1,2,3,4].map(s => `<button class="btn sm ${V.set === s ? "on" : ""}" data-act="vset" data-v="${s}">${s ? s : L("Todos", "All")}${progDot(SESS[vKey(V.mode, s)])}</button>`).join("") + `</div>`;
+  if (V.mode !== "revisao") h += `<div class="row" style="margin-top:8px"><span class="mut">${L("Conjunto", "Set")}:</span>` + [0,1,2,3,4].map(s => `<button class="btn sm ${V.set === s ? "on" : ""}" data-act="vset" data-v="${s}">${s ? s : L("Todos", "All")}${progDot(SESS[vKey(V.mode, s)])}</button>`).join("") + `</div>`;
   h += `</div>`;
-  if (!R.queue.length) return h + (V.mode === "revisao" ? `<div class="card empty"><p><b>${L("Nenhuma palavra pendente de revisão.", "No words pending review.")}</b></p><p class="mut">${L("Erros nas outras rodadas aparecem aqui.", "Mistakes from other rounds show up here.")}</p><button class="btn" data-act="vmode" data-v="def">${L("Treinar Definições", "Practise Definitions")}</button></div>` : `<div class="card empty mut">${L("Sem itens.", "No items.")}</div>`) + (V.mode === "verbal" ? "" : setTableHTML());
+  if (!R.queue.length) return h + (V.mode === "revisao" ? `<div class="card empty"><p><b>${L("Nenhuma palavra pendente de revisão.", "No words pending review.")}</b></p><p class="mut">${L("Erros nas outras rodadas aparecem aqui.", "Mistakes from other rounds show up here.")}</p><button class="btn" data-act="vmode" data-v="def">${L("Treinar Definições", "Practise Definitions")}</button></div>` : `<div class="card empty mut">${L("Sem itens.", "No items.")}</div>`) + setTableHTML();
   if (!R.cur) return h + roundEnd();
-  if (V.mode === "verbal" || (R.cur && R.cur.kind === "verbal")) {
-    const st = statsFor("verbal", x => x.set);
-    h += verbalRenderQ();
-    h += `<div class="card"><h3 style="margin-top:0">${L("Desempenho Verbal por tipo", "Verbal performance by type")}</h3><table class="mid"><tr><th>${L("Tipo", "Type")}</th><th>${L("Acertos", "Correct")}</th><th style="width:40%"></th></tr>` +
-      ["TC","SE","RC","RC-single","RC-multi","RC-select"].map(t => { const a = st[t] || {ok:0,n:0}; return `<tr><td>${t}</td><td class="nw">${a.ok}/${a.n} (${pct(a.ok,a.n)}%)</td><td>${bar(pct(a.ok,a.n))}</td></tr>`; }).join("") + `</table></div>`;
-    afterHooks.push(greLoadImages);
-    return h;
-  }
   const q = R.cur, it = q.item;
   h += resumeBanner() + `<div class="card">${roundHeader(`${L("conj.", "set")} ${it.set}`)}`;
-  // v1.3: a frase fica inteira ("…definition of bolster?") e a palavra ganha um bloco próprio com IPA e áudio
   if (q.kind === "def") h += `<div class="q qdef"><p class="qtext">${L("Qual é a definição de", "What is the definition of")} <b class="w">${esc(it.word)}</b>?</p>${wordUnit(it.word)}</div>`;
   else h += `<div class="q"><div class="qkind">${it.type === "SE" ? L("Sentence Equivalence: escolha 2", "Sentence Equivalence: choose 2") : L("Text Completion: escolha 1", "Text Completion: choose 1")}</div><p class="qtext">${esc(it.sentence)}</p></div>`;
   q.options.forEach((o, k) => {
@@ -973,6 +980,23 @@ function rVocab() {
   if (P.settings.autoSpeak && q.kind === "def" && !R.done && R.spokenI !== R.i) { R.spokenI = R.i; afterHooks.push(() => sayEn(it.word, RATE_NORMAL)); }
   return h;
 }
+/** Verbal practice (TC/SE/RC) under GRE · Verbal. */
+function rVerbalPractice() {
+  if (V.mode !== "verbal") setVMode("verbal");
+  if (!R || R.key !== vKey("verbal", V.vtype || "")) useVocab();
+  let h = `<div class="card" id="gverbal"><h3 style="margin-top:0">${L("Verbal GRE (TC/SE/RC)", "GRE Verbal (TC/SE/RC)")}</h3>
+    <div class="row"><span class="mut">${L("Tipo", "Type")}:</span>` + [["", L("Todos", "All")], ["TC", "TC"], ["SE", "SE"], ["RC", "RC"]].map(([k, l]) => `<button class="btn sm ${V.vtype === k ? "on" : ""}" data-act="vtype" data-v="${k}">${l}${progDot(SESS[vKey("verbal", k)])}</button>`).join("") + `</div></div>`;
+  if (!R.queue.length) return h + `<div class="card empty mut">${L("Sem itens. Importe um pacote gre com verbal.", "No items. Import a gre pack with verbal.")}</div>`;
+  if (!R.cur) return h + roundEnd();
+  const st = statsFor("verbal", x => x.set);
+  h += verbalRenderQ();
+  h += `<div class="card"><h3 style="margin-top:0">${L("Desempenho Verbal por tipo", "Verbal performance by type")}</h3><table class="mid"><tr><th>${L("Tipo", "Type")}</th><th>${L("Acertos", "Correct")}</th><th style="width:40%"></th></tr>` +
+    ["TC","SE","RC","RC-single","RC-multi","RC-select"].map(t => { const a = st[t] || {ok:0,n:0}; return `<tr><td>${t}</td><td class="nw">${a.ok}/${a.n} (${pct(a.ok,a.n)}%)</td><td>${bar(pct(a.ok,a.n))}</td></tr>`; }).join("") + `</table></div>`;
+  afterHooks.push(greLoadImages);
+  return h;
+}
+/** @deprecated standalone Vocab tab — redirects into GRE · Vocab */
+function rVocab() { GRE.sec = "vocab"; return rGRE(); }
 function setRange(n) { const w = DATA.vocab.filter(v => v.set === n).map(v => v.word); return w.length ? w[0] + " → " + w[w.length - 1] : ""; }
 function setTableHTML() {
   const st = statsFor("vocab", x => x.set), sf = statsFor("frases", x => x.set);
@@ -2108,6 +2132,67 @@ function rQuantDailyHub() {
   return `<div class="qhoje" id="qhoje"><h2>${L("Sessão de hoje", "Today's session")}</h2>
     <p class="mut">${esc(h.label || "")} · ${esc(h.date)}</p>${body}</div>`;
 }
+function greMissSubjectTitle(m) {
+  if (!m) return L("Questão", "Question");
+  if (m.subtopic) {
+    const les = greLessonById(m.subtopic);
+    if (les) return locField(les.title) || les.id;
+  }
+  if (m.topic) return greTopicTitle(m.topic);
+  if (m.area) return String(m.area);
+  return L("Verbal", "Verbal");
+}
+function greMissPartLabel(part) {
+  const p = String(part || "");
+  if (p === "learn" || p === "lesson") return L("Aprender", "Learn");
+  if (p === "drill" || p === "sat") return L("Treino", "Drill");
+  if (p === "verbal" || p === "verbal-lesson") return L("Verbal", "Verbal");
+  if (p === "vocab") return L("Vocab", "Vocab");
+  return p || "";
+}
+function greMissLessonId(m) {
+  if (m && m.subtopic && greLessonById(m.subtopic)) return m.subtopic;
+  if (m && m.topic) {
+    const les = greLessonByTopic(m.topic);
+    if (les) return les.id;
+  }
+  return "";
+}
+function greLookupMissQuestion(m) {
+  const id = m && m.id;
+  if (!id) return null;
+  const q = (DATA.quant || []).find(x => x && x.id === id);
+  if (q) return { bank: "quant", q };
+  const v = (DATA.greVerbal || []).find(x => x && x.id === id);
+  if (v) return { bank: "verbal", q: v };
+  return null;
+}
+function greMissExplainHTML(m) {
+  const found = greLookupMissQuestion(m);
+  if (!found) return `<p class="mut">${L("Explicação indisponível (questão não está no pacote carregado).", "Explanation unavailable (question not in the loaded pack).")}</p>`;
+  const q = found.q;
+  const bits = [];
+  if (found.bank === "quant") {
+    const steps = locSteps(q.method);
+    if (steps.length) bits.push(`<div class="qkind">${L("Como resolver", "How to solve")}</div><ol class="qexsteps">${steps.map(s => `<li>${fmtText(s)}</li>`).join("")}</ol>`);
+    const sol = L(q.solution || q.solutionEn || "", q.solutionEn || q.solution || "");
+    if (sol) bits.push(`<div class="fmt-sol">${fmtText(sol)}</div>`);
+    if (Array.isArray(q.optionNotes) && m.your && m.your !== L("Não sei", "Don't know")) {
+      const opts = q.options || [];
+      let yi = opts.findIndex(o => o === m.your);
+      if (yi < 0) yi = opts.findIndex(o => String(o) === String(m.your));
+      if (yi >= 0 && q.optionNotes[yi]) {
+        const note = locField(q.optionNotes[yi]);
+        if (note) bits.push(`<div class="qoptnote bad"><span class="mut">${L("Sobre a sua escolha", "About your choice")}:</span> ${fmtText(note)}</div>`);
+      }
+    }
+  } else {
+    const exp = L(q.explanationPt || q.explanation || "", q.explanation || q.explanationPt || "");
+    if (exp) bits.push(`<div class="fmt-sol">${fmtText(exp)}</div>`);
+  }
+  if (!bits.length) return `<p class="mut">${L("Sem explicação nesta questão.", "No explanation on this question.")}</p>`;
+  return bits.join("");
+}
 function rQuantDailyReview() {
   const h = quantEnsureToday();
   const misses = (h.misses || []).concat(h.verbalMisses || []);
@@ -2116,10 +2201,15 @@ function rQuantDailyReview() {
     <p class="score">${L("Erros", "Misses")}: <b>${misses.length}</b></p>`;
   if (!misses.length) html += `<p class="mut">${L("Nenhum erro nesta sessão. Bom trabalho.", "No misses this session. Nice work.")}</p>`;
   else misses.forEach((m, i) => {
-    html += `<div class="qhoje-miss" data-mid="${esc(m.id)}"><div class="mut">${i + 1}. ${esc(m.subtopic || (m.topic ? greTopicTitle(m.topic) : (m.area || "Verbal")))} · ${esc(m.part)}${m.idk ? " · " + L("Não sei", "Don't know") : ""}</div>
+    const title = greMissSubjectTitle(m);
+    const part = greMissPartLabel(m.part);
+    const lid = greMissLessonId(m);
+    html += `<div class="qhoje-miss" data-mid="${esc(m.id)}"><div class="mut">${i + 1}. <b>${esc(title)}</b>${part ? ` · ${esc(part)}` : ""}${m.idk ? " · " + L("Não sei", "Don't know") : ""}</div>
       <p class="qtext">${fmtText(m.prompt)}</p>
       <div class="grervans"><span class="rvlbl">${L("Sua", "Yours")}</span> <span class="bad">${fmtText(m.your || "—")}</span></div>
-      <div class="grervans"><span class="rvlbl">${L("Correta", "Correct")}</span> <span class="ok">${fmtText(m.correct || "—")}</span></div></div>`;
+      <div class="grervans"><span class="rvlbl">${L("Correta", "Correct")}</span> <span class="ok">${fmtText(m.correct || "—")}</span></div>
+      <details class="qmiss-exp"><summary>${L("Ver explicação", "Show explanation")}</summary><div class="qmiss-body">${greMissExplainHTML(m)}</div></details>
+      ${lid ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="qmiss-lesson" data-v="${esc(lid)}">${L("Rever lição", "Review lesson")}</button></div>` : ""}</div>`;
   });
   h.part = "done";
   html += `<div class="row" style="margin-top:12px"><button class="btn pri" data-act="qdaily-hub">${L("Concluir", "Done")}</button>
@@ -2485,40 +2575,53 @@ function useQuantLearn() {
   Q.retryIds = null;
   return r;
 }
-function greModeBlurb() {
-  if (Q.mode === "lessons") return L("Biblioteca de lições Quant e Verbal (currículo do pacote). Abrir não marca como aprendida — só a prática.", "Quant and Verbal lessons library (pack curriculum). Opening does not mark taught — practice does.");
-  if (Q.mode === "learn") return L("Estude por tópico (lição + exemplos + prática guiada). Usado quando o pacote não tem lessonsSchema 2.", "Study by topic (lesson + examples + guided practice). Used when the pack has no lessonsSchema 2.");
-  if (Q.mode === "drill") return L("Treino por tipo de questão (QC, MC, MA, NE, DI).", "Drill by question type (QC, MC, MA, NE, DI).");
-  return L("Sessão de hoje: currículo por matérias (Quant + Verbal leve).", "Today's session: subject curriculum (Quant + light Verbal).");
+function greSecBlurb() {
+  if (GRE.sec === "lessons") return L("Biblioteca de lições Quant e Verbal. Abrir não marca como aprendida — só a prática.", "Quant and Verbal lessons library. Opening does not mark taught — practice does.");
+  if (GRE.sec === "quant") return L("Prática Quant: Aprender por tópico e Treino por tipo (QC/MC/MA/NE/DI).", "Quant practice: Learn by topic and Drill by type (QC/MC/MA/NE/DI).");
+  if (GRE.sec === "verbal") return L("Prática Verbal GRE: Text Completion, Sentence Equivalence e Reading Comprehension.", "GRE Verbal practice: Text Completion, Sentence Equivalence, and Reading Comprehension.");
+  if (GRE.sec === "vocab") return L("Vocabulário: definições, frases TC/SE e revisão de erros (progresso preservado).", "Vocabulary: definitions, TC/SE sentences, and mistake review (progress preserved).");
+  return L("Sessão de hoje: currículo por matérias (Quant + Verbal leve + vocab).", "Today's session: subject curriculum (Quant + light Verbal + vocab).");
 }
-function rQuantModeBar(extraBtns) {
-  const v2 = greHasLessonsV2();
-  let modes = `<button class="btn sm" data-act="qmode" data-v="daily">${L("Sessão de hoje", "Today's session")}</button>`;
-  if (v2) modes += `<button class="btn sm ${Q.mode === "lessons" ? "on" : ""}" data-act="qmode" data-v="lessons">${L("Lições", "Lessons")}</button>`;
-  else modes += `<button class="btn sm ${Q.mode === "learn" ? "on" : ""}" data-act="qmode" data-v="learn">${L("Aprender", "Learn")}</button>`;
-  modes += `<button class="btn sm ${Q.mode === "drill" ? "on" : ""}" data-act="qmode" data-v="drill">${L("Treino", "Drill")}</button>`;
-  if (v2) modes += `<button class="btn sm ${Q.mode === "learn" ? "on" : ""}" data-act="qmode" data-v="learn">${L("Aprender (legado)", "Learn (legacy)")}</button>`;
+function rGreSubNav() {
+  const secs = [
+    ["today", L("Hoje", "Today")],
+    ["lessons", L("Lições", "Lessons")],
+    ["quant", "Quant"],
+    ["verbal", "Verbal"],
+    ["vocab", "Vocab"]
+  ];
   return `<div class="card" id="qhome"><h2>GRE</h2>
-    <div class="row"><span class="mut">${L("Modo", "Mode")}:</span>${modes}${extraBtns || ""}</div>
-    <p class="mut" style="margin:8px 0 0">${greModeBlurb()}</p></div>`;
+    <div class="row gresec-nav">${secs.map(([k, l]) => `<button class="btn sm ${GRE.sec === k ? "on" : ""}" data-act="gresub" data-v="${k}">${l}</button>`).join("")}</div>
+    <p class="mut" style="margin:8px 0 0">${greSecBlurb()}</p></div>`;
 }
-function rQuant() {
-  if (Q.mode === "daily") {
+function rQuantPracticeBar() {
+  const v2 = greHasLessonsV2();
+  return `<div class="card"><div class="row"><span class="mut">${L("Modo", "Mode")}:</span>
+    <button class="btn sm ${Q.mode === "learn" ? "on" : ""}" data-act="qmode" data-v="learn">${v2 ? L("Aprender (legado)", "Learn (legacy)") : L("Aprender", "Learn")}</button>
+    <button class="btn sm ${Q.mode === "drill" ? "on" : ""}" data-act="qmode" data-v="drill">${L("Treino", "Drill")}</button></div></div>`;
+}
+function rGRE() {
+  if (GRE.sec === "today") {
+    Q.mode = "daily";
     const h = quantEnsureToday();
     const showHub = Q.dailyShowHub || h.part === "hub";
-    if (showHub) {
-      const v2 = greHasLessonsV2();
-      return rQuantDailyHub() + `<div class="card"><div class="row">
-        ${v2 ? `<button class="btn sm" data-act="qmode" data-v="lessons">${L("Biblioteca de lições", "Lessons library")}</button>` : `<button class="btn sm" data-act="qmode" data-v="learn">${L("Aprender (manual)", "Learn (manual)")}</button>`}
-        <button class="btn sm" data-act="qmode" data-v="drill">${L("Treino (manual)", "Drill (manual)")}</button></div></div>`;
-    }
-    return rQuantDailyRun();
+    if (showHub) return rGreSubNav() + rQuantDailyHub();
+    return rGreSubNav() + rQuantDailyRun();
   }
-  let h = rQuantDailyHub() + rQuantModeBar();
+  if (GRE.sec === "lessons") {
+    Q.mode = "lessons";
+    return rGreSubNav() + rLessonsLib();
+  }
+  if (GRE.sec === "verbal") return rGreSubNav() + rVerbalPractice();
+  if (GRE.sec === "vocab") return rGreSubNav() + rVocabFlash();
+  // Quant practice
+  if (Q.mode !== "learn" && Q.mode !== "drill") Q.mode = greHasLessonsV2() ? "drill" : "learn";
+  let h = rGreSubNav() + rQuantPracticeBar();
   if (Q.mode === "drill") return h + rQuantDrill();
-  if (Q.mode === "lessons") return h + rLessonsLib();
   return h + rQuantLearn();
 }
+/** Alias kept for older call sites / mental model. */
+function rQuant() { return rGRE(); }
 const qLibKey = id => "greLesson:" + (id || "");
 function startLessonPractice(id) {
   const sub = greLessonById(id);
@@ -3075,7 +3178,7 @@ function greSentenceList(passage) {
   return out;
 }
 
-/* --- drill: Verbal GRE (TC/SE/RC) on Vocab tab --- */
+/* --- drill: Verbal GRE (TC/SE/RC) under GRE · Verbal --- */
 function makeVerbalQ(it) {
   if (it.type === "TC") {
     const choices = (it.choices || []).map(c => shuffle(c.slice()));
@@ -5477,18 +5580,20 @@ document.addEventListener("click", async ev => {
     case "preferpackissue": P.settings.preferPackIssue = v === "on"; persist(true); render(); toast(preferPackIssue() ? L("Temas do pacote têm prioridade.", "Pack prompts are preferred.") : L("Temas embutidos têm prioridade.", "Built-in prompts are preferred.")); break;
     case "saytest": sayEn("The storm finally began to abate after midnight.", RATE_NORMAL); break;
     case "again":
-      if (TAB === "vocab") startVocab();
+      if (TAB === "vocab" || (TAB === "quant" && (GRE.sec === "vocab" || GRE.sec === "verbal"))) startVocab();
       else if (Q.mode === "daily") quantDailyStart(true);
       else if (Q.mode === "learn") { Q.retryIds = null; delete SESS[qLearnKey(Q.topic || GRE_TOPIC_OTHER)]; useQuantLearn(); }
+      else if (Q.mode === "lessons") { delete SESS[qLibKey(Q.lessonId)]; useLessonPractice(); }
       else startQuant();
       persist(true); render(); break;
     case "rcont": if (R) R.ask = false; render(); break;
     case "rnew": if (R && R.n > 0 && R.cur && !(await appConfirm({ title: L("Começar uma nova sessão?", "Start a new session?"), body: cfP(L(`A atual (${R.n}/${R.queue.length} respondidas) vai para "Últimas rodadas"; as respostas já confirmadas continuam contando.`, `The current one (${R.n}/${R.queue.length} answered) goes to "Recent rounds"; answers already confirmed still count.`)), ok: L("Nova sessão", "New session"), cancel: L("Continuar esta", "Keep this one") }))) break;
     // fallthrough
     case "rnewnow":
-      if (TAB === "vocab") startVocab();
+      if (TAB === "vocab" || (TAB === "quant" && (GRE.sec === "vocab" || GRE.sec === "verbal"))) startVocab();
       else if (TAB === "quant" && Q.mode === "daily") quantDailyStart(true);
       else if (TAB === "quant" && Q.mode === "learn") { Q.retryIds = null; delete SESS[qLearnKey(Q.topic || GRE_TOPIC_OTHER)]; useQuantLearn(); }
+      else if (TAB === "quant" && Q.mode === "lessons") { delete SESS[qLibKey(Q.lessonId)]; useLessonPractice(); }
       else if (TAB === "quant") startQuant();
       persist(true); render(); window.scrollTo(0, 0); break;
     case "next": Q.methodOpen = false; Q.methodI = 0; nextQ(); break;
@@ -5516,44 +5621,62 @@ document.addEventListener("click", async ev => {
       if (R.picked.length === R.cur.need) vocabCheck();
       break;
     }
+    case "gresub": {
+      const sec = ["today", "lessons", "quant", "verbal", "vocab"].includes(v) ? v : "today";
+      GRE.sec = sec; Q.dailyShowHub = sec === "today" ? true : false;
+      if (sec === "today") { Q.mode = "daily"; quantEnsureToday(); }
+      else if (sec === "lessons") { Q.mode = "lessons"; Q.lessonView = "home"; Q.lessonId = ""; Q.retryIds = null; }
+      else if (sec === "quant") { Q.mode = (Q.mode === "learn" || Q.mode === "drill") ? Q.mode : (greHasLessonsV2() ? "drill" : "learn"); if (Q.mode === "drill") useQuant(); else { Q.learnView = "home"; Q.retryIds = null; } }
+      else if (sec === "verbal") { setVMode("verbal"); useVocab(); }
+      else { if (V.mode === "verbal") setVMode("def"); useVocab(); }
+      persist(true); render(); window.scrollTo(0, 0); break;
+    }
     case "qmode":
       if (v === "daily") {
-        Q.mode = "daily"; quantEnsureToday();
-        // Show hub without wiping learn/drill part (Continue must keep working).
+        GRE.sec = "today"; Q.mode = "daily"; quantEnsureToday();
         Q.dailyShowHub = true;
         persist(true); render(); window.scrollTo(0, 0); break;
       }
       if (v === "lessons") {
-        Q.mode = "lessons"; Q.dailyShowHub = false; Q.lessonView = "home"; Q.lessonId = ""; Q.retryIds = null;
+        GRE.sec = "lessons"; Q.mode = "lessons"; Q.dailyShowHub = false; Q.lessonView = "home"; Q.lessonId = ""; Q.retryIds = null;
         persist(true); render(); window.scrollTo(0, 0); break;
       }
+      GRE.sec = "quant";
       Q.mode = v === "drill" ? "drill" : "learn";
       Q.dailyShowHub = false;
       if (Q.mode === "learn") { Q.learnView = "home"; Q.retryIds = null; }
       else { Q.learnView = "home"; useQuant(); }
       persist(true); render(); window.scrollTo(0, 0); break;
     case "qlibopen":
-      Q.mode = "lessons"; Q.lessonId = v || ""; Q.lessonView = "lesson"; Q.dailyShowHub = false;
+      GRE.sec = "lessons"; Q.mode = "lessons"; Q.lessonId = v || ""; Q.lessonView = "lesson"; Q.dailyShowHub = false;
       persist(true); render(); window.scrollTo(0, 0); break;
+    case "qmiss-lesson": {
+      const lid = String(v || "").trim();
+      if (!lid || !greLessonById(lid)) { toast(L("Lição não encontrada no pacote.", "Lesson not found in the pack.")); break; }
+      GRE.sec = "lessons"; Q.mode = "lessons"; Q.lessonId = lid; Q.lessonView = "lesson"; Q.dailyShowHub = false;
+      persist(true); render(); window.scrollTo(0, 0); break;
+    }
     case "qlibback":
       if (Q.lessonView === "practice") { Q.lessonView = "lesson"; }
       else { Q.lessonView = "home"; Q.lessonId = ""; Q.mode = "lessons"; }
       persist(true); render(); window.scrollTo(0, 0); break;
     case "qlibpractice":
-      Q.mode = "lessons"; Q.lessonView = "practice"; Q.retryIds = null; Q.methodOpen = false; Q.methodI = 0;
+      GRE.sec = "lessons"; Q.mode = "lessons"; Q.lessonView = "practice"; Q.retryIds = null; Q.methodOpen = false; Q.methodI = 0;
       delete SESS[qLibKey(Q.lessonId)];
       useLessonPractice(); persist(true); render(); window.scrollTo(0, 0); break;
-    case "qdaily-go": Q.dailyShowHub = false; Q.dailyReviewLesson = false; quantDailyStart(false); break;
+    case "qdaily-go": GRE.sec = "today"; Q.dailyShowHub = false; Q.dailyReviewLesson = false; quantDailyStart(false); break;
     case "qdaily-new":
       if (!(await appConfirm({ title: L("Recomeçar a sessão de hoje?", "Restart today's session?"), body: cfP(L("A lista de matérias/questões será montada de novo.", "The subject/question list will be rebuilt.")), ok: L("Recomeçar", "Restart"), cancel: L("Cancelar", "Cancel") }))) break;
-      Q.dailyShowHub = false; Q.dailyReviewLesson = false; quantDailyStart(true); break;
+      GRE.sec = "today"; Q.dailyShowHub = false; Q.dailyReviewLesson = false; quantDailyStart(true); break;
     case "qdaily-hub":
+      GRE.sec = "today";
       Q.mode = "daily";
       Q.dailyShowHub = true;
       Q.dailyReviewLesson = false;
       if (P.quantHoje && (P.quantHoje.part === "done" || P.quantHoje.part === "review")) P.quantHoje.part = "done";
       persist(true); render(); window.scrollTo(0, 0); break;
     case "qdaily-review":
+      GRE.sec = "today";
       Q.mode = "daily";
       Q.dailyShowHub = false;
       Q.dailyPicking = false;

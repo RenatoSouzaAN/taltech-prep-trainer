@@ -167,7 +167,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.has('[data-act=again]'), 'fim da rodada de frases');
 
   console.log('4) Quant MC/QC e Numeric Entry');
-  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); await p.click_('[data-act=qtype][data-v=MC]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); await p.click_('[data-act=qtype][data-v=MC]');
   h0 = await p.hist();
   ok(await p.confirmDisabled(), 'Quant: Confirmar desabilitado');
   ok(await p.$eval('.qmeta .pill', e => e.innerText === 'Múltipla escolha') && await p.$eval('.card .q', e => !e.querySelector('.pill') && !!e.querySelector('.qtext')), 'v1.3: Quant — tipo na linha de meta, enunciado limpo');
@@ -309,7 +309,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && winTitles[winTitles.length - 1] === 'Treino TalTech v1.9.0 | GRE + TOEFL', 'v1.3.2: voltar para PT restaura o nome na hora');
   await p.click_('[data-act=lang][data-v=en]'); await sleep(200);
   ok(await p.$eval('#app', e => /Saved data/.test(e.innerText) && /Interface language/.test(e.innerText) && !/Dados salvos/.test(e.innerText)), 'tela de configurações em inglês');
-  await p.click_('[data-act=tab][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]'); await p.click_('[data-act=vset][data-v="1"]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]'); await p.click_('[data-act=vset][data-v="1"]');
   ok(await p.$eval('.q', e => /What is the definition of/.test(e.innerText)) && await p.$eval('[data-confirm]', e => e.textContent === 'Confirm'), 'quiz em inglês (rótulos)');
   ok(await p.$eval('.qdef .qtext', e => /^What is the definition of [a-z]+\?$/.test(e.innerText.trim())) && await p.$eval('.qmeta', e => /Question \d+ of \d+/.test(e.innerText) && /set \d/.test(e.innerText)), 'v1.3: cabeçalho em inglês ("…definition of word?", "Question X of N")');
   const word = await p.evaluate('R.cur.item.word'); const def = await p.evaluate('R.cur.item.definition'); const ptTr = await p.evaluate('R.cur.item.pt');
@@ -320,7 +320,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   const it = await p.evaluate('R.cur.item'); if (it.type === 'SE') await p.click_('[data-act=vpick][data-v="1"]');
   await p.enter();
   ok(await p.$eval('.fb', (e, x) => e.innerText.includes(x.explanationEn) && !e.innerText.includes(x.explanation), it), 'explicação TC/SE em inglês');
-  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); await p.click_('[data-act=qtype][data-v=MC]'); await sleep(120);
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); await p.click_('[data-act=qtype][data-v=MC]'); await sleep(120);
   await p.click_('[data-act=qpick][data-v="0"]'); await p.enter(); await sleep(150);
   const qi = await p.evaluate('R.cur && R.cur.item');
   ok(await p.evaluate((x) => {
@@ -334,7 +334,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.$eval('#nav', e => /Progress\b/.test(e.innerText)), 'idioma persiste ao reabrir');
   await p.click_('#gear'); await p.click_('[data-act=lang][data-v=pt]'); await sleep(300);
   ok(await p.$eval('#nav', e => /Progresso/.test(e.innerText)) && JSON.parse(store).settings.language === 'pt', 'volta para Português');
-  await p.click_('[data-act=tab][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]');
   if (await p.has('[data-act=next]')) await p.click_('[data-act=next]'); // v1.2.1: a sessão foi retomada na questão já respondida
   await p.click_('[data-act=vpick][data-v="0"]'); await p.enter();
   const pt2 = await p.evaluate('R.cur.item.pt'); ok(await p.$eval('.fb', (e, t) => e.innerText.includes('(' + t + ')'), pt2), 'em PT a tradução da palavra aparece');
@@ -342,7 +342,8 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   console.log('11) Tabela "desempenho por conjunto"');
   store = JSON.stringify(v11); p = await open('light'); await p.keyboard.press('Escape'); await sleep(100);
-  await p.evaluate(() => { P.historico = P.historico.filter(h => !(h.mod === 'vocab' && h.set === 4) && !(h.mod === 'frases' && h.set === 4)); P.historico = P.historico.filter(h => !(h.set === 1 && (h.mod === 'vocab' || h.mod === 'revisao'))); [['abate',true],['abate',false],['cogent',false],['banal',true]].forEach(([w,o]) => P.historico.push({ t: now(), mod: 'vocab', id: 'x', set: 1, ok: o, palavra: w })); P.erros = { abate: { n: 2, pendente: true }, cogent: { n: 1, pendente: true }, zealous: { n: 1, pendente: false } }; render(); });
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await sleep(80);
+  await p.evaluate(() => { P.historico = P.historico.filter(h => !(h.mod === 'vocab' && h.set === 4) && !(h.mod === 'frases' && h.set === 4)); P.historico = P.historico.filter(h => !(h.set === 1 && (h.mod === 'vocab' || h.mod === 'revisao'))); [['abate',true],['abate',false],['cogent',false],['banal',true]].forEach(([w,o]) => P.historico.push({ t: now(), mod: 'vocab', id: 'x', set: 1, ok: o, palavra: w })); P.erros = { abate: { n: 2, pendente: true }, cogent: { n: 1, pendente: true }, zealous: { n: 1, pendente: false } }; GRE.sec = 'vocab'; render(); });
   ok(await p.$eval('#settable', e => /4 blocos de 15, em ordem alfabética/.test(e.innerText)), 'explicação dos conjuntos (4 blocos de 15, alfabéticos)');
   ok(await p.$eval('[data-setrow="1"]', e => e.innerText.includes('abate → cogent')) && await p.$eval('[data-setrow="4"]', e => e.innerText.includes('placate → zealous')), 'faixa de cada conjunto (abate → cogent … placate → zealous)');
   const sr1 = await p.evaluate(() => { const ws = DATA.vocab.filter(v => v.set === 1).map(v => v.word); const seen = new Set(P.historico.filter(h => (h.mod === 'vocab' || h.mod === 'revisao') && h.palavra).map(h => h.palavra)); const a = P.historico.filter(h => h.mod === 'vocab' && h.set === 1); return { seen: ws.filter(w => seen.has(w)).length, ok: a.filter(h => h.ok).length, n: a.length }; });
@@ -483,7 +484,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('#settable .chip .spk'); sp = await p.evaluate('__spoken[__spoken.length-1]'); ok(sp.text === w, 'chip fala a palavra errada');
   await p.click_('[data-act=tab][data-v=prog]'); await sleep(100);
   ok(await p.$$eval('.spk[data-act=say]', (a, w) => a.some(e => e.dataset.v === w), w) && (await p.content()).includes(D.vocab.find(v => v.word === w).ipa), 'Progresso > Palavras para revisar: alto-falante + IPA');
-  await p.click_('[data-act=tab][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=revisao]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=revisao]');
   ok(await p.$eval('.qdef .spk', e => e.dataset.v) === w, 'Revisar erros: alto-falante na palavra');
   // TC/SE: só depois de confirmar
   await p.click_('[data-act=vmode][data-v=frase]'); await p.click_('[data-act=vset][data-v="1"]');
@@ -509,7 +510,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=autospeak][data-v=on]'); await sleep(100);
   ok(JSON.parse(store).settings.autoSpeak === true, 'pronúncia automática ligada e salva');
   await p.click_('[data-act=vmode][data-v=def]').catch(() => {});
-  await p.click_('[data-act=tab][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]'); await sleep(100);
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]'); await sleep(100);
   if (await p.has('[data-act=next]')) { await p.click_('[data-act=next]'); await sleep(80); } // v1.2.1: sessão retomada na questão já respondida
   n0 = await p.evaluate('__spoken.length'); w = await p.evaluate('R.cur.item.word');
   sp = await p.evaluate('__spoken[__spoken.length-1]'); ok(sp && sp.text === w, 'automática: fala a palavra ao mostrar');
@@ -548,7 +549,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     await p.click_('#gear'); await sleep(300);
     ok(await p.evaluate('document.documentElement.dataset.theme') === t, 'screenshot no tema ' + t);
     await p.screenshot({ path: '/tmp/treino-shots/' + file, fullPage: true });
-    await p.click_('[data-act=tab][data-v=vocab]'); await sleep(150);
+    await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await sleep(150);
     await p.$eval('#settable', e => e.scrollIntoView({ block: 'center' })); await sleep(100);
     await p.screenshot({ path: '/tmp/treino-shots/vocab-sets-' + t + '.png' });
     await p.click_('[data-act=tab][data-v=writing]'); await p.click_('[data-act=wstart]'); await sleep(200);
@@ -573,17 +574,17 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.hist() === hh, 'trocar de aba não registra nem apaga respostas');
   ok(await p.$eval('[data-act=vmode][data-v=def]', e => /5\/60/.test(e.innerText)), 'botão Definições mostra a sessão em andamento (5/60)');
   // menu de cima: Quant e Writing e volta
-  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); await p.click_('[data-act=qtype][data-v=MC]'); await p.click_('[data-act=qpick][data-v="0"]'); await p.click_('[data-act=qconfirm]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); await p.click_('[data-act=qtype][data-v=MC]'); await p.click_('[data-act=qpick][data-v="0"]'); await p.click_('[data-act=qconfirm]');
   const qa = await st();
-  await p.click_('[data-act=tab][data-v=writing]'); await p.click_('[data-act=tab][data-v=prog]'); await p.click_('[data-act=tab][data-v=vocab]');
+  await p.click_('[data-act=tab][data-v=writing]'); await p.click_('[data-act=tab][data-v=prog]'); await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]');
   b2 = await st(); ok(b2.ids === a.ids && b2.i === 5 && b2.n === 5, 'Quant/Writing/Progresso e volta: Definições intacta');
-  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]');
   let qb = await st(); ok(qb.key === 'quant:MC' && qb.ids === qa.ids && qb.n === 1 && qb.done && await p.has('.fb') && !(await p.has('[data-act=qconfirm]')), 'GRE Quant também guarda a sessão (questão respondida continua respondida)');
   await p.click_('[data-act=qtype][data-v=QC]'); ok((await st()).n === 0, 'Quant: outro tipo = outra sessão');
   await p.click_('[data-act=qtype][data-v=MC]'); ok((await st()).ids === qa.ids && (await st()).n === 1, 'Quant: voltar ao tipo MC retoma');
   ok(await p.$eval('[data-act=qtype][data-v=MC]', e => !!e.querySelector('.dot')), 'Quant: tipo com sessão em andamento tem ponto');
   // confirma mais uma em Definições e "fecha o app"
-  await p.click_('[data-act=tab][data-v=vocab]'); await p.click_('[data-act=vconfirm]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await p.click_('[data-act=vconfirm]');
   a = await st(); hh = await p.hist(); ok(a.n === 6 && a.done, '6ª resposta confirmada');
   await sleep(900);
   let sv = JSON.parse(store);
@@ -600,13 +601,14 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.enter(); b2 = await st();
   ok(await p.hist() === hh && b2.i === 6 && b2.n === 6 && !b2.done && !(await p.has('#resume')), 'Enter avança sem recontar; aviso some');
   await answer(0); ok(await p.hist() === hh + 1 && (await st()).n === 7, 'nova resposta conta uma vez (7)');
-  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); qb = await st();
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); qb = await st();
   ok(qb.key === 'quant:MC' && qb.ids === qa.ids && qb.n === 1 && qb.done, 'Quant MC também retomado após reabrir');
   await sleep(900); await p.close();
-  // reabrir e começar nova sessão
-  p = await open('light'); const rod0 = await p.evaluate('P.rodadas.length'); hh = await p.hist();
+  // reabrir e começar nova sessão (garantir GRE · Vocab — última seção salva pode ser Quant)
+  p = await open('light'); await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await sleep(80);
+  const rod0 = await p.evaluate('P.rodadas.length'); hh = await p.hist();
   await p.click_('[data-act=rcont]'); ok(!(await p.has('#resume')) && (await st()).n === 7, '"Continuar sessão" fecha o aviso e segue');
-  await p.close(); p = await open('light');
+  await p.close(); p = await open('light'); await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await sleep(80);
   await p.click_('[data-act=rnewnow]'); b2 = await st();
   ok(b2.key === 'def:0' && b2.n === 0 && b2.i === 0 && b2.ids !== a.ids && !(await p.has('#resume')), '"Começar nova sessão" embaralha de novo e zera a rodada');
   ok(await p.evaluate('P.rodadas.length') === rod0 + 1 && await p.evaluate('P.rodadas[P.rodadas.length-1].total') === 7 && await p.hist() === hh, 'sessão descartada vai para "Últimas rodadas" (7); histórico intacto');
@@ -632,7 +634,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=vset][data-v="4"]');
   for (let i = 0; i < 15; i++) { await answer(0); await p.click_('[data-act=next]'); }
   ok(await p.has('[data-act=again]'), 'rodada do conjunto 4 concluída');
-  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=tab][data-v=vocab]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]');
   ok((await st()).key === 'def:4' && (await st()).n === 0 && await p.has('.qdef'), 'depois de concluída, voltar à aba começa uma rodada nova');
   // Build a Sentence: volta no item ao reabrir
   await p.click_('[data-act=tab][data-v=writing]'); await p.click_('[data-act=wtask][data-v=build]');
@@ -679,7 +681,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   store = orig12; p = await open('light'); await p.keyboard.press('Escape'); await sleep(200);
   const withSess = JSON.parse(JSON.stringify(sv)); delete withSess.sessoes['def:1']; delete withSess.sessoes['frase:0'];
   importFile = { name: 'com-sessao.json', content: JSON.stringify(withSess) }; await p.click_('#gear'); await p.click_('[data-act=bimport]'); await p.click_('[data-act=iconfirm]'); await sleep(400);
-  await p.click_('[data-act=tab][data-v=vocab]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]');
   ok((await st()).key === 'def:3' && JSON.parse(store).sessoes['def:3'], 'importar backup traz as sessões em andamento junto');
   await p.close();
 
@@ -690,7 +692,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(backups.length === 1 && backups[0].old === 4 && JSON.parse(store).schemaVersion === 10 && Array.isArray(JSON.parse(store).simulados) && JSON.parse(store).simuladoAtual === null, 'v1.2.1 → schema 10 com backup e simulados vazios');
   await p.enter(); await sleep(200);
   ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '1.9.0', 'Enter fecha e grava ultimaVersaoVista=1.8.1');
-  await p.click_('[data-act=tab][data-v=vocab]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]');
   ok(await p.has('#resume') && await p.$eval('#resume', e => /Definitions · set 3/.test(e.innerText) && !/Definições|conjunto/.test(e.innerText)), 'aviso "Session in progress" com o nome da sessão em inglês');
   ok(await p.evaluate("roundLabel({key:'quant:MC'}) === 'Quant · Multiple choice' && roundLabel({key:'revisao'}) === 'Mistake review' && roundLabel({key:'frase:0'}) === 'TC/SE sentences · all'"), 'roundLabel traduz todas as chaves');
   ok(await p.$eval('#resume', e => !e.querySelector('.btn.pri')) && await p.$$eval('#app .btn.pri', a => a.length) === 1, 'um só botão principal na tela (Confirmar)');
@@ -776,7 +778,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(Object.values(A.ans.R1.q)[0] === 1, 'tecla 2 escolhe a opção (B)');
   await onePri(p, 'Reading MCQ'); await p.screenshot({ path: SH('reading-mcq') });
   // sai da aba no meio e volta: tempo e respostas guardados
-  await sleep(1200); await p.click_('[data-act=tab][data-v=vocab]'); await sleep(80); A = await simA(p);
+  await sleep(1200); await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await sleep(80); A = await simA(p);
   ok(A.left < 720 && A.left > 700 && JSON.parse(store).simuladoAtual && JSON.parse(store).simuladoAtual.left === A.left, 'trocar de aba pausa e grava o tempo restante (' + Math.round(A.left) + ' s)');
   await p.click_('[data-act=tab][data-v=sim]'); await sleep(80);
   ok(await p.has('#tmr') && await p.has('#simq'), 'voltar à aba continua a etapa');
@@ -1376,13 +1378,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   console.log('34) v1.7.0: GRE Verbal/Quant types + timed practice + stem guards');
   etsMode = 'ok';
   p = await open('light'); await sleep(150);
-  await p.click_('[data-act=tab][data-v=vocab]');
-  await p.click_('[data-act=vmode][data-v=verbal]'); await sleep(80);
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=verbal]'); await sleep(80);
   ok(await p.has('[data-act=vtype]'), 'Verbal GRE: filtros TC/SE/RC');
   await p.click_('[data-act=vtype][data-v=TC]'); await sleep(80);
   ok(await p.has('[data-act=vblank]') || await p.has('[data-act=vconfirm]') || await p.has('.qtext'), 'Verbal GRE TC: renderiza');
-  await p.click_('[data-act=tab][data-v=quant]');
-  await p.click_('[data-act=qmode][data-v=drill]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=quant]');
+  await p.click_('[data-act=gresub][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]');
   await p.click_('[data-act=qtype][data-v=MA]'); await sleep(80);
   ok(await p.has('[data-act=qmapick]') || await p.has('.qtext'), 'Quant MA: opções');
   await p.click_('[data-act=qtype][data-v=DI]'); await sleep(80);
@@ -1433,10 +1434,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=preferpackissue][data-v=off]'); await sleep(60);
   ok(await p.evaluate(() => !preferPackIssue() && issuePromptPool(true).some(x => x.id === 'syn-iss') && !issuePromptPool(true)[0].fromPack), 'preferPackIssue off: embutidos primeiro, pack ainda no pool');
   await p.click_('[data-act=preferpackissue][data-v=on]'); await sleep(40);
-  await p.click_('[data-act=tab][data-v=vocab]');
-  await p.click_('[data-act=vmode][data-v=verbal]'); await sleep(60);
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=verbal]'); await sleep(60);
   await p.evaluate(() => {
-    V.mode = 'verbal'; V.vtype = 'SE';
+    GRE.sec = 'verbal'; V.mode = 'verbal'; V.vtype = 'SE';
     const it = (DATA.greVerbal || []).find(x => x.id === 'syn-img-v');
     useVocab();
     R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeVerbalQ(it); R.done = false; R.key = vKey('verbal', 'SE');
@@ -1448,7 +1448,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.$eval('.greimgwrap img.greimg', e => e.src.startsWith('data:image/png;base64,')), 'Verbal: figura carregada como data URL');
   await p.click_('[data-act=tab][data-v=quant]'); await sleep(60);
   await p.evaluate(() => {
-    Q.mode = 'drill'; Q.type = 'QC';
+    GRE.sec = 'quant'; Q.mode = 'drill'; Q.type = 'QC';
     const it = (DATA.quant || []).find(x => x.id === 'syn-img-q');
     useQuant();
     R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeQuantQ(it); R.done = false; R.key = qKey('QC');
@@ -1546,11 +1546,10 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   console.log('37) v1.7.0: GRE RC/DI split-pane (passage | question)');
   p = await open('light'); await sleep(150);
-  await p.click_('[data-act=tab][data-v=vocab]');
-  await p.click_('[data-act=vmode][data-v=verbal]'); await sleep(60);
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=verbal]'); await sleep(60);
   // RC single: split structure
   await p.evaluate(() => {
-    V.mode = 'verbal'; V.vtype = 'RC';
+    GRE.sec = 'verbal'; V.mode = 'verbal'; V.vtype = 'RC';
     const it = (DATA.greVerbal || []).find(x => x.id === 'gv9') || (DATA.greVerbal || []).find(x => x.type === 'RC' && x.subtype !== 'select');
     useVocab();
     R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeVerbalQ(it); R.done = false; R.key = vKey('verbal', 'RC');
@@ -1589,7 +1588,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   // Quant QC: no split; DI: split
   await p.click_('[data-act=tab][data-v=quant]'); await sleep(60);
   await p.evaluate(() => {
-    Q.mode = 'drill'; Q.type = 'QC';
+    GRE.sec = 'quant'; Q.mode = 'drill'; Q.type = 'QC';
     const it = (DATA.quant || []).find(x => x.type === 'QC');
     useQuant();
     R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeQuantQ(it); R.done = false; R.key = qKey('QC');
@@ -1598,7 +1597,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await sleep(100);
   ok(!(await p.has('[data-gresplit]')) && await p.has('.qtext'), 'Quant QC: layout padrão (sem split)');
   await p.evaluate(() => {
-    Q.mode = 'drill'; Q.type = 'DI';
+    GRE.sec = 'quant'; Q.mode = 'drill'; Q.type = 'DI';
     const it = (DATA.quant || []).find(x => x.type === 'DI' && x.table);
     useQuant();
     R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeQuantQ(it); R.done = false; R.key = qKey('DI');
@@ -1659,7 +1658,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
           { pt: 'Correto.', en: 'Correct.' }
         ] }
     ]);
-    Q.mode = 'learn'; Q.learnView = 'home'; Q.topic = '';
+    GRE.sec = 'quant'; Q.mode = 'learn'; Q.learnView = 'home'; Q.topic = '';
     render();
   });
   await sleep(100);
@@ -1706,13 +1705,13 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=next]'); await sleep(100);
   ok(await p.has('#qlearnend') && await p.has('[data-act=qretrywrong]'), 'fim do tópico: opção de refazer erros');
   // drill mode still available
-  await p.click_('[data-act=qmode][data-v=drill]'); await sleep(80);
+  await p.click_('[data-act=gresub][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); await sleep(80);
   ok(await p.has('[data-act=qtype][data-v=MC]') && await p.has('.qtext'), 'Treino cronometrado/por tipo ainda disponível');
   // items without method: hide button
   await p.evaluate(() => {
     const it = { id: 'learn-bare', type: 'MC', topic: 'exponents-roots', prompt: '1+1?', options: ['1', '2'], answer: '2', solution: '2', solutionEn: '2' };
     if (!(DATA.quant || []).some(x => x.id === 'learn-bare')) DATA.quant.push(it);
-    Q.mode = 'learn'; Q.topic = 'exponents-roots'; Q.learnView = 'practice'; Q.retryIds = null; Q.methodOpen = false;
+    GRE.sec = 'quant'; Q.mode = 'learn'; Q.topic = 'exponents-roots'; Q.learnView = 'practice'; Q.retryIds = null; Q.methodOpen = false;
     delete SESS[qLearnKey('exponents-roots')];
     startQuantLearn('exponents-roots', ['learn-bare']);
     render();
@@ -1861,7 +1860,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     DATA.quant = bank;
     DATA.greVerbal = [];
     DATA.grePackVocab = [];
-    Q.mode = 'daily'; Q.dailyShowHub = true; Q.learnView = 'home';
+    GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = true; Q.learnView = 'home';
     persist(true); render();
   });
   await sleep(80);
@@ -1903,7 +1902,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.evaluate(() => {
     window.__quantToday = '2026-12-27';
     P.quantHoje = null; P.learnedSubjects = {};
-    Q.mode = 'daily'; Q.dailyShowHub = true; render();
+    GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = true; render();
   });
   await sleep(80);
   ok(await p.evaluate(() => {
@@ -1924,7 +1923,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     ];
     P.historico.push({ t: new Date(2026, 11, 24).toISOString(), mod: 'verbalDaily', id: 'sat-se-1', set: 'SE', ok: false });
     P.verbalQStats = { 'sat-se-1': { seen: true, attempts: 1, lastOk: false, lastDate: '2026-12-24' } };
-    Q.mode = 'daily'; Q.dailyShowHub = true; render();
+    GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = true; render();
   });
   await sleep(80);
   await p.click_('[data-act=qdaily-go]'); await sleep(120);
@@ -1962,7 +1961,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     DATA.quant = bank;
     DATA.grePackVocab = []; DATA.greVerbal = [];
     delete SESS['quantDaily:learn'];
-    TAB = 'quant'; Q.mode = 'daily'; Q.dailyShowHub = false;
+    TAB = 'quant'; GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = false;
     quantDailyStart(true);
   });
   await sleep(120);
@@ -1998,7 +1997,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     ];
     P.quantHoje = null; P.vocabSRS = {}; P.verbalQStats = {};
     delete SESS['quantDaily:learn']; delete SESS['quantDaily:drill']; delete SESS['quantDaily:verbal'];
-    TAB = 'quant'; Q.mode = 'daily'; Q.dailyShowHub = false;
+    TAB = 'quant'; GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = false;
     quantDailyStart(true);
   });
   await sleep(120);
@@ -2015,7 +2014,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const pick = verbalPickDaily(h);
     h.verbalMode = pick.mode; h.verbalIds = pick.ids; h.verbalSubjectId = pick.subjectId;
     h.part = 'verbal-lesson';
-    TAB = 'quant'; Q.mode = 'daily'; Q.dailyShowHub = false;
+    TAB = 'quant'; GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = false;
     render();
   });
   await sleep(100);
@@ -2146,7 +2145,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.evaluate(() => {
     const q = (DATA.quant || []).find(x => x.id === 'q11');
     DATA.quant = [q];
-    Q.mode = 'drill'; Q.type = 'MC';
+    GRE.sec = 'quant'; Q.mode = 'drill'; Q.type = 'MC';
     delete SESS['quant:MC'];
     useQuant(); render();
   });
@@ -2214,7 +2213,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     persist(true);
     return !!(SESS['quantDaily:learn'] && SESS['quantDaily:learn'].cur && SESS['quantDaily:learn'].n === 5 && P.quantHoje && P.quantHoje.part === 'learn');
   }, subQs, drillIds), 'quantDaily:learn revive; part continua learn');
-  await p.evaluate(() => { Q.mode = 'daily'; Q.dailyShowHub = true; render(); });
+  await p.evaluate(() => { GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = true; render(); });
   await sleep(80);
   await p.click_('[data-act=tab][data-v=quant]'); await sleep(100);
   ok(await p.evaluate(() => P.quantHoje.part === 'learn' && Q.dailyShowHub === true), 'abrir hub não reseta part');
@@ -2285,7 +2284,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const synced = quantDailySyncProgress(SESS['quantDaily:learn'], 'learn');
     const keepT0 = synced.t0;
     delete SESS['quantDaily:learn'];
-    TAB = 'quant'; Q.mode = 'daily'; Q.dailyShowHub = false;
+    TAB = 'quant'; GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = false;
     quantDailyStart(false);
     const r = SESS['quantDaily:learn'];
     return {
@@ -2523,7 +2522,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const h = quantEnsureToday();
     h.subjectCount = 2;
     quantDailyBuildLists(h);
-    Q.mode = 'daily'; Q.dailyShowHub = false;
+    GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = false;
     h.part = 'lesson'; h.subjectI = 0; h.showLesson = true;
     // gotit on empty subject
     h.part = 'learn'; quantDailySyncCurrentLearnIds(h);
@@ -2575,7 +2574,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       learnIds: ['qm-1', 'qm-2', 'qm-3'], drillIds: [], vocabIds: [], verbalIds: [],
       misses, verbalMisses, verbalSkipped: true, t0: Date.now() - 60000
     };
-    TAB = 'quant'; Q.mode = 'daily'; Q.dailyShowHub = true; Q.dailyPicking = false;
+    TAB = 'quant'; GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = true; Q.dailyPicking = false;
     persist(true); render();
     return !!document.querySelector('[data-act=qdaily-review]');
   }), 'hub pós-sessão mostra Open miss review');
@@ -2620,10 +2619,10 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     ];
     P.learnedSubjects = {};
     P.settings.language = 'en';
-    TAB = 'quant'; Q.mode = 'lessons'; Q.lessonView = 'home'; Q.lessonId = '';
+    TAB = 'quant'; GRE.sec = 'lessons'; Q.mode = 'lessons'; Q.lessonView = 'home'; Q.lessonId = '';
     persist(true); render();
     return greHasLessonsV2() && !!document.querySelector('#qlibhome') && !!document.querySelector('[data-act=qlibopen][data-v="ar-integers-order"]')
-      && !!document.querySelector('[data-act=qmode][data-v=lessons]');
+      && !!document.querySelector('[data-act=gresub][data-v=lessons]');
   }), 'biblioteca Lições (schema 2)');
   await p.click_('[data-act=qlibopen][data-v="ar-integers-order"]'); await sleep(100);
   ok(await p.evaluate(() => {
@@ -2649,13 +2648,13 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       subjectIds: ['ar-integers-order', 'x', 'y', 'z'], subjectI: 3, subjectQs: {},
       verbalSubjectId: 'vb-tc', learnIds: [], drillIds: [], misses: [], verbalMisses: []
     };
-    Q.mode = 'daily'; Q.dailyShowHub = false; render();
+    GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = false; render();
     const t = (document.querySelector('#qdailylesson') || {}).innerText || '';
     return /Verbal\s+1\/1/.test(t) && /Curriculum\s+0\/1/.test(t) && !/Verbal\s+4\/3/.test(t);
   }), 'Verbal lesson: 1/1 · Curriculum (não Quant subjectI)');
   // Practice marks taught
   await p.evaluate(() => {
-    Q.mode = 'lessons'; Q.lessonId = 'ar-integers-order'; Q.lessonView = 'lesson';
+    GRE.sec = 'lessons'; Q.mode = 'lessons'; Q.lessonId = 'ar-integers-order'; Q.lessonView = 'lesson';
     P.learnedSubjects = {}; persist(true); render();
   });
   await p.click_('[data-act=qlibpractice]'); await sleep(120);
@@ -2673,6 +2672,94 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     }
     return !R.cur && greIsTaught('ar-integers-order') && !!document.querySelector('#qlibend');
   }), 'fim da prática marca taught + #qlibend');
+  await p.close();
+
+  console.log('50) v1.9.0: GRE sub-nav (Vocab merged) + miss review titles/explanations');
+  store = ''; p = await open('light'); await sleep(150);
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await sleep(80);
+  ok(await p.evaluate(() => {
+    const tabs = [...document.querySelectorAll('#nav [data-act=tab]')].map(e => e.getAttribute('data-v'));
+    const subs = [...document.querySelectorAll('[data-act=gresub]')].map(e => e.getAttribute('data-v'));
+    return !tabs.includes('vocab') && tabs.includes('quant')
+      && subs.join(',') === 'today,lessons,quant,verbal,vocab'
+      && !!document.querySelector('#gvocab') && GRE.sec === 'vocab';
+  }), 'uma aba GRE; sub-nav Hoje·Lições·Quant·Verbal·Vocab; sem top-tab Vocab');
+  await p.click_('[data-act=gresub][data-v=today]'); await sleep(80);
+  ok(await p.evaluate(() => GRE.sec === 'today' && !!document.querySelector('#qhoje')), 'gresub Hoje');
+  await p.click_('[data-act=gresub][data-v=vocab]'); await sleep(60);
+  ok(await p.has('#gvocab') && await p.has('[data-act=vmode][data-v=def]'), 'gresub Vocab: flashcards/def');
+  // Legacy go("vocab") → GRE · Vocab
+  ok(await p.evaluate(() => { go('vocab'); return TAB === 'quant' && GRE.sec === 'vocab' && !!document.querySelector('#gvocab'); }), 'go(vocab) redireciona para GRE·Vocab');
+  // Miss review: titles + explanation + Review lesson; old miss without subtopic still works
+  ok(await p.evaluate(() => {
+    DATA.greLessonsSchema = 2;
+    DATA.greQuantLessons = [
+      { id: 'ar-integers-order', section: 'quant', topic: 'number-properties', order: 1,
+        title: { pt: 'Inteiros e ordem', en: 'Integers and order' },
+        body: { pt: 'corpo', en: 'body' }, keyFormulas: [], requires: [] }
+    ];
+    DATA.quant = [{
+      id: 'miss-q1', type: 'MC', topic: 'number-properties', subtopic: 'ar-integers-order',
+      prompt: 'What is $2+2$?', options: ['3', '4', '5'], answer: '4',
+      method: { en: ['Add carefully: $2+2=4$.'], pt: ['Some $2+2=4$.'] },
+      solution: 'Porque $4$.', solutionEn: 'Because $4$.',
+      optionNotes: [{ en: 'Too small.', pt: 'Pequeno demais.' }, { en: 'Right.', pt: 'Certo.' }, { en: 'Too big.', pt: 'Grande demais.' }]
+    }];
+    DATA.greVerbal = [{
+      id: 'miss-v1', type: 'SE', topic: 'text-completion', sentence: 'The ___ tone.',
+      options: ['mild', 'harsh', 'severe', 'gentle', 'acute', 'soft'], answers: ['harsh', 'severe'],
+      explanation: 'Harsh and severe are synonyms.', explanationPt: 'Harsh e severe são sinônimos.'
+    }];
+    P.settings.language = 'en';
+    window.__quantToday = '2026-12-26';
+    P.quantHoje = {
+      date: '2026-12-26', kind: 'weekday', part: 'review', label: 't',
+      subjectIds: ['ar-integers-order'], subjectI: 1, subjectQs: {},
+      learnIds: [], drillIds: [], verbalIds: [], vocabIds: [],
+      misses: [
+        { id: 'miss-q1', subtopic: 'ar-integers-order', part: 'learn', prompt: 'What is $2+2$?', your: '3', correct: '4' },
+        { id: 'miss-legacy', part: 'drill', prompt: 'Old miss', your: 'A', correct: 'B', topic: 'number-properties' }
+      ],
+      verbalMisses: [
+        { id: 'miss-v1', part: 'verbal', prompt: 'The ___ tone.', your: 'mild + gentle', correct: 'harsh + severe' }
+      ]
+    };
+    GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = false; Q.dailyPicking = false;
+    persist(true); render();
+    const card = document.querySelector('#qdailyrev');
+    if (!card) return 'no-card';
+    const txt = card.innerText;
+    if (/ar-integers-order\s*·\s*learn/i.test(txt)) return 'raw-id';
+    if (!/Integers and order/.test(txt) || !/Learn/.test(txt)) return 'no-title';
+    if (!/Verbal|Number properties|Drill/i.test(txt)) return 'no-parts';
+    const details = [...card.querySelectorAll('details.qmiss-exp')];
+    if (details.length < 2) return 'no-details';
+    // closed <details> hide innerText in Chromium — use innerHTML / open
+    details.forEach(d => { d.open = true; });
+    const body0 = details[0].querySelector('.qmiss-body');
+    const html0 = (body0 && body0.innerHTML) || '';
+    if (!body0 || !/How to solve|Because|About your choice|Too small/i.test(body0.innerText + html0)) return 'no-explain-q:' + (body0 ? body0.innerText.slice(0, 80) : 'null');
+    if (!/\$/.test(html0) && !body0.querySelector('.katex')) return 'no-math';
+    const bodies = details.map(d => {
+      const b = d.querySelector('.qmiss-body');
+      return ((b && b.innerText) || '') + ((b && b.innerHTML) || '');
+    });
+    if (!bodies.some(t => /Harsh and severe|synonyms/i.test(t))) return 'no-explain-v';
+    if (!card.querySelector('[data-act=qmiss-lesson][data-v="ar-integers-order"]')) return 'no-lesson-btn';
+    if (![...card.querySelectorAll('.qhoje-miss')].some(el => /Old miss/.test(el.innerText))) return 'no-legacy';
+    return 'ok';
+  }) === 'ok', 'revisão: título localizado + explicação + KaTeX + legado sem subtopic');
+  await p.click_('[data-act=qmiss-lesson][data-v="ar-integers-order"]'); await sleep(100);
+  ok(await p.evaluate(() => GRE.sec === 'lessons' && Q.lessonId === 'ar-integers-order' && !!document.querySelector('#qliblesson')), 'Rever lição abre biblioteca');
+  // Vocab progress still saves under same keys
+  ok(await p.evaluate(() => {
+    GRE.sec = 'vocab'; setVMode('def'); useVocab();
+    if (!R || !R.cur) return false;
+    const before = (P.historico || []).length;
+    R.picked = [R.cur.options[0]]; vocabCheck();
+    persist(true);
+    return (P.historico || []).length > before && P.sessoes && typeof P.sessoes === 'object';
+  }), 'Vocab sob GRE: progresso/sessões intactos');
   await p.close();
 
   await b.close();

@@ -188,7 +188,7 @@ In Settings → **GRE · Issue prompts**, you can prefer pack prompts when prese
 
 ### Optional Quant learning fields
 
-Used by **GRE → Lições / Aprender** (Lessons library + legacy Learn). All optional; older packs keep working.
+Used by **GRE → Lessons / Quant Learn** (Lessons library + legacy Learn). The GRE top tab has in-tab sections Today · Lessons · Quant · Verbal · Vocab (no separate Vocab top tab). All optional; older packs keep working.
 
 | Field | Notes |
 |-------|--------|

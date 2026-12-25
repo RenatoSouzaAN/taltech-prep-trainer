@@ -29,7 +29,7 @@ O app é feito inteiramente em Go com WebView2 e roda como um aplicativo nativo 
 ## Recursos
 
 ### Preparação para o GRE
-- **Vocabulário (60 palavras em 4 conjuntos)**: quiz de definições e prática de Text Completion (TC) e Sentence Equivalence (SE)
+- **Uma aba GRE** com Hoje · Lições · Quant · Verbal · Vocab: vocabulário (60 palavras em 4 conjuntos), Verbal (TC/SE/RC), Quant Aprender/Treino, sessão do dia e biblioteca de lições
 - **Verbal Reasoning**: Text Completion (1–3 lacunas), Sentence Equivalence, Reading Comprehension (uma, múltiplas, select-in-passage)
 - **Revisar erros**: as palavras que você errou ficam guardadas para você praticar de novo
 - **Pronúncia**: transcrição IPA e áudio pela Web Speech API (com modo devagar)
