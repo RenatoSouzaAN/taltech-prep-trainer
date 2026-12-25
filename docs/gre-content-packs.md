@@ -103,13 +103,14 @@ The renderer is **pack-agnostic**: the same rules apply to every gre pack and to
 
 | Syntax | Meaning |
 |--------|---------|
-| `$...$` | Inline math (LaTeX span), e.g. `$n = 5q + r$`, `$x, y > 1$` — stays inside list items / Step lines |
+| `$...$` | Inline math (LaTeX span), e.g. `$n = 5q + r$`, `$16$`, `$x, y > 1$` — stays inside list items / Step lines |
 | `$$...$$` | Display (block) math only, e.g. `$$\frac{2\cdot3\cdot4}{39y}$$` |
 | `\$` | Literal dollar sign |
 | `\n` in the JSON string | Line break |
-| Line starting with `- ` or `1. ` | Simple list item |
+| Line starting with `- ` / `* ` or `1. ` | Unordered / ordered list item |
+| `#` / `##` / `###` at line start | Lesson headings (rendered as styled h3–h5) |
 
-**Dollar safety (do not break prices):** a lone `$` is never math (`US$249`, `$5`). `$...$` is math only when a closing `$` exists on the **same** string and the inner text is **not** just a number (so `$5$` stays plain). Use `\$` for a literal dollar in any field (prompts, options, table cells, solutions, lessons). On any KaTeX parse error the app shows the raw text (never blanks the card).
+**Dollar safety (do not break prices):** a lone `$` is never math (`US$249`, `$5`). Properly paired `$...$` (closing `$` on the same string, **no space** after the opening `$`) is always math — including numeric `$16$` / `$5$`. Use `\$` for a literal dollar in any field (prompts, options, table cells, solutions, lessons). On any KaTeX parse error the app shows the raw text (never blanks the card).
 
 **Numeric entry answers:** `accept` / `answer` may use `\$36` for currency. Scoring unescapes `\$` → `$`, strips `$...$` / `$$...$$` / leftover `$`, and lightly unwraps LaTeX before compare — so typing `36` or `$36` both match.
 
@@ -187,7 +188,7 @@ In Settings → **GRE · Issue prompts**, you can prefer pack prompts when prese
 
 ### Optional Quant learning fields
 
-Used by **GRE Quant → Aprender** (Learn). All optional; older packs keep working.
+Used by **GRE → Lições / Aprender** (Lessons library + legacy Learn). All optional; older packs keep working.
 
 | Field | Notes |
 |-------|--------|
@@ -212,8 +213,8 @@ Set `"lessonsSchema": 2` on `gre_tests.json` when using v2 fields. Lessons merge
 | `section` | `"quant"` (default) or `"verbal"`. |
 | `topic` | Broad topic id (same as item `topic`). |
 | `order` | Global curriculum sort key (number). |
-| `title` / `body` | `{ "pt", "en" }`. Body is markdown (`#`/`##`/`###`, lists `- `, `` `code` ``, `**bold**`, `$...$` / `$$...$$`). No raw HTML. |
-| `keyFormulas` | Optional string array (often with `$...$`). Used as hints in Sessão de hoje instead of per-item `method` when present. |
+| `title` / `body` | `{ "pt", "en" }`. Body is markdown (`#`/`##`/`###`, lists `- ` / `* ` / `1. `, `` `code` ``, `**bold**`, `$...$` / `$$...$$`). No raw HTML. |
+| `keyFormulas` | Optional array of strings **or** `{ "pt", "en" }` (often with `$...$`). Localized like other fields. Used as hints in Sessão de hoje / Lessons library instead of per-item `method` when present. |
 | `requires` | Optional lesson ids that must be taught first. |
 | `examples` | Optional worked examples (Learn manual mode): `problem`, `steps`, `answer`. |
 

@@ -2032,7 +2032,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const cases = {};
     cases.priceUS = fmtText('The fee is US$249 this year.');
     cases.price5 = fmtText('Only $5 left.');
-    cases.numDollar = fmtText('Pay $5$ now.'); // just a number → not math
+    cases.numDollar = fmtText('Pay $5$ now.'); // paired numeric → math
     cases.literal = fmtText('Cost is \\$12 exactly.');
     cases.inline = fmtText('Let $n = 5q + r$.');
     cases.display = fmtText('Then $$\\frac{2\\cdot3\\cdot4}{39y}$$.');
@@ -2062,8 +2062,16 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   }), '$5 sem fechamento permanece texto');
   ok(await p.evaluate(() => {
     const h = fmtText('Pay $5$ now.');
-    return !h.includes('katex') && /\$5\$/.test(h);
-  }), '$5$ (só número) não é math');
+    const box = document.createElement('div'); box.innerHTML = h;
+    return !!box.querySelector('.katex') && !/\$5\$/.test(box.textContent);
+  }), '$5$ (pareado) é math');
+  ok(await p.evaluate(() => {
+    const s = '2. What is $(8-12)^2$? Parentheses first, $-4$; then square, $16$.';
+    const h = fmtText(s);
+    const box = document.createElement('div'); box.innerHTML = h;
+    const tex = [...box.querySelectorAll('.katex')].map(e => e.textContent).join(' ');
+    return !!box.querySelector('.katex') && /16/.test(tex || box.textContent) && !h.includes('$16$');
+  }), 'Check yourself: $16$ tipográfico (não raw)');
   ok(await p.evaluate(() => {
     const h = fmtText('Cost is \\$12 exactly.');
     return !h.includes('katex') && h.includes('$12');
@@ -2107,6 +2115,13 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const h = mdLite('Price is \\$12 in the lesson.');
     return h.includes('$12') && !h.includes('\\$') && !h.includes('katex');
   }), 'lição/Markdown: \\$ → $');
+  ok(await p.evaluate(() => {
+    const h = mdLite('# Top\n## Title\nIntro line\n\n### Sub\n- alpha\n- beta with $x^2$\n\n1. one\n2. two **bold**');
+    // # → h3, ## → h4, ### → h5 (styled .mdh)
+    return h.includes('class="mdh"') && h.includes('<h3') && h.includes('<h4') && h.includes('<h5')
+      && h.includes('class="mdul"') && h.includes('<li>') && /alpha/.test(h) && /beta/.test(h)
+      && h.includes('class="mdol"') && h.includes('<b>') && h.includes('katex');
+  }), 'mdLite: #/##/### + bullets + ol + KaTeX');
   ok(await p.evaluate(() => {
     const h = fmtText('Keep `x^5` literal.');
     return h.includes('<code>') && /x\^5/.test(h) && !h.includes('<sup>');
@@ -2576,6 +2591,88 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   }), 'Open miss review: #qdailyrev com N erros (hub limpo)');
   await p.click_('[data-act=qdaily-hub]'); await sleep(80);
   ok(await p.evaluate(() => Q.dailyShowHub === true && !!document.querySelector('[data-act=qdaily-review]') && !document.querySelector('#qdailyrev')), 'Concluir volta ao hub');
+  await p.close();
+
+  console.log('49) v1.9.0: Lessons library + GRE tab + keyFormulas {pt,en} + Verbal header');
+  p = await open('light'); await sleep(150);
+  ok(await p.evaluate(() => {
+    const nav = document.querySelector('#nav [data-act=tab][data-v=quant]');
+    return nav && nav.textContent.trim() === 'GRE' && !/GRE Quant/.test(nav.textContent);
+  }), 'aba GRE (não GRE Quant)');
+  ok(await p.evaluate(() => {
+    DATA.greLessonsSchema = 2;
+    DATA.greQuantLessons = [
+      { id: 'ar-integers-order', section: 'quant', topic: 'number-properties', order: 1,
+        title: { pt: 'Inteiros', en: 'Integers' },
+        body: { en: '## Check yourself\n1. Warmup.\n2. What is $(8-12)^2$? Parentheses first, $-4$; then square, $16$.\n- tip A\n- tip B', pt: '## Confira\n- dica' },
+        keyFormulas: [{ pt: '$n$ inteiro', en: '$n$ integer' }, '$(a-b)^2$'],
+        requires: [] },
+      { id: 'vb-tc', section: 'verbal', topic: 'text-completion', order: 10,
+        title: { pt: 'TC', en: 'TC' }, body: { pt: '## TC\n- a', en: '## TC\n- a' }, keyFormulas: [], requires: [] }
+    ];
+    DATA.quant = [
+      { id: 'qi1', type: 'MC', topic: 'number-properties', subtopic: 'ar-integers-order', prompt: 'Q?', options: ['A', 'B', 'C'], answer: 'C', solution: 'C', solutionEn: 'C', pplus: 80 },
+      { id: 'qi2', type: 'MC', topic: 'number-properties', subtopic: 'ar-integers-order', prompt: 'Q2?', options: ['A', 'B', 'C'], answer: 'C', solution: 'C', solutionEn: 'C', pplus: 60 },
+      { id: 'qi3', type: 'MC', topic: 'number-properties', subtopic: 'ar-integers-order', prompt: 'Q3?', options: ['A', 'B', 'C'], answer: 'C', solution: 'C', solutionEn: 'C', pplus: 40 }
+    ];
+    DATA.greVerbal = [
+      { id: 'vv1', type: 'SE', topic: 'text-completion', subtopic: 'vb-tc', sentence: 'The ___ was clear.', options: ['a', 'b', 'c', 'd', 'e', 'f'], answers: ['a', 'b'] }
+    ];
+    P.learnedSubjects = {};
+    P.settings.language = 'en';
+    TAB = 'quant'; Q.mode = 'lessons'; Q.lessonView = 'home'; Q.lessonId = '';
+    persist(true); render();
+    return greHasLessonsV2() && !!document.querySelector('#qlibhome') && !!document.querySelector('[data-act=qlibopen][data-v="ar-integers-order"]')
+      && !!document.querySelector('[data-act=qmode][data-v=lessons]');
+  }), 'biblioteca Lições (schema 2)');
+  await p.click_('[data-act=qlibopen][data-v="ar-integers-order"]'); await sleep(100);
+  ok(await p.evaluate(() => {
+    const card = document.querySelector('#qliblesson');
+    const md = card && card.querySelector('.mdbody');
+    const taught = greIsTaught('ar-integers-order');
+    const kf = card && /integer|\\(a-b\\)|katex/i.test(card.innerHTML);
+    return !!card && !!md && md.querySelector('.mdh') && md.querySelector('.mdul') && md.querySelector('.mdol')
+      && md.querySelector('.katex') && !taught && kf
+      && !!document.querySelector('[data-act=qlibpractice]');
+  }), 'abrir lição: markdown+KaTeX+$16$; não marca taught; keyFormulas en');
+  ok(await p.evaluate(() => {
+    P.settings.language = 'pt'; render();
+    const card = document.querySelector('#qliblesson');
+    return card && /inteiro/.test(card.innerText);
+  }), 'keyFormulas {pt,en} segue idioma');
+  await p.evaluate(() => { P.settings.language = 'en'; });
+  // Verbal lesson header uses verbal curriculum, not Quant subjectI
+  ok(await p.evaluate(() => {
+    window.__quantToday = '2026-12-25';
+    P.quantHoje = {
+      date: '2026-12-25', kind: 'weekday', part: 'verbal-lesson', label: 'v',
+      subjectIds: ['ar-integers-order', 'x', 'y', 'z'], subjectI: 3, subjectQs: {},
+      verbalSubjectId: 'vb-tc', learnIds: [], drillIds: [], misses: [], verbalMisses: []
+    };
+    Q.mode = 'daily'; Q.dailyShowHub = false; render();
+    const t = (document.querySelector('#qdailylesson') || {}).innerText || '';
+    return /Verbal\s+1\/1/.test(t) && /Curriculum\s+0\/1/.test(t) && !/Verbal\s+4\/3/.test(t);
+  }), 'Verbal lesson: 1/1 · Curriculum (não Quant subjectI)');
+  // Practice marks taught
+  await p.evaluate(() => {
+    Q.mode = 'lessons'; Q.lessonId = 'ar-integers-order'; Q.lessonView = 'lesson';
+    P.learnedSubjects = {}; persist(true); render();
+  });
+  await p.click_('[data-act=qlibpractice]'); await sleep(120);
+  ok(await p.evaluate(() => R && R.mod === 'greLesson' && R.cur && Q.lessonView === 'practice' && !greIsTaught('ar-integers-order')), 'prática inicia sem taught');
+  // Finish all questions quickly
+  ok(await p.evaluate(() => {
+    let guard = 20;
+    while (R && R.cur && guard-- > 0) {
+      const q = R.cur.item;
+      const qt = q.type === 'DI' ? (q.qtype || 'MC') : q.type;
+      if (qt === 'NE') quantCheck(String(q.answer));
+      else if (qt === 'MA') { R.picked = (q.answers || []).slice(); quantCheck(R.picked); }
+      else quantCheck(q.answer);
+      nextQ();
+    }
+    return !R.cur && greIsTaught('ar-integers-order') && !!document.querySelector('#qlibend');
+  }), 'fim da prática marca taught + #qlibend');
   await p.close();
 
   await b.close();

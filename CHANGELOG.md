@@ -9,8 +9,15 @@ All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented i
 - Lessons v2: `id`, `section`, `keyFormulas`, `requires`; questions may set `subtopic`. Legacy lessons (topic-only) keep working (`id = topic`). Topic-only questions (no `subtopic`) are mixed practice on the last subject of that topic. Easier-first uses higher `pplus` first; missing `pplus` sorts to the middle.
 - **Adaptive difficulty** per subject from `pplus` bands (easy ≥70, medium 50–69 or missing, hard <50). Mastery = last 5 answers on that subject; hard unlocks at ≥80% (4/5) and locks again below 60%. Hub shows mastery (e.g. `3/5 · hard locked`).
 
+### Added
+- **Lessons library** (GRE tab): all Quant/Verbal subjects by area, taught/mastery pills, open anytime; practice uses adaptive difficulty; taught only after practice completes (not on open). Legacy Learn-by-topic remains for packs without lessonsSchema 2.
+- Tab renamed **GRE Quant → GRE** (Sessão de hoje + Lições + Treino).
+
 ### Fixed
 - Today's session hub: **Open miss review** clears `Q.dailyShowHub` so `#qdailyrev` actually opens after Concluir / Sessão de hoje (same for skip-verbal → review and `qdaily-miss`).
+- Lesson markdown: `#`/`##`/`###` headings and `- ` / `* ` bullets render (line-oriented mdLite); numbered lists as `<ol>`.
+- Inline `$16$` / paired numeric `$...$` renders as KaTeX (lone `$5` / `US$249` stay plain; `\$` literal).
+- `keyFormulas` items may be `{pt,en}` (localized); Verbal lesson header uses Verbal curriculum counter (not Quant subjectI).
 
 ## [1.8.5] - 2026-12-23
 
