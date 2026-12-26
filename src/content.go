@@ -28,11 +28,12 @@ const (
 )
 
 type PackManifest struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Version     string `json:"version"`
-	Type        string `json:"type"` // "ets" (aceita "simulados") | "arquivos"
-	Description string `json:"description,omitempty"`
+	ID            string `json:"id"`
+	Name          string `json:"name"`
+	Version       string `json:"version"`
+	Type          string `json:"type"` // "ets" (aceita "simulados") | "arquivos" | "gre"
+	Description   string `json:"description,omitempty"`
+	MinAppVersion string `json:"minAppVersion,omitempty"` // optional semver; pack needs this app version or newer
 }
 
 type PackFile struct {
@@ -118,6 +119,15 @@ func validManifest(m PackManifest) error {
 	case len(m.Description) > 2000:
 		return errors.New("pac:manifest_invalido")
 	}
+	if m.MinAppVersion != "" {
+		if _, _, ok := parseVer(m.MinAppVersion); !ok {
+			return errors.New("pac:min_app_invalido")
+		}
+		// App must be >= minAppVersion (prerelease suffixes handled by cmpSemver).
+		if cmpSemver(appVersion, m.MinAppVersion) < 0 {
+			return fmt.Errorf("pac:app_antiga:%s", m.MinAppVersion)
+		}
+	}
 	return nil
 }
 
@@ -127,6 +137,7 @@ func parseManifest(b []byte) (PackManifest, error) {
 		return m, errors.New("pac:manifest_invalido")
 	}
 	m.Name, m.Version, m.Description = strings.TrimSpace(m.Name), strings.TrimSpace(m.Version), strings.TrimSpace(m.Description)
+	m.MinAppVersion = strings.TrimSpace(m.MinAppVersion)
 	if m.Type == "simulados" { // nome público do tipo; "ets" continua aceito (id interno, pacotes antigos)
 		m.Type = "ets"
 	}

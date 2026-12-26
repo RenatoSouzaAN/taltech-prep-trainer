@@ -255,6 +255,12 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true };
 const NOVIDADES = {
+  "2.0.0-rc.1": {
+    pt: ["Versão <b>2.0.0-rc.1</b> (release candidate). Mesmo app da linha 1.9: uma aba <b>GRE</b> (Hoje · Lições · Quant · Verbal · Vocab), revisão de erros com explicação e ‘Rever lição’. Progresso e schema 10 inalterados.",
+      "Pacotes com <code>minAppVersion</code> (ex. 1.9.0) continuam aceitos; comparação semver trata o sufixo <code>-rc.1</code>."],
+    en: ["Version <b>2.0.0-rc.1</b> (release candidate). Same app as the 1.9 line: one <b>GRE</b> tab (Today · Lessons · Quant · Verbal · Vocab), miss review with explanations and ‘Review lesson’. Progress and schema 10 unchanged.",
+      "Packs with <code>minAppVersion</code> (e.g. 1.9.0) remain accepted; semver comparison handles the <code>-rc.1</code> suffix."]
+  },
   "1.9.0": {
     pt: ["Uma aba <b>GRE</b>: Hoje · Lições · Quant · Verbal · Vocab (vocab unificado; sem aba GRE Vocab separada). Revisão de erros com explicação e ‘Rever lição’.",
       "<b>Sessão de hoje por matérias</b>: lição → prática → próxima; Treino só do aprendido; dificuldade adaptativa por <code>pplus</code>. Schema 10 (<code>learnedSubjects</code>)."],
@@ -4856,7 +4862,14 @@ const ERRS = () => ({
   "ia:no_rubric": L("Rubrica indisponível nesta cópia do app.", "Rubric not available in this copy of the app."),
   "ia:provider": L("Provedor inválido.", "Invalid provider."), "ia:task": L("Tarefa inválida.", "Invalid task."), "ia:request": L("Requisição inválida.", "Invalid request.")
 });
-function errText(msg) { const m = String((msg && msg.message) || msg || ""), c = m.match(/^(stt|ia|pac|zip|upd|dl|pasta):([a-z_]+)(?::\s*(.+))?/); if (!c) return m; const k = c[1] + ":" + c[2], t = ERRS()[k] || PERRS()[k]; if (!t) return m; return c[3] && /:abrir$|:criar$/.test(k) ? t + " (" + c[3] + ")" : t; }
+function errText(msg) {
+  const m = String((msg && msg.message) || msg || ""), c = m.match(/^(stt|ia|pac|zip|upd|dl|pasta):([a-z_]+)(?::\s*(.+))?/);
+  if (!c) return m;
+  const k = c[1] + ":" + c[2], t = ERRS()[k] || PERRS()[k];
+  if (!t) return m;
+  if (k === "pac:app_antiga" && c[3]) return t + c[3] + L(" ou superior.", " or newer.");
+  return c[3] && /:abrir$|:criar$/.test(k) ? t + " (" + c[3] + ")" : t;
+}
 let STT = null;
 async function sttStat() { if (STT) return STT; try { STT = has("goSttStatus") ? await window.goSttStatus() : { ok: false, motivo: "sem_app" }; } catch (e) { STT = { ok: false, motivo: "falhou" }; } return STT; }
 
@@ -5205,6 +5218,8 @@ const PERRS = () => ({
   "pac:nome_invalido": L("O pacote não tem nome (name) no manifest.json.", "The pack has no name in manifest.json."),
   "pac:versao_invalida": L("O pacote não tem versão (version) no manifest.json.", "The pack has no version in manifest.json."),
   "pac:tipo_invalido": L("Tipo de pacote desconhecido (use \"simulados\", \"gre\" ou \"arquivos\").", "Unknown pack type (use \"simulados\", \"gre\" or \"arquivos\")."),
+  "pac:min_app_invalido": L("minAppVersion no manifest.json é inválido (use semver, ex. 1.9.0).", "minAppVersion in manifest.json is invalid (use semver, e.g. 1.9.0)."),
+  "pac:app_antiga": L("Este pacote exige o app v", "This pack requires app v"),
   "pac:gre_invalido": L("O pacote GRE precisa de gre_tests.json válido (verbal, quant e/ou forms).", "The GRE pack needs a valid gre_tests.json (verbal, quant and/or forms)."),
   "pac:ets_invalido": L("Pacote de simulados sem um ets_tests.json válido.", "Practice-test pack without a valid ets_tests.json."),
   "pac:vazio": L("O pacote não tem nenhum arquivo além do manifest.json.", "The pack has no files besides manifest.json."),
@@ -5503,7 +5518,35 @@ function quantConfirmBar(act, enabled) {
     <button class="btn" data-act="qidk" title="${L("Atalho: 0 ou N", "Shortcut: 0 or N")}">${L("Não sei", "Don't know")}</button>
     <span class="mut">${L("Enter confirma · teclas 1–6 escolhem · 0/N = não sei", "Enter confirms · keys 1–6 pick · 0/N = don't know")}</span></div>`;
 }
-function cmpVer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; }
+/** Semver compare (matches Go cmpSemver): "2.0.0-rc.1" < "2.0.0"; prerelease < release. */
+function parseVer(v) {
+  v = String(v == null ? "" : v).trim().replace(/^v/i, "").toLowerCase();
+  let pre = "";
+  const cut = v.search(/[-+]/);
+  if (cut >= 0) {
+    if (v[cut] === "-") { pre = v.slice(cut + 1); const p = pre.indexOf("+"); if (p >= 0) pre = pre.slice(0, p); }
+    v = v.slice(0, cut);
+  }
+  const parts = v.split(".");
+  if (!parts.length || parts.length > 3) return null;
+  const nums = [0, 0, 0];
+  for (let i = 0; i < parts.length; i++) {
+    if (!/^\d+$/.test(parts[i])) return null;
+    nums[i] = +parts[i];
+  }
+  return { nums, pre };
+}
+function cmpVer(a, b) {
+  const va = parseVer(a), vb = parseVer(b);
+  if (!va && !vb) return 0;
+  if (!va) return -1;
+  if (!vb) return 1;
+  for (let i = 0; i < 3; i++) { const d = va.nums[i] - vb.nums[i]; if (d) return d < 0 ? -1 : 1; }
+  if (va.pre === vb.pre) return 0;
+  if (!va.pre) return 1; // release > prerelease
+  if (!vb.pre) return -1;
+  return va.pre < vb.pre ? -1 : 1;
+}
 function openModal() { if (CONFIRM) CONFIRM(false); const m = $("#modal"); $("#modalc").classList.remove("cf"); m.style.display = "flex"; m.dataset.news = ""; }
 // confirmação no estilo do app (substitui o confirm() nativo): resolve true/false; Enter confirma, Esc cancela, foco preso no modal
 let CONFIRM = null;

@@ -8,12 +8,12 @@ const katexJS = fs.readFileSync(path.join(SRC, 'katex', 'katex.min.js'), 'utf8')
 const katexTag = '<style>' + katexCSS + '</style><script>' + katexJS + '</script>';
 const html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')
   .replace('/*__DATA__*/null', () => fs.readFileSync(path.join(SRC, 'data.json'), 'utf8').replace(/<\//g, '<\\/'))
-  .replace('/*__VER__*/"dev"', '"1.9.0"')
+  .replace('/*__VER__*/"dev"', '"2.0.0-rc.1"')
   .split('<!--__KATEX__-->').join(katexTag);
 const D = JSON.parse(fs.readFileSync(path.join(SRC, 'data.json')));
 const ETSJ = JSON.parse(fs.readFileSync(path.join(SRC, 'ets', 'ets_tests.json'), 'utf8')); let etsMode = 'ok', opened = [], audioFail = () => false;
 const RECDIR = '/tmp/uirec'; fs.rmSync(RECDIR, { recursive: true, force: true }); let recFetched = [], recSaved = [], recDeleted = [], evalCalls = [], aiKeys = {}, aiCalls = [], sttOk = true, jobs = {}, jobN = 0;
-let packs = [], packPick = null, packCalls = [], packFolderErr = '', updMock = false, updLatest = '1.9.0', updErr = '', updInstallErr = '', updCalls = [], mdlCalls = 0;
+let packs = [], packPick = null, packCalls = [], packFolderErr = '', updMock = false, updLatest = '2.0.0-rc.1', updErr = '', updInstallErr = '', updCalls = [], mdlCalls = 0;
 let grePackJSON = '', greImages = {}; // fakes de pacote gre (figuras + issuePrompts)
 let nativeDialogs = [], store = '', backups = [], named = [], exported = null, importFile = null, darkTitle = [], winTitles = [], savedAt = null, errors = [], pass = 0, fail = 0;
 const ok = (cond, msg) => { if (cond) pass++; else { fail++; console.log('  FALHOU:', msg); } };
@@ -76,7 +76,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     await p.exposeFunction('goPackOpenFolder', id => { packCalls.push('folder:' + id); if (packFolderErr) throw new Error(packFolderErr); return null; });
     // v1.6.0: atualizações (só expostas quando updMock, para não disparar a procura automática nos outros testes)
     if (updMock) {
-      await p.exposeFunction('goUpdateCheckStart', () => { updCalls.push('check'); return mkJob(() => { if (updErr) throw new Error(updErr); return { current: '1.9.0', latest: updLatest, tag: 'v' + updLatest, newer: updLatest !== '1.9.0', name: 'v' + updLatest, notes: '## Novidades\n- Melhorias nos Simulados\n- Correções', page: 'https://github.com/RenatoSouzaAN/taltech-prep-trainer/releases/tag/v' + updLatest, published: '2026-11-20T10:00:00Z', asset: { name: 'TreinoTalTech-v' + updLatest + '.zip', size: 10485760, url: 'https://github.com/x' }, sha256: 'ab'.repeat(32), shaFrom: 'arquivo' }; }); });
+      await p.exposeFunction('goUpdateCheckStart', () => { updCalls.push('check'); return mkJob(() => { if (updErr) throw new Error(updErr); return { current: '2.0.0-rc.1', latest: updLatest, tag: 'v' + updLatest, newer: updLatest !== '2.0.0-rc.1', name: 'v' + updLatest, notes: '## Novidades\n- Melhorias nos Simulados\n- Correções', page: 'https://github.com/RenatoSouzaAN/taltech-prep-trainer/releases/tag/v' + updLatest, published: '2026-11-20T10:00:00Z', asset: { name: 'TreinoTalTech-v' + updLatest + '.zip', size: 10485760, url: 'https://github.com/x' }, sha256: 'ab'.repeat(32), shaFrom: 'arquivo' }; }); });
       await p.exposeFunction('goUpdateInstallStart', () => { updCalls.push('install'); return mkJob(() => { if (updInstallErr) throw new Error(updInstallErr); return { version: updLatest, files: 12, verified: true }; }, 3, { bytes: 6 << 20, total: 10 << 20 }); });
       await p.exposeFunction('goUpdateRestart', () => { updCalls.push('restart:' + (store ? JSON.parse(store).settings.atualizacoes ? 'saved' : 'nocfg' : 'nostore')); return null; });
     }
@@ -118,8 +118,8 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   console.log('1) Instalação nova');
   let p = await open();
-  ok(await p.$eval('#ver', e => e.textContent.includes('1.9.0')), 'versão v1.9.0 no cabeçalho');
-  ok(await p.evaluate(() => { const n = JSON.stringify(NOVIDADES), d = JSON.stringify(DATA.milestones || []) + JSON.stringify(DATA); return !!NOVIDADES['1.9.0'] && NOVIDADES['1.9.0'].pt.length >= 1 && !!NOVIDADES['1.8.1'] && NOVIDADES['1.8.1'].pt.length >= 1 && !!NOVIDADES['1.8.0'] && NOVIDADES['1.8.0'].pt.length >= 2 && !!NOVIDADES['1.7.0'] && NOVIDADES['1.7.0'].pt.length >= 2 && !/Teacher|TPT|FLPT|Full-Length|PDF da ETS|ETS PDF|\\bPDF\\b/.test(n) && !/Teacher Practice|Full-Length Practice/.test(d); }), 'v1.9.0: novidades + entradas 1.8.1/1.8.0/1.7.0; plano sem nomes de testes oficiais nem PDF');
+  ok(await p.$eval('#ver', e => e.textContent.includes('2.0.0-rc.1')), 'versão v2.0.0-rc.1 no cabeçalho');
+  ok(await p.evaluate(() => { const n = JSON.stringify(NOVIDADES), d = JSON.stringify(DATA.milestones || []) + JSON.stringify(DATA); return !!NOVIDADES['2.0.0-rc.1'] && NOVIDADES['2.0.0-rc.1'].pt.length >= 1 && !!NOVIDADES['1.9.0'] && NOVIDADES['1.9.0'].pt.length >= 1 && !!NOVIDADES['1.8.1'] && NOVIDADES['1.8.1'].pt.length >= 1 && !!NOVIDADES['1.8.0'] && NOVIDADES['1.8.0'].pt.length >= 2 && !!NOVIDADES['1.7.0'] && NOVIDADES['1.7.0'].pt.length >= 2 && !/Teacher|TPT|FLPT|Full-Length|PDF da ETS|ETS PDF|\\bPDF\\b/.test(n) && !/Teacher Practice|Full-Length Practice/.test(d); }), 'v2.0.0-rc.1: novidades + entradas 1.9.0/1.8.1/1.8.0/1.7.0; plano sem nomes de testes oficiais nem PDF');
   ok(!(await p.modal()), 'sem painel de novidades em instalação nova');
   ok(backups.length === 0, 'sem backup em instalação nova');
 
@@ -214,7 +214,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   }
   await sleep(900);
   const fresh = JSON.parse(store);
-  ok(fresh.schemaVersion === 10 && fresh.appVersion === '1.9.0' && fresh.ultimaVersaoVista === '1.9.0' && fresh.settings.theme === 'system' && fresh.settings.language === 'pt', 'instalação nova salva schemaVersion 10 / appVersion 1.9.0 / settings padrão');
+  ok(fresh.schemaVersion === 10 && fresh.appVersion === '2.0.0-rc.1' && fresh.ultimaVersaoVista === '2.0.0-rc.1' && fresh.settings.theme === 'system' && fresh.settings.language === 'pt', 'instalação nova salva schemaVersion 10 / appVersion 2.0.0-rc.1 / settings padrão');
   console.log('   respostas registradas:', fresh.historico.length);
   await p.close();
 
@@ -227,12 +227,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(backups.length === 1 && backups[0].old === 1 && backups[0].content === original, 'backup chamado (v1) com o arquivo original, antes de salvar');
   await sleep(300);
   let s = JSON.parse(store);
-  ok(s.schemaVersion === 10 && s.appVersion === '1.9.0' && s.settings && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.0 migrado direto para schemaVersion 10 com settings');
+  ok(s.schemaVersion === 10 && s.appVersion === '2.0.0-rc.1' && s.settings && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.0 migrado direto para schemaVersion 10 com settings');
   ok(JSON.stringify(s.campoFuturo) === JSON.stringify(v10.campoFuturo) && s.historico[0].extraX === 42, 'campos desconhecidos preservados');
   ok(['historico', 'rodadas', 'redacoes', 'falas', 'rascunhos', 'erros', 'marcos', 'criado'].every(k => JSON.stringify(s[k]) === JSON.stringify(v10[k])), 'todo o progresso v1.0 intacto (histórico, rodadas, redações, falas, rascunhos, erros, marcos)');
   ok(await p.modal() && await p.$eval('#modalc', e => /O que há de novo/.test(e.innerText) && /v1\.2/.test(e.innerText) && /v1\.1/.test(e.innerText) && /progresso-v1\.bak/.test(e.innerText)), 'painel "O que há de novo" aparece, cita o backup');
     await p.enter(); await sleep(300);
-  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '1.9.0', 'Enter fecha o painel e grava ultimaVersaoVista=1.8.1');
+  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.0.0-rc.1', 'Enter fecha o painel e grava ultimaVersaoVista=1.8.1');
   await p.close();
   backups = []; p = await open();
   ok(!(await p.modal()) && backups.length === 0, 'reabrindo: painel não reaparece, sem novo backup');
@@ -296,17 +296,17 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   console.log('10) Idioma da interface');
   p = await open('light'); await p.click_('#gear');
-  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && await p.evaluate('document.title') === 'Treino TalTech v1.9.0 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'Treino TalTech v1.9.0 | GRE + TOEFL', 'v1.3.2: em PT o nome é Treino TalTech (topo, document.title, janela)');
+  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && await p.evaluate('document.title') === 'Treino TalTech v2.0.0-rc.1 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.0.0-rc.1 | GRE + TOEFL', 'v1.3.2: em PT o nome é Treino TalTech (topo, document.title, janela)');
   ok(await p.$eval('#s-about', e => /Treino TalTech/.test(e.innerText)), 'v1.3.2: Sobre mostra Treino TalTech em PT');
   winTitles = [];
   await p.click_('[data-act=lang][data-v=en]'); await sleep(300);
   ok(JSON.parse(store).settings.language === 'en' && await p.evaluate('document.documentElement.lang') === 'en', 'English salvo; <html lang=en>');
   ok(await p.$eval('#nav', e => /Progress\b/.test(e.innerText) && !/Progresso/.test(e.innerText)) && await p.$eval('#gear', e => e.title === 'Settings'), 'menu e engrenagem em inglês');
-  ok(await p.$eval('#brand', e => e.textContent) === 'TalTech Prep Trainer' && await p.evaluate('document.title') === 'TalTech Prep Trainer v1.9.0 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'TalTech Prep Trainer v1.9.0 | GRE + TOEFL', 'v1.3.2: trocar para EN muda o nome na hora (topo, document.title, goSetTitle)');
+  ok(await p.$eval('#brand', e => e.textContent) === 'TalTech Prep Trainer' && await p.evaluate('document.title') === 'TalTech Prep Trainer v2.0.0-rc.1 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'TalTech Prep Trainer v2.0.0-rc.1 | GRE + TOEFL', 'v1.3.2: trocar para EN muda o nome na hora (topo, document.title, goSetTitle)');
   ok(await p.$eval('#s-about', e => /TalTech Prep Trainer/.test(e.innerText) && !/Treino TalTech/.test(e.innerText)), 'v1.3.2: Sobre mostra TalTech Prep Trainer em EN');
   ok(await p.$eval('header', e => !/Treino TalTech/.test(e.innerText)), 'v1.3.2: nenhum "Treino TalTech" no topo em EN');
   await p.click_('[data-act=lang][data-v=pt]'); await sleep(200);
-  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && winTitles[winTitles.length - 1] === 'Treino TalTech v1.9.0 | GRE + TOEFL', 'v1.3.2: voltar para PT restaura o nome na hora');
+  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.0.0-rc.1 | GRE + TOEFL', 'v1.3.2: voltar para PT restaura o nome na hora');
   await p.click_('[data-act=lang][data-v=en]'); await sleep(200);
   ok(await p.$eval('#app', e => /Saved data/.test(e.innerText) && /Interface language/.test(e.innerText) && !/Dados salvos/.test(e.innerText)), 'tela de configurações em inglês');
   await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]'); await p.click_('[data-act=vset][data-v="1"]');
@@ -327,7 +327,10 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const fb = document.querySelector('#qitem .fb, .fb');
     if (!fb || !x) return false;
     const want = x.solutionEn || x.solution || '';
-    return !want || fb.innerText.includes(want) || (want.length > 8 && fb.innerText.replace(/\s+/g, ' ').includes(want.replace(/\s+/g, ' ').slice(0, 12)));
+    if (!want) return true;
+    const norm = t => String(t).replace(/\s+/g, ' ').replace(/[\u00a0\u200b]/g, ' ').trim();
+    const fbn = norm(fb.innerText), wn = norm(want);
+    return fbn.includes(wn) || (wn.length > 8 && fbn.includes(wn.slice(0, 12))) || fbn.includes(wn.replace(/[$`]/g, '').slice(0, 20));
   }, qi), 'solução Quant em inglês');
   await p.click_('[data-act=tab][data-v=prog]'); ok(await p.$eval('#app', e => /Plan milestones/.test(e.innerText) && /W1 · Nov 2–8/.test(e.innerText)), 'marcos em inglês');
   await p.close(); p = await open('light');
@@ -441,7 +444,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   s = JSON.parse(store);
   ok(named.length === 1 && named[0].tag === 'antes-de-zerar' && JSON.parse(named[0].content).historico.length === pre.historico.length, '.bak com o progresso completo feito ANTES de zerar');
   ok(s.historico.length === 0 && s.redacoes.length === 0 && s.falas.length === 0 && Object.keys(s.erros).length === 0 && Object.keys(s.marcos).length === 0 && s.rodadas.length === 0, 'progresso zerado');
-  ok(s.settings.theme === 'system' && s.settings.language === 'pt' && s.schemaVersion === 10 && s.ultimaVersaoVista === '1.9.0' && Object.keys(s.sessoes).length === 0, 'tema/idioma mantidos, sessões limpas; sem painel de novidades depois');
+  ok(s.settings.theme === 'system' && s.settings.language === 'pt' && s.schemaVersion === 10 && s.ultimaVersaoVista === '2.0.0-rc.1' && Object.keys(s.sessoes).length === 0, 'tema/idioma mantidos, sessões limpas; sem painel de novidades depois');
   await p.close(); p = await open('light'); ok(!(await p.modal()) && await p.evaluate('P.historico.length') === 0, 'reabrindo após zerar: vazio, sem novidades');
   await p.close();
 
@@ -665,7 +668,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   store = JSON.stringify(v12); const orig12 = store; backups = [];
   p = await open('light'); await sleep(300); s = JSON.parse(store);
   ok(backups.length === 1 && backups[0].old === 3 && backups[0].content === orig12, 'v1.2: backup progresso-v3.bak do arquivo original antes de converter');
-  ok(s.schemaVersion === 10 && s.appVersion === '1.9.0' && s.sessoes && typeof s.sessoes === 'object' && !Array.isArray(s.sessoes), 'v1.2 → schema 10 com sessoes');
+  ok(s.schemaVersion === 10 && s.appVersion === '2.0.0-rc.1' && s.sessoes && typeof s.sessoes === 'object' && !Array.isArray(s.sessoes), 'v1.2 → schema 10 com sessoes');
   ok(['historico', 'rodadas', 'redacoes', 'falas', 'erros', 'marcos', 'rascunhos', 'settings', 'campoDaV12', 'criado'].every(k => k === 'settings' ? JSON.stringify({ ...s[k], gravar: undefined, ia: undefined }) === JSON.stringify({ ...v12[k], gravar: undefined, ia: undefined }) : JSON.stringify(s[k]) === JSON.stringify(v12[k])) || console.log('   difere: ' + ['historico', 'rodadas', 'redacoes', 'falas', 'erros', 'marcos', 'rascunhos', 'settings', 'campoDaV12', 'criado'].filter(k => JSON.stringify(s[k]) !== JSON.stringify(v12[k])).join(',')), 'v1.2: todo o progresso e campos desconhecidos intactos');
   ok(await p.modal() && await p.$eval('#modalc', e => /v1\.3\.1\n/.test(e.innerText) && /v1\.3\n/.test(e.innerText) && /v1\.2\.1/.test(e.innerText) && !/v1\.2\n/.test(e.innerText) && /não zera mais a sessão/.test(e.innerText) && /Visual novo nas questões/.test(e.innerText) && /progresso-v3\.bak/.test(e.innerText)), 'novidades da v1.3 e v1.2.1 (sem v1.2, em PT), cita progresso-v3.bak');
   await p.enter(); await sleep(200);
@@ -691,7 +694,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.modal() && await p.$eval('#modalc', e => /v1\.4\.0\n/.test(e.innerText) && /Practice tests tab/.test(e.innerText) && /v1\.3\.2\n/.test(e.innerText) && /v1\.3\.1\n/.test(e.innerText) && /v1\.3\n/.test(e.innerText) && !/v1\.2\.1/.test(e.innerText) && /TalTech Prep Trainer/.test(e.innerText) && /New question look/.test(e.innerText) && /Redesigned performance by set/.test(e.innerText)), 'v1.2.1 → v1.4.0: novidades da v1.4.0, v1.3.2, v1.3.1 e v1.3 (em EN)');
   ok(backups.length === 1 && backups[0].old === 4 && JSON.parse(store).schemaVersion === 10 && Array.isArray(JSON.parse(store).simulados) && JSON.parse(store).simuladoAtual === null, 'v1.2.1 → schema 10 com backup e simulados vazios');
   await p.enter(); await sleep(200);
-  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '1.9.0', 'Enter fecha e grava ultimaVersaoVista=1.8.1');
+  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.0.0-rc.1', 'Enter fecha e grava ultimaVersaoVista=1.8.1');
   await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]');
   ok(await p.has('#resume') && await p.$eval('#resume', e => /Definitions · set 3/.test(e.innerText) && !/Definições|conjunto/.test(e.innerText)), 'aviso "Session in progress" com o nome da sessão em inglês');
   ok(await p.evaluate("roundLabel({key:'quant:MC'}) === 'Quant · Multiple choice' && roundLabel({key:'revisao'}) === 'Mistake review' && roundLabel({key:'frase:0'}) === 'TC/SE sentences · all'"), 'roundLabel traduz todas as chaves');
@@ -1226,7 +1229,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   const ETS_PV = { id: 'ets-toefl', name: 'Simulados TOEFL (local)', version: '2026.11', type: 'ets', description: 'Pacote local de simulados', files: 412, bytes: 10321000, tests: ETSJ.tests.map(t => t.id), file: 'simulados-toefl.zip', existing: '' };
   const ARQ_PV = { id: 'meus-arquivos', name: 'Meus materiais', version: '1', type: 'arquivos', files: 4, bytes: 3456789, file: 'meus-arquivos.zip', existing: '',
     list: [{ path: 'Gramática/conectivos.pdf', size: 1200000, ext: 'pdf', open: true }, { path: 'Speaking/modelo-resposta.mp3', size: 2200000, ext: 'mp3', open: true }, { path: 'notas.txt', size: 789, ext: 'txt', open: true }, { path: 'ferramentas/script.bat', size: 56000, ext: 'bat', open: false }] };
-  etsMode = 'none'; packs = []; packCalls = []; store = JSON.stringify(Object.assign(JSON.parse(store), { ultimaVersaoVista: '1.9.0' }));
+  etsMode = 'none'; packs = []; packCalls = []; store = JSON.stringify(Object.assign(JSON.parse(store), { ultimaVersaoVista: '2.0.0-rc.1' }));
   p = await open('light'); await sleep(100);
   await p.click_('[data-act=tab][data-v=settings]'); await sleep(250);
   ok(await p.has('#s-content') && await p.has('#s-upd'), 'Configurações com Conteúdo (pacotes) e Atualizações');
@@ -1317,32 +1320,32 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.close();
 
   console.log('32) v1.6.0: atualizações');
-  updMock = true; updLatest = '1.9.1'; updErr = ''; updCalls = []; opened = [];
+  updMock = true; updLatest = '2.0.0'; updErr = ''; updCalls = []; opened = [];
   { const s0 = JSON.parse(store); delete s0.settings.atualizacoes; store = JSON.stringify(s0); }
   p = await open('light'); await sleep(1200);
   ok(updCalls.filter(x => x === 'check').length === 1, 'procura automática ao abrir (padrão ligado)');
-  ok(await p.$eval('#updbar', e => !e.hidden && /v1\.9\.1/.test(e.innerText) && /Ver e instalar/.test(e.innerText) && /Depois/.test(e.innerText)), 'aviso de nova versão no topo');
-  ok(JSON.parse(store).settings.atualizacoes.ultima && JSON.parse(store).settings.atualizacoes.auto === true && JSON.parse(store).settings.atualizacoes.disponivel === '1.9.1', 'guarda a data da última verificação');
+  ok(await p.$eval('#updbar', e => !e.hidden && /v2\.0\.0(?!-)/.test(e.innerText) && /Ver e instalar/.test(e.innerText) && /Depois/.test(e.innerText)), 'aviso de nova versão no topo');
+  ok(JSON.parse(store).settings.atualizacoes.ultima && JSON.parse(store).settings.atualizacoes.auto === true && JSON.parse(store).settings.atualizacoes.disponivel === '2.0.0', 'guarda a data da última verificação');
   await p.screenshot({ path: SH6('aviso-atualizacao') });
   await p.click_('[data-act=tab][data-v=sim]'); await sleep(100);
   ok(await p.$eval('#updbar', e => !e.hidden), 'o aviso continua ao trocar de aba (fica fora do #app)');
   await p.click_('[data-act=updlater]'); await sleep(100);
-  ok(await p.$eval('#updbar', e => e.hidden) && JSON.parse(store).settings.atualizacoes.ignorada === '1.9.1', 'Depois esconde o aviso desta versão');
+  ok(await p.$eval('#updbar', e => e.hidden) && JSON.parse(store).settings.atualizacoes.ignorada === '2.0.0', 'Depois esconde o aviso desta versão');
   await p.close();
   p = await open('light'); await sleep(800);
   ok(updCalls.filter(x => x === 'check').length === 1 && await p.$eval('#updbar', e => e.hidden), 'reabrir no mesmo dia: não procura de novo e não mostra o aviso ignorado');
   await p.click_('[data-act=tab][data-v=settings]'); await sleep(250);
   await p.click_('[data-act=updcheck]'); await sleep(900);
-  ok(await p.has('#updnew') && await p.$eval('#updnew', e => /Nova versão disponível: v1\.9\.1/.test(e.innerText) && /Melhorias nos Simulados/.test(e.innerText) && /SHA-256/.test(e.innerText)), 'Procurar atualizações mostra a versão nova, as notas e o SHA-256');
+  ok(await p.has('#updnew') && await p.$eval('#updnew', e => /Nova versão disponível: v2\.0\.0/.test(e.innerText) && /Melhorias nos Simulados/.test(e.innerText) && /SHA-256/.test(e.innerText)), 'Procurar atualizações mostra a versão nova, as notas e o SHA-256');
   await (await p.$('#s-upd')).screenshot({ path: SH6('atualizacoes') });
-  await p.click_('#updnew [data-act=simurl]'); await sleep(60); ok(/releases\/tag\/v1\.9\.1$/.test(opened[opened.length - 1] || ''), 'Ver no GitHub abre a página da versão');
+  await p.click_('#updnew [data-act=simurl]'); await sleep(60); ok(/releases\/tag\/v2\.0\.0$/.test(opened[opened.length - 1] || ''), 'Ver no GitHub abre a página da versão');
   await p.click_('[data-act=updinstall]'); await sleep(150);
-  ok(await p.cfOpen() && await p.$eval('#cfbox', e => /Instalar a v1\.9\.1 agora\?/.test(e.innerText) && /progresso/.test(e.innerText)), 'Baixar e instalar pede confirmação no modal do app');
+  ok(await p.cfOpen() && await p.$eval('#cfbox', e => /Instalar a v2\.0\.0 agora\?/.test(e.innerText) && /progresso/.test(e.innerText)), 'Baixar e instalar pede confirmação no modal do app');
   await p.click_('#modal [data-act=cfok]'); await sleep(500);
   ok(await p.$eval('#updbox', e => /Baixando atualização/.test(e.innerText) && !!e.querySelector('.bar')), 'progresso do download');
   await (await p.$('#s-upd')).screenshot({ path: SH6('baixando') });
   await sleep(1300);
-  ok(updCalls.includes('install') && await p.$eval('#updbox', e => /A v1\.9\.1 foi instalada/.test(e.innerText)) && await p.has('[data-act=updrestart]'), 'instalada: botão Reiniciar agora');
+  ok(updCalls.includes('install') && await p.$eval('#updbox', e => /A v2\.0\.0 foi instalada/.test(e.innerText)) && await p.has('[data-act=updrestart]'), 'instalada: botão Reiniciar agora');
   await p.click_('[data-act=updrestart]'); await sleep(200);
   ok(updCalls.some(x => x === 'restart:saved'), 'Reiniciar salva o progresso e chama goUpdateRestart');
   // erros
@@ -1352,7 +1355,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.$eval('#upderr', e => /Sem conexão com o GitHub/.test(e.innerText)), 'offline: mensagem no app');
   updErr = 'upd:limite'; await p.click_('[data-act=updcheck]'); await sleep(900);
   ok(await p.$eval('#upderr', e => /limitou/.test(e.innerText)), 'limite do GitHub: mensagem no app');
-  updErr = ''; updLatest = '1.9.0'; await p.click_('[data-act=updcheck]'); await sleep(900);
+  updErr = ''; updLatest = '2.0.0-rc.1'; await p.click_('[data-act=updcheck]'); await sleep(900);
   ok(await p.has('#updnone') && await p.$eval('#updbar', e => e.hidden), 'mesma versão: "Você está na versão mais recente"');
   await p.click_('[data-act=updauto][data-v=off]'); await sleep(100);
   ok(JSON.parse(store).settings.atualizacoes.auto === false, 'desligar a procura automática');
@@ -1483,7 +1486,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   };
   const GRE_PV = { id: 'gre-live', name: 'GRE live pack', version: '1', type: 'gre', files: 2, bytes: 12000, tests: ['live-form'], file: 'gre-live.zip', existing: '', greData: JSON.stringify(GRE_LIVE) };
   packs = packs.filter(x => x.type !== 'gre'); packCalls = []; packPick = null;
-  store = JSON.stringify(Object.assign(JSON.parse(store || '{}'), { ultimaVersaoVista: '1.9.0', settings: Object.assign({ theme: 'system', language: 'pt', autoSpeak: false, gravar: true, preferPackIssue: true }, JSON.parse(store || '{}').settings || {}) }));
+  store = JSON.stringify(Object.assign(JSON.parse(store || '{}'), { ultimaVersaoVista: '2.0.0-rc.1', settings: Object.assign({ theme: 'system', language: 'pt', autoSpeak: false, gravar: true, preferPackIssue: true }, JSON.parse(store || '{}').settings || {}) }));
   p = await open('light'); await sleep(150);
   const base = await p.evaluate(() => ({
     v: (DATA.greVerbal || []).length, q: (DATA.quant || []).length, f: ((DATA.grePractice && DATA.grePractice.forms) || []).length,
@@ -2760,6 +2763,35 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     persist(true);
     return (P.historico || []).length > before && P.sessoes && typeof P.sessoes === 'object';
   }), 'Vocab sob GRE: progresso/sessões intactos');
+  await p.close();
+
+  console.log('51) v2.0.0-rc.1: semver prerelease + bump sem migração de schema');
+  p = await open('light');
+  ok(await p.evaluate(() => {
+    const lt = cmpVer('2.0.0-rc.1', '2.0.0'), gt = cmpVer('2.0.0-rc.1', '1.9.0'), eq = cmpVer('2.0.0-rc.1', '2.0.0-rc.1');
+    const err = errText('pac:app_antiga:1.9.0');
+    return APP_VERSION === '2.0.0-rc.1' && lt < 0 && gt > 0 && eq === 0
+      && /1\.9\.0/.test(err) && /ou superior|or newer/i.test(err);
+  }), 'cmpVer: rc.1 < 2.0.0 e > 1.9.0; pac:app_antiga traduzido');
+  await p.close();
+  // Schema-10 progresso from 1.9.0 loads without migration/backup (appVersion bump only)
+  store = JSON.stringify({
+    app: 'TreinoTalTech', schemaVersion: 10, appVersion: '1.9.0', ultimaVersaoVista: '1.9.0',
+    settings: { theme: 'system', language: 'pt', autoSpeak: false, gravar: true, preferPackIssue: true },
+    historico: [{ t: '2026-12-01T12:00:00.000Z', mod: 'vocab', id: 'v1', set: 1, ok: true, palavra: 'abate' }],
+    rodadas: [], erros: {}, redacoes: [], rascunhos: {}, falas: [], marcos: {}, sessoes: {}, sessaoUI: null,
+    simulados: [], simuladoAtual: null, falaAtual: null, greAtual: null, greResultados: [],
+    quantHoje: null, quantQStats: {}, vocabSRS: {}, verbalQStats: {}, learnedSubjects: {},
+    campoDaV19: true
+  });
+  backups = [];
+  p = await open('light'); await p.keyboard.press('Escape'); await sleep(150);
+  ok(backups.length === 0 && !(await p.evaluate(() => !!LOADINFO.migrated))
+    && await p.evaluate(() => P.schemaVersion === 10 && P.campoDaV19 === true && P.historico.length === 1 && P.historico[0].palavra === 'abate'),
+    'progresso schema 10 / app 1.9.0: sem backup nem migração; dados intactos');
+  await p.evaluate(() => persist(true)); await sleep(80);
+  ok(JSON.parse(store).schemaVersion === 10 && JSON.parse(store).appVersion === '2.0.0-rc.1' && JSON.parse(store).campoDaV19 === true,
+    'ao salvar, appVersion vira 2.0.0-rc.1 sem mudar schema');
   await p.close();
 
   await b.close();

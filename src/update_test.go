@@ -20,10 +20,21 @@ func TestCmpSemver(t *testing.T) {
 		a, b string
 		w    int
 	}{{"1.6.0", "1.5.0", 1}, {"v1.5.0", "1.5.0", 0}, {"1.10.0", "1.9.9", 1}, {"1.6", "1.6.0", 0},
-		{"1.6.0-beta", "1.6.0", -1}, {"2.0.0", "1.99.99", 1}, {"lixo", "1.0.0", -1}, {"1.5.1", "1.6.0", -1}} {
+		{"1.6.0-beta", "1.6.0", -1}, {"2.0.0", "1.99.99", 1}, {"lixo", "1.0.0", -1}, {"1.5.1", "1.6.0", -1},
+		// prerelease: 2.0.0-rc.1 < 2.0.0; 2.0.0-rc.1 > 1.9.0
+		{"2.0.0-rc.1", "2.0.0", -1}, {"2.0.0", "2.0.0-rc.1", 1}, {"2.0.0-rc.1", "2.0.0-rc.1", 0},
+		{"2.0.0-rc.1", "1.9.0", 1}, {"1.9.0", "2.0.0-rc.1", -1},
+		{"2.0.0-rc.1", "2.0.0-rc.2", -1}, {"v2.0.0-rc.1", "2.0.0-rc.1", 0}} {
 		if g := cmpSemver(c.a, c.b); g != c.w {
 			t.Errorf("%s vs %s = %d, quer %d", c.a, c.b, g, c.w)
 		}
+	}
+	// App 2.0.0-rc.1 must accept packs that declare minAppVersion 1.9.0
+	if cmpSemver(appVersion, "1.9.0") < 0 {
+		t.Fatalf("appVersion %s should be >= 1.9.0", appVersion)
+	}
+	if cmpSemver(appVersion, "2.0.0") >= 0 {
+		t.Fatalf("appVersion %s should be < 2.0.0", appVersion)
 	}
 }
 

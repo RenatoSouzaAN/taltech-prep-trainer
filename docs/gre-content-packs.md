@@ -12,11 +12,12 @@ No official exam content is bundled or documented here. Packs you build yourself
   "name": "My GRE practice",
   "version": "1.0",
   "type": "gre",
-  "description": "Optional"
+  "description": "Optional",
+  "minAppVersion": "1.9.0"
 }
 ```
 
-`type` must be `gre`. Other rules match the general content-pack docs in the README (`id`, `name`, `version`).
+`type` must be `gre`. Other rules match the general content-pack docs in the README (`id`, `name`, `version`). Optional `minAppVersion` is a semver string: the installed app must be **≥** that version (prereleases like `2.0.0-rc.1` compare correctly — they are greater than `1.9.0` and lower than `2.0.0`).
 
 ## Layout
 

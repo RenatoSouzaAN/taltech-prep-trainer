@@ -2,6 +2,12 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.0.0-rc.1] - 2026-12-26
+
+### Changed
+- App version is **2.0.0-rc.1** (release candidate). Feature set matches the former 1.9.0-teste16 line (single GRE tab with Today · Lessons · Quant · Verbal · Vocab; miss review with explanations and Review lesson). Schema remains **10** — bumping the app version alone does not migrate `progresso.json`.
+- Optional pack manifest field `minAppVersion` (semver). Packs declaring `minAppVersion: "1.9.0"` are accepted on `2.0.0-rc.1`. Semver treats `2.0.0-rc.1` as lower than `2.0.0` (update checks / comparisons).
+
 ## [1.9.0] - 2026-12-24
 
 ### Added

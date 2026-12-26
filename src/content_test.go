@@ -166,6 +166,32 @@ func TestPackRejeita(t *testing.T) {
 	}
 }
 
+func TestPackMinAppVersion(t *testing.T) {
+	t.Setenv("APPDATA", t.TempDir())
+	greJSON := `{"verbal":[{"id":"v1","type":"SE","sentence":"The ___ was clear.","options":["a","b","c","d","e","f"],"answers":["a","b"]}]}`
+	// Pack requiring 1.9.0 must import on 2.0.0-rc.1
+	okManifest := `{"id":"gre-min19","name":"GRE min 1.9","version":"1","type":"gre","minAppVersion":"1.9.0"}`
+	zp := mkZip(t, map[string]string{"manifest.json": okManifest, "gre_tests.json": greJSON})
+	if _, err := previewPack(zp); err != nil {
+		t.Fatalf("preview minAppVersion 1.9.0 on %s: %v", appVersion, err)
+	}
+	if _, err := importPack(zp, nil); err != nil {
+		t.Fatalf("import minAppVersion 1.9.0 on %s: %v", appVersion, err)
+	}
+	// Pack requiring a future release must be rejected
+	future := `{"id":"gre-future","name":"Future","version":"1","type":"gre","minAppVersion":"9.9.9"}`
+	zp2 := mkZip(t, map[string]string{"manifest.json": future, "gre_tests.json": greJSON})
+	if _, err := previewPack(zp2); err == nil || !strings.HasPrefix(err.Error(), "pac:app_antiga:") {
+		t.Fatalf("expected pac:app_antiga, got %v", err)
+	}
+	// Invalid minAppVersion
+	bad := `{"id":"gre-badmin","name":"Bad","version":"1","type":"gre","minAppVersion":"not-a-ver"}`
+	zp3 := mkZip(t, map[string]string{"manifest.json": bad, "gre_tests.json": greJSON})
+	if _, err := previewPack(zp3); err == nil || err.Error() != "pac:min_app_invalido" {
+		t.Fatalf("expected pac:min_app_invalido, got %v", err)
+	}
+}
+
 func TestZipName(t *testing.T) {
 	for in, want := range map[string]string{"a/b.txt": "a/b.txt", "a\\b": "a/b", "../a": "", "/a": "", "c:/x": "", "a/../../b": "", "./a": "a"} {
 		if got := zipName(in); got != want {
