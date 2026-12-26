@@ -2,6 +2,11 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.0.0] - 2026-12-26
+
+- Same features as 2.0.0-rc.2, published as a regular release.
+- In-app updater now accepts release zips with prerelease suffixes (e.g. `-rc.3`).
+
 ## [2.0.0-rc.2] - 2026-12-26
 
 ### Changed

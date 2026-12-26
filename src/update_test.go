@@ -33,9 +33,6 @@ func TestCmpSemver(t *testing.T) {
 	if cmpSemver(appVersion, "1.9.0") < 0 {
 		t.Fatalf("appVersion %s should be >= 1.9.0", appVersion)
 	}
-	if cmpSemver(appVersion, "2.0.0") >= 0 {
-		t.Fatalf("appVersion %s should be < 2.0.0", appVersion)
-	}
 	if cmpSemver(appVersion, "2.0.0-rc.1") < 0 {
 		t.Fatalf("appVersion %s should be >= 2.0.0-rc.1", appVersion)
 	}

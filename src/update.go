@@ -25,7 +25,7 @@ import (
 
 var (
 	updateAPI  = "https://api.github.com/repos/RenatoSouzaAN/taltech-prep-trainer/releases/latest"
-	updAssetRe = regexp.MustCompile(`(?i)^TreinoTalTech-v?[0-9][0-9.]*\.zip$`)
+	updAssetRe = regexp.MustCompile(`(?i)^TreinoTalTech-v?[0-9][0-9.]*(-[0-9A-Za-z.]+)?\.zip$`)
 	sha64Re    = regexp.MustCompile(`(?i)\b[a-f0-9]{64}\b`)
 	updMu      sync.Mutex
 	updClient  = &http.Client{Timeout: 20 * time.Second}
