@@ -29,12 +29,14 @@ Built entirely in Go using WebView2, the app runs as a native Windows applicatio
 ## Features
 
 ### GRE Preparation
-- **Vocabulary (60 words in 4 sets)**: Definition quizzes, text completion (TC) and sentence equivalence (SE) practice
+- **Single GRE tab** with Today · Lessons · Quant · Verbal · Vocab: vocabulary (60 words in 4 sets), Verbal drills (TC/SE/RC), Quant Learn/Drill, curriculum session, and Lessons library
+- **Verbal Reasoning drills**: Text Completion (1–3 blanks), Sentence Equivalence, Reading Comprehension (single, multi-answer, select-in-passage)
 - **Review mistakes**: Track and practice words you got wrong
 - **Pronunciation support**: IPA transcription and Web Speech API audio (slow mode available)
 - **Per-set performance**: See your accuracy and progress for each word set
-- **Quantitative Reasoning**: Quantitative comparison (QC), multiple choice (MC), and numeric entry (NE) questions
-- **Issue Essays**: Practice with official ETS Issue pool prompts, timed sessions (30 minutes)
+- **Quantitative Reasoning**: Quantitative comparison (QC), single and multiple-answer MC, numeric entry (including fraction boxes), data interpretation, on-screen calculator
+- **Timed GRE practice**: Section or full-test mode matching the shorter GRE General structure (Issue 30 min; Verbal 12/18 + 15/23; Quant 12/21 + 15/26), with mark-for-review and score estimates labeled as estimates
+- **Issue Essays**: Timed 30-minute Analyze an Issue practice with word count
 
 ### TOEFL Preparation
 - **Writing tasks**: Email responses (7 minutes), academic discussion (10 minutes), sentence building exercises
@@ -163,20 +165,21 @@ A pack is a `.zip` with `manifest.json` at the root (or inside a single top-leve
 | `id` | Required. 2 to 48 characters: lowercase letters, digits, `-` or `_`. Used as the folder name. |
 | `name` | Required, up to 100 characters. |
 | `version` | Required, up to 30 characters. |
-| `type` | Required: `simulados` (practice tests) or `arquivos` (your own files). |
+| `type` | Required: `simulados` (TOEFL practice tests), `gre` (GRE practice), or `arquivos` (your own files). |
 | `description` | Optional, up to 2000 characters. |
 
 Folder layout by type:
 
 ```
-simulados (practice tests)           arquivos (your own files)
-├── manifest.json                    ├── manifest.json
-├── ets_tests.json                   └── any folders/files
-├── audio/<test id>/<clip>.ogg           (PDF, audio, video, images, text)
+simulados (TOEFL)                    gre                         arquivos (your own files)
+├── manifest.json                    ├── manifest.json           ├── manifest.json
+├── ets_tests.json                   └── gre_tests.json          └── any folders/files
+├── audio/<test id>/<clip>.ogg                                       (PDF, audio, video, images, text)
 └── rubrics.json        (optional)
 ```
 
 - `simulados`: `ets_tests.json` holds `{"tests": [{"id": "t1", "title": "...", "reading": [...], "listening": [...], "writing": {...}, "speaking": {...}}]}` in the app's format (test ids: lowercase letters and digits). Audio clips are referenced by name and read from `audio/<test id>/`. `rubrics.json` is optional and is used by the optional AI grading.
+- `gre`: `gre_tests.json` holds original Verbal/Quant items and optional timed forms. See [docs/gre-content-packs.md](docs/gre-content-packs.md).
 - `arquivos`: the app lists the files ("Show files") and opens them in their default Windows program. Executables and scripts are never opened.
 - Limits: 4 GB uncompressed. Absolute paths, `..`, symlinks and duplicate names are rejected.
 
@@ -262,8 +265,9 @@ The practice content in this app was created specifically for GRE and TOEFL prep
 
 - **GRE Vocabulary**: The 60-word vocabulary list, definitions, and example sentences are original practice items created for this app
 - **Text Completion & Sentence Equivalence**: Original practice sentences designed to reinforce vocabulary learning
-- **GRE Quantitative**: Original practice questions covering quantitative comparison, multiple choice, and numeric entry formats
-- **GRE Issue Essays**: The essay prompts are quoted from the official [ETS GRE Issue Pool](https://www.ets.org/pdfs/gre/issue-pool.pdf)
+- **GRE Quantitative / Verbal**: Original practice questions covering the current GRE General item types (including multi-blank TC, RC, MA, DI, fraction NE)
+- **Today's session (Quant)**: one button follows the day's plan (Learn → soft-timed Drill), resumes where you left off, and reviews misses at the end
+- **GRE Issue Essays**: Legacy prompts may quote the published Issue pool; timed GRE practice also includes original practice prompts
 - **TOEFL Writing & Speaking**: Original practice tasks and prompts
 - **Scoring Rubrics**: Rubric summaries based on official ETS scoring guides
 - **Practice tests**: No practice-test content is included in this repository or in the releases; the Practice tests tab only uses content packs that you import yourself (see [Content packs](#content-packs))

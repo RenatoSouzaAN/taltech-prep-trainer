@@ -3,7 +3,7 @@
 const puppeteer = require('puppeteer-core'); const fs = require('fs'); const path = require('path');
 const SRC = path.join(__dirname, '..', 'src') + '/';
 const OUT = process.argv[2] || path.join(__dirname, '..', 'shots', 'readme');
-const VER = (fs.readFileSync(SRC + 'main.go', 'utf8').match(/appVersion\s*=\s*"([^"]+)"/) || [])[1] || 'dev';
+const VER = (fs.readFileSync(SRC + 'version.go', 'utf8').match(/appVersion\s*=\s*"([^"]+)"/) || [])[1] || 'dev';
 const html = fs.readFileSync(SRC + 'index.html', 'utf8')
   .replace('/*__DATA__*/null', fs.readFileSync(SRC + 'data.json', 'utf8').replace(/<\//g, '<\\/'))
   .replace('/*__VER__*/"dev"', JSON.stringify(VER));

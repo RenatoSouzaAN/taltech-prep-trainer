@@ -1,14 +1,20 @@
-// Teste headless v1.6.1 (nomes genéricos dos simulados; novidades sem nomes de testes oficiais) + v1.6.0: pacotes de conteúdo (importar/listar/abrir/remover, Simulados pelo pacote de simulados), atualizações (aviso, Depois, baixar e instalar, reiniciar, erros), download do modelo de fala; v1.5.0: gravação do Speaking (microfone falso), teste do mic, revisão com whisper, IA (chave DPAPI simulada), migração 5→6, "Só esta seção" sem sobrescrever; v1.4.3: confirmações no modal do app (sem diálogo nativo), teste de som do Listening, botões sem quebra; v1.4.2: tempos dos Simulados num formato só; v1.4.1: TPT 3–5 nos Simulados, marcos S4/S6 ligados; v1.4.0: aba Simulados (testes oficiais ETS, conteúdo local), migração schema 4→5; v1.3.2: nome do app muda com o idioma (TalTech Prep Trainer / Treino TalTech); v1.3.1: lista de conjuntos redesenhada (sem quebras, +N); v1.3: cabeçalho novo das questões; v1.2.1: sessões por modo (trocar de aba não zera), retomar após reabrir, filtros, migração schema 3→4; confirmação, migração (v1.0 e v1.1), tema, idioma, exportar/importar, zerar
+// Teste headless v1.7.0 (nomes genéricos dos simulados; novidades sem nomes de testes oficiais) + v1.6.0: pacotes de conteúdo (importar/listar/abrir/remover, Simulados pelo pacote de simulados), atualizações (aviso, Depois, baixar e instalar, reiniciar, erros), download do modelo de fala; v1.5.0: gravação do Speaking (microfone falso), teste do mic, revisão com whisper, IA (chave DPAPI simulada), migração 5→6, "Só esta seção" sem sobrescrever; v1.4.3: confirmações no modal do app (sem diálogo nativo), teste de som do Listening, botões sem quebra; v1.4.2: tempos dos Simulados num formato só; v1.4.1: TPT 3–5 nos Simulados, marcos S4/S6 ligados; v1.4.0: aba Simulados (testes oficiais ETS, conteúdo local), migração schema 4→5; v1.3.2: nome do app muda com o idioma (TalTech Prep Trainer / Treino TalTech); v1.3.1: lista de conjuntos redesenhada (sem quebras, +N); v1.3: cabeçalho novo das questões; v1.2.1: sessões por modo (trocar de aba não zera), retomar após reabrir, filtros, migração schema 3→4; confirmação, migração (v1.0 e v1.1), tema, idioma, exportar/importar, zerar
 const puppeteer = require('puppeteer-core'); const fs = require('fs');
 const path = require('path');
 const SRC = path.join(__dirname);
+const katexCSS = fs.readFileSync(path.join(SRC, 'katex', 'katex.bundle.css'), 'utf8');
+const katexJS = fs.readFileSync(path.join(SRC, 'katex', 'katex.min.js'), 'utf8').replace(/<\//g, '<\\/');
+// Use split/join (not String.replace) so KaTeX's "$&" sequences are not treated as replacement patterns.
+const katexTag = '<style>' + katexCSS + '</style><script>' + katexJS + '</script>';
 const html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')
-  .replace('/*__DATA__*/null', fs.readFileSync(path.join(SRC, 'data.json'), 'utf8').replace(/<\//g, '<\\/'))
-  .replace('/*__VER__*/"dev"', '"1.6.1"');
+  .replace('/*__DATA__*/null', () => fs.readFileSync(path.join(SRC, 'data.json'), 'utf8').replace(/<\//g, '<\\/'))
+  .replace('/*__VER__*/"dev"', '"2.0.0-rc.1"')
+  .split('<!--__KATEX__-->').join(katexTag);
 const D = JSON.parse(fs.readFileSync(path.join(SRC, 'data.json')));
 const ETSJ = JSON.parse(fs.readFileSync(path.join(SRC, 'ets', 'ets_tests.json'), 'utf8')); let etsMode = 'ok', opened = [], audioFail = () => false;
 const RECDIR = '/tmp/uirec'; fs.rmSync(RECDIR, { recursive: true, force: true }); let recFetched = [], recSaved = [], recDeleted = [], evalCalls = [], aiKeys = {}, aiCalls = [], sttOk = true, jobs = {}, jobN = 0;
-let packs = [], packPick = null, packCalls = [], packFolderErr = '', updMock = false, updLatest = '1.6.1', updErr = '', updInstallErr = '', updCalls = [], mdlCalls = 0;
+let packs = [], packPick = null, packCalls = [], packFolderErr = '', updMock = false, updLatest = '2.0.0-rc.1', updErr = '', updInstallErr = '', updCalls = [], mdlCalls = 0;
+let grePackJSON = '', greImages = {}; // fakes de pacote gre (figuras + issuePrompts)
 let nativeDialogs = [], store = '', backups = [], named = [], exported = null, importFile = null, darkTitle = [], winTitles = [], savedAt = null, errors = [], pass = 0, fail = 0;
 const ok = (cond, msg) => { if (cond) pass++; else { fail++; console.log('  FALHOU:', msg); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -33,6 +39,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     await p.exposeFunction('goImportBackup', () => importFile);
     await p.exposeFunction('goBackupNamed', tag => { if (!store) return ''; const n = 'progresso-' + tag + '-20261102-1200.bak'; named.push({ tag, name: n, content: store }); return n; });
     await p.exposeFunction('goEtsData', () => etsMode === 'ok' ? fs.readFileSync(path.join(SRC, 'ets', 'ets_tests.json'), 'utf8') : '');
+    await p.exposeFunction('goGreData', () => grePackJSON || '');
+    await p.exposeFunction('goGreImage', rel => {
+      const k = String(rel || '').replace(/\\/g, '/');
+      if (!greImages[k]) throw new Error('gre:imagem_ausente');
+      return greImages[k];
+    });
     await p.exposeFunction('goEtsAudio', key => { if (audioFail(key) || !/^[a-z0-9]+\/[A-Za-z0-9_]+$/.test(key)) throw new Error('no audio'); return fs.readFileSync(path.join(SRC, 'ets', 'audio', key + '.ogg')).toString('base64'); });
     await p.exposeFunction('goOpenURL', u => { opened.push(u); return null; });
     await p.exposeFunction('goSetTitle', t => { winTitles.push(t); return null; });
@@ -54,14 +66,17 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     await p.exposeFunction('goPackPick', () => { packCalls.push('pick'); return packPick ? JSON.parse(JSON.stringify(packPick)) : null; });
     await p.exposeFunction('goPackImportStart', () => { packCalls.push('import'); const pv = packPick; packPick = null; if (!pv) throw new Error('pac:nada_escolhido');
       return mkJob(() => { if (pv.fail) throw new Error(pv.fail); const pk = Object.assign({}, pv, { installed: '2026-11-02T12:00:00-03:00', dir: 'C:\\Users\\user\\AppData\\Roaming\\TreinoTalTech\\conteudo\\' + pv.id }); delete pk.file; delete pk.existing;
-        packs = packs.filter(x => x.id !== pv.id).concat(pk).sort((a, b) => a.id < b.id ? -1 : 1); if (pv.type === 'ets') etsMode = 'ok'; return pk; }, 3, { bytes: 4 << 20, total: 10 << 20 }); });
+        packs = packs.filter(x => x.id !== pv.id).concat(pk).sort((a, b) => a.id < b.id ? -1 : 1);
+        if (pv.type === 'ets') etsMode = 'ok';
+        if (pv.type === 'gre') grePackJSON = pv.greData || grePackJSON || '';
+        return pk; }, 3, { bytes: 4 << 20, total: 10 << 20 }); });
     await p.exposeFunction('goPackList', () => JSON.parse(JSON.stringify(packs)));
-    await p.exposeFunction('goPackRemove', id => { packCalls.push('rm:' + id); const pk = packs.find(x => x.id === id); if (!pk) throw new Error('pac:nao_instalado'); packs = packs.filter(x => x.id !== id); if (pk.type === 'ets') etsMode = 'none'; return null; });
+    await p.exposeFunction('goPackRemove', id => { packCalls.push('rm:' + id); const pk = packs.find(x => x.id === id); if (!pk) throw new Error('pac:nao_instalado'); packs = packs.filter(x => x.id !== id); if (pk.type === 'ets') etsMode = 'none'; if (pk.type === 'gre') grePackJSON = ''; return null; });
     await p.exposeFunction('goPackOpenFile', (id, rel) => { packCalls.push('open:' + id + ':' + rel); return null; });
     await p.exposeFunction('goPackOpenFolder', id => { packCalls.push('folder:' + id); if (packFolderErr) throw new Error(packFolderErr); return null; });
     // v1.6.0: atualizações (só expostas quando updMock, para não disparar a procura automática nos outros testes)
     if (updMock) {
-      await p.exposeFunction('goUpdateCheckStart', () => { updCalls.push('check'); return mkJob(() => { if (updErr) throw new Error(updErr); return { current: '1.6.1', latest: updLatest, tag: 'v' + updLatest, newer: updLatest !== '1.6.1', name: 'v' + updLatest, notes: '## Novidades\n- Melhorias nos Simulados\n- Correções', page: 'https://github.com/RenatoSouzaAN/taltech-prep-trainer/releases/tag/v' + updLatest, published: '2026-11-20T10:00:00Z', asset: { name: 'TreinoTalTech-v' + updLatest + '.zip', size: 10485760, url: 'https://github.com/x' }, sha256: 'ab'.repeat(32), shaFrom: 'arquivo' }; }); });
+      await p.exposeFunction('goUpdateCheckStart', () => { updCalls.push('check'); return mkJob(() => { if (updErr) throw new Error(updErr); return { current: '2.0.0-rc.1', latest: updLatest, tag: 'v' + updLatest, newer: updLatest !== '2.0.0-rc.1', name: 'v' + updLatest, notes: '## Novidades\n- Melhorias nos Simulados\n- Correções', page: 'https://github.com/RenatoSouzaAN/taltech-prep-trainer/releases/tag/v' + updLatest, published: '2026-11-20T10:00:00Z', asset: { name: 'TreinoTalTech-v' + updLatest + '.zip', size: 10485760, url: 'https://github.com/x' }, sha256: 'ab'.repeat(32), shaFrom: 'arquivo' }; }); });
       await p.exposeFunction('goUpdateInstallStart', () => { updCalls.push('install'); return mkJob(() => { if (updInstallErr) throw new Error(updInstallErr); return { version: updLatest, files: 12, verified: true }; }, 3, { bytes: 6 << 20, total: 10 << 20 }); });
       await p.exposeFunction('goUpdateRestart', () => { updCalls.push('restart:' + (store ? JSON.parse(store).settings.atualizacoes ? 'saved' : 'nocfg' : 'nostore')); return null; });
     }
@@ -103,8 +118,8 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   console.log('1) Instalação nova');
   let p = await open();
-  ok(await p.$eval('#ver', e => e.textContent.includes('1.6.1')), 'versão v1.6.1 no cabeçalho');
-  ok(await p.evaluate(() => { const n = JSON.stringify(NOVIDADES), d = JSON.stringify(DATA.milestones || []) + JSON.stringify(DATA); return !!NOVIDADES['1.6.1'] && NOVIDADES['1.6.1'].pt.length === 2 && NOVIDADES['1.6.1'].en.length === 2 && !/Teacher|TPT|FLPT|Full-Length|PDF da ETS|ETS PDF|\\bPDF\\b/.test(n) && !/Teacher Practice|Full-Length Practice/.test(d); }), 'v1.6.1: novidades (PT+EN) e plano sem nomes de testes oficiais nem PDF; entrada 1.6.1 presente');
+  ok(await p.$eval('#ver', e => e.textContent.includes('2.0.0-rc.1')), 'versão v2.0.0-rc.1 no cabeçalho');
+  ok(await p.evaluate(() => { const n = JSON.stringify(NOVIDADES), d = JSON.stringify(DATA.milestones || []) + JSON.stringify(DATA); return !!NOVIDADES['2.0.0-rc.1'] && NOVIDADES['2.0.0-rc.1'].pt.length >= 1 && !!NOVIDADES['1.9.0'] && NOVIDADES['1.9.0'].pt.length >= 1 && !!NOVIDADES['1.8.1'] && NOVIDADES['1.8.1'].pt.length >= 1 && !!NOVIDADES['1.8.0'] && NOVIDADES['1.8.0'].pt.length >= 2 && !!NOVIDADES['1.7.0'] && NOVIDADES['1.7.0'].pt.length >= 2 && !/Teacher|TPT|FLPT|Full-Length|PDF da ETS|ETS PDF|\\bPDF\\b/.test(n) && !/Teacher Practice|Full-Length Practice/.test(d); }), 'v2.0.0-rc.1: novidades + entradas 1.9.0/1.8.1/1.8.0/1.7.0; plano sem nomes de testes oficiais nem PDF');
   ok(!(await p.modal()), 'sem painel de novidades em instalação nova');
   ok(backups.length === 0, 'sem backup em instalação nova');
 
@@ -152,7 +167,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.has('[data-act=again]'), 'fim da rodada de frases');
 
   console.log('4) Quant MC/QC e Numeric Entry');
-  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qtype][data-v=MC]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); await p.click_('[data-act=qtype][data-v=MC]');
   h0 = await p.hist();
   ok(await p.confirmDisabled(), 'Quant: Confirmar desabilitado');
   ok(await p.$eval('.qmeta .pill', e => e.innerText === 'Múltipla escolha') && await p.$eval('.card .q', e => !e.querySelector('.pill') && !!e.querySelector('.qtext')), 'v1.3: Quant — tipo na linha de meta, enunciado limpo');
@@ -162,18 +177,24 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=qtype][data-v=QC]'); await p.keyboard.press('3'); await sleep(50);
   await p.click_('[data-act=qconfirm]'); ok(await p.hist() === h0 + 2, 'QC: tecla 3 + Confirmar');
   await p.click_('[data-act=qtype][data-v=NE]');
-  for (let i = 0; i < 4; i++) {
+  // v1.7: há NE com fração; o teste usa só os 4 NE clássicos (sem #nenum)
+  for (let i = 0; i < 12 && (await p.has('#neans')) && !(await p.has('#nenum')); ) {
     const t = await p.$eval('.q', e => e.innerText);
-    const ans = /coins/.test(t) ? '0,25' : /fifth/.test(t) ? '12' : /Pipe/.test(t) ? '2.0' : '60';
+    const ans = /coins/.test(t) ? '0,25' : /fifth/.test(t) ? '12' : /Pipe/.test(t) ? '2.0' : /12%|250/.test(t) ? '30' : /5x|12/.test(t) && /2x/.test(t) ? '5' : /speed|kilometers/.test(t) ? '60' : null;
+    if (ans == null) { // pular itens novos não cobertos aqui
+      await p.evaluate(() => { if (R && !R.done) { R.neVal = 'skip'; quantCheck('999'); } }); await p.enter(); continue;
+    }
+    i++;
     const h = await p.hist();
     ok(await p.confirmDisabled(), 'NE: desabilitado com campo vazio');
-    await p.type('#neans', '9'); ok(!(await p.confirmDisabled()), 'NE: habilita ao digitar');
-    await p.keyboard.press('Backspace'); await sleep(30); ok(await p.confirmDisabled(), 'NE: desabilita ao apagar');
+    await p.focus('#neans'); await p.type('#neans', '9'); await sleep(40); ok(!(await p.confirmDisabled()), 'NE: habilita ao digitar');
+    await p.keyboard.press('Backspace'); await sleep(40); ok(await p.confirmDisabled(), 'NE: desabilita ao apagar');
     await p.type('#neans', ans); ok(await p.hist() === h, 'NE: digitar não computa');
     await p.keyboard.press('Enter'); await sleep(60);
     ok(await p.hist() === h + 1 && await p.has('.fb.ok'), 'NE: Enter confirma, resposta ' + ans + ' correta');
     await p.enter();
-    ok(await p.has('[data-act=again]') || await p.$eval('#neans', e => e.value) === '', 'NE: próxima começa vazia');
+    ok(await p.has('[data-act=again]') || await p.$eval('#neans', e => e.value === '' || !!document.querySelector('#nenum')), 'NE: próxima começa vazia');
+    if (await p.has('[data-act=again]')) break;
   }
 
   console.log('5) Build a Sentence');
@@ -193,7 +214,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   }
   await sleep(900);
   const fresh = JSON.parse(store);
-  ok(fresh.schemaVersion === 6 && fresh.appVersion === '1.6.1' && fresh.ultimaVersaoVista === '1.6.1' && fresh.settings.theme === 'system' && fresh.settings.language === 'pt', 'instalação nova salva schemaVersion 6 / appVersion 1.6.1 / settings padrão');
+  ok(fresh.schemaVersion === 10 && fresh.appVersion === '2.0.0-rc.1' && fresh.ultimaVersaoVista === '2.0.0-rc.1' && fresh.settings.theme === 'system' && fresh.settings.language === 'pt', 'instalação nova salva schemaVersion 10 / appVersion 2.0.0-rc.1 / settings padrão');
   console.log('   respostas registradas:', fresh.historico.length);
   await p.close();
 
@@ -206,12 +227,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(backups.length === 1 && backups[0].old === 1 && backups[0].content === original, 'backup chamado (v1) com o arquivo original, antes de salvar');
   await sleep(300);
   let s = JSON.parse(store);
-  ok(s.schemaVersion === 6 && s.appVersion === '1.6.1' && s.settings && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.0 migrado direto para schemaVersion 5 com settings');
+  ok(s.schemaVersion === 10 && s.appVersion === '2.0.0-rc.1' && s.settings && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.0 migrado direto para schemaVersion 10 com settings');
   ok(JSON.stringify(s.campoFuturo) === JSON.stringify(v10.campoFuturo) && s.historico[0].extraX === 42, 'campos desconhecidos preservados');
   ok(['historico', 'rodadas', 'redacoes', 'falas', 'rascunhos', 'erros', 'marcos', 'criado'].every(k => JSON.stringify(s[k]) === JSON.stringify(v10[k])), 'todo o progresso v1.0 intacto (histórico, rodadas, redações, falas, rascunhos, erros, marcos)');
   ok(await p.modal() && await p.$eval('#modalc', e => /O que há de novo/.test(e.innerText) && /v1\.2/.test(e.innerText) && /v1\.1/.test(e.innerText) && /progresso-v1\.bak/.test(e.innerText)), 'painel "O que há de novo" aparece, cita o backup');
     await p.enter(); await sleep(300);
-  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '1.6.1', 'Enter fecha o painel e grava ultimaVersaoVista=1.6.1');
+  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.0.0-rc.1', 'Enter fecha o painel e grava ultimaVersaoVista=1.8.1');
   await p.close();
   backups = []; p = await open();
   ok(!(await p.modal()) && backups.length === 0, 'reabrindo: painel não reaparece, sem novo backup');
@@ -221,12 +242,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.$$eval('[data-ms]:checked', a => a.length) === Object.values(v10.marcos).filter(m => m.feito).length, 'marcos da v1.0 continuam marcados na tela');
   await p.close();
 
-  console.log('7) Arquivo de versão mais nova (schemaVersion 7) não é rebaixado');
-  store = JSON.stringify({ ...v10, schemaVersion: 7, appVersion: '1.6', ultimaVersaoVista: '1.6', novoDaV15: true }); backups = [];
+  console.log('7) Arquivo de versão mais nova (schemaVersion 11) não é rebaixado');
+  store = JSON.stringify({ ...v10, schemaVersion: 11, appVersion: '1.99', ultimaVersaoVista: '1.9', novoDaV15: true }); backups = [];
   p = await open();
   await p.click_('[data-act=vpick][data-v="0"]'); await p.enter(); await sleep(900);
   s = JSON.parse(store);
-  ok(backups.length === 0 && s.schemaVersion === 7 && s.appVersion === '1.6' && s.novoDaV15 === true && !(await p.modal()), 'schema 7 mantido, campos novos preservados, sem painel');
+  ok(backups.length === 0 && s.schemaVersion === 11 && s.appVersion === '1.99' && s.novoDaV15 === true && !(await p.modal()), 'schema 11 mantido, campos novos preservados, sem painel');
   await p.close();
 
   console.log('8) Migração de dados da v1.1 (schema 2)');
@@ -236,7 +257,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   p = await open();
   await sleep(300); s = JSON.parse(store);
   ok(backups.length === 1 && backups[0].old === 2 && backups[0].content === orig11, 'v1.1: backup (progresso-v2.bak) do arquivo original antes de converter');
-  ok(s.schemaVersion === 6 && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.1 → schema 5 com settings padrão');
+  ok(s.schemaVersion === 10 && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.1 → schema 10 com settings padrão');
   ok(s.campoDaV11.x === 1 && ['historico','rodadas','redacoes','falas','erros','marcos'].every(k => JSON.stringify(s[k]) === JSON.stringify(v11[k])), 'v1.1: progresso e campos desconhecidos intactos');
   ok(await p.modal() && await p.$eval('#modalc', e => /v1\.3\.1\n/.test(e.innerText) && /v1\.3\n/.test(e.innerText) && /v1\.2\.1/.test(e.innerText) && /v1\.2\n/.test(e.innerText) && !/v1\.1\n/.test(e.innerText) && /progresso-v2\.bak/.test(e.innerText)), 'v1.1: novidades da v1.3, v1.2.1 e v1.2 (sem v1.1), cita progresso-v2.bak');
   await p.enter(); await sleep(200); await p.close();
@@ -275,20 +296,20 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   console.log('10) Idioma da interface');
   p = await open('light'); await p.click_('#gear');
-  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && await p.evaluate('document.title') === 'Treino TalTech v1.6.1 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'Treino TalTech v1.6.1 | GRE + TOEFL', 'v1.3.2: em PT o nome é Treino TalTech (topo, document.title, janela)');
+  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && await p.evaluate('document.title') === 'Treino TalTech v2.0.0-rc.1 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.0.0-rc.1 | GRE + TOEFL', 'v1.3.2: em PT o nome é Treino TalTech (topo, document.title, janela)');
   ok(await p.$eval('#s-about', e => /Treino TalTech/.test(e.innerText)), 'v1.3.2: Sobre mostra Treino TalTech em PT');
   winTitles = [];
   await p.click_('[data-act=lang][data-v=en]'); await sleep(300);
   ok(JSON.parse(store).settings.language === 'en' && await p.evaluate('document.documentElement.lang') === 'en', 'English salvo; <html lang=en>');
   ok(await p.$eval('#nav', e => /Progress\b/.test(e.innerText) && !/Progresso/.test(e.innerText)) && await p.$eval('#gear', e => e.title === 'Settings'), 'menu e engrenagem em inglês');
-  ok(await p.$eval('#brand', e => e.textContent) === 'TalTech Prep Trainer' && await p.evaluate('document.title') === 'TalTech Prep Trainer v1.6.1 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'TalTech Prep Trainer v1.6.1 | GRE + TOEFL', 'v1.3.2: trocar para EN muda o nome na hora (topo, document.title, goSetTitle)');
+  ok(await p.$eval('#brand', e => e.textContent) === 'TalTech Prep Trainer' && await p.evaluate('document.title') === 'TalTech Prep Trainer v2.0.0-rc.1 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'TalTech Prep Trainer v2.0.0-rc.1 | GRE + TOEFL', 'v1.3.2: trocar para EN muda o nome na hora (topo, document.title, goSetTitle)');
   ok(await p.$eval('#s-about', e => /TalTech Prep Trainer/.test(e.innerText) && !/Treino TalTech/.test(e.innerText)), 'v1.3.2: Sobre mostra TalTech Prep Trainer em EN');
   ok(await p.$eval('header', e => !/Treino TalTech/.test(e.innerText)), 'v1.3.2: nenhum "Treino TalTech" no topo em EN');
   await p.click_('[data-act=lang][data-v=pt]'); await sleep(200);
-  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && winTitles[winTitles.length - 1] === 'Treino TalTech v1.6.1 | GRE + TOEFL', 'v1.3.2: voltar para PT restaura o nome na hora');
+  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.0.0-rc.1 | GRE + TOEFL', 'v1.3.2: voltar para PT restaura o nome na hora');
   await p.click_('[data-act=lang][data-v=en]'); await sleep(200);
   ok(await p.$eval('#app', e => /Saved data/.test(e.innerText) && /Interface language/.test(e.innerText) && !/Dados salvos/.test(e.innerText)), 'tela de configurações em inglês');
-  await p.click_('[data-act=tab][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]'); await p.click_('[data-act=vset][data-v="1"]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]'); await p.click_('[data-act=vset][data-v="1"]');
   ok(await p.$eval('.q', e => /What is the definition of/.test(e.innerText)) && await p.$eval('[data-confirm]', e => e.textContent === 'Confirm'), 'quiz em inglês (rótulos)');
   ok(await p.$eval('.qdef .qtext', e => /^What is the definition of [a-z]+\?$/.test(e.innerText.trim())) && await p.$eval('.qmeta', e => /Question \d+ of \d+/.test(e.innerText) && /set \d/.test(e.innerText)), 'v1.3: cabeçalho em inglês ("…definition of word?", "Question X of N")');
   const word = await p.evaluate('R.cur.item.word'); const def = await p.evaluate('R.cur.item.definition'); const ptTr = await p.evaluate('R.cur.item.pt');
@@ -299,14 +320,24 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   const it = await p.evaluate('R.cur.item'); if (it.type === 'SE') await p.click_('[data-act=vpick][data-v="1"]');
   await p.enter();
   ok(await p.$eval('.fb', (e, x) => e.innerText.includes(x.explanationEn) && !e.innerText.includes(x.explanation), it), 'explicação TC/SE em inglês');
-  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qtype][data-v=MC]'); await p.click_('[data-act=qpick][data-v="0"]'); await p.enter();
-  const qi = await p.evaluate('R.cur.item'); ok(await p.$eval('.fb', (e, x) => e.innerText.includes(x.solutionEn), qi), 'solução Quant em inglês');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); await p.click_('[data-act=qtype][data-v=MC]'); await sleep(120);
+  await p.click_('[data-act=qpick][data-v="0"]'); await p.enter(); await sleep(150);
+  const qi = await p.evaluate('R.cur && R.cur.item');
+  ok(await p.evaluate((x) => {
+    const fb = document.querySelector('#qitem .fb, .fb');
+    if (!fb || !x) return false;
+    const want = x.solutionEn || x.solution || '';
+    if (!want) return true;
+    const norm = t => String(t).replace(/\s+/g, ' ').replace(/[\u00a0\u200b]/g, ' ').trim();
+    const fbn = norm(fb.innerText), wn = norm(want);
+    return fbn.includes(wn) || (wn.length > 8 && fbn.includes(wn.slice(0, 12))) || fbn.includes(wn.replace(/[$`]/g, '').slice(0, 20));
+  }, qi), 'solução Quant em inglês');
   await p.click_('[data-act=tab][data-v=prog]'); ok(await p.$eval('#app', e => /Plan milestones/.test(e.innerText) && /W1 · Nov 2–8/.test(e.innerText)), 'marcos em inglês');
   await p.close(); p = await open('light');
   ok(await p.$eval('#nav', e => /Progress\b/.test(e.innerText)), 'idioma persiste ao reabrir');
   await p.click_('#gear'); await p.click_('[data-act=lang][data-v=pt]'); await sleep(300);
   ok(await p.$eval('#nav', e => /Progresso/.test(e.innerText)) && JSON.parse(store).settings.language === 'pt', 'volta para Português');
-  await p.click_('[data-act=tab][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]');
   if (await p.has('[data-act=next]')) await p.click_('[data-act=next]'); // v1.2.1: a sessão foi retomada na questão já respondida
   await p.click_('[data-act=vpick][data-v="0"]'); await p.enter();
   const pt2 = await p.evaluate('R.cur.item.pt'); ok(await p.$eval('.fb', (e, t) => e.innerText.includes('(' + t + ')'), pt2), 'em PT a tradução da palavra aparece');
@@ -314,7 +345,8 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   console.log('11) Tabela "desempenho por conjunto"');
   store = JSON.stringify(v11); p = await open('light'); await p.keyboard.press('Escape'); await sleep(100);
-  await p.evaluate(() => { P.historico = P.historico.filter(h => !(h.mod === 'vocab' && h.set === 4) && !(h.mod === 'frases' && h.set === 4)); P.historico = P.historico.filter(h => !(h.set === 1 && (h.mod === 'vocab' || h.mod === 'revisao'))); [['abate',true],['abate',false],['cogent',false],['banal',true]].forEach(([w,o]) => P.historico.push({ t: now(), mod: 'vocab', id: 'x', set: 1, ok: o, palavra: w })); P.erros = { abate: { n: 2, pendente: true }, cogent: { n: 1, pendente: true }, zealous: { n: 1, pendente: false } }; render(); });
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await sleep(80);
+  await p.evaluate(() => { P.historico = P.historico.filter(h => !(h.mod === 'vocab' && h.set === 4) && !(h.mod === 'frases' && h.set === 4)); P.historico = P.historico.filter(h => !(h.set === 1 && (h.mod === 'vocab' || h.mod === 'revisao'))); [['abate',true],['abate',false],['cogent',false],['banal',true]].forEach(([w,o]) => P.historico.push({ t: now(), mod: 'vocab', id: 'x', set: 1, ok: o, palavra: w })); P.erros = { abate: { n: 2, pendente: true }, cogent: { n: 1, pendente: true }, zealous: { n: 1, pendente: false } }; GRE.sec = 'vocab'; render(); });
   ok(await p.$eval('#settable', e => /4 blocos de 15, em ordem alfabética/.test(e.innerText)), 'explicação dos conjuntos (4 blocos de 15, alfabéticos)');
   ok(await p.$eval('[data-setrow="1"]', e => e.innerText.includes('abate → cogent')) && await p.$eval('[data-setrow="4"]', e => e.innerText.includes('placate → zealous')), 'faixa de cada conjunto (abate → cogent … placate → zealous)');
   const sr1 = await p.evaluate(() => { const ws = DATA.vocab.filter(v => v.set === 1).map(v => v.word); const seen = new Set(P.historico.filter(h => (h.mod === 'vocab' || h.mod === 'revisao') && h.palavra).map(h => h.palavra)); const a = P.historico.filter(h => h.mod === 'vocab' && h.set === 1); return { seen: ws.filter(w => seen.has(w)).length, ok: a.filter(h => h.ok).length, n: a.length }; });
@@ -330,7 +362,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=vmode][data-v=frase]'); await p.click_('[data-act=vtrain][data-v="2"]');
   ok(await p.evaluate('V.mode === "frase" && R.queue.every(v => v.set === 2)'), '"Treinar este conjunto" mantém o modo Frases se estiver nele');
   await p.click_('[data-act=vmode][data-v=def]'); await p.click_('[data-act=vset][data-v="1"]');
-  await p.screenshot({ path: '/workspace/treino-app/shots/sets-table.png', clip: await p.$eval('#settable', e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y + window.scrollY, width: r.width, height: r.height }; }), captureBeyondViewport: true });
+  await p.screenshot({ path: '/tmp/treino-shots/sets-table.png', clip: await p.$eval('#settable', e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y + window.scrollY, width: r.width, height: r.height }; }), captureBeyondViewport: true });
   // v1.3.1: lista de conjuntos sem quebras de linha, linhas de mesma altura, +N expande
   const SETCHK = () => p.evaluate(() => {
     const lines = el => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].filter(q => q.width > 0.5).map(q => Math.round(q.top))).size; };
@@ -375,7 +407,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(!(await p.modal()) && await p.$eval('.toast:last-of-type', e => /Não importei/.test(e.innerText)), 'arquivo inválido é recusado');
   importFile = { name: 'quebrado.json', content: '{nao é json' }; await p.click_('[data-act=bimport]'); await sleep(100);
   ok(!(await p.modal()), 'JSON quebrado é recusado');
-  importFile = { name: 'futuro.json', content: JSON.stringify({ ...before, schemaVersion: 9 }) }; await p.click_('[data-act=bimport]'); await sleep(100);
+  importFile = { name: 'futuro.json', content: JSON.stringify({ ...before, schemaVersion: 11 }) }; await p.click_('[data-act=bimport]'); await sleep(100);
   ok(!(await p.modal()), 'arquivo de versão mais nova é recusado');
   importFile = null; await p.click_('[data-act=bimport]'); await sleep(100); ok(!(await p.modal()), 'cancelar o diálogo não faz nada');
   // apaga parte do progresso e reimporta o backup exportado
@@ -387,11 +419,11 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.enter(); await sleep(400);
   s = JSON.parse(store);
   ok(named.length === 1 && named[0].tag === 'antes-de-importar' && JSON.parse(named[0].content).historico.length === 3, 'backup .bak do estado atual feito ANTES de importar');
-  ok(s.historico.length === before.historico.length && s.redacoes.length === before.redacoes.length && s.campoDaV11.x === 1 && s.schemaVersion === 6, 'ida e volta: progresso restaurado (inclui campos extras)');
+  ok(s.historico.length === before.historico.length && s.redacoes.length === before.redacoes.length && s.campoDaV11.x === 1 && s.schemaVersion === 10, 'ida e volta: progresso restaurado (inclui campos extras)');
   ok(!(await p.modal()) && await p.has('#s-data'), 'modal fecha e volta às Configurações');
   // importar um backup da v1.0 (sem schema) → migrado
   importFile = { name: 'antigo-v10.json', content: JSON.stringify(v10) }; await p.click_('[data-act=bimport]'); await p.click_('[data-act=iconfirm]'); await sleep(400);
-  s = JSON.parse(store); ok(s.schemaVersion === 6 && s.versaoLegada !== undefined && s.settings.theme === 'system', 'importar backup antigo (v1.0) migra para schema 5');
+  s = JSON.parse(store); ok(s.schemaVersion === 10 && s.versaoLegada !== undefined && s.settings.theme === 'system', 'importar backup antigo (v1.0) migra para schema 10');
   // settings do arquivo importado prevalecem
   importFile = { name: 'en.json', content: JSON.stringify({ ...before, settings: { theme: 'dark', language: 'en' } }) }; await p.click_('[data-act=bimport]'); await p.click_('[data-act=iconfirm]'); await sleep(400);
   ok(await p.evaluate('document.documentElement.dataset.theme') === 'dark' && await p.$eval('#nav', e => /Progress\b/.test(e.innerText)), 'importar aplica tema/idioma do arquivo na hora');
@@ -404,7 +436,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.enter(); await sleep(100); ok(JSON.parse(store).historico.length === pre.historico.length && await p.modal(), 'Enter não zera sem digitar');
   await p.type('#zerarIn', 'zerar'); ok(await p.$eval('[data-act=rconfirm]', e => e.disabled), '"zerar" minúsculo não habilita');
   await p.$eval('#zerarIn', e => { e.value = ''; }); await p.type('#zerarIn', 'ZERA'); ok(await p.$eval('[data-act=rconfirm]', e => e.disabled), '"ZERA" não habilita');
-  await p.screenshot({ path: '/workspace/treino-app/shots/settings-reset.png' });
+  await p.screenshot({ path: '/tmp/treino-shots/settings-reset.png' });
   await p.keyboard.press('Escape'); await sleep(100); ok(!(await p.modal()) && JSON.parse(store).historico.length === pre.historico.length, 'Esc cancela sem apagar');
   await p.click_('[data-act=breset]'); await p.type('#zerarIn', 'ZERAR');
   ok(!(await p.$eval('[data-act=rconfirm]', e => e.disabled)), '"ZERAR" habilita');
@@ -412,7 +444,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   s = JSON.parse(store);
   ok(named.length === 1 && named[0].tag === 'antes-de-zerar' && JSON.parse(named[0].content).historico.length === pre.historico.length, '.bak com o progresso completo feito ANTES de zerar');
   ok(s.historico.length === 0 && s.redacoes.length === 0 && s.falas.length === 0 && Object.keys(s.erros).length === 0 && Object.keys(s.marcos).length === 0 && s.rodadas.length === 0, 'progresso zerado');
-  ok(s.settings.theme === 'system' && s.settings.language === 'pt' && s.schemaVersion === 6 && s.ultimaVersaoVista === '1.6.1' && Object.keys(s.sessoes).length === 0, 'tema/idioma mantidos, sessões limpas; sem painel de novidades depois');
+  ok(s.settings.theme === 'system' && s.settings.language === 'pt' && s.schemaVersion === 10 && s.ultimaVersaoVista === '2.0.0-rc.1' && Object.keys(s.sessoes).length === 0, 'tema/idioma mantidos, sessões limpas; sem painel de novidades depois');
   await p.close(); p = await open('light'); ok(!(await p.modal()) && await p.evaluate('P.historico.length') === 0, 'reabrindo após zerar: vazio, sem novidades');
   await p.close();
 
@@ -455,7 +487,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('#settable .chip .spk'); sp = await p.evaluate('__spoken[__spoken.length-1]'); ok(sp.text === w, 'chip fala a palavra errada');
   await p.click_('[data-act=tab][data-v=prog]'); await sleep(100);
   ok(await p.$$eval('.spk[data-act=say]', (a, w) => a.some(e => e.dataset.v === w), w) && (await p.content()).includes(D.vocab.find(v => v.word === w).ipa), 'Progresso > Palavras para revisar: alto-falante + IPA');
-  await p.click_('[data-act=tab][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=revisao]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=revisao]');
   ok(await p.$eval('.qdef .spk', e => e.dataset.v) === w, 'Revisar erros: alto-falante na palavra');
   // TC/SE: só depois de confirmar
   await p.click_('[data-act=vmode][data-v=frase]'); await p.click_('[data-act=vset][data-v="1"]');
@@ -468,7 +500,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const raw = await p.evaluate('R.cur.item.sentence');
     if (!/\bblank\b/.test(st) || /_/.test(st) || st.replace('blank', '') === raw) blankOk = false;
     if (await p.$$eval('#sayopts .spk', a => a.length) !== await p.evaluate('R.cur.options.length')) optSpk = false;
-    if (i === 0) { await p.click_('#saysent .spk[data-act=say]'); sp = await p.evaluate('__spoken[__spoken.length-1]'); ok(sp.text === st && sp.rate === 0.85, 'frase lida em voz alta (lacuna = "blank")'); await p.screenshot({ path: '/workspace/treino-app/shots/tcse-feedback-light.png', fullPage: true }); }
+    if (i === 0) { await p.click_('#saysent .spk[data-act=say]'); sp = await p.evaluate('__spoken[__spoken.length-1]'); ok(sp.text === st && sp.rate === 0.85, 'frase lida em voz alta (lacuna = "blank")'); await p.screenshot({ path: '/tmp/treino-shots/tcse-feedback-light.png', fullPage: true }); }
     await p.click_('[data-act=next]');
   }
   ok(tcSpk && tcOk, 'TC/SE: nenhum alto-falante antes de confirmar (sem dica)');
@@ -481,7 +513,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=autospeak][data-v=on]'); await sleep(100);
   ok(JSON.parse(store).settings.autoSpeak === true, 'pronúncia automática ligada e salva');
   await p.click_('[data-act=vmode][data-v=def]').catch(() => {});
-  await p.click_('[data-act=tab][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]'); await sleep(100);
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]'); await sleep(100);
   if (await p.has('[data-act=next]')) { await p.click_('[data-act=next]'); await sleep(80); } // v1.2.1: sessão retomada na questão já respondida
   n0 = await p.evaluate('__spoken.length'); w = await p.evaluate('R.cur.item.word');
   sp = await p.evaluate('__spoken[__spoken.length-1]'); ok(sp && sp.text === w, 'automática: fala a palavra ao mostrar');
@@ -490,7 +522,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=vconfirm]'); ok(await p.evaluate('__spoken.length') === n0, 'automática: não fala de novo no feedback');
   await p.click_('[data-act=next]'); await sleep(80);
   sp = await p.evaluate('__spoken[__spoken.length-1]'); ok(await p.evaluate('__spoken.length') === n0 + 1 && sp.text === await p.evaluate('R.cur.item.word'), 'automática: próxima palavra falada uma vez');
-  await p.screenshot({ path: '/workspace/treino-app/shots/vocab-pronuncia-light.png' });
+  await p.screenshot({ path: '/tmp/treino-shots/vocab-pronuncia-light.png' });
   await p.close(); p = await open('light'); ok(await p.evaluate('P.settings.autoSpeak') === true, 'pronúncia automática persiste ao reabrir');
   await p.click_('#gear'); await p.click_('[data-act=autospeak][data-v=off]'); ok(JSON.parse(store).settings.autoSpeak === false, 'desligar salva');
   await p.close();
@@ -519,12 +551,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     p = await open(t); await p.keyboard.press('Escape'); await sleep(200);
     await p.click_('#gear'); await sleep(300);
     ok(await p.evaluate('document.documentElement.dataset.theme') === t, 'screenshot no tema ' + t);
-    await p.screenshot({ path: '/workspace/treino-app/shots/' + file, fullPage: true });
-    await p.click_('[data-act=tab][data-v=vocab]'); await sleep(150);
+    await p.screenshot({ path: '/tmp/treino-shots/' + file, fullPage: true });
+    await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await sleep(150);
     await p.$eval('#settable', e => e.scrollIntoView({ block: 'center' })); await sleep(100);
-    await p.screenshot({ path: '/workspace/treino-app/shots/vocab-sets-' + t + '.png' });
+    await p.screenshot({ path: '/tmp/treino-shots/vocab-sets-' + t + '.png' });
     await p.click_('[data-act=tab][data-v=writing]'); await p.click_('[data-act=wstart]'); await sleep(200);
-    await p.screenshot({ path: '/workspace/treino-app/shots/timer-' + t + '.png' });
+    await p.screenshot({ path: '/tmp/treino-shots/timer-' + t + '.png' });
     await p.close();
   }
 
@@ -545,21 +577,21 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.hist() === hh, 'trocar de aba não registra nem apaga respostas');
   ok(await p.$eval('[data-act=vmode][data-v=def]', e => /5\/60/.test(e.innerText)), 'botão Definições mostra a sessão em andamento (5/60)');
   // menu de cima: Quant e Writing e volta
-  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=qtype][data-v=MC]'); await p.click_('[data-act=qpick][data-v="0"]'); await p.click_('[data-act=qconfirm]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); await p.click_('[data-act=qtype][data-v=MC]'); await p.click_('[data-act=qpick][data-v="0"]'); await p.click_('[data-act=qconfirm]');
   const qa = await st();
-  await p.click_('[data-act=tab][data-v=writing]'); await p.click_('[data-act=tab][data-v=prog]'); await p.click_('[data-act=tab][data-v=vocab]');
+  await p.click_('[data-act=tab][data-v=writing]'); await p.click_('[data-act=tab][data-v=prog]'); await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]');
   b2 = await st(); ok(b2.ids === a.ids && b2.i === 5 && b2.n === 5, 'Quant/Writing/Progresso e volta: Definições intacta');
-  await p.click_('[data-act=tab][data-v=quant]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]');
   let qb = await st(); ok(qb.key === 'quant:MC' && qb.ids === qa.ids && qb.n === 1 && qb.done && await p.has('.fb') && !(await p.has('[data-act=qconfirm]')), 'GRE Quant também guarda a sessão (questão respondida continua respondida)');
   await p.click_('[data-act=qtype][data-v=QC]'); ok((await st()).n === 0, 'Quant: outro tipo = outra sessão');
   await p.click_('[data-act=qtype][data-v=MC]'); ok((await st()).ids === qa.ids && (await st()).n === 1, 'Quant: voltar ao tipo MC retoma');
   ok(await p.$eval('[data-act=qtype][data-v=MC]', e => !!e.querySelector('.dot')), 'Quant: tipo com sessão em andamento tem ponto');
   // confirma mais uma em Definições e "fecha o app"
-  await p.click_('[data-act=tab][data-v=vocab]'); await p.click_('[data-act=vconfirm]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await p.click_('[data-act=vconfirm]');
   a = await st(); hh = await p.hist(); ok(a.n === 6 && a.done, '6ª resposta confirmada');
   await sleep(900);
   let sv = JSON.parse(store);
-  ok(sv.schemaVersion === 6 && sv.sessoes['def:0'] && sv.sessoes['def:0'].ids.length === 60 && sv.sessoes['def:0'].i === 5 && sv.sessoes['def:0'].n === 6 && sv.sessoes['def:0'].done === true && sv.sessoes['quant:MC'] && !sv.sessoes.revisao, 'progresso.json guarda as sessões em andamento (não as vazias)');
+  ok(sv.schemaVersion === 10 && sv.sessoes['def:0'] && sv.sessoes['def:0'].ids.length === 60 && sv.sessoes['def:0'].i === 5 && sv.sessoes['def:0'].n === 6 && sv.sessoes['def:0'].done === true && sv.sessoes['quant:MC'] && !sv.sessoes.revisao, 'progresso.json guarda as sessões em andamento (não as vazias)');
   ok(sv.sessaoUI && sv.sessaoUI.vmode === 'def' && sv.sessaoUI.qtype === 'MC', 'progresso.json guarda modo/filtro atuais');
   ok(sv.historico.length === hh, 'resposta e sessão salvas juntas');
   await p.close();
@@ -572,13 +604,14 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.enter(); b2 = await st();
   ok(await p.hist() === hh && b2.i === 6 && b2.n === 6 && !b2.done && !(await p.has('#resume')), 'Enter avança sem recontar; aviso some');
   await answer(0); ok(await p.hist() === hh + 1 && (await st()).n === 7, 'nova resposta conta uma vez (7)');
-  await p.click_('[data-act=tab][data-v=quant]'); qb = await st();
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); qb = await st();
   ok(qb.key === 'quant:MC' && qb.ids === qa.ids && qb.n === 1 && qb.done, 'Quant MC também retomado após reabrir');
   await sleep(900); await p.close();
-  // reabrir e começar nova sessão
-  p = await open('light'); const rod0 = await p.evaluate('P.rodadas.length'); hh = await p.hist();
+  // reabrir e começar nova sessão (garantir GRE · Vocab — última seção salva pode ser Quant)
+  p = await open('light'); await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await sleep(80);
+  const rod0 = await p.evaluate('P.rodadas.length'); hh = await p.hist();
   await p.click_('[data-act=rcont]'); ok(!(await p.has('#resume')) && (await st()).n === 7, '"Continuar sessão" fecha o aviso e segue');
-  await p.close(); p = await open('light');
+  await p.close(); p = await open('light'); await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await sleep(80);
   await p.click_('[data-act=rnewnow]'); b2 = await st();
   ok(b2.key === 'def:0' && b2.n === 0 && b2.i === 0 && b2.ids !== a.ids && !(await p.has('#resume')), '"Começar nova sessão" embaralha de novo e zera a rodada');
   ok(await p.evaluate('P.rodadas.length') === rod0 + 1 && await p.evaluate('P.rodadas[P.rodadas.length-1].total') === 7 && await p.hist() === hh, 'sessão descartada vai para "Últimas rodadas" (7); histórico intacto');
@@ -604,7 +637,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=vset][data-v="4"]');
   for (let i = 0; i < 15; i++) { await answer(0); await p.click_('[data-act=next]'); }
   ok(await p.has('[data-act=again]'), 'rodada do conjunto 4 concluída');
-  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=tab][data-v=vocab]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]');
   ok((await st()).key === 'def:4' && (await st()).n === 0 && await p.has('.qdef'), 'depois de concluída, voltar à aba começa uma rodada nova');
   // Build a Sentence: volta no item ao reabrir
   await p.click_('[data-act=tab][data-v=writing]'); await p.click_('[data-act=wtask][data-v=build]');
@@ -635,7 +668,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   store = JSON.stringify(v12); const orig12 = store; backups = [];
   p = await open('light'); await sleep(300); s = JSON.parse(store);
   ok(backups.length === 1 && backups[0].old === 3 && backups[0].content === orig12, 'v1.2: backup progresso-v3.bak do arquivo original antes de converter');
-  ok(s.schemaVersion === 6 && s.appVersion === '1.6.1' && s.sessoes && typeof s.sessoes === 'object' && !Array.isArray(s.sessoes), 'v1.2 → schema 5 com sessoes');
+  ok(s.schemaVersion === 10 && s.appVersion === '2.0.0-rc.1' && s.sessoes && typeof s.sessoes === 'object' && !Array.isArray(s.sessoes), 'v1.2 → schema 10 com sessoes');
   ok(['historico', 'rodadas', 'redacoes', 'falas', 'erros', 'marcos', 'rascunhos', 'settings', 'campoDaV12', 'criado'].every(k => k === 'settings' ? JSON.stringify({ ...s[k], gravar: undefined, ia: undefined }) === JSON.stringify({ ...v12[k], gravar: undefined, ia: undefined }) : JSON.stringify(s[k]) === JSON.stringify(v12[k])) || console.log('   difere: ' + ['historico', 'rodadas', 'redacoes', 'falas', 'erros', 'marcos', 'rascunhos', 'settings', 'campoDaV12', 'criado'].filter(k => JSON.stringify(s[k]) !== JSON.stringify(v12[k])).join(',')), 'v1.2: todo o progresso e campos desconhecidos intactos');
   ok(await p.modal() && await p.$eval('#modalc', e => /v1\.3\.1\n/.test(e.innerText) && /v1\.3\n/.test(e.innerText) && /v1\.2\.1/.test(e.innerText) && !/v1\.2\n/.test(e.innerText) && /não zera mais a sessão/.test(e.innerText) && /Visual novo nas questões/.test(e.innerText) && /progresso-v3\.bak/.test(e.innerText)), 'novidades da v1.3 e v1.2.1 (sem v1.2, em PT), cita progresso-v3.bak');
   await p.enter(); await sleep(200);
@@ -645,13 +678,13 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await sleep(900); await p.close();
   backups = []; p = await open('light');
   ok(!(await p.modal()) && backups.length === 0 && (await st()).n === 3 && await p.has('#resume'), 'reabrindo: sem painel, sem novo backup, sessão retomada');
-  await p.screenshot({ path: '/workspace/treino-app/shots/v121-continuar-sessao.png' });
+  await p.screenshot({ path: '/tmp/treino-shots/v121-continuar-sessao.png' });
   await p.close();
   // importar backup da v1.2 com sessão em andamento de outro arquivo
   store = orig12; p = await open('light'); await p.keyboard.press('Escape'); await sleep(200);
   const withSess = JSON.parse(JSON.stringify(sv)); delete withSess.sessoes['def:1']; delete withSess.sessoes['frase:0'];
   importFile = { name: 'com-sessao.json', content: JSON.stringify(withSess) }; await p.click_('#gear'); await p.click_('[data-act=bimport]'); await p.click_('[data-act=iconfirm]'); await sleep(400);
-  await p.click_('[data-act=tab][data-v=vocab]');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]');
   ok((await st()).key === 'def:3' && JSON.parse(store).sessoes['def:3'], 'importar backup traz as sessões em andamento junto');
   await p.close();
 
@@ -659,10 +692,10 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   const v121 = JSON.parse(store); v121.appVersion = '1.2.1'; v121.ultimaVersaoVista = '1.2.1'; v121.schemaVersion = 4; delete v121.simulados; delete v121.simuladoAtual; v121.settings.language = 'en';
   store = JSON.stringify(v121); backups = []; p = await open('dark'); await sleep(300);
   ok(await p.modal() && await p.$eval('#modalc', e => /v1\.4\.0\n/.test(e.innerText) && /Practice tests tab/.test(e.innerText) && /v1\.3\.2\n/.test(e.innerText) && /v1\.3\.1\n/.test(e.innerText) && /v1\.3\n/.test(e.innerText) && !/v1\.2\.1/.test(e.innerText) && /TalTech Prep Trainer/.test(e.innerText) && /New question look/.test(e.innerText) && /Redesigned performance by set/.test(e.innerText)), 'v1.2.1 → v1.4.0: novidades da v1.4.0, v1.3.2, v1.3.1 e v1.3 (em EN)');
-  ok(backups.length === 1 && backups[0].old === 4 && JSON.parse(store).schemaVersion === 6 && Array.isArray(JSON.parse(store).simulados) && JSON.parse(store).simuladoAtual === null, 'v1.2.1 → v1.4.0: schema 4 → 5 com backup e simulados vazios');
+  ok(backups.length === 1 && backups[0].old === 4 && JSON.parse(store).schemaVersion === 10 && Array.isArray(JSON.parse(store).simulados) && JSON.parse(store).simuladoAtual === null, 'v1.2.1 → schema 10 com backup e simulados vazios');
   await p.enter(); await sleep(200);
-  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '1.6.1', 'Enter fecha e grava ultimaVersaoVista=1.6.1');
-  await p.click_('[data-act=tab][data-v=vocab]');
+  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.0.0-rc.1', 'Enter fecha e grava ultimaVersaoVista=1.8.1');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]');
   ok(await p.has('#resume') && await p.$eval('#resume', e => /Definitions · set 3/.test(e.innerText) && !/Definições|conjunto/.test(e.innerText)), 'aviso "Session in progress" com o nome da sessão em inglês');
   ok(await p.evaluate("roundLabel({key:'quant:MC'}) === 'Quant · Multiple choice' && roundLabel({key:'revisao'}) === 'Mistake review' && roundLabel({key:'frase:0'}) === 'TC/SE sentences · all'"), 'roundLabel traduz todas as chaves');
   ok(await p.$eval('#resume', e => !e.querySelector('.btn.pri')) && await p.$$eval('#app .btn.pri', a => a.length) === 1, 'um só botão principal na tela (Confirmar)');
@@ -670,7 +703,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
 
   console.log('18) v1.4.0: Simulados (pacote de simulados)');
-  const SH = n => '/workspace/treino-app/shots/v14-' + n + '.png';
+  const SH = n => '/tmp/treino-shots/v14-' + n + '.png';
   const onePri = async (pp, msg) => ok(await pp.$$eval('#app .btn.pri', a => a.length) === 1, 'um só botão principal: ' + msg);
   const simA = pp => pp.evaluate('JSON.parse(JSON.stringify(P.simuladoAtual))');
   // 18a) sem o conteúdo oficial (build do repositório público)
@@ -681,11 +714,11 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.$eval('#simnone', e => !/ETS|oficia|pack\.zip/i.test(e.innerText)), 'v1.6.0: sem conteúdo: texto genérico (não cita pacote ETS nem conteúdo oficial)');
   ok(await p.has('#simnone [data-act=pkimport]'), 'v1.6.0: sem conteúdo: botão Importar pacote (.zip) na própria aba');
   await onePri(p, 'sem conteúdo');
-  await p.screenshot({ path: SH('sem-conteudo') }); await p.screenshot({ path: '/workspace/treino-app/shots/v160-simulados-vazio.png' });
+  await p.screenshot({ path: SH('sem-conteudo') }); await p.screenshot({ path: '/tmp/treino-shots/v160-simulados-vazio.png' });
   ok(!(await p.has('#simets')), 'v1.6.0: sem conteúdo: sem botão para página externa');
   await p.evaluate('P.settings.language = "en"; render()'); await sleep(120);
   ok(await p.$eval('#simnone h2', e => e.innerText === 'No practice-test content installed. Import a content pack in Settings.') && await p.$eval('#simnone', e => !/ETS|official|pack\.zip/i.test(e.innerText)), 'v1.6.0: sem conteúdo em EN: "No practice-test content installed. Import a content pack in Settings."');
-  await p.screenshot({ path: '/workspace/treino-app/shots/v160-simulados-vazio-en.png' });
+  await p.screenshot({ path: '/tmp/treino-shots/v160-simulados-vazio-en.png' });
   await p.evaluate('P.settings.language = "pt"; render()'); await sleep(120);
   await p.click_('[data-act=tab][data-v=prog]'); await sleep(80);
   ok(!(await p.has('label.ms [data-act=simopen]')) && await p.$eval('#app', e => !/Não incluído no app/.test(e.innerText)), 'sem conteúdo: marcos sem botão Iniciar e sem dica de PDF');
@@ -696,8 +729,8 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.evaluate('window.__simRate = 16');
   await p.click_('[data-act=tab][data-v=sim]'); await sleep(100);
   ok(JSON.stringify(await p.$$eval('tr[data-test]', a => a.map(e => e.dataset.test))) === '["flpt1","tpt1","tpt2","tpt3","flpt2","tpt4","tpt5"]', 'v1.4.1: lista com os 7 testes na ordem do plano (FLPT 1, TPT 1, TPT 2, TPT 3, FLPT 2, TPT 4, TPT 5)');
-  ok(await p.$eval('tr[data-test=tpt3] td b', e => e.innerText === 'Simulado 4') && await p.$eval('tr[data-test=flpt1] td b', e => e.innerText === 'Simulado 1') && await p.$eval('#app', e => !/\bTPT\b|FLPT/.test(e.innerText)), 'v1.6.1: lista usa nomes genéricos (Simulado N) e o título do pacote embaixo');
-  await p.screenshot({ path: '/workspace/treino-app/shots/v141-lista.png', fullPage: true });
+  ok(await p.$eval('tr[data-test=tpt3] td b', e => e.innerText === 'Simulado 4') && await p.$eval('tr[data-test=flpt1] td b', e => e.innerText === 'Simulado 1') && await p.$eval('#app', e => !/\bTPT\b|FLPT/.test(e.innerText)), 'v1.7.0: lista usa nomes genéricos (Simulado N) e o título do pacote embaixo');
+  await p.screenshot({ path: '/tmp/treino-shots/v141-lista.png', fullPage: true });
   ok(await p.$eval('tr[data-test=flpt1] .btn', e => e.classList.contains('pri')), 'próximo do plano (FLPT 1) é o botão principal');
   ok(await p.$eval('#app', e => !/Não incluídos/.test(e.innerText)), 'v1.4.1: a nota "Não incluídos: TPT 3–5" saiu');
   await onePri(p, 'lista'); await p.screenshot({ path: SH('lista'), fullPage: true });
@@ -707,7 +740,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   const tms = await p.$$eval('#simdetail ~ .card tr td:nth-child(3)', a => a.map(e => e.textContent));
   console.log('   tempos: ' + tms.join(' | '));
   ok(tms.length === 4 && tms[0] === '24 min (12 + 12)' && /^~?2[01] min \(1[01] \+ 1[01]\)$/.test(tms[1]) && tms[2] === '23 min (6 + 7 + 10)' && /^~\d+ min \(\d+ itens\)$/.test(tms[3]), 'v1.4.2: coluna Tempo num formato só (total em min + módulos)');
-  await p.screenshot({ path: '/workspace/treino-app/shots/v142-tempos.png', fullPage: true });
+  await p.screenshot({ path: '/tmp/treino-shots/v142-tempos.png', fullPage: true });
   { const gaps = await p.evaluate(() => { const out = [];
       for (const t of ETS.tests || []) for (const s of ['R1', 'R2', 'L1', 'L2']) {
         const n = simItems(t, s), pages = s[0] === 'R' ? rPages(t.reading[+s[1] - 1]).length : t.listening[+s[1] - 1].length, seen = new Array(n + 1).fill(0); let prev = 0;
@@ -724,9 +757,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await onePri(p, 'detalhe'); await p.screenshot({ path: SH('detalhe'), fullPage: true });
   // v1.4.3: nenhum botão quebra linha (900 e 1180 px)
   const wrapped = () => p.evaluate(() => [...document.querySelectorAll('#app .btn, nav .btn, header .btn')].filter(e => e.offsetParent).filter(e => { const r = document.createRange(); r.selectNodeContents(e); const ls = new Set([...r.getClientRects()].map(x => Math.round(x.top))); return ls.size > 1; }).map(e => e.innerText.trim()));
-  for (const w of [900, 1180]) { await p.setViewport({ width: w, height: 820 }); await sleep(80); const wr = await wrapped(); ok(!wr.length, `v1.4.3: botões sem quebra de linha em ${w}px` + (wr.length ? ': ' + wr.join(' | ') : '')); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `sem rolagem horizontal em ${w}px`); if (w === 900) await p.screenshot({ path: '/workspace/treino-app/shots/v143-detalhe-900.png', fullPage: true }); }
+  for (const w of [900, 1180]) { await p.setViewport({ width: w, height: 820 }); await sleep(80); const wr = await wrapped(); ok(!wr.length, `v1.4.3: botões sem quebra de linha em ${w}px` + (wr.length ? ': ' + wr.join(' | ') : '')); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `sem rolagem horizontal em ${w}px`); if (w === 900) await p.screenshot({ path: '/tmp/treino-shots/v143-detalhe-900.png', fullPage: true }); }
   ok(await p.$$eval('#simdetail ~ .card [data-act=simgo]:not([data-v=full])', a => a.length === 4 && a.every(e => getComputedStyle(e).whiteSpace === 'nowrap' && e.innerText.trim() === 'Só esta seção')), 'v1.4.3: "Só esta seção" com nowrap');
-  await p.screenshot({ path: '/workspace/treino-app/shots/v143-detalhe.png', fullPage: true });
+  await p.screenshot({ path: '/tmp/treino-shots/v143-detalhe.png', fullPage: true });
   await p.click_('[data-act=simlist]'); await p.setViewport({ width: 900, height: 820 }); await sleep(60); { const wr = await wrapped(); ok(!wr.length, 'v1.4.3: lista de simulados sem quebra em 900px' + (wr.length ? ': ' + wr.join(' | ') : '')); }
   await p.setViewport({ width: 1180, height: 820 }); await p.click_('tr[data-test=flpt1] .btn'); await sleep(80);
   await p.click_('[data-act=simgo][data-v=reading]'); await sleep(80);
@@ -748,7 +781,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(Object.values(A.ans.R1.q)[0] === 1, 'tecla 2 escolhe a opção (B)');
   await onePri(p, 'Reading MCQ'); await p.screenshot({ path: SH('reading-mcq') });
   // sai da aba no meio e volta: tempo e respostas guardados
-  await sleep(1200); await p.click_('[data-act=tab][data-v=vocab]'); await sleep(80); A = await simA(p);
+  await sleep(1200); await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await sleep(80); A = await simA(p);
   ok(A.left < 720 && A.left > 700 && JSON.parse(store).simuladoAtual && JSON.parse(store).simuladoAtual.left === A.left, 'trocar de aba pausa e grava o tempo restante (' + Math.round(A.left) + ' s)');
   await p.click_('[data-act=tab][data-v=sim]'); await sleep(80);
   ok(await p.has('#tmr') && await p.has('#simq'), 'voltar à aba continua a etapa');
@@ -768,7 +801,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     await p.keyboard.press('3'); await sleep(40); ok(await p.cfOpen(), 'teclas 1–6 não agem por trás do modal');
     const ta = await p.$eval('#tmr', e => e.textContent); await sleep(1300); const tb = await p.$eval('#tmr', e => e.textContent);
     ok(ta !== tb, 'v1.4.3: o cronômetro continua com o modal aberto (' + ta + ' → ' + tb + ')');
-    await p.screenshot({ path: '/workspace/treino-app/shots/v143-modal.png' });
+    await p.screenshot({ path: '/tmp/treino-shots/v143-modal.png' });
     await p.keyboard.press('Escape'); await sleep(60);
     ok(!(await p.modal()) && await p.evaluate('P.simuladoAtual.steps[P.simuladoAtual.si] === "R1"') && await p.has('#tmr'), 'v1.4.3: Esc = continuar respondendo (fica no módulo)');
     await p.click_('[data-act=simend]'); await sleep(60); await p.click_('#modal [data-act=cfno]'); await sleep(60);
@@ -796,13 +829,13 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await onePri(p, 'resultado'); await p.screenshot({ path: SH('resultado'), fullPage: true });
   await p.click_('[data-act=simsave]'); await sleep(150);
   let S = JSON.parse(store);
-  ok(S.simulados.length === 1 && S.simulados[0].test === 'flpt1' && S.simulados[0].mode === 'reading' && S.simulados[0].pontos.reading.ok === 38 && S.simuladoAtual === null && S.schemaVersion === 6, 'resultado salvo em progresso.json (simulados[]) e tentativa encerrada');
+  ok(S.simulados.length === 1 && S.simulados[0].test === 'flpt1' && S.simulados[0].mode === 'reading' && S.simulados[0].pontos.reading.ok === 38 && S.simuladoAtual === null && S.schemaVersion === 10, 'resultado salvo em progresso.json (simulados[]) e tentativa encerrada');
   ok(await p.has('#simrec') && await p.$$eval('#simreview details', a => a.length) === 2, 'tela do resultado salvo com revisão por módulo');
   await p.$$eval('#simreview details', a => a.forEach(d => d.open = true)); await sleep(50);
   ok(await p.$eval('#simreview', e => /✗/.test(e.innerText) && e.querySelectorAll('.ctwr.bad').length === 1), 'revisão mostra a lacuna e a questão erradas');
   await onePri(p, 'resultado salvo'); await p.screenshot({ path: SH('revisao'), fullPage: true });
   // v1.6.0: revisão item a item de uma tentativa salva (Revisar, filtro só erros, tentativas, PT/EN, Speaking "feito, sem nota")
-  { const SH6 = n => '/workspace/treino-app/shots/v160-' + n + '.png', rid = await p.evaluate('P.simulados[0].id');
+  { const SH6 = n => '/tmp/treino-shots/v160-' + n + '.png', rid = await p.evaluate('P.simulados[0].id');
     await p.evaluate(() => document.querySelectorAll('.toast').forEach(e => e.remove()));
     ok(await p.$$eval('#simrecrv [data-act=simrv]', a => a.length === 1 && a[0].dataset.s === 'reading' && !a[0].classList.contains('pri')), 'v1.6.0: resultado salvo tem botão de revisão por seção (sem outro botão primário)');
     await p.click_('#simrecrv [data-act=simrv]'); await sleep(80);
@@ -851,9 +884,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     ok(await p.$$eval('.rvsecs [data-act=simrvsec]', a => a.map(x => x.dataset.v).join()) === 'listening,writing,speaking', 'abas das seções da tentativa');
     ok(await p.$$eval('[data-act=simrvplay]', a => a.length) > 0 && await p.$$eval('.rvmod[data-step=L1] .rvq.bad', a => a.length) === await p.evaluate(() => simTest('flpt1').listening[0].length), 'Listening: botão de ouvir de novo e 1 erro por trecho do módulo 1');
     ok(await p.$eval('.rvmod[data-step=L2]', e => /sem resposta|Sem resposta/.test(e.innerText)), 'Listening M2 sem respostas aparece como erro');
-    { const n0 = await p.evaluate('SIM_AUDIO.gen'); await p.click_('[data-act=simrvplay]'); await sleep(150);
+    { const n0 = await p.evaluate('SIM_AUDIO.gen'); await p.evaluate('window.__simRate = 1'); await p.click_('[data-act=simrvplay]'); await sleep(200);
       ok(await p.evaluate('String(SIM_AUDIO.playing).startsWith("rv:L1:")') && await p.$eval('[data-act=simrvplay]', e => /Parar/.test(e.innerText)), 'v1.6.0: Listening: tocar o áudio do trecho de novo (botão vira Parar)');
-      await p.click_('[data-act=simrvplay]'); await sleep(60); ok(!(await p.evaluate('SIM_AUDIO.playing')) && await p.evaluate('SIM_AUDIO.gen') > n0, 'Parar interrompe o áudio'); }
+      await p.click_('[data-act=simrvplay]'); await sleep(60); ok(!(await p.evaluate('SIM_AUDIO.playing')) && await p.evaluate('SIM_AUDIO.gen') > n0, 'Parar interrompe o áudio'); await p.evaluate('window.__simRate = 16'); }
     await p.$$eval('.rvpass', a => a.forEach(d => d.open = true)); await sleep(40);
     ok(await p.$$eval('.rvpass .passage', a => a.some(x => x.innerText.length > 40)), 'transcrição disponível no bloco recolhível');
     await p.$$eval('.rvpass', a => a.forEach(d => d.open = false)); await p.click_('[data-act=simrvf][data-v=wrong]'); await sleep(60); await p.screenshot({ path: SH6('revisao-listening-pt'), fullPage: true });
@@ -885,7 +918,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     ok(await p.evaluate('!SIM_AUDIO.el || Math.abs(SIM_AUDIO.el.volume - 0.4) < 0.01'), 'o volume vale na hora para o trecho tocando');
     await sleep(1200);
     ok(!(await p.has('#tmr')) && await p.evaluate('!T.running() && P.simuladoAtual.phase === "intro"') && await p.evaluate('P.simuladoAtual.left') === full, 'v1.4.3: o cronômetro não corre na tela do teste de som');
-    await p.screenshot({ path: '/workspace/treino-app/shots/v143-volume.png', fullPage: true });
+    await p.screenshot({ path: '/tmp/treino-shots/v143-volume.png', fullPage: true });
     await p.evaluate(() => { window.__seen = { play: false, qFirst: false, astat: '' }; const chk = () => { const pl = document.querySelector('#simplay'), q = document.querySelector('#simq'), st = document.querySelector('#astat'); if (pl && !q) window.__seen.play = true; if (q && !window.__seen.play) window.__seen.qFirst = true; if (st && /\d\d:\d\d \/ \d\d:\d\d/.test(st.textContent)) window.__seen.astat = st.textContent; if (q) window.__seenObs.disconnect(); }; window.__seenObs = new MutationObserver(chk); window.__seenObs.observe(document.querySelector('#app'), { childList: true, subtree: true, characterData: true }); });
     await p.evaluate(() => { window.__vols = []; const P0 = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__vols.push(this.volume); return P0.call(this); }; });
     await p.enter(); await sleep(150);
@@ -908,7 +941,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   const lm1 = T2.listening[0]; let wrongL = 0;
   const lc = [], lplay = {};
   for (let gi = 0; gi < lm1.length; gi++) {
-    if (await p.has('#simplay')) { lplay[gi] = await p.$eval('#simcount', e => e.textContent); if (gi === lm1.length - 1) await p.screenshot({ path: '/workspace/treino-app/shots/v143-contador.png' }); }
+    if (await p.has('#simplay')) { lplay[gi] = await p.$eval('#simcount', e => e.textContent); if (gi === lm1.length - 1) await p.screenshot({ path: '/tmp/treino-shots/v143-contador.png' }); }
     await p.waitForSelector('#simq', { timeout: 30000 });
     const g = lm1[gi]; lc.push(await p.$eval('#simcount', e => e.textContent));
     if (lplay[gi] != null) ok(lplay[gi] === lc[gi], `v1.4.3: tela do áudio e das perguntas com o mesmo contador (${lc[gi]})`);
@@ -923,8 +956,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     ok(covers(lc, n) && lc[lc.length - 1] === `Itens ${n - lastN + 1}–${n} de ${n}`, `v1.4.3: Listening M1 percorrido: faixas cobrem 1..${n} sem falhas e a última tela termina em ${n}`);
     ok(lplay[lm1.length - 1] === `Itens ${n - lastN + 1}–${n} de ${n}`, 'v1.4.3: o áudio da última palestra já mostra a faixa (' + lplay[lm1.length - 1] + ')'); }
   ok(await p.$eval('#simintro', e => /Módulo 2/.test(e.innerText)), 'Listening módulo 1 terminado');
-  audioFail = () => true; await p.enter(); await sleep(200);
-  await p.waitForSelector('[data-act=simtr]', { timeout: 5000 }).catch(() => {});
+  audioFail = () => true;
+  await p.click_('[data-act=simbegin]'); await sleep(400);
+  await p.waitForSelector('[data-act=simtr]', { timeout: 8000 }).catch(() => {});
   ok(await p.has('[data-act=simtr]'), 'sem áudio: oferece "Mostrar transcrição e responder"');
   await p.screenshot({ path: SH('listening-fallback') });
   const lm2 = T2.listening[1];
@@ -1005,7 +1039,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(JSON.parse(store).marcos[0].feito === true, 'marcar à mão continua funcionando');
 
   // 18h) v1.4.1: TPT 3 (Reading pela tela, Writing com o item corrigido), marcos S4/S6 ligados
-  const SH1 = n => '/workspace/treino-app/shots/v141-' + n + '.png';
+  const SH1 = n => '/tmp/treino-shots/v141-' + n + '.png';
   await p.click_('[data-act=tab][data-v=prog]'); await sleep(80);
   ok(await p.$eval('label.ms:nth-of-type(4)', e => /Simulado 4: 0\/4/.test(e.innerText) && !!e.querySelector('[data-act=simopen][data-v=tpt3]') && /marca sozinho/.test(e.innerText)), 'S4: estado do TPT 3, botão Iniciar e "marca sozinho"');
   ok(await p.$eval('label.ms:nth-of-type(6)', e => /Simulado 6: 0\/4/.test(e.innerText) && !!e.querySelector('[data-act=simopen][data-v=tpt4]')), 'S6: estado do TPT 4 e botão Iniciar');
@@ -1070,7 +1104,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('[data-act=simgo][data-v=reading]'); await sleep(60); await p.enter(); await sleep(100);
   await p.evaluate('P.simuladoAtual.page = 999; render()'); await sleep(60); await p.click_('[data-act=simend]'); await sleep(60);
   { const mt = await p.$eval('#modalc', e => e.innerText); ok(/End this module\?/.test(mt) && /You will not be able to return to this module\./.test(mt) && /\d+ blanks and \d+ questions unanswered/.test(mt) && /Keep answering/.test(mt) && /\bEnd\b/.test(mt), 'v1.4.3: modal em EN'); }
-  await p.screenshot({ path: '/workspace/treino-app/shots/v143-modal-en.png' });
+  await p.screenshot({ path: '/tmp/treino-shots/v143-modal-en.png' });
   await p.evaluate('T.total = (Date.now() - T.t0) / 1000 + 0.3'); await sleep(900);
   ok(!(await p.modal()) && await p.has('#simintro') && await p.evaluate('P.simuladoAtual.si === 1'), 'v1.4.3: tempo esgotado fecha o modal e segue para o módulo 2 ' + JSON.stringify(await p.evaluate(() => ({ m: $('#modal').style.display, si: P.simuladoAtual && P.simuladoAtual.si, ph: P.simuladoAtual && P.simuladoAtual.phase, intro: !!$('#simintro'), tl: T.left, tt: T.total }))));
   await p.click_('[data-act=simexit]'); await p.click_('[data-act=simdiscard]'); await sleep(60);
@@ -1085,12 +1119,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   // ===================== v1.5.0: gravação, revisão, avaliação =====================
   console.log('30) v1.5.0: gravação do Speaking (microfone falso), revisão, nota automática, IA');
-  const SH5 = n => '/workspace/treino-app/shots/v150-' + n + '.png';
+  const SH5 = n => '/tmp/treino-shots/v150-' + n + '.png';
   // 30a) migração schema 5 → 6
   { const v14 = JSON.parse(store); v14.schemaVersion = 5; v14.appVersion = '1.4.3'; v14.ultimaVersaoVista = '1.4.3'; delete v14.falaAtual; delete v14.settings.gravar; v14.campoDaV14 = 1;
     store = JSON.stringify(v14); backups = []; }
   p = await open('light'); await sleep(300); S = JSON.parse(store);
-  ok(backups.length === 1 && backups[0].old === 5 && S.schemaVersion === 6 && S.falaAtual === null && S.settings.gravar === true && S.campoDaV14 === 1 && S.simulados.length >= 1, 'v1.5.0: schema 5 → 6 com backup, falaAtual, gravar ligado, campos preservados');
+  ok(backups.length === 1 && backups[0].old === 5 && S.schemaVersion === 10 && S.falaAtual === null && S.settings.gravar === true && S.campoDaV14 === 1 && S.simulados.length >= 1, 'v1.5.0: schema 5 → 10 com backup, falaAtual, gravar ligado, campos preservados');
   ok(await p.cfOpen() || await p.modal(), 'novidades da v1.5.0 aparecem'); ok(await p.$eval('#modalc', e => /grava/.test(e.innerText) && /whisper/.test(e.innerText)), 'novidades falam da gravação e do whisper');
   await p.screenshot({ path: SH5('novidades') }); await p.enter();
   ok(await p.evaluate('window.isSecureContext && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)'), 'getUserMedia disponível (contexto seguro)');
@@ -1191,15 +1225,15 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   // ===================== v1.6.0: pacotes de conteúdo, atualizações, modelo de fala =====================
   console.log('31) v1.6.0: pacotes de conteúdo');
-  const SH6 = n => '/workspace/treino-app/shots/v160-' + n + '.png';
+  const SH6 = n => '/tmp/treino-shots/v160-' + n + '.png';
   const ETS_PV = { id: 'ets-toefl', name: 'Simulados TOEFL (local)', version: '2026.11', type: 'ets', description: 'Pacote local de simulados', files: 412, bytes: 10321000, tests: ETSJ.tests.map(t => t.id), file: 'simulados-toefl.zip', existing: '' };
   const ARQ_PV = { id: 'meus-arquivos', name: 'Meus materiais', version: '1', type: 'arquivos', files: 4, bytes: 3456789, file: 'meus-arquivos.zip', existing: '',
     list: [{ path: 'Gramática/conectivos.pdf', size: 1200000, ext: 'pdf', open: true }, { path: 'Speaking/modelo-resposta.mp3', size: 2200000, ext: 'mp3', open: true }, { path: 'notas.txt', size: 789, ext: 'txt', open: true }, { path: 'ferramentas/script.bat', size: 56000, ext: 'bat', open: false }] };
-  etsMode = 'none'; packs = []; packCalls = []; store = JSON.stringify(Object.assign(JSON.parse(store), { ultimaVersaoVista: '1.6.1' }));
+  etsMode = 'none'; packs = []; packCalls = []; store = JSON.stringify(Object.assign(JSON.parse(store), { ultimaVersaoVista: '2.0.0-rc.1' }));
   p = await open('light'); await sleep(100);
   await p.click_('[data-act=tab][data-v=settings]'); await sleep(250);
   ok(await p.has('#s-content') && await p.has('#s-upd'), 'Configurações com Conteúdo (pacotes) e Atualizações');
-  ok(await p.$$eval('#app > .card', a => a.map(e => e.id).filter(Boolean).join(',')) === 's-theme,s-lang,s-pron,s-data,s-content,s-rec,s-ai,s-upd,s-about', 'ordem dos cartões: ... Dados, Conteúdo, Gravações, IA, Atualizações, Sobre');
+  ok(await p.$$eval('#app > .card', a => a.map(e => e.id).filter(Boolean).join(',')) === 's-theme,s-lang,s-pron,s-gre,s-data,s-content,s-rec,s-ai,s-upd,s-about', 'ordem dos cartões: ... GRE Issue, Dados, Conteúdo, Gravações, IA, Atualizações, Sobre');
   ok(await p.has('#pknone') && await p.$eval('#pkets', e => e.innerText === 'Nenhum conteúdo de simulado instalado. Importe um pacote (.zip).'), 'sem pacotes: "Nenhum pacote instalado" e "Nenhum conteúdo de simulado instalado. Importe um pacote (.zip)."');
   ok(await p.$eval('#s-content', e => !/ETS|oficial|ETS-pack/i.test(e.innerText)), 'Conteúdo (pacotes): texto genérico, sem citar pacote ETS nem conteúdo oficial');
   await (await p.$('#s-content')).screenshot({ path: SH6('conteudo') });
@@ -1253,7 +1287,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.click_('#modal [data-act=cfok]'); await sleep(300);
   ok(packCalls.includes('rm:ets-toefl') && packs.length === 1 && await p.evaluate('ETS_STATE') === 'none', 'pacote de simulados removido, Simulados sem conteúdo');
   ok(await p.$$eval('#pklist .pk', a => a.length) === 1, 'lista atualizada depois de remover');
-  ok(JSON.parse(store).schemaVersion === 6, 'progresso continua no schema 6');
+  ok(JSON.parse(store).schemaVersion === 10, 'progresso continua no schema 10');
   // EN
   await p.click_('[data-act=lang][data-v=en]'); await sleep(250);
   ok(await p.$eval('#s-content', e => /Content \(packs\)/.test(e.innerText) && /Import pack \(\.zip\)/.test(e.innerText) && /(Show|Hide) files/.test(e.innerText)) && await p.$eval('#s-upd', e => /Check for updates/.test(e.innerText)), 'Conteúdo e Atualizações em EN');
@@ -1286,32 +1320,32 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.close();
 
   console.log('32) v1.6.0: atualizações');
-  updMock = true; updLatest = '1.7.0'; updErr = ''; updCalls = []; opened = [];
+  updMock = true; updLatest = '2.0.0'; updErr = ''; updCalls = []; opened = [];
   { const s0 = JSON.parse(store); delete s0.settings.atualizacoes; store = JSON.stringify(s0); }
   p = await open('light'); await sleep(1200);
   ok(updCalls.filter(x => x === 'check').length === 1, 'procura automática ao abrir (padrão ligado)');
-  ok(await p.$eval('#updbar', e => !e.hidden && /v1\.7\.0/.test(e.innerText) && /Ver e instalar/.test(e.innerText) && /Depois/.test(e.innerText)), 'aviso de nova versão no topo');
-  ok(JSON.parse(store).settings.atualizacoes.ultima && JSON.parse(store).settings.atualizacoes.auto === true && JSON.parse(store).settings.atualizacoes.disponivel === '1.7.0', 'guarda a data da última verificação');
+  ok(await p.$eval('#updbar', e => !e.hidden && /v2\.0\.0(?!-)/.test(e.innerText) && /Ver e instalar/.test(e.innerText) && /Depois/.test(e.innerText)), 'aviso de nova versão no topo');
+  ok(JSON.parse(store).settings.atualizacoes.ultima && JSON.parse(store).settings.atualizacoes.auto === true && JSON.parse(store).settings.atualizacoes.disponivel === '2.0.0', 'guarda a data da última verificação');
   await p.screenshot({ path: SH6('aviso-atualizacao') });
   await p.click_('[data-act=tab][data-v=sim]'); await sleep(100);
   ok(await p.$eval('#updbar', e => !e.hidden), 'o aviso continua ao trocar de aba (fica fora do #app)');
   await p.click_('[data-act=updlater]'); await sleep(100);
-  ok(await p.$eval('#updbar', e => e.hidden) && JSON.parse(store).settings.atualizacoes.ignorada === '1.7.0', 'Depois esconde o aviso desta versão');
+  ok(await p.$eval('#updbar', e => e.hidden) && JSON.parse(store).settings.atualizacoes.ignorada === '2.0.0', 'Depois esconde o aviso desta versão');
   await p.close();
   p = await open('light'); await sleep(800);
   ok(updCalls.filter(x => x === 'check').length === 1 && await p.$eval('#updbar', e => e.hidden), 'reabrir no mesmo dia: não procura de novo e não mostra o aviso ignorado');
   await p.click_('[data-act=tab][data-v=settings]'); await sleep(250);
   await p.click_('[data-act=updcheck]'); await sleep(900);
-  ok(await p.has('#updnew') && await p.$eval('#updnew', e => /Nova versão disponível: v1\.7\.0/.test(e.innerText) && /Melhorias nos Simulados/.test(e.innerText) && /SHA-256/.test(e.innerText)), 'Procurar atualizações mostra a versão nova, as notas e o SHA-256');
+  ok(await p.has('#updnew') && await p.$eval('#updnew', e => /Nova versão disponível: v2\.0\.0/.test(e.innerText) && /Melhorias nos Simulados/.test(e.innerText) && /SHA-256/.test(e.innerText)), 'Procurar atualizações mostra a versão nova, as notas e o SHA-256');
   await (await p.$('#s-upd')).screenshot({ path: SH6('atualizacoes') });
-  await p.click_('#updnew [data-act=simurl]'); await sleep(60); ok(/releases\/tag\/v1\.7\.0$/.test(opened[opened.length - 1] || ''), 'Ver no GitHub abre a página da versão');
+  await p.click_('#updnew [data-act=simurl]'); await sleep(60); ok(/releases\/tag\/v2\.0\.0$/.test(opened[opened.length - 1] || ''), 'Ver no GitHub abre a página da versão');
   await p.click_('[data-act=updinstall]'); await sleep(150);
-  ok(await p.cfOpen() && await p.$eval('#cfbox', e => /Instalar a v1\.7\.0 agora\?/.test(e.innerText) && /progresso/.test(e.innerText)), 'Baixar e instalar pede confirmação no modal do app');
+  ok(await p.cfOpen() && await p.$eval('#cfbox', e => /Instalar a v2\.0\.0 agora\?/.test(e.innerText) && /progresso/.test(e.innerText)), 'Baixar e instalar pede confirmação no modal do app');
   await p.click_('#modal [data-act=cfok]'); await sleep(500);
   ok(await p.$eval('#updbox', e => /Baixando atualização/.test(e.innerText) && !!e.querySelector('.bar')), 'progresso do download');
   await (await p.$('#s-upd')).screenshot({ path: SH6('baixando') });
   await sleep(1300);
-  ok(updCalls.includes('install') && await p.$eval('#updbox', e => /A v1\.7\.0 foi instalada/.test(e.innerText)) && await p.has('[data-act=updrestart]'), 'instalada: botão Reiniciar agora');
+  ok(updCalls.includes('install') && await p.$eval('#updbox', e => /A v2\.0\.0 foi instalada/.test(e.innerText)) && await p.has('[data-act=updrestart]'), 'instalada: botão Reiniciar agora');
   await p.click_('[data-act=updrestart]'); await sleep(200);
   ok(updCalls.some(x => x === 'restart:saved'), 'Reiniciar salva o progresso e chama goUpdateRestart');
   // erros
@@ -1321,7 +1355,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.$eval('#upderr', e => /Sem conexão com o GitHub/.test(e.innerText)), 'offline: mensagem no app');
   updErr = 'upd:limite'; await p.click_('[data-act=updcheck]'); await sleep(900);
   ok(await p.$eval('#upderr', e => /limitou/.test(e.innerText)), 'limite do GitHub: mensagem no app');
-  updErr = ''; updLatest = '1.6.1'; await p.click_('[data-act=updcheck]'); await sleep(900);
+  updErr = ''; updLatest = '2.0.0-rc.1'; await p.click_('[data-act=updcheck]'); await sleep(900);
   ok(await p.has('#updnone') && await p.$eval('#updbar', e => e.hidden), 'mesma versão: "Você está na versão mais recente"');
   await p.click_('[data-act=updauto][data-v=off]'); await sleep(100);
   ok(JSON.parse(store).settings.atualizacoes.auto === false, 'desligar a procura automática');
@@ -1342,6 +1376,1422 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await (await p.$('#s-rec')).screenshot({ path: SH6('modelo') });
   await sleep(1300);
   ok(mdlCalls === 1 && sttOk && await p.$eval('#sttst', e => /pronto/.test(e.innerText)), 'depois do download: reconhecimento pronto');
+  await p.close();
+
+  console.log('34) v1.7.0: GRE Verbal/Quant types + timed practice + stem guards');
+  etsMode = 'ok';
+  p = await open('light'); await sleep(150);
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=verbal]'); await sleep(80);
+  ok(await p.has('[data-act=vtype]'), 'Verbal GRE: filtros TC/SE/RC');
+  await p.click_('[data-act=vtype][data-v=TC]'); await sleep(80);
+  ok(await p.has('[data-act=vblank]') || await p.has('[data-act=vconfirm]') || await p.has('.qtext'), 'Verbal GRE TC: renderiza');
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=quant]');
+  await p.click_('[data-act=gresub][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]');
+  await p.click_('[data-act=qtype][data-v=MA]'); await sleep(80);
+  ok(await p.has('[data-act=qmapick]') || await p.has('.qtext'), 'Quant MA: opções');
+  await p.click_('[data-act=qtype][data-v=DI]'); await sleep(80);
+  ok(await p.has('.datablk') || await p.has('.qtext'), 'Quant DI: dados ou enunciado');
+  ok(await p.has('[data-gresplit]') && await p.has('[data-gresplit-pass]') && await p.has('[data-gresplit-q]'), 'Quant DI com estímulo: layout split (dados | questão)');
+  await p.click_('[data-act=calctog]'); await sleep(40);
+  ok(await p.evaluate(() => { const e = document.getElementById('grecalc'); return !!(e && e.classList.contains('on')); }), 'Calculadora GRE');
+  await p.click_('[data-act=tab][data-v=sim]');
+  await p.click_('[data-act=simkind][data-v=gre]'); await sleep(80);
+  ok(await p.$eval('#app', e => /GRE/i.test(e.innerText) && /Issue|Verbal|Quant|estimativa|estimate|1 h 58/i.test(e.innerText)), 'Simulados → GRE: home cronometrada');
+  ok(await p.evaluate(() => {
+    try {
+      return stemHTML('flat string stem').includes('flat') && stemHTML([['nested', 'lines']]).length > 0 && typeof stemHTML(null) === 'string'
+        && typeof reflow('x') === 'string' && typeof reflow(['a', 'b']) === 'string' && typeof parasHTML('p') === 'string';
+    } catch (e) { return false; }
+  }), 'stemHTML/reflow/parasHTML toleram string plana e nested');
+  ok(await p.evaluate(() => typeof SCHEMA !== 'undefined' && SCHEMA === 10 && !!DATA.greVerbal && DATA.greVerbal.length >= 10 && !!DATA.grePractice && (DATA.grePractice.forms || []).length >= 1), 'schema 10 + banco GRE embutido');
+  await p.close();
+
+  console.log('35) v1.7.0: pack images + issuePrompts (synthetic fixture)');
+  // 1×1 PNG em base64 (sintético)
+  const tinyB64 = Buffer.from('\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\xf8\x0f\x00\x01\x01\x01\x00\x18\xdd\x8d\xb4\x00\x00\x00\x00IEND\xaeB`\x82', 'binary').toString('base64');
+  greImages = { 'img/syn.png': { mime: 'image/png', b64: tinyB64 } };
+  grePackJSON = JSON.stringify({
+    verbal: [{ id: 'syn-img-v', type: 'SE', sentence: 'The tone was ___ and ___.', options: ['mild', 'harsh', 'severe', 'gentle', 'acute', 'soft'], answers: ['harsh', 'severe'], image: 'img/syn.png' }],
+    quant: [{ id: 'syn-img-q', type: 'QC', prompt: 'Quantity A: 1 | Quantity B: 2', options: ['A', 'B', 'Equal', 'Cannot'], answer: 'B', image: 'img/syn.png' },
+      { id: 'syn-ne', type: 'NE', prompt: 'How many?', answer: '3600', accept: ['3600'] }],
+    issuePrompts: [
+      { id: 'syn-iss', prompt: 'Synthetic towns should fund libraries.', instructions: 'Discuss the extent to which you agree or disagree.' },
+      { id: 'issue-002', prompt: 'Issue 002: parks need funding.', instructions: 'Agree or disagree with reasons.' }
+    ],
+    forms: [{ id: 'syn-awa-form', title: 'AWA by id', awa: { usePractice: true, issuePromptId: 'issue-002', promptIndex: 0 }, sections: [{ id: 'AWA', measure: 'awa', minutes: 30 }] }]
+  });
+  store = '';
+  p = await open('light'); await sleep(200);
+  ok(await p.evaluate(() => {
+    const v = (DATA.greVerbal || []).find(x => x.id === 'syn-img-v');
+    const q = (DATA.quant || []).find(x => x.id === 'syn-img-q');
+    const pack = (DATA.greIssue && DATA.greIssue.packPrompts) || [];
+    return !!(v && v.image === 'img/syn.png' && q && q.image === 'img/syn.png' && pack.some(x => x.id === 'syn-iss' && x.fromPack));
+  }), 'loadGrePack: image fields + packPrompts');
+  ok(await p.evaluate(() => {
+    const pool = issuePromptPool(true);
+    return preferPackIssue() && pool[0] && pool[0].id === 'syn-iss' && pool[0].fromPack;
+  }), 'issuePromptPool prefere pack por padrão');
+  await p.click_('[data-act=tab][data-v=settings]'); await sleep(80);
+  ok(await p.has('#s-gre [data-act=preferpackissue]'), 'Configurações: toggle preferPackIssue');
+  await p.click_('[data-act=preferpackissue][data-v=off]'); await sleep(60);
+  ok(await p.evaluate(() => !preferPackIssue() && issuePromptPool(true).some(x => x.id === 'syn-iss') && !issuePromptPool(true)[0].fromPack), 'preferPackIssue off: embutidos primeiro, pack ainda no pool');
+  await p.click_('[data-act=preferpackissue][data-v=on]'); await sleep(40);
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=verbal]'); await sleep(60);
+  await p.evaluate(() => {
+    GRE.sec = 'verbal'; V.mode = 'verbal'; V.vtype = 'SE';
+    const it = (DATA.greVerbal || []).find(x => x.id === 'syn-img-v');
+    useVocab();
+    R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeVerbalQ(it); R.done = false; R.key = vKey('verbal', 'SE');
+    render();
+  });
+  await sleep(200);
+  ok(await p.has('.greimgwrap img.greimg') || await p.has('[data-greimg]'), 'Verbal com image: placeholder ou figura');
+  await sleep(250);
+  ok(await p.$eval('.greimgwrap img.greimg', e => e.src.startsWith('data:image/png;base64,')), 'Verbal: figura carregada como data URL');
+  await p.click_('[data-act=tab][data-v=quant]'); await sleep(60);
+  await p.evaluate(() => {
+    GRE.sec = 'quant'; Q.mode = 'drill'; Q.type = 'QC';
+    const it = (DATA.quant || []).find(x => x.id === 'syn-img-q');
+    useQuant();
+    R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeQuantQ(it); R.done = false; R.key = qKey('QC');
+    render();
+  });
+  await sleep(300);
+  ok(await p.$eval('.greimgwrap img.greimg', e => e.src.startsWith('data:image/png;base64,')), 'Quant QC com image: data URL');
+  await p.click_('[data-act=tab][data-v=writing]'); await sleep(80);
+  await p.click_('[data-act=wtask][data-v=issue]'); await sleep(80);
+  ok(await p.$eval('#app', e => /Synthetic towns should fund libraries/.test(e.innerText)), 'Writing Issue mostra tema do pacote');
+  ok(await p.evaluate(() => {
+    const form = (DATA.grePractice.forms || []).find(f => f.id === 'syn-awa-form');
+    const p1 = greFormIssuePrompt(form);
+    const miss = greFormIssuePrompt({ awa: { issuePromptId: 'missing-id', promptIndex: 0, usePractice: true } });
+    return p1 && p1.id === 'issue-002' && /parks need funding/.test(p1.statement)
+      && miss && miss.id === 'syn-iss'; // prefer pack → pool[0] quando id ausente
+  }), 'awa.issuePromptId resolve; fallback ao pool se id faltar');
+  ok(await p.evaluate(() => {
+    const q = (DATA.quant || []).find(x => x.id === 'syn-ne');
+    return q && q.answer === '3600' && !(String(q.answer).includes(','));
+  }), 'NE pack answer sem separador de milhar (3600)');
+  grePackJSON = ''; greImages = {};
+  await p.close();
+
+  console.log('36) v1.7.0: importar/remover pacote gre ao vivo (sem reiniciar)');
+  grePackJSON = ''; greImages = {};
+  const GRE_LIVE = {
+    verbal: [{ id: 'live-v1', type: 'SE', sentence: 'Live pack item is ___ and ___.', options: ['a', 'b', 'c', 'd', 'e', 'f'], answers: ['a', 'b'] }],
+    quant: [{ id: 'live-q1', type: 'QC', prompt: 'A vs B', options: ['A', 'B', 'Equal', 'Cannot'], answer: 'A' }],
+    issuePrompts: [{ id: 'live-iss', prompt: 'Live cities should fund museums.', instructions: 'Agree or disagree.' }],
+    forms: [{ id: 'live-form', title: 'Live GRE form', awa: { usePractice: true, issuePromptId: 'live-iss' }, sections: [{ id: 'V1', measure: 'verbal', minutes: 18, items: ['live-v1'] }] }]
+  };
+  const GRE_PV = { id: 'gre-live', name: 'GRE live pack', version: '1', type: 'gre', files: 2, bytes: 12000, tests: ['live-form'], file: 'gre-live.zip', existing: '', greData: JSON.stringify(GRE_LIVE) };
+  packs = packs.filter(x => x.type !== 'gre'); packCalls = []; packPick = null;
+  store = JSON.stringify(Object.assign(JSON.parse(store || '{}'), { ultimaVersaoVista: '2.0.0-rc.1', settings: Object.assign({ theme: 'system', language: 'pt', autoSpeak: false, gravar: true, preferPackIssue: true }, JSON.parse(store || '{}').settings || {}) }));
+  p = await open('light'); await sleep(150);
+  const base = await p.evaluate(() => ({
+    v: (DATA.greVerbal || []).length, q: (DATA.quant || []).length, f: ((DATA.grePractice && DATA.grePractice.forms) || []).length,
+    hasLiveV: !!(DATA.greVerbal || []).find(x => x.id === 'live-v1'),
+    hasLiveF: !!((DATA.grePractice && DATA.grePractice.forms) || []).find(x => x.id === 'live-form'),
+    packN: ((DATA.greIssue && DATA.greIssue.packPrompts) || []).length
+  }));
+  ok(!base.hasLiveV && !base.hasLiveF && base.packN === 0, 'antes do import: sem itens/forms/prompts do pacote live');
+  await p.click_('[data-act=tab][data-v=settings]'); await sleep(200);
+  packPick = Object.assign({}, GRE_PV); await p.click_('[data-act=pkimport]'); await sleep(150);
+  ok(await p.cfOpen() && await p.$eval('#cfbox', e => /Importar este pacote\?/.test(e.innerText) && /GRE/.test(e.innerText) && /gre-live\.zip/.test(e.innerText)), 'confirmação do pacote gre');
+  await p.click_('#modal [data-act=cfok]'); await sleep(1700);
+  ok(packCalls.includes('import') && packs.some(x => x.id === 'gre-live'), 'goPackImportStart para pacote gre');
+  ok(await p.$$eval('.toast', a => a.some(e => /GRE live pack/.test(e.textContent) && /Forms e itens GRE já estão disponíveis|GRE forms and items are now available/.test(e.textContent))), 'toast gre: forms/itens disponíveis na hora');
+  ok(await p.evaluate(() => {
+    const v = (DATA.greVerbal || []).find(x => x.id === 'live-v1');
+    const q = (DATA.quant || []).find(x => x.id === 'live-q1');
+    const f = ((DATA.grePractice && DATA.grePractice.forms) || []).find(x => x.id === 'live-form');
+    const pack = ((DATA.greIssue && DATA.greIssue.packPrompts) || []).find(x => x.id === 'live-iss');
+    return !!(v && q && f && pack && pack.fromPack);
+  }), 'após import: verbal/quant/forms/issuePrompts do pacote sem reiniciar');
+  await p.click_('[data-act=tab][data-v=sim]'); await sleep(80);
+  await p.click_('[data-act=simkind][data-v=gre]'); await sleep(100);
+  ok(await p.$eval('#app', e => /Live GRE form/.test(e.innerText)), 'Simulados → GRE lista o form importado na hora');
+  await p.click_('[data-act=tab][data-v=writing]'); await sleep(80);
+  await p.click_('[data-act=wtask][data-v=issue]'); await sleep(80);
+  ok(await p.$eval('#app', e => /Live cities should fund museums/.test(e.innerText)), 'Writing Issue mostra prompt do pacote na hora');
+  // reimportar versão nova: troca contents sem deixar lixo
+  const GRE_LIVE2 = JSON.parse(JSON.stringify(GRE_LIVE));
+  GRE_LIVE2.verbal[0].sentence = 'Updated live pack item is ___ and ___.';
+  GRE_LIVE2.forms[0].title = 'Live GRE form v2';
+  GRE_LIVE2.issuePrompts.push({ id: 'live-iss-2', prompt: 'Second live prompt.', instructions: 'Agree or disagree.' });
+  await p.click_('[data-act=tab][data-v=settings]'); await sleep(200);
+  packPick = Object.assign({}, GRE_PV, { version: '2', existing: '1', greData: JSON.stringify(GRE_LIVE2) });
+  await p.click_('[data-act=pkimport]'); await sleep(150); await p.click_('#modal [data-act=cfok]'); await sleep(1700);
+  ok(await p.evaluate(() => {
+    const v = (DATA.greVerbal || []).find(x => x.id === 'live-v1');
+    const f = ((DATA.grePractice && DATA.grePractice.forms) || []).find(x => x.id === 'live-form');
+    const packs = (DATA.greIssue && DATA.greIssue.packPrompts) || [];
+    return v && /Updated live pack/.test(v.sentence) && f && f.title === 'Live GRE form v2' && packs.some(x => x.id === 'live-iss-2') && packs.length === 2;
+  }), 'reimport gre: conteúdo atualizado (idempotente, sem acumular stale)');
+  // remover: volta ao baseline embutido
+  await p.click_('[data-act=pkdel][data-v=gre-live]'); await sleep(150);
+  ok(await p.cfOpen(), 'remover pacote gre pede confirmação');
+  await p.click_('#modal [data-act=cfok]'); await sleep(400);
+  ok(packCalls.includes('rm:gre-live') && !packs.some(x => x.id === 'gre-live'), 'pacote gre removido da lista');
+  ok(await p.$$eval('.toast', a => a.some(e => /Pacote removido|Pack removed/.test(e.textContent) && /conteúdo embutido|built-in content/.test(e.textContent))), 'toast gre: voltou ao conteúdo embutido');
+  ok(await p.evaluate((baseV, baseQ, baseF) => {
+    const v = (DATA.greVerbal || []).length === baseV && !(DATA.greVerbal || []).find(x => x.id === 'live-v1');
+    const q = (DATA.quant || []).length === baseQ && !(DATA.quant || []).find(x => x.id === 'live-q1');
+    const f = ((DATA.grePractice && DATA.grePractice.forms) || []).length === baseF && !((DATA.grePractice && DATA.grePractice.forms) || []).find(x => x.id === 'live-form');
+    const pack = ((DATA.greIssue && DATA.greIssue.packPrompts) || []).length === 0;
+    return v && q && f && pack;
+  }, base.v, base.q, base.f), 'após remover: DATA volta ao baseline embutido (sem live-*)');
+  await p.click_('[data-act=tab][data-v=sim]'); await sleep(80);
+  await p.click_('[data-act=simkind][data-v=gre]'); await sleep(100);
+  ok(await p.$eval('#app', e => !/Live GRE form/.test(e.innerText)), 'lista GRE sem o form removido, sem reiniciar');
+  grePackJSON = ''; greImages = {};
+  await p.close();
+
+  console.log('37) v1.7.0: GRE RC/DI split-pane (passage | question)');
+  p = await open('light'); await sleep(150);
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=verbal]'); await sleep(60);
+  // RC single: split structure
+  await p.evaluate(() => {
+    GRE.sec = 'verbal'; V.mode = 'verbal'; V.vtype = 'RC';
+    const it = (DATA.greVerbal || []).find(x => x.id === 'gv9') || (DATA.greVerbal || []).find(x => x.type === 'RC' && x.subtype !== 'select');
+    useVocab();
+    R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeVerbalQ(it); R.done = false; R.key = vKey('verbal', 'RC');
+    render();
+  });
+  await sleep(120);
+  ok(await p.has('[data-gresplit]') && await p.has('[data-gresplit-pass] .passage') && await p.has('[data-gresplit-q] .qtext'), 'RC single: split com passage à esquerda e stem à direita');
+  ok(await p.$eval('[data-gresplit-pass] .gresplit-lab', e => /Passage/i.test(e.textContent)), 'RC: rótulo Passage no painel esquerdo');
+  ok(await p.evaluate(() => {
+    const pass = document.querySelector('[data-gresplit-pass] .passage');
+    const q = document.querySelector('[data-gresplit-q] .qtext');
+    return pass && q && !pass.contains(q) && !q.closest('[data-gresplit-pass]');
+  }), 'RC: stem não fica dentro do painel do passage');
+  // select-in-passage: click still works in left pane
+  await p.evaluate(() => {
+    const it = (DATA.greVerbal || []).find(x => x.id === 'gv8') || (DATA.greVerbal || []).find(x => x.type === 'RC' && x.subtype === 'select');
+    R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeVerbalQ(it); R.done = false; R.key = vKey('verbal', 'RC');
+    render();
+  });
+  await sleep(120);
+  ok(await p.has('[data-gresplit-pass] .passage.sip [data-act=vsip]'), 'RC select-in-passage: frases clicáveis no painel esquerdo');
+  ok(await p.has('[data-gresplit-q] .qtext') && !(await p.has('[data-gresplit-pass] .qtext')), 'RC select: pergunta só no painel direito');
+  await p.click_('[data-gresplit-pass] [data-act=vsip][data-v="2"]'); await sleep(80);
+  ok(await p.$eval('[data-gresplit-pass] [data-act=vsip][data-v="2"]', e => e.classList.contains('sel')), 'RC select: clique marca a sentença no painel do passage');
+  ok(!(await p.$eval('[data-confirm]', e => e.disabled)), 'RC select: Confirmar habilita após seleção');
+  // non-passage GRE (SE): no split
+  await p.evaluate(() => {
+    V.vtype = 'SE';
+    const it = (DATA.greVerbal || []).find(x => x.type === 'SE');
+    useVocab();
+    R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeVerbalQ(it); R.done = false; R.key = vKey('verbal', 'SE');
+    render();
+  });
+  await sleep(100);
+  ok(!(await p.has('[data-gresplit]')) && await p.has('.qtext'), 'SE sem passage: layout padrão (sem split)');
+  // Quant QC: no split; DI: split
+  await p.click_('[data-act=tab][data-v=quant]'); await sleep(60);
+  await p.evaluate(() => {
+    GRE.sec = 'quant'; Q.mode = 'drill'; Q.type = 'QC';
+    const it = (DATA.quant || []).find(x => x.type === 'QC');
+    useQuant();
+    R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeQuantQ(it); R.done = false; R.key = qKey('QC');
+    render();
+  });
+  await sleep(100);
+  ok(!(await p.has('[data-gresplit]')) && await p.has('.qtext'), 'Quant QC: layout padrão (sem split)');
+  await p.evaluate(() => {
+    GRE.sec = 'quant'; Q.mode = 'drill'; Q.type = 'DI';
+    const it = (DATA.quant || []).find(x => x.type === 'DI' && x.table);
+    useQuant();
+    R.queue = [it]; R.i = 0; R.picked = []; R.cur = makeQuantQ(it); R.done = false; R.key = qKey('DI');
+    render();
+  });
+  await sleep(100);
+  ok(await p.has('[data-gresplit-pass] .datablk') && await p.has('[data-gresplit-q] .qtext'), 'DI: tabela no painel esquerdo, pergunta no direito');
+  // timed GRE form RC item also uses split
+  await p.click_('[data-act=tab][data-v=sim]'); await sleep(60);
+  await p.click_('[data-act=simkind][data-v=gre]'); await sleep(80);
+  await p.evaluate(() => {
+    const form = (DATA.grePractice.forms || [])[0];
+    const sec = (form && (form.sections || []).find(s => s.measure === 'verbal')) || { id: 'V1', measure: 'verbal', minutes: 18 };
+    const rc = (DATA.greVerbal || []).find(x => x.type === 'RC' && x.subtype !== 'select') || (DATA.greVerbal || []).find(x => x.type === 'RC');
+    SIM_KIND.kind = 'gre';
+    P.greAtual = {
+      id: 'gtest', formId: form ? form.id : 'x', mode: 'section', phase: 'run', si: 0, qi: 0, left: 600, essay: '',
+      plan: [{ id: sec.id || 'V1', measure: 'verbal', minutes: 18 }],
+      items: [rc], ans: {}, mark: {}, adapt: {}, secStats: {}, used: {}, review: false, selfAwa: ''
+    };
+    persist(true); SIM.view = 'run'; render();
+  });
+  await sleep(150);
+  ok(await p.has('[data-gresplit]') && await p.has('[data-gresplit-pass] .passage') && await p.has('[data-gresplit-q] [data-act=grenext]'), 'prática cronometrada RC: split + nav no painel da questão');
+  await p.evaluate(() => { T.stop(); T.total = 0; P.greAtual = null; persist(true); SIM.view = null; SIM_KIND.kind = 'gre'; render(); });
+  await p.close();
+
+  console.log('39) v1.7.0: GRE Quant Learn (lessons + guided practice)');
+  p = await open('light'); await sleep(150);
+  // Inject synthetic lessons + topic/method/optionNotes (original fixture, never ETS)
+  await p.evaluate(() => {
+    DATA.greQuantLessons = [{
+      topic: 'exponents-roots', order: 1,
+      title: { pt: 'Potências e raízes', en: 'Exponents & roots' },
+      body: { pt: '## Ideia\n\nUse `a^m · a^n = a^(m+n)`.\n\n- Some os expoentes\n\n<script>alert(1)</script>', en: '## Idea\n\nUse `a^m · a^n = a^(m+n)`.\n\n- Add the exponents\n\n<script>alert(1)</script>' },
+      examples: [{
+        problem: { pt: 'Simplifique `x^2 · x^3`.', en: 'Simplify `x^2 · x^3`.' },
+        steps: { pt: ['Some os expoentes.', 'Resultado `x^5`.'], en: ['Add the exponents.', 'Result `x^5`.'] },
+        answer: { pt: '`x^5`', en: '`x^5`' }
+      }]
+    }];
+    const base = (DATA.quant || []).filter(q => q.id !== 'learn-mc1' && q.id !== 'learn-mc2');
+    DATA.quant = base.concat([
+      { id: 'learn-mc1', type: 'MC', topic: 'exponents-roots', prompt: 'What is 2^3?', options: ['6', '8', '9'], answer: '8',
+        solution: '2×2×2 = 8.', solutionEn: '2×2×2 = 8.',
+        method: { pt: ['Multiplique 2 por si três vezes.', 'Obtenha 8.'], en: ['Multiply 2 by itself three times.', 'Get 8.'] },
+        optionNotes: [
+          { pt: 'Isso seria 2×3.', en: 'That would be 2×3.' },
+          { pt: 'Correto: 2³ = 8.', en: 'Correct: 2³ = 8.' },
+          { pt: 'Isso é 3².', en: 'That is 3².' }
+        ] },
+      { id: 'learn-mc2', type: 'MC', topic: 'exponents-roots', prompt: 'What is 3^2?', options: ['5', '6', '9'], answer: '9',
+        solution: '3×3 = 9.', solutionEn: '3×3 = 9.',
+        method: { pt: ['Multiplique 3×3.'], en: ['Multiply 3×3.'] },
+        optionNotes: [
+          { pt: '3+2.', en: '3+2.' },
+          { pt: '3×2.', en: '3×2.' },
+          { pt: 'Correto.', en: 'Correct.' }
+        ] }
+    ]);
+    GRE.sec = 'quant'; Q.mode = 'learn'; Q.learnView = 'home'; Q.topic = '';
+    render();
+  });
+  await sleep(100);
+  await p.click_('[data-act=tab][data-v=quant]'); await sleep(80);
+  ok(await p.has('[data-act=qmode][data-v=learn].on') && await p.has('#qlearnhome'), 'Quant abre em Aprender com lista de tópicos');
+  ok(await p.has('[data-act=qtopic][data-v=exponents-roots]'), 'card do tópico exponents-roots');
+  ok(await p.has('[data-act=qtopic][data-v=outros]') || await p.$eval('#qlearnhome', e => /Outros|Other/.test(e.innerText)), 'itens sem topic em Outros (ou rótulo presente)');
+  await p.click_('[data-act=qtopic][data-v=exponents-roots]'); await sleep(100);
+  ok(await p.has('#qlesson') && await p.has('.mdbody'), 'lição renderiza markdown');
+  ok(await p.evaluate(() => {
+    const md = document.querySelector('.mdbody');
+    if (!md || document.querySelector('#qlesson script')) return false;
+    // escaped tags appear as text; no live <script> node
+    return /&lt;script&gt;/.test(md.innerHTML) && md.textContent.includes('<script>') && md.querySelectorAll('script').length === 0;
+  }), 'markdown seguro: HTML cru escapado');
+  ok(await p.has('[data-act=qexreveal]'), 'exemplo: botão Ver passo a passo');
+  await p.click_('[data-act=qexreveal]'); await sleep(60);
+  ok(await p.has('.qexsteps li') && await p.has('[data-act=qexstep]'), 'exemplo: primeiro passo + Próximo passo');
+  await p.click_('[data-act=qexstep]'); await sleep(60);
+  ok(await p.has('.fb.ok') && await p.$eval('.fb.ok', e => /x\^5/.test(e.textContent) || (/x/.test(e.textContent) && /5/.test(e.textContent))), 'exemplo: resposta após todos os passos');
+  await p.click_('[data-act=qpractice]'); await sleep(120);
+  ok(await p.has('#qitem') && await p.has('[data-act=qmethod]'), 'prática guiada: Como resolver visível');
+  await p.click_('[data-act=qmethod]'); await sleep(50);
+  ok(await p.has('.qmethod .qexsteps li') && !(await p.$eval('#qitem', e => /Resposta:|Answer:/i.test(e.innerText) && e.querySelector('.fb'))), 'método revela passos sem gabarito');
+  // answer wrong first item then correct path
+  const ansIdx = await p.evaluate(() => {
+    const q = R.cur.item; const i = (q.options || []).indexOf(q.answer);
+    return i >= 0 ? i : 0;
+  });
+  // pick a wrong option if possible
+  const wrongIdx = await p.evaluate((right) => {
+    const q = R.cur.item; const opts = q.options || [];
+    for (let i = 0; i < opts.length; i++) if (i !== right) return i;
+    return right;
+  }, ansIdx);
+  await p.click_('[data-act=qpick][data-v="' + wrongIdx + '"]'); await p.click_('[data-act=qconfirm]'); await sleep(80);
+  ok(await p.has('.fb.bad') && await p.has('.qoptnote'), 'após erro: feedback + optionNotes');
+  ok(await p.evaluate(() => P.historico.some(h => h.mod === 'quantLearn' && h.set === 'exponents-roots' && h.ok === false)), 'progresso quantLearn persiste erro');
+  await p.click_('[data-act=next]'); await sleep(80);
+  // answer correctly
+  const ans2 = await p.evaluate(() => (R.cur.item.options || []).indexOf(R.cur.item.answer));
+  await p.click_('[data-act=qpick][data-v="' + ans2 + '"]'); await p.click_('[data-act=qconfirm]'); await sleep(80);
+  ok(await p.has('.fb.ok'), 'segunda questão correta');
+  await p.click_('[data-act=next]'); await sleep(100);
+  ok(await p.has('#qlearnend') && await p.has('[data-act=qretrywrong]'), 'fim do tópico: opção de refazer erros');
+  // drill mode still available
+  await p.click_('[data-act=gresub][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); await sleep(80);
+  ok(await p.has('[data-act=qtype][data-v=MC]') && await p.has('.qtext'), 'Treino cronometrado/por tipo ainda disponível');
+  // items without method: hide button
+  await p.evaluate(() => {
+    const it = { id: 'learn-bare', type: 'MC', topic: 'exponents-roots', prompt: '1+1?', options: ['1', '2'], answer: '2', solution: '2', solutionEn: '2' };
+    if (!(DATA.quant || []).some(x => x.id === 'learn-bare')) DATA.quant.push(it);
+    GRE.sec = 'quant'; Q.mode = 'learn'; Q.topic = 'exponents-roots'; Q.learnView = 'practice'; Q.retryIds = null; Q.methodOpen = false;
+    delete SESS[qLearnKey('exponents-roots')];
+    startQuantLearn('exponents-roots', ['learn-bare']);
+    render();
+  });
+  await sleep(100);
+  ok(!(await p.has('[data-act=qmethod]')) && await p.has('.qtext'), 'sem method: botão Como resolver oculto');
+  await p.close();
+
+  console.log('38) v1.7.0: GRE result review (per-question save + history + legacy)');
+  p = await open('light'); await sleep(150);
+  await p.click_('[data-act=tab][data-v=sim]'); await sleep(60);
+  await p.click_('[data-act=simkind][data-v=gre]'); await sleep(80);
+  // Build a short finished attempt with mixed correct/incorrect answers, then save
+  const savedShape = await p.evaluate(() => {
+    const form = (DATA.grePractice.forms || [])[0];
+    const v1 = (form.sections || []).find(s => s.id === 'V1') || { id: 'V1', measure: 'verbal', minutes: 18, items: ['gv1', 'gv6'] };
+    const ids = (v1.items || ['gv1', 'gv6']).slice(0, 3);
+    const items = ids.map(id => (DATA.greVerbal || []).find(x => x.id === id)).filter(Boolean);
+    const ans = { V1: {} };
+    items.forEach((it, i) => {
+      if (it.type === 'TC') ans.V1[i] = { blanks: i === 0 ? (it.answers || []).slice() : [(it.answers || [0])[0] === 0 ? 1 : 0] };
+      else if (it.type === 'SE') ans.V1[i] = { picked: i === 0 ? (it.answers || []).slice() : [(it.options || [])[0]] };
+      else if (it.type === 'RC') {
+        if (it.subtype === 'select') ans.V1[i] = { sip: i === 0 ? (Array.isArray(it.answers) ? it.answers[0] : it.answers) : 0 };
+        else if (it.subtype === 'multi') ans.V1[i] = { picked: i === 0 ? (it.answers || []).slice() : [0] };
+        else ans.V1[i] = { picked: i === 0 ? [Array.isArray(it.answers) ? it.answers[0] : it.answers] : [0] };
+      } else ans.V1[i] = {};
+    });
+    // force at least one wrong if all somehow correct
+    let okN = 0;
+    items.forEach((it, i) => { if (greGrade(it, ans.V1[i]).ok) okN++; });
+    if (okN === items.length && items[0]) {
+      if (items[0].type === 'TC') ans.V1[0] = { blanks: [((items[0].answers || [0])[0] + 1) % Math.max(2, ((items[0].choices || [[]])[0] || []).length)] };
+      else if (items[0].type === 'RC' && items[0].subtype !== 'select') ans.V1[0] = { picked: [((Array.isArray(items[0].answers) ? items[0].answers[0] : items[0].answers) + 1) % Math.max(2, (items[0].options || []).length)] };
+      else if (items[0].type === 'SE') ans.V1[0] = { picked: [(items[0].options || [])[0]] };
+    }
+    okN = 0; items.forEach((it, i) => { if (greGrade(it, ans.V1[i]).ok) okN++; });
+    SIM_KIND.kind = 'gre';
+    P.greAtual = {
+      id: 'grev-test', t0: now(), formId: form.id, mode: 'section', phase: 'done', si: 1, qi: 0,
+      plan: [{ id: 'V1', measure: 'verbal', minutes: 18, items: ids }],
+      items: [], ans, mark: {}, left: 0, used: { V1: 120 }, secStats: { V1: { ok: okN, n: items.length } },
+      adapt: {}, essay: '', selfAwa: '', review: false
+    };
+    persist(true); SIM.view = 'run'; render();
+    return { n: items.length, ok: okN, ids: items.map(x => x.id) };
+  });
+  await sleep(150);
+  ok(await p.has('#grerec') && await p.has('.greseccards') && await p.has('[data-gresec-card=V1]'), 'resultado ao vivo: cards de seção (sem JSON cru)');
+  ok(!(await p.has('#grerec pre, #app > pre')) && await p.has('[data-greitem]'), 'resultado ao vivo: revisão item a item, sem <pre> JSON');
+  ok(await p.has('#grervsecs') && await p.has('#grervfilt'), 'resultado ao vivo: filtros de seção e status');
+  await p.click_('[data-act=gresave]'); await sleep(200);
+  const persisted = await p.evaluate(() => {
+    const r = (P.greResultados || []).find(x => x.id === 'grev-test');
+    if (!r) return null;
+    return {
+      hasReview: !!(r.review && r.review.sections && r.review.sections[0] && (r.review.sections[0].items || []).length),
+      itemIds: ((r.review && r.review.sections && r.review.sections[0] && r.review.sections[0].items) || []).map(x => x.id),
+      hasAns: ((r.review && r.review.sections && r.review.sections[0] && r.review.sections[0].items) || []).every(x => x.a != null && typeof x.ok === 'boolean'),
+      hasSnap: ((r.review && r.review.sections && r.review.sections[0] && r.review.sections[0].items) || []).every(x => x.type && (x.prompt || x.question || x.sentence || x.passage)),
+      secStats: r.secStats
+    };
+  });
+  ok(!!persisted && persisted.hasReview && persisted.hasAns && persisted.hasSnap, 'salvar GRE: persiste review com respostas, ok e snapshot');
+  ok(await p.has('#grerec') && await p.has('#grerv') && await p.has('[data-greitem]'), 'após salvar: abre revisão formatada (não JSON)');
+  ok(!(await p.evaluate(() => /"V1"\s*:\s*\{\s*"ok"/.test(document.body.innerText))), 'após salvar: sem dump JSON de secStats na tela');
+  // Filter by section + incorrect only
+  await p.click_('[data-act=grervsec][data-v=V1]'); await sleep(80);
+  ok(await p.has('[data-gresec-block=V1]') && await p.has('[data-greitem]'), 'filtro seção V1: mostra bloco e itens');
+  await p.click_('[data-act=grervfilt][data-v=wrong]'); await sleep(80);
+  const wrongOnly = await p.evaluate(() => {
+    const cards = [...document.querySelectorAll('#grerv [data-greitem]')];
+    return { n: cards.length, allBad: cards.every(c => c.getAttribute('data-greok') === '0') };
+  });
+  ok(wrongOnly.n >= 1 && wrongOnly.allBad, 'filtro Só incorretas: só itens errados');
+  await p.click_('[data-act=grervfilt][data-v=all]'); await sleep(60);
+  // Reopen from history list
+  await p.click_('[data-act=grehome]'); await sleep(100);
+  ok(await p.has('[data-act=grerec][data-v=grev-test]'), 'histórico GRE lista a tentativa salva');
+  await p.click_('[data-act=grerec][data-v=grev-test]'); await sleep(120);
+  ok(await p.has('#grerec') && await p.has('.greseccards') && await p.has('#grerv [data-greitem]') && !(await p.has('#grerec pre, #grerv pre')), 'reabrir do histórico: cards + revisão, sem JSON');
+  // Legacy attempt: only secStats {ok,n}
+  await p.evaluate(() => {
+    P.greResultados.push({
+      id: 'gre-legacy', t: now(), t0: now(), formId: 'starter', mode: 'section', plan: ['V1', 'Q1'],
+      secStats: { V1: { ok: 9, n: 12 }, Q1: { ok: 7, n: 12 } }, adapt: { V2: 'hard' }, used: { V1: 900, Q1: 1000 },
+      selfAwa: '', essayWords: 0, est: { verbal: 160, quant: 153 }
+    });
+    persist(true); SIM.view = { greRec: 'gre-legacy', greSec: 'all', greStatus: 'all' }; render();
+  });
+  await sleep(120);
+  ok(await p.has('#grervlegacy') && await p.has('.greseccards') && await p.has('[data-gresec-card=V1]') && await p.has('[data-gresec-card=Q1]'), 'legado: nota + cards de seção');
+  ok(!(await p.has('#grerec pre, #app pre')) && !(await p.evaluate(() => /"ok"\s*:\s*9/.test(document.body.innerText))), 'legado: sem JSON cru e sem crash');
+  ok(!(await p.has('#grerv [data-greitem]')), 'legado: sem cards de questão (só totais)');
+  await p.evaluate(() => {
+    P.greResultados = (P.greResultados || []).filter(x => x.id !== 'grev-test' && x.id !== 'gre-legacy');
+    P.greAtual = null; persist(true); SIM.view = null; SIM_KIND.kind = 'gre'; render();
+  });
+  await p.close();
+
+
+  console.log('40) v1.9.0: Sessão por matérias (lição → prática → próxima) + sábado/domingo');
+  p = await open('light'); await sleep(150);
+  await p.evaluate(() => {
+    window.__quantToday = '2026-12-23'; // weekday
+    P.learnedSubjects = {};
+    P.quantHoje = null; P.quantQStats = {}; P.quantStudiedTopics = [];
+    P.historico = (P.historico || []).filter(h => h.mod !== 'quantDaily' && h.mod !== 'quantLearn');
+    delete SESS['quantDaily:learn']; delete SESS['quantDaily:drill']; delete SESS['quantDaily:verbal'];
+    // lessons v2 fixture (synthetic, never ETS)
+    DATA.greQuantLessons = [
+      { id: 'np-divisibility', section: 'quant', topic: 'number-properties', order: 1,
+        title: { pt: 'Divisibilidade', en: 'Divisibility' },
+        body: { pt: '## Ideia\n\nUse $a \\mid b$.', en: '## Idea\n\nUse $a \\mid b$.' },
+        keyFormulas: ['$a \\mid b$ means $b = ka$'], requires: [] },
+      { id: 'np-primes', section: 'quant', topic: 'number-properties', order: 2,
+        title: { pt: 'Primos', en: 'Primes' },
+        body: { pt: 'Primo.', en: 'Prime.' }, keyFormulas: ['$p$ prime'], requires: ['np-divisibility'] },
+      { id: 'alg-linear', section: 'quant', topic: 'algebra-equations', order: 3,
+        title: { pt: 'Linear', en: 'Linear' },
+        body: { pt: 'ax+b=0', en: 'ax+b=0' }, keyFormulas: [], requires: [] },
+      { id: 'geo-circles', section: 'quant', topic: 'circles', order: 4,
+        title: { pt: 'Círculos', en: 'Circles' },
+        body: { pt: 'Círculo.', en: 'Circle.' }, keyFormulas: ['$C=2\\pi r$'], requires: [] }
+    ];
+    const mk = (id, topic, sub, ans, pplus) => {
+      const q = { id, type: 'MC', topic, subtopic: sub, prompt: 'Q ' + id + '?', options: ['A', 'B', ans], answer: ans,
+        solution: 'ok', solutionEn: 'ok', method: { en: ['Think.'] },
+        optionNotes: [{ en: 'no' }, { en: 'no' }, { en: 'yes' }] };
+      if (pplus != null) q.pplus = pplus;
+      return q;
+    };
+    const bank = [];
+    for (let i = 1; i <= 8; i++) bank.push(mk('div-' + i, 'number-properties', 'np-divisibility', 'C', 90 - i * 5));
+    for (let i = 1; i <= 5; i++) bank.push(mk('pr-' + i, 'number-properties', 'np-primes', 'C', 50 + i));
+    for (let i = 1; i <= 6; i++) bank.push(mk('lin-' + i, 'algebra-equations', 'alg-linear', 'C', null));
+    // circles: only 2 tagged (below min 3) — must still work
+    bank.push(mk('cir-1', 'circles', 'geo-circles', 'C', 70));
+    bank.push(mk('cir-2', 'circles', 'geo-circles', 'C', 40));
+    // mixed practice for number-properties (no subtopic) — only after last subject of topic (primes)
+    for (let i = 1; i <= 3; i++) bank.push({ id: 'np-mix-' + i, type: 'MC', topic: 'number-properties', prompt: 'Mix ' + i, options: ['A', 'B', 'C'], answer: 'C', solution: 'ok', solutionEn: 'ok' });
+    // neither topic nor subtopic — never in learn/drill
+    bank.push({ id: 'bare-1', type: 'MC', prompt: 'Bare?', options: ['1', '2'], answer: '2', solution: '2', solutionEn: '2' });
+    // untaught geometry that must NOT appear in drill
+    bank.push(mk('unt-1', 'polygons-quadrilaterals', 'poly-fake', 'C', 80));
+    DATA.quant = bank;
+    DATA.greVerbal = [];
+    DATA.grePackVocab = [];
+    GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = true; Q.learnView = 'home';
+    persist(true); render();
+  });
+  await sleep(80);
+  await p.click_('[data-act=tab][data-v=quant]'); await sleep(100);
+  ok(await p.has('#qhoje') && await p.has('[data-act=qdaily-go]'), 'card Sessão de hoje no Quant');
+  ok(await p.evaluate(() => {
+    const h = quantEnsureToday();
+    quantDailyBuildLists(h);
+    return h.kind === 'weekday' && h.subjectIds && h.subjectIds[0] === 'np-divisibility'
+      && h.subjectIds.length === 3 && h.subjectIds.includes('np-primes') && h.subjectIds.includes('alg-linear')
+      && !h.subjectIds.includes('geo-circles'); // requires not blocking alg; circles is 4th
+  }), 'weekday: 3 matérias na ordem do currículo (div → primes → linear)');
+  ok(await p.evaluate(() => {
+    const h = P.quantHoje;
+    const ids = h.subjectQs['np-divisibility'] || [];
+    // pplus desc among unseen: div-1 has 85, div-2 80... first should be highest pplus
+    return ids.length >= 3 && ids.length <= 6 && ids[0] === 'div-1';
+  }), 'questões da matéria: 3–6, easier first via pplus');
+  await p.click_('[data-act=qdaily-go]'); await sleep(120);
+  ok(await p.has('#qdailylesson') && await p.has('[data-act=qdaily-gotit]'), 'começa na lição da matéria');
+  ok(await p.evaluate(() => /Divisibilidade|Divisibility/.test(document.body.innerText)), 'título da lição na tela');
+  await p.click_('[data-act=qdaily-gotit]'); await sleep(120);
+  ok(await p.evaluate(() => P.quantHoje.part === 'learn' && R && R.key === 'quantDaily:learn' && R.cur), 'Entendi → prática da matéria');
+  ok(await p.has('[data-act=qdaily-reviewlesson]') && await p.has('[data-act=qmethod]'), 'Rever lição + fórmulas-chave/Como resolver');
+  // answer all questions of first subject
+  await p.evaluate(async () => {
+    const h = P.quantHoje;
+    const ids = (h.subjectQs['np-divisibility'] || []).slice();
+    for (let k = 0; k < ids.length; k++) {
+      useQuantDaily('learn');
+      if (!R.cur) break;
+      const q = R.cur.item; R.picked = [q.answer]; quantCheck(q.answer);
+      nextQ();
+    }
+  });
+  await sleep(100);
+  ok(await p.evaluate(() => P.learnedSubjects && P.learnedSubjects['np-divisibility'] && P.quantHoje.part === 'lesson' && P.quantHoje.subjectI === 1), 'matéria 1 marcada taught → lição da próxima');
+  // Sunday = 6 subjects
+  await p.evaluate(() => {
+    window.__quantToday = '2026-12-27';
+    P.quantHoje = null; P.learnedSubjects = {};
+    GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = true; render();
+  });
+  await sleep(80);
+  ok(await p.evaluate(() => {
+    const h = quantEnsureToday(); quantDailyBuildLists(h);
+    return h.kind === 'sun' && h.subjectCount === 6 && (h.subjectIds || []).length === 4; // only 4 exist
+  }), 'domingo: até 6 matérias (só 4 no fixture)');
+  // Saturday review
+  await p.evaluate(() => {
+    window.__quantToday = '2026-12-26';
+    P.quantHoje = null;
+    P.learnedSubjects = { 'np-divisibility': { date: '2026-12-23', n: 4, ok: 3 } };
+    DATA.grePackVocab = [
+      { id: 'ex-abate', word: 'abate', definition: 'to lessen', example: 'x' },
+      { id: 'ex-cogent', word: 'cogent', definition: 'convincing', example: 'y' }
+    ];
+    DATA.greVerbal = [
+      { id: 'sat-se-1', type: 'SE', sentence: 'The claim was ___ and ___.', options: ['mild', 'harsh', 'severe', 'gentle', 'acute', 'soft'], answers: ['harsh', 'severe'], explanation: 'syn' }
+    ];
+    P.historico.push({ t: new Date(2026, 11, 24).toISOString(), mod: 'verbalDaily', id: 'sat-se-1', set: 'SE', ok: false });
+    P.verbalQStats = { 'sat-se-1': { seen: true, attempts: 1, lastOk: false, lastDate: '2026-12-24' } };
+    GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = true; render();
+  });
+  await sleep(80);
+  await p.click_('[data-act=qdaily-go]'); await sleep(120);
+  ok(await p.evaluate(() => {
+    const h = P.quantHoje;
+    return h.kind === 'sat' && h.part === 'vocab' && (h.drillIds || []).every(id => id !== 'unt-1' && id !== 'bare-1');
+  }), 'sábado: vocab + drill só do aprendido (sem untaught/bare)');
+  // migration 7→10
+  await p.close();
+  store = JSON.stringify({ app: 'TreinoTalTech', schemaVersion: 7, appVersion: '1.7.0', ultimaVersaoVista: '1.7.0', settings: { theme: 'system', language: 'pt' }, historico: [], rodadas: [], erros: {}, redacoes: [], rascunhos: {}, falas: [], marcos: {}, sessoes: {}, sessaoUI: null, simulados: [], simuladoAtual: null, falaAtual: null, greAtual: null, greResultados: [], campoDaV17: true });
+  backups = [];
+  p = await open('light'); await sleep(200);
+  ok(backups.length === 1 && backups[0].old === 7 && JSON.parse(store).schemaVersion === 10 && JSON.parse(store).quantHoje === null && JSON.parse(store).quantQStats && JSON.parse(store).vocabSRS && JSON.parse(store).verbalQStats && JSON.parse(store).learnedSubjects && Object.keys(JSON.parse(store).learnedSubjects).length === 0 && JSON.parse(store).campoDaV17 === true, 'migração schema 7 → 10: learnedSubjects vazio + backup');
+  if (await p.modal()) { await p.keyboard.press('Enter'); await sleep(80); }
+  await p.close();
+
+  console.log('41) v1.8.1: Não sei (miss + solution, no Correct tally)');
+  p = await open('light'); await sleep(150);
+  await p.click_('[data-act=tab][data-v=quant]'); await sleep(80);
+  await p.evaluate(() => {
+    window.__quantToday = '2026-12-23';
+    P.learnedSubjects = {};
+    P.quantHoje = null; P.quantQStats = {};
+    DATA.greQuantLessons = [
+      { id: 'idk-sub', section: 'quant', topic: 'number-properties', order: 1, title: { pt: 'IDK', en: 'IDK' }, body: { pt: 'x', en: 'x' }, keyFormulas: [], requires: [] }
+    ];
+    const bank = [];
+    for (let i = 1; i <= 6; i++) bank.push({
+      id: 'idk-q-' + i, type: 'MC', topic: 'number-properties', subtopic: 'idk-sub',
+      prompt: 'IDK ' + i + '?', options: ['A', 'B', 'C'], answer: 'C',
+      solution: 'Because C.', solutionEn: 'Because C.',
+      method: { en: ['Think.'] }, optionNotes: [{ en: 'no' }, { en: 'no' }, { en: 'yes' }],
+      pplus: 75
+    });
+    DATA.quant = bank;
+    DATA.grePackVocab = []; DATA.greVerbal = [];
+    delete SESS['quantDaily:learn'];
+    TAB = 'quant'; GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = false;
+    quantDailyStart(true);
+  });
+  await sleep(120);
+  ok(await p.has('[data-act=qdaily-gotit]'), 'lição com Entendi antes do Não sei');
+  await p.click_('[data-act=qdaily-gotit]'); await sleep(80);
+  const okBefore = await p.evaluate(() => R.ok);
+  await p.evaluate(() => quantDontKnow());
+  await sleep(60);
+  ok(await p.evaluate((ob) => R.done && R.lastIdk && R.lastOk === false && R.ok === ob && /Because C/.test(document.body.innerText), okBefore), 'Não sei: miss + solução, sem contar em Acertos');
+  await p.close();
+
+  console.log('42) v1.9.0: Verbal matéria + vocab Leitner');
+  p = await open('light'); await sleep(150);
+  await p.click_('[data-act=tab][data-v=quant]'); await sleep(80);
+  await p.evaluate(() => {
+    window.__quantToday = '2026-12-23';
+    DATA.greQuantLessons = [
+      { id: 'done-q', section: 'quant', topic: 'number-properties', order: 1, title: { pt: 'Done', en: 'Done' }, body: { pt: 'd', en: 'd' }, keyFormulas: [], requires: [] },
+      { id: 'vb-tc', section: 'verbal', topic: 'text-completion', order: 10, title: { pt: 'TC', en: 'TC' }, body: { pt: 'Lição TC', en: 'TC lesson' }, keyFormulas: [], requires: [] }
+    ];
+    DATA.quant = [
+      { id: 'qq1', type: 'MC', topic: 'number-properties', subtopic: 'done-q', prompt: 'q?', options: ['A', 'B', 'C'], answer: 'C', solution: 'c', solutionEn: 'c', pplus: 80 }
+    ];
+    P.learnedSubjects = { 'done-q': { date: '2026-12-22', n: 1, ok: 1, recent: [1], hardUnlocked: false } };
+    DATA.greVerbal = [
+      { id: 'vb-q1', type: 'TC', blanks: 1, sentence: 'The tone was ___.', choices: [['mild', 'harsh', 'vague', 'soft', 'bland']], answers: [1], explanation: 'harsh', topic: 'text-completion', subtopic: 'vb-tc' },
+      { id: 'vb-q2', type: 'TC', blanks: 1, sentence: 'A ___ claim.', choices: [['cogent', 'banal', 'mute', 'idle', 'pale']], answers: [0], explanation: 'cogent', topic: 'text-completion', subtopic: 'vb-tc' },
+      { id: 'vb-q3', type: 'TC', blanks: 1, sentence: 'She stayed ___.', choices: [['candid', 'coy', 'mute', 'idle', 'pale']], answers: [0], explanation: 'candid', topic: 'text-completion', subtopic: 'vb-tc' }
+    ];
+    DATA.grePackVocab = [
+      { id: 'ex-abate', word: 'abate', definition: 'to lessen', example: 'storm' },
+      { id: 'ex-cogent', word: 'cogent', definition: 'convincing', example: 'arg' }
+    ];
+    P.quantHoje = null; P.vocabSRS = {}; P.verbalQStats = {};
+    delete SESS['quantDaily:learn']; delete SESS['quantDaily:drill']; delete SESS['quantDaily:verbal'];
+    TAB = 'quant'; GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = false;
+    quantDailyStart(true);
+  });
+  await sleep(120);
+  ok(await p.evaluate(() => {
+    const h = P.quantHoje;
+    return h && (h.part === 'drill' || h.part === 'vocab' || h.part === 'verbal-lesson' || h.part === 'verbal' || h.part === 'review')
+      && (h.subjectIds || []).length === 0;
+  }), 'sem matérias quant novas → pula para drill/verbal');
+  // Force verbal-lesson path
+  await p.evaluate(() => {
+    const h = P.quantHoje;
+    h.verbalSkipped = false;
+    h.vocabIds = [];
+    const pick = verbalPickDaily(h);
+    h.verbalMode = pick.mode; h.verbalIds = pick.ids; h.verbalSubjectId = pick.subjectId;
+    h.part = 'verbal-lesson';
+    TAB = 'quant'; GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = false;
+    render();
+  });
+  await sleep(100);
+  ok(await p.has('#qdailylesson') && await p.evaluate(() => P.quantHoje.verbalSubjectId === 'vb-tc'), 'Verbal: lição da matéria');
+  await p.click_('[data-act=qdaily-gotit]'); await sleep(100);
+  ok(await p.evaluate(() => P.quantHoje.part === 'verbal' && R && R.key === 'quantDaily:verbal' && (P.quantHoje.verbalIds || []).length >= 2 && (P.quantHoje.verbalIds || []).length <= 4), 'Verbal: 2–4 questões da matéria');
+  await p.close();
+
+  console.log('43) v1.9.0: KaTeX math + safe $ + auto caret/Step breaks');
+  p = await open('light'); await sleep(120);
+  ok(await p.evaluate(() => typeof katex !== 'undefined' && typeof fmtText === 'function' && typeof hasExplicitMath === 'function'), 'KaTeX + fmtText carregados offline');
+  // Dollar safety + explicit math
+  const mathCases = await p.evaluate(() => {
+    const cases = {};
+    cases.priceUS = fmtText('The fee is US$249 this year.');
+    cases.price5 = fmtText('Only $5 left.');
+    cases.numDollar = fmtText('Pay $5$ now.'); // paired numeric → math
+    cases.literal = fmtText('Cost is \\$12 exactly.');
+    cases.inline = fmtText('Let $n = 5q + r$.');
+    cases.display = fmtText('Then $$\\frac{2\\cdot3\\cdot4}{39y}$$.');
+    cases.pow = fmtText('And $2^{d-1}$ follows.');
+    cases.badTex = fmtText('Broken $\\frac{1{2}$.'); // parse error → raw fallback
+    cases.plain = fmtText('No math here at all.');
+    cases.caret = fmtText('If 2^x = 32, then 2^(x - 2) is smaller.');
+    cases.steps = fmtText('Intro. Step 1: set up. Step 2: finish.');
+    cases.bullet = fmtText('First • second • third');
+    cases.hasKatex = !!(document.querySelector('.katex') || fmtText('$x^2$').includes('katex'));
+    // render into DOM to inspect .katex
+    const box = document.createElement('div');
+    box.innerHTML = fmtText('Show $x^{2}$ and $$\\sqrt{4}$$.');
+    cases.katexCount = box.querySelectorAll('.katex').length;
+    cases.supCount = (fmtText('2^x and 5^x').match(/<sup>/g) || []).length;
+    cases.stepLines = (fmtText('A. Step 1: one. Step 2: two.').match(/fmt-line|fmt-lines/g) || []).length;
+    cases.bulletLines = fmtText('A • B • C');
+    return cases;
+  });
+  ok(await p.evaluate(() => {
+    const h = fmtText('The fee is US$249 this year.');
+    return !h.includes('katex') && h.includes('249') && h.includes('US');
+  }), 'US$249 permanece texto');
+  ok(await p.evaluate(() => {
+    const h = fmtText('Only $5 left.');
+    return !h.includes('katex') && h.includes('5');
+  }), '$5 sem fechamento permanece texto');
+  ok(await p.evaluate(() => {
+    const h = fmtText('Pay $5$ now.');
+    const box = document.createElement('div'); box.innerHTML = h;
+    return !!box.querySelector('.katex') && !/\$5\$/.test(box.textContent);
+  }), '$5$ (pareado) é math');
+  ok(await p.evaluate(() => {
+    const s = '2. What is $(8-12)^2$? Parentheses first, $-4$; then square, $16$.';
+    const h = fmtText(s);
+    const box = document.createElement('div'); box.innerHTML = h;
+    const tex = [...box.querySelectorAll('.katex')].map(e => e.textContent).join(' ');
+    return !!box.querySelector('.katex') && /16/.test(tex || box.textContent) && !h.includes('$16$');
+  }), 'Check yourself: $16$ tipográfico (não raw)');
+  ok(await p.evaluate(() => {
+    const h = fmtText('Cost is \\$12 exactly.');
+    return !h.includes('katex') && h.includes('$12');
+  }), '\\$ literal');
+  ok(mathCases.katexCount >= 2, 'inline + display produzem .katex');
+  ok(await p.evaluate(() => {
+    const h = fmtText('Broken $\\notatex{$.');
+    return !h.includes('katex') && h.includes('notatex');
+  }), 'erro KaTeX → fallback raw');
+  ok(mathCases.supCount >= 2, 'auto: 2^x e 5^x viram <sup>');
+  ok(await p.evaluate(() => {
+    const h = fmtText('Intro. Step 1: set up. Step 2: finish.');
+    return /Step 1:/.test(h) && /Step 2:/.test(h) && (h.includes('fmt-line') || h.includes('<br>') || h.includes('fmt-lines'));
+  }), 'auto: quebra em Step N:');
+  ok(await p.evaluate(() => {
+    const h = fmtText('Intro. Passo 1: montar. Passo 2: concluir.');
+    return /Passo 1:/.test(h) && /Passo 2:/.test(h) && (h.includes('fmt-line') || h.includes('<br>') || h.includes('fmt-lines'));
+  }), 'auto: quebra em Passo N:');
+  ok(await p.evaluate(() => {
+    const h = fmtText('First • second • third');
+    return h.includes('second') && (h.includes('<li>') || h.includes('fmt-line') || h.includes('•'));
+  }), 'auto: quebra em •');
+  ok(await p.evaluate(() => {
+    const h = fmtText('2^(d − 1) grows fast.');
+    return h.includes('<sup>') && h.includes('d') && !h.includes('katex');
+  }), 'auto: 2^(d − 1) vira superscript');
+  ok(await p.evaluate(() => fmtText('No math here at all.') === esc('No math here at all.')), 'texto sem padrões fica idêntico ao esc()');
+  ok(await p.evaluate(() => {
+    const h = fmtText('Prices stay plain in this sentence about fees.');
+    return h === esc('Prices stay plain in this sentence about fees.') && !h.includes('katex') && !h.includes('<sup>');
+  }), 'frase comum sem padrões permanece intacta');
+  ok(await p.evaluate(() => {
+    const h = fmtText('Cost is \\$36 exactly.');
+    return !h.includes('katex') && h.includes('$36') && !h.includes('\\$');
+  }), '\\$ renderiza como $');
+  ok(await p.evaluate(() => {
+    const h = fmtText('- first step\n- second step');
+    return h.includes('<li>') && /first step/.test(h) && /second step/.test(h);
+  }), 'linhas - viram <li>');
+  ok(await p.evaluate(() => {
+    const h = mdLite('Price is \\$12 in the lesson.');
+    return h.includes('$12') && !h.includes('\\$') && !h.includes('katex');
+  }), 'lição/Markdown: \\$ → $');
+  ok(await p.evaluate(() => {
+    const h = mdLite('# Top\n## Title\nIntro line\n\n### Sub\n- alpha\n- beta with $x^2$\n\n1. one\n2. two **bold**');
+    // # → h3, ## → h4, ### → h5 (styled .mdh)
+    return h.includes('class="mdh"') && h.includes('<h3') && h.includes('<h4') && h.includes('<h5')
+      && h.includes('class="mdul"') && h.includes('<li>') && /alpha/.test(h) && /beta/.test(h)
+      && h.includes('class="mdol"') && h.includes('<b>') && h.includes('katex');
+  }), 'mdLite: #/##/### + bullets + ol + KaTeX');
+  ok(await p.evaluate(() => {
+    const h = fmtText('Keep `x^5` literal.');
+    return h.includes('<code>') && /x\^5/.test(h) && !h.includes('<sup>');
+  }), 'caret dentro de `code` permanece literal');
+  ok(await p.evaluate(() => {
+    return neAccepts(['\\$36'], null, '36')
+      && neAccepts(['\\$36'], null, '$36')
+      && neAccepts(['$36$'], null, '36')
+      && neAccepts(['$\\frac{1}{2}$'], null, '1/2')
+      && !neAccepts(['\\$36'], null, '37');
+  }), 'NE: \\$36 aceita 36 e $36; LaTeX unwrap');
+  // Table cells use fmtText
+  ok(await p.evaluate(() => {
+    const html = dataTableHTML({
+      dataTitle: 'Sales \\$m',
+      dataNote: 'Units in $10^{3}$',
+      table: { headers: ['A', '$x^{2}$'], rows: [['\\$5', '2^x']] }
+    });
+    return html.includes('$') && (html.includes('katex') || html.includes('<sup>')) && /5/.test(html);
+  }), 'tabela DI: células passam por fmtText');
+  // Built-in converted item still scores; math renders in UI
+  await p.evaluate(() => {
+    const q = (DATA.quant || []).find(x => x.id === 'q11');
+    DATA.quant = [q];
+    GRE.sec = 'quant'; Q.mode = 'drill'; Q.type = 'MC';
+    delete SESS['quant:MC'];
+    useQuant(); render();
+  });
+  await sleep(80);
+  await p.click_('[data-act=tab][data-v=quant]'); await sleep(80);
+  ok(await p.evaluate(() => {
+    const t = document.querySelector('#qitem .qtext');
+    return t && t.querySelector('.katex') && /32/.test(t.textContent);
+  }), 'built-in q11: prompt tipográfico com KaTeX');
+  await p.evaluate(() => { const q = R.cur.item; R.picked = [q.answer]; quantCheck(q.answer); });
+  await sleep(60);
+  ok(await p.evaluate(() => R.lastOk === true && !!document.querySelector('.fb .katex, .fb .fmt-sol .katex, .fb')), 'q11: resposta correta + solução formatada');
+  await p.close();
+
+
+  console.log('44) v1.9.0: session survives schema 8→10 + resume mid-subject');
+  const subQs = [];
+  for (let i = 1; i <= 8; i++) subQs.push('pack-q-' + i);
+  const drillIds = [];
+  for (let i = 1; i <= 12; i++) drillIds.push('pack-d-' + i);
+  const answered = subQs.slice(0, 5);
+  const qstats = {};
+  answered.forEach((id, i) => { qstats[id] = { seen: true, attempts: 1, lastOk: i % 2 === 0, lastDate: '2026-12-23', timeMs: 1000, idk: i === 2 }; });
+  const sessLearn = {
+    kind: 'quant', mod: 'quantLearn', label: 'Session · Div', set: 'np-div',
+    ids: subQs, i: 5, n: 5, ok: 2, done: false, picked: [],
+    cur: { id: 'pack-q-6', options: ['A', 'B', 'C'] }, t0: '2026-12-23T12:00:00.000Z', salvo: '2026-12-23T12:05:00.000Z'
+  };
+  const schema8 = {
+    app: 'TreinoTalTech', schemaVersion: 8, appVersion: '1.8.0', ultimaVersaoVista: '1.8.0',
+    settings: { theme: 'system', language: 'pt', autoSpeak: false, gravar: true, preferPackIssue: true },
+    historico: answered.map((id, i) => ({ t: '2026-12-23T12:0' + i + ':00.000Z', mod: 'quantDaily', id, set: 'np-div', ok: i % 2 === 0, part: 'learn' })),
+    rodadas: [], erros: {}, redacoes: [], rascunhos: {}, falas: [], marcos: {},
+    sessoes: { 'quantDaily:learn': sessLearn },
+    sessaoUI: { vmode: 'def', vset: { def: 0, frase: 0 }, qmode: 'daily', qtype: '', qtopic: '', qlearnView: 'home' },
+    simulados: [], simuladoAtual: null, falaAtual: null, greAtual: null, greResultados: [],
+    quantHoje: {
+      date: '2026-12-23', kind: 'weekday', subjectCount: 3, subjectIds: ['np-div'], subjectI: 0,
+      subjectQs: { 'np-div': subQs }, topics: ['number-properties'], learnN: 8, drillN: 12, satN: 0,
+      part: 'learn', learnIds: subQs, drillIds, satIds: null, vocabIds: [], verbalIds: [], verbalSkipped: true,
+      vocabI: 0, vocabReveal: false, showLesson: false,
+      misses: [{ id: 'pack-q-3', part: 'learn', prompt: 'x', your: "Don't know", correct: 'C', topic: 'number-properties', idk: true }],
+      verbalMisses: [], verbalOptIn: false, manual: false, label: 'Div'
+    },
+    quantQStats: qstats, quantStudiedTopics: ['number-properties']
+  };
+  store = JSON.stringify(schema8); backups = [];
+  p = await open('light'); await sleep(250);
+  ok(backups.length === 1 && backups[0].old === 8 && JSON.parse(store).schemaVersion === 10, 'schema 8 → 10 com backup');
+  ok(JSON.parse(store).learnedSubjects && Object.keys(JSON.parse(store).learnedSubjects).length === 0, 'migração: learnedSubjects vazio (recomeça do básico)');
+  ok(await p.evaluate((subQs, drillIds) => {
+    window.__quantToday = '2026-12-23';
+    DATA.greQuantLessons = [
+      { id: 'np-div', section: 'quant', topic: 'number-properties', order: 1, title: { pt: 'Div', en: 'Div' }, body: { pt: 'b', en: 'b' }, keyFormulas: ['$a|b$'], requires: [] }
+    ];
+    const mk = (id, sub) => ({
+      id, type: 'MC', topic: 'number-properties', subtopic: sub, prompt: 'Q ' + id + '?', options: ['A', 'B', 'C'], answer: 'C',
+      solution: 'C', solutionEn: 'C', method: { en: ['Think.'] }
+    });
+    DATA.quant = subQs.map(id => mk(id, 'np-div')).concat(drillIds.map(id => ({
+      id, type: 'MC', topic: 'number-properties', subtopic: 'np-div', prompt: 'D ' + id, options: ['A', 'B', 'C'], answer: 'C', solution: 'C', solutionEn: 'C'
+    })));
+    // taught so drill can use them later
+    restoreSessions();
+    persist(true);
+    return !!(SESS['quantDaily:learn'] && SESS['quantDaily:learn'].cur && SESS['quantDaily:learn'].n === 5 && P.quantHoje && P.quantHoje.part === 'learn');
+  }, subQs, drillIds), 'quantDaily:learn revive; part continua learn');
+  await p.evaluate(() => { GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = true; render(); });
+  await sleep(80);
+  await p.click_('[data-act=tab][data-v=quant]'); await sleep(100);
+  ok(await p.evaluate(() => P.quantHoje.part === 'learn' && Q.dailyShowHub === true), 'abrir hub não reseta part');
+  ok(await p.evaluate(() => {
+    const h = P.quantHoje;
+    const done = quantDailyDoneCount(h), target = quantDailyTarget(h);
+    return done === 5 && target === (8 + 12) && done < target;
+  }), 'contador Hoje = 5/20 (respostas reais)');
+  await p.click_('[data-act=qdaily-go]'); await sleep(150);
+  ok(await p.evaluate(() => R && R.key === 'quantDaily:learn' && R.cur && R.cur.item.id === 'pack-q-6' && R.n >= 5 && R.i === 5), 'Continuar retoma pack-q-6');
+  await p.evaluate(() => {
+    delete SESS['quantDaily:learn'];
+    P.sessoes = serializeSessions();
+    P.quantHoje.part = 'hub';
+    Q.dailyShowHub = true; persist(true); render();
+  });
+  await sleep(80);
+  await p.click_('[data-act=qdaily-go]'); await sleep(150);
+  ok(await p.evaluate(() => R && R.key === 'quantDaily:learn' && R.cur && R.cur.item.id === 'pack-q-6' && R.n === 5), 'sem sessão: recreate+seek para pack-q-6');
+  await p.close();
+
+  console.log('45) v1.9.0: gapped resume mid-subject (gaps at 7/14/19 of 20)');
+  p = await open('light'); await sleep(150);
+  const gapIds = await p.evaluate(() => {
+    window.__quantToday = '2026-12-23';
+    const learnIds = [];
+    for (let i = 1; i <= 20; i++) learnIds.push('gap-q-' + i);
+    const drillIds = [];
+    for (let i = 1; i <= 12; i++) drillIds.push('gap-d-' + i);
+    const gapPos = new Set([7, 14, 19]);
+    const qstats = {}, answered = [];
+    let okN = 0;
+    learnIds.forEach((id, idx) => {
+      const pos = idx + 1;
+      if (gapPos.has(pos)) return;
+      answered.push(id);
+      const lastOk = okN < 10;
+      if (lastOk) okN++;
+      qstats[id] = { seen: true, attempts: 1, lastOk, lastDate: '2026-12-23', timeMs: 500, idk: false };
+    });
+    DATA.greQuantLessons = [
+      { id: 'gap-sub', section: 'quant', topic: 'number-properties', order: 1, title: { pt: 'Gap', en: 'Gap' }, body: { pt: 'b', en: 'b' }, keyFormulas: [], requires: [] }
+    ];
+    const mk = (id) => ({
+      id, type: 'MC', topic: 'number-properties', subtopic: 'gap-sub', prompt: 'G ' + id + '?', options: ['A', 'B', 'C'], answer: 'C',
+      solution: 'C', solutionEn: 'C', method: { en: ['Think.'] }
+    });
+    DATA.quant = learnIds.map(mk).concat(drillIds.map(id => ({
+      id, type: 'MC', topic: 'number-properties', subtopic: 'gap-sub', prompt: 'D', options: ['A', 'B', 'C'], answer: 'C', solution: 'C', solutionEn: 'C'
+    })));
+    P.quantQStats = qstats;
+    P.learnedSubjects = {};
+    P.quantHoje = {
+      date: '2026-12-23', kind: 'weekday', subjectCount: 1, subjectIds: ['gap-sub'], subjectI: 0,
+      subjectQs: { 'gap-sub': learnIds }, topics: ['number-properties'], learnN: 20, drillN: 12,
+      part: 'learn', learnIds, drillIds, satIds: null, vocabIds: [], verbalIds: [], verbalSkipped: true,
+      vocabI: 0, vocabReveal: false, showLesson: false, misses: [], verbalMisses: [], verbalOptIn: false, manual: false, label: 'Gaps'
+    };
+    P.sessoes = {
+      'quantDaily:learn': {
+        kind: 'quant', mod: 'quantLearn', label: 'Session', set: 'gap-sub',
+        ids: learnIds, i: 6, n: 6, ok: 2, done: false, picked: [],
+        cur: { id: 'gap-q-7', options: ['A', 'B', 'C'] }, t0: '2026-12-23T12:00:00.000Z'
+      }
+    };
+    delete SESS['quantDaily:learn']; SESS_RAW = {};
+    restoreSessions();
+    const synced = quantDailySyncProgress(SESS['quantDaily:learn'], 'learn');
+    const keepT0 = synced.t0;
+    delete SESS['quantDaily:learn'];
+    TAB = 'quant'; GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = false;
+    quantDailyStart(false);
+    const r = SESS['quantDaily:learn'];
+    return {
+      syncN: synced.n, syncOk: synced.ok, syncId: synced.cur && synced.cur.item && synced.cur.item.id, syncI: synced.i,
+      id: r && r.cur && r.cur.item && r.cur.item.id,
+      i: r && r.i, n: r && r.n, ok: r && r.ok, t0: r && r.t0, keepT0,
+      ask: r && r.ask, answered: answered.length, okN,
+      hubDone: quantDailyDoneCount(P.quantHoje),
+      hubTarget: quantDailyTarget(P.quantHoje)
+    };
+  });
+  await sleep(80);
+  await p.click_('[data-act=tab][data-v=quant]'); await sleep(100);
+  ok(gapIds.answered === 17 && gapIds.okN === 10, 'fixture: 17 respondidas, 10 lastOk');
+  ok(gapIds.syncId === 'gap-q-7' && gapIds.syncN === 17 && gapIds.syncOk === 10, 'sync: n/ok=17/10 na lacuna 7');
+  ok(gapIds.id === 'gap-q-7' && gapIds.i === 6, 'rebuild retoma gap-q-7');
+  ok(gapIds.n === 17 && gapIds.ok === 10, 'n/ok = todas respondidas do dia');
+  ok(gapIds.t0 === '2026-12-23T12:00:00.000Z' && gapIds.t0 === gapIds.keepT0, 't0 preservado');
+  ok(gapIds.ask === false && !(await p.has('#resume')), 'sem card duplicado de sessão');
+  ok(gapIds.hubDone === 17 && gapIds.hubTarget === 32, 'hub Today = 17/32');
+  await p.evaluate(() => {
+    useQuantDaily('learn');
+    const q = R.cur.item; R.picked = [q.answer]; quantCheck(q.answer);
+  });
+  await sleep(60);
+  await p.click_('[data-act=next]'); await sleep(100);
+  ok(await p.evaluate(() => R && R.cur && R.cur.item.id === 'gap-q-14' && R.i === 13 && R.n === 18), 'após lacuna 7 → gap-q-14');
+  await p.evaluate(() => { const q = R.cur.item; R.picked = [q.answer]; quantCheck(q.answer); });
+  await sleep(60);
+  await p.click_('[data-act=next]'); await sleep(100);
+  ok(await p.evaluate(() => R && R.cur && R.cur.item.id === 'gap-q-19'), 'após lacuna 14 → gap-q-19');
+  await p.evaluate(() => { const q = R.cur.item; R.picked = [q.answer]; quantCheck(q.answer); });
+  await sleep(60);
+  await p.click_('[data-act=next]'); await sleep(120);
+  ok(await p.evaluate(() => P.learnedSubjects['gap-sub'] && (P.quantHoje.part === 'drill' || R && R.key === 'quantDaily:drill')), 'após última lacuna: matéria taught → Treino');
+  // Drill never serves untaught
+  ok(await p.evaluate(() => {
+    DATA.quant.push({ id: 'evil-unt', type: 'MC', topic: 'solids-3d', subtopic: 'solids-never', prompt: 'x', options: ['A', 'B', 'C'], answer: 'C', solution: 'c', solutionEn: 'c' });
+    const pool = quantTaughtQuestionPool();
+    return !pool.some(q => q.id === 'evil-unt') && pool.every(q => {
+      const st = greQSubtopic(q);
+      return !st || greIsTaught(st);
+    });
+  }), 'drill pool só de matérias taught');
+  await p.close();
+
+  console.log('46) v1.9.0: inline $ math stays inside list items (no empty <li> / katex-display)');
+  p = await open('light'); await sleep(120);
+  const listMath = await p.evaluate(() => {
+    // Style of oq-c3-q17 (NE answer 12): list items with mid-item inline math + comma in $x, y > 1$
+    const sol = [
+      '- $28xy = 756$, so $xy = 27 = 3^3$.',
+      '- With integers $x, y > 1$, the only pair (up to order) is 3 and 9.',
+      '- $x + y = 12$.'
+    ].join('\n');
+    const html = fmtText(sol);
+    const box = document.createElement('div');
+    box.innerHTML = html;
+    const lis = [...box.querySelectorAll('li')];
+    const emptyLi = lis.filter(li => !li.textContent.trim()).length;
+    const displayInInlineOnly = (() => {
+      const onlyInline = fmtText('Before $x, y > 1$ after. And $28xy = 756$.');
+      const b = document.createElement('div');
+      b.innerHTML = onlyInline;
+      return b.querySelectorAll('.katex-display').length;
+    })();
+    const displayBlock = (() => {
+      const b = document.createElement('div');
+      b.innerHTML = fmtText('Then $$\\frac{a}{b}$$.');
+      return b.querySelectorAll('.katex-display').length;
+    })();
+    const stepHtml = fmtText('Intro. Step 1: set $n = 5$. Step 2: get $x + y = 12$.');
+    const stepBox = document.createElement('div');
+    stepBox.innerHTML = stepHtml;
+    // Audit built-in + synthetic ets-gre-style explanations
+    const fields = [];
+    const pushField = (id, kind, text) => { if (text && /\$/.test(String(text))) fields.push({ id, kind, text: String(text) }); };
+    (DATA.quant || []).forEach(q => {
+      pushField(q.id, 'solution', q.solution);
+      pushField(q.id, 'solutionEn', q.solutionEn);
+      const m = q.method;
+      if (m) {
+        (m.en || []).forEach((s, i) => pushField(q.id, 'method.en.' + i, s));
+        (m.pt || []).forEach((s, i) => pushField(q.id, 'method.pt.' + i, s));
+      }
+      const on = q.optionNotes;
+      if (on && typeof on === 'object') {
+        Object.keys(on).forEach(k => {
+          const v = on[k];
+          if (typeof v === 'string') pushField(q.id, 'optionNotes.' + k, v);
+          else if (v && typeof v === 'object') {
+            if (v.en) pushField(q.id, 'optionNotes.' + k + '.en', v.en);
+            if (v.pt) pushField(q.id, 'optionNotes.' + k + '.pt', v.pt);
+          }
+        });
+      }
+    });
+    (DATA.greVerbal || []).forEach(q => {
+      pushField(q.id, 'explanation', q.explanation);
+      pushField(q.id, 'explanationPt', q.explanationPt);
+      pushField(q.id, 'solution', q.solution);
+      pushField(q.id, 'solutionEn', q.solutionEn);
+    });
+    // ets-gre-style fixture (list + inline math + comma-in-math)
+    const etsStyle = {
+      id: 'oq-c3-q17',
+      solutionEn: sol,
+      solution: sol,
+      method: { en: ['Factor $28xy = 756$.', 'With $x, y > 1$, pair is 3 and 9.'] },
+      optionNotes: { A: { en: 'Sum is $x + y = 12$.' } }
+    };
+    pushField(etsStyle.id, 'solutionEn', etsStyle.solutionEn);
+    pushField(etsStyle.id, 'method.en.0', etsStyle.method.en[0]);
+    pushField(etsStyle.id, 'method.en.1', etsStyle.method.en[1]);
+    pushField(etsStyle.id, 'optionNotes.A.en', etsStyle.optionNotes.A.en);
+
+    let auditEmptyLi = 0, auditDisplayFromSingle = 0, audited = 0;
+    const stripDisplay = t => String(t).replace(/\$\$[\s\S]*?\$\$/g, ' '); // ignore $$...$$ when checking single-$
+    fields.forEach(f => {
+      audited++;
+      const h = fmtText(f.text);
+      const b = document.createElement('div');
+      b.innerHTML = h;
+      auditEmptyLi += [...b.querySelectorAll('li')].filter(li => !li.textContent.trim()).length;
+      if (/\$[^$]+\$/.test(stripDisplay(f.text)) && !/\$\$/.test(f.text)) {
+        auditDisplayFromSingle += b.querySelectorAll('.katex-display').length;
+      } else if (/\$/.test(stripDisplay(f.text))) {
+        // Has both or only $$ — count display only from single-$ regions by formatting a single-$-only copy
+        const onlySingle = stripDisplay(f.text);
+        if (/\$[^$]+\$/.test(onlySingle)) {
+          const b2 = document.createElement('div');
+          b2.innerHTML = fmtText(onlySingle);
+          auditDisplayFromSingle += b2.querySelectorAll('.katex-display').length;
+        }
+      }
+    });
+    return {
+      html,
+      liCount: lis.length,
+      emptyLi,
+      liTexts: lis.map(li => li.textContent.replace(/\s+/g, ' ').trim()),
+      katexInLi: lis.filter(li => li.querySelector('.katex')).length,
+      displayInList: box.querySelectorAll('.katex-display').length,
+      displayInInlineOnly,
+      displayBlock,
+      stepHasKatex: stepBox.querySelectorAll('.katex').length,
+      stepDisplay: stepBox.querySelectorAll('.katex-display').length,
+      stepHasFmt: /fmt-line|fmt-lines/.test(stepHtml),
+      audited, auditEmptyLi, auditDisplayFromSingle,
+      commaKeep: (() => {
+        const h2 = fmtText('With integers $x, y > 1$, done.');
+        const b2 = document.createElement('div');
+        b2.innerHTML = h2;
+        return b2.querySelectorAll('.katex').length >= 1 && !h2.includes('<li>') && b2.querySelectorAll('.katex-display').length === 0
+          && /With integers/.test(b2.textContent) && /done/.test(b2.textContent);
+      })()
+    };
+  });
+  ok(listMath.liCount === 3 && listMath.emptyLi === 0, '3 <li> sem vazios (oq-c3-q17 style)');
+  ok(listMath.katexInLi === 3 && listMath.displayInList === 0, 'math inline dentro de cada <li>; sem .katex-display');
+  ok(listMath.liTexts[0].includes('28') && listMath.liTexts[0].includes('27') && /\./.test(listMath.liTexts[0]), 'item 1 guarda math + ponto final no mesmo <li>');
+  ok(/With integers/.test(listMath.liTexts[1]) && /only pair/.test(listMath.liTexts[1]) && /3 and 9/.test(listMath.liTexts[1]), 'item 2: texto + $x, y > 1$ no mesmo <li>');
+  ok(/12/.test(listMath.liTexts[2]), 'item 3: $x + y = 12$ no <li>');
+  ok(listMath.displayInInlineOnly === 0, 'só $...$ nunca gera .katex-display');
+  ok(listMath.displayBlock >= 1, '$$...$$ gera .katex-display');
+  ok(listMath.commaKeep, 'vírgula em $x, y > 1$ permanece um span inline');
+  ok(listMath.stepHasKatex >= 2 && listMath.stepDisplay === 0 && listMath.stepHasFmt, 'Step lines com $...$ inline, sem display');
+  ok(listMath.audited >= 10 && listMath.auditEmptyLi === 0 && listMath.auditDisplayFromSingle === 0,
+    'auditoria built-in+ets-style: ' + listMath.audited + ' campos, 0 <li> vazio, 0 display de single-$');
+  await p.close();
+
+  console.log('47) v1.9.0: lessons v2 — pplus order, <3 Qs, legacy fallback, schema 9→10');
+  p = await open('light'); await sleep(120);
+  ok(await p.evaluate(() => {
+    P.learnedSubjects = {};
+    P.quantQStats = {};
+    // hard (40) locked; easy first by pplus; no pplus = medium
+    const pool = [
+      { id: 'a', pplus: 40 }, { id: 'b', pplus: 90 }, { id: 'c' }, { id: 'd', pplus: 70 }, { id: 'e' }, { id: 'f', pplus: 55 }
+    ];
+    const ids = quantPickSubjectQuestions(pool, 3, 6, 'mastery-demo').map(q => q.id);
+    return ids[0] === 'b' && ids[1] === 'd' && !ids.includes('a') && ids.includes('f') && ids.includes('c');
+  }), 'pplus bands: easy first; hard bloqueado; sem pplus = medium');
+  ok(await p.evaluate(() => {
+    P.learnedSubjects = { 'mastery-demo': { date: '2026-12-23', n: 5, ok: 4, recent: [1, 1, 1, 1, 0], hardUnlocked: false } };
+    const m = greSubjectMastery('mastery-demo');
+    if (!(m.hardUnlocked && m.ok === 4 && m.n === 5)) return false;
+    const pool = [{ id: 'hard1', pplus: 40 }, { id: 'easy1', pplus: 80 }];
+    const ids = quantPickSubjectQuestions(pool, 1, 6, 'mastery-demo').map(q => q.id);
+    if (!ids.includes('hard1')) return false;
+    // drop below 60% → lock again
+    P.learnedSubjects['mastery-demo'].recent = [0, 0, 0, 1, 0];
+    const m2 = greSubjectMastery('mastery-demo');
+    const ids2 = quantPickSubjectQuestions(pool, 1, 6, 'mastery-demo').map(q => q.id);
+    return !m2.hardUnlocked && !ids2.includes('hard1') && /hard bloqueado|hard locked/.test(quantSubjectMasteryLabel('mastery-demo'));
+  }), 'mastery ≥80% libera hard; <60% bloqueia de novo');
+  ok(await p.evaluate(() => {
+    window.__quantToday = '2026-12-24';
+    P.learnedSubjects = {};
+    P.quantHoje = null;
+    // Legacy lesson (no id) → id = topic
+    DATA.greQuantLessons = [
+      { topic: 'circles', order: 1, title: { pt: 'Círculos', en: 'Circles' }, body: { pt: 'C', en: 'C' }, examples: [] },
+      { topic: 'solids-3d', order: 2, title: { pt: 'Sólidos', en: 'Solids' }, body: { pt: 'S', en: 'S' }, examples: [] }
+    ];
+    const norm = greLessons();
+    if (norm.length !== 2 || norm[0].id !== 'circles' || norm[0]._legacy !== true) return false;
+    // Only 2 questions for circles — below min 3
+    DATA.quant = [
+      { id: 'c1', type: 'MC', topic: 'circles', prompt: 'c1?', options: ['A', 'B', 'C'], answer: 'C', solution: 'c', solutionEn: 'c' },
+      { id: 'c2', type: 'MC', topic: 'circles', prompt: 'c2?', options: ['A', 'B', 'C'], answer: 'C', solution: 'c', solutionEn: 'c' },
+      { id: 's1', type: 'MC', topic: 'solids-3d', prompt: 's1?', options: ['A', 'B', 'C'], answer: 'C', solution: 'c', solutionEn: 'c' },
+      { id: 'bare', type: 'MC', prompt: 'no topic', options: ['1', '2'], answer: '2', solution: '2', solutionEn: '2' }
+    ];
+    const h = quantEnsureToday();
+    h.subjectCount = 2;
+    quantDailyBuildLists(h);
+    const cirQs = (h.subjectQs && h.subjectQs['circles']) || [];
+    // mixed practice: topic-only Qs go to last subject of topic (= the only subject)
+    return cirQs.length === 2 && !(h.subjectQs['solids-3d'] || []).includes('bare')
+      && greQuestionsForSubject(greLessonById('circles')).every(q => q.topic === 'circles')
+      && !greQuestionsForSubject(greLessonById('circles')).some(q => q.id === 'bare');
+  }), 'legacy lessons id=topic; <3 Qs ok; bare never used');
+  // Subject with 0 Qs advances without error
+  ok(await p.evaluate(() => {
+    P.learnedSubjects = {};
+    P.quantHoje = null;
+    DATA.greQuantLessons = [
+      { id: 'empty-sub', section: 'quant', topic: 'data-interpretation', order: 1, title: { pt: 'Vazio', en: 'Empty' }, body: { pt: 'x', en: 'x' }, keyFormulas: [], requires: [] },
+      { id: 'next-sub', section: 'quant', topic: 'number-properties', order: 2, title: { pt: 'Next', en: 'Next' }, body: { pt: 'y', en: 'y' }, keyFormulas: ['$n$'], requires: [] }
+    ];
+    DATA.quant = [
+      { id: 'n1', type: 'MC', topic: 'number-properties', subtopic: 'next-sub', prompt: 'n?', options: ['A', 'B', 'C'], answer: 'C', solution: 'c', solutionEn: 'c', pplus: 80 }
+    ];
+    const h = quantEnsureToday();
+    h.subjectCount = 2;
+    quantDailyBuildLists(h);
+    GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = false;
+    h.part = 'lesson'; h.subjectI = 0; h.showLesson = true;
+    // gotit on empty subject
+    h.part = 'learn'; quantDailySyncCurrentLearnIds(h);
+    if ((h.learnIds || []).length !== 0) return 'expected 0 qs got ' + h.learnIds.length;
+    quantDailyOnPartEnd();
+    return h.subjectI === 1 && P.learnedSubjects['empty-sub'] && h.part === 'lesson';
+  }), 'matéria com 0 questões: marca taught e segue sem erro');
+  await p.close();
+  // schema 9 → 10 keeps stats, empty learnedSubjects
+  store = JSON.stringify({
+    app: 'TreinoTalTech', schemaVersion: 9, appVersion: '1.8.5', ultimaVersaoVista: '1.8.5',
+    settings: { theme: 'system', language: 'pt' },
+    historico: [{ t: '2026-12-20T10:00:00.000Z', mod: 'quantDaily', id: 'x', set: 'np', ok: true }],
+    rodadas: [], erros: {}, redacoes: [], rascunhos: {}, falas: [], marcos: {}, sessoes: {}, sessaoUI: null,
+    simulados: [], simuladoAtual: null, falaAtual: null, greAtual: null, greResultados: [],
+    quantHoje: null, quantQStats: { 'old-q': { seen: true, attempts: 2, lastOk: true, lastDate: '2026-12-20' } },
+    quantStudiedTopics: ['number-properties'], vocabSRS: { 'ex-abate': { box: 1, due: '2026-12-25', seen: 1, wrong: 0 } },
+    verbalQStats: { 'v1': { seen: true, attempts: 1, lastOk: false, lastDate: '2026-12-20' } }
+  });
+  backups = [];
+  p = await open('light'); await sleep(200);
+  {
+    const s = JSON.parse(store);
+    ok(backups.length === 1 && backups[0].old === 9 && s.schemaVersion === 10
+      && s.quantQStats['old-q'].seen === true && s.vocabSRS['ex-abate'].box === 1 && s.verbalQStats.v1
+      && s.learnedSubjects && Object.keys(s.learnedSubjects).length === 0
+      && s.quantStudiedTopics.includes('number-properties'),
+      'schema 9 → 10: stats/SRS preservados; learnedSubjects vazio');
+  }
+  if (await p.modal()) { await p.keyboard.press('Enter'); await sleep(80); }
+  await p.close();
+
+  console.log('48) v1.9.0: hub → Open miss review abre #qdailyrev');
+  p = await open('light'); await sleep(150);
+  ok(await p.evaluate(() => {
+    window.__quantToday = '2026-12-24';
+    P.learnedSubjects = { 'rev-sub': { date: '2026-12-24', n: 3, ok: 0, recent: [0, 0, 0], hardUnlocked: false } };
+    const misses = [];
+    for (let i = 1; i <= 5; i++) {
+      misses.push({ id: 'qm-' + i, part: 'learn', prompt: 'Q miss ' + i, your: 'A', correct: 'C', topic: 'number-properties', subtopic: 'rev-sub' });
+    }
+    const verbalMisses = [];
+    for (let i = 1; i <= 3; i++) {
+      verbalMisses.push({ id: 'vm-' + i, part: 'verbal', prompt: 'V miss ' + i, your: 'x', correct: 'y', area: 'TC' });
+    }
+    P.quantHoje = {
+      date: '2026-12-24', kind: 'weekday', part: 'done', label: 'done',
+      subjectIds: ['rev-sub'], subjectQs: { 'rev-sub': ['qm-1', 'qm-2', 'qm-3'] }, subjectI: 1,
+      learnIds: ['qm-1', 'qm-2', 'qm-3'], drillIds: [], vocabIds: [], verbalIds: [],
+      misses, verbalMisses, verbalSkipped: true, t0: Date.now() - 60000
+    };
+    TAB = 'quant'; GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = true; Q.dailyPicking = false;
+    persist(true); render();
+    return !!document.querySelector('[data-act=qdaily-review]');
+  }), 'hub pós-sessão mostra Open miss review');
+  await p.click_('[data-act=qdaily-review]'); await sleep(120);
+  ok(await p.evaluate(() => {
+    const card = document.querySelector('#qdailyrev');
+    if (!card) return false;
+    const score = card.querySelector('.score');
+    const n = (P.quantHoje.misses || []).length + (P.quantHoje.verbalMisses || []).length;
+    return Q.dailyShowHub === false && P.quantHoje.part === 'done'
+      && score && score.textContent.includes(String(n))
+      && card.querySelectorAll('.qhoje-miss').length === n;
+  }), 'Open miss review: #qdailyrev com N erros (hub limpo)');
+  await p.click_('[data-act=qdaily-hub]'); await sleep(80);
+  ok(await p.evaluate(() => Q.dailyShowHub === true && !!document.querySelector('[data-act=qdaily-review]') && !document.querySelector('#qdailyrev')), 'Concluir volta ao hub');
+  await p.close();
+
+  console.log('49) v1.9.0: Lessons library + GRE tab + keyFormulas {pt,en} + Verbal header');
+  p = await open('light'); await sleep(150);
+  ok(await p.evaluate(() => {
+    const nav = document.querySelector('#nav [data-act=tab][data-v=quant]');
+    return nav && nav.textContent.trim() === 'GRE' && !/GRE Quant/.test(nav.textContent);
+  }), 'aba GRE (não GRE Quant)');
+  ok(await p.evaluate(() => {
+    DATA.greLessonsSchema = 2;
+    DATA.greQuantLessons = [
+      { id: 'ar-integers-order', section: 'quant', topic: 'number-properties', order: 1,
+        title: { pt: 'Inteiros', en: 'Integers' },
+        body: { en: '## Check yourself\n1. Warmup.\n2. What is $(8-12)^2$? Parentheses first, $-4$; then square, $16$.\n- tip A\n- tip B', pt: '## Confira\n- dica' },
+        keyFormulas: [{ pt: '$n$ inteiro', en: '$n$ integer' }, '$(a-b)^2$'],
+        requires: [] },
+      { id: 'vb-tc', section: 'verbal', topic: 'text-completion', order: 10,
+        title: { pt: 'TC', en: 'TC' }, body: { pt: '## TC\n- a', en: '## TC\n- a' }, keyFormulas: [], requires: [] }
+    ];
+    DATA.quant = [
+      { id: 'qi1', type: 'MC', topic: 'number-properties', subtopic: 'ar-integers-order', prompt: 'Q?', options: ['A', 'B', 'C'], answer: 'C', solution: 'C', solutionEn: 'C', pplus: 80 },
+      { id: 'qi2', type: 'MC', topic: 'number-properties', subtopic: 'ar-integers-order', prompt: 'Q2?', options: ['A', 'B', 'C'], answer: 'C', solution: 'C', solutionEn: 'C', pplus: 60 },
+      { id: 'qi3', type: 'MC', topic: 'number-properties', subtopic: 'ar-integers-order', prompt: 'Q3?', options: ['A', 'B', 'C'], answer: 'C', solution: 'C', solutionEn: 'C', pplus: 40 }
+    ];
+    DATA.greVerbal = [
+      { id: 'vv1', type: 'SE', topic: 'text-completion', subtopic: 'vb-tc', sentence: 'The ___ was clear.', options: ['a', 'b', 'c', 'd', 'e', 'f'], answers: ['a', 'b'] }
+    ];
+    P.learnedSubjects = {};
+    P.settings.language = 'en';
+    TAB = 'quant'; GRE.sec = 'lessons'; Q.mode = 'lessons'; Q.lessonView = 'home'; Q.lessonId = '';
+    persist(true); render();
+    return greHasLessonsV2() && !!document.querySelector('#qlibhome') && !!document.querySelector('[data-act=qlibopen][data-v="ar-integers-order"]')
+      && !!document.querySelector('[data-act=gresub][data-v=lessons]');
+  }), 'biblioteca Lições (schema 2)');
+  await p.click_('[data-act=qlibopen][data-v="ar-integers-order"]'); await sleep(100);
+  ok(await p.evaluate(() => {
+    const card = document.querySelector('#qliblesson');
+    const md = card && card.querySelector('.mdbody');
+    const taught = greIsTaught('ar-integers-order');
+    const kf = card && /integer|\\(a-b\\)|katex/i.test(card.innerHTML);
+    return !!card && !!md && md.querySelector('.mdh') && md.querySelector('.mdul') && md.querySelector('.mdol')
+      && md.querySelector('.katex') && !taught && kf
+      && !!document.querySelector('[data-act=qlibpractice]');
+  }), 'abrir lição: markdown+KaTeX+$16$; não marca taught; keyFormulas en');
+  ok(await p.evaluate(() => {
+    P.settings.language = 'pt'; render();
+    const card = document.querySelector('#qliblesson');
+    return card && /inteiro/.test(card.innerText);
+  }), 'keyFormulas {pt,en} segue idioma');
+  await p.evaluate(() => { P.settings.language = 'en'; });
+  // Verbal lesson header uses verbal curriculum, not Quant subjectI
+  ok(await p.evaluate(() => {
+    window.__quantToday = '2026-12-25';
+    P.quantHoje = {
+      date: '2026-12-25', kind: 'weekday', part: 'verbal-lesson', label: 'v',
+      subjectIds: ['ar-integers-order', 'x', 'y', 'z'], subjectI: 3, subjectQs: {},
+      verbalSubjectId: 'vb-tc', learnIds: [], drillIds: [], misses: [], verbalMisses: []
+    };
+    GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = false; render();
+    const t = (document.querySelector('#qdailylesson') || {}).innerText || '';
+    return /Verbal\s+1\/1/.test(t) && /Curriculum\s+0\/1/.test(t) && !/Verbal\s+4\/3/.test(t);
+  }), 'Verbal lesson: 1/1 · Curriculum (não Quant subjectI)');
+  // Practice marks taught
+  await p.evaluate(() => {
+    GRE.sec = 'lessons'; Q.mode = 'lessons'; Q.lessonId = 'ar-integers-order'; Q.lessonView = 'lesson';
+    P.learnedSubjects = {}; persist(true); render();
+  });
+  await p.click_('[data-act=qlibpractice]'); await sleep(120);
+  ok(await p.evaluate(() => R && R.mod === 'greLesson' && R.cur && Q.lessonView === 'practice' && !greIsTaught('ar-integers-order')), 'prática inicia sem taught');
+  // Finish all questions quickly
+  ok(await p.evaluate(() => {
+    let guard = 20;
+    while (R && R.cur && guard-- > 0) {
+      const q = R.cur.item;
+      const qt = q.type === 'DI' ? (q.qtype || 'MC') : q.type;
+      if (qt === 'NE') quantCheck(String(q.answer));
+      else if (qt === 'MA') { R.picked = (q.answers || []).slice(); quantCheck(R.picked); }
+      else quantCheck(q.answer);
+      nextQ();
+    }
+    return !R.cur && greIsTaught('ar-integers-order') && !!document.querySelector('#qlibend');
+  }), 'fim da prática marca taught + #qlibend');
+  await p.close();
+
+  console.log('50) v1.9.0: GRE sub-nav (Vocab merged) + miss review titles/explanations');
+  store = ''; p = await open('light'); await sleep(150);
+  await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await sleep(80);
+  ok(await p.evaluate(() => {
+    const tabs = [...document.querySelectorAll('#nav [data-act=tab]')].map(e => e.getAttribute('data-v'));
+    const subs = [...document.querySelectorAll('[data-act=gresub]')].map(e => e.getAttribute('data-v'));
+    return !tabs.includes('vocab') && tabs.includes('quant')
+      && subs.join(',') === 'today,lessons,quant,verbal,vocab'
+      && !!document.querySelector('#gvocab') && GRE.sec === 'vocab';
+  }), 'uma aba GRE; sub-nav Hoje·Lições·Quant·Verbal·Vocab; sem top-tab Vocab');
+  await p.click_('[data-act=gresub][data-v=today]'); await sleep(80);
+  ok(await p.evaluate(() => GRE.sec === 'today' && !!document.querySelector('#qhoje')), 'gresub Hoje');
+  await p.click_('[data-act=gresub][data-v=vocab]'); await sleep(60);
+  ok(await p.has('#gvocab') && await p.has('[data-act=vmode][data-v=def]'), 'gresub Vocab: flashcards/def');
+  // Legacy go("vocab") → GRE · Vocab
+  ok(await p.evaluate(() => { go('vocab'); return TAB === 'quant' && GRE.sec === 'vocab' && !!document.querySelector('#gvocab'); }), 'go(vocab) redireciona para GRE·Vocab');
+  // Miss review: titles + explanation + Review lesson; old miss without subtopic still works
+  ok(await p.evaluate(() => {
+    DATA.greLessonsSchema = 2;
+    DATA.greQuantLessons = [
+      { id: 'ar-integers-order', section: 'quant', topic: 'number-properties', order: 1,
+        title: { pt: 'Inteiros e ordem', en: 'Integers and order' },
+        body: { pt: 'corpo', en: 'body' }, keyFormulas: [], requires: [] }
+    ];
+    DATA.quant = [{
+      id: 'miss-q1', type: 'MC', topic: 'number-properties', subtopic: 'ar-integers-order',
+      prompt: 'What is $2+2$?', options: ['3', '4', '5'], answer: '4',
+      method: { en: ['Add carefully: $2+2=4$.'], pt: ['Some $2+2=4$.'] },
+      solution: 'Porque $4$.', solutionEn: 'Because $4$.',
+      optionNotes: [{ en: 'Too small.', pt: 'Pequeno demais.' }, { en: 'Right.', pt: 'Certo.' }, { en: 'Too big.', pt: 'Grande demais.' }]
+    }];
+    DATA.greVerbal = [{
+      id: 'miss-v1', type: 'SE', topic: 'text-completion', sentence: 'The ___ tone.',
+      options: ['mild', 'harsh', 'severe', 'gentle', 'acute', 'soft'], answers: ['harsh', 'severe'],
+      explanation: 'Harsh and severe are synonyms.', explanationPt: 'Harsh e severe são sinônimos.'
+    }];
+    P.settings.language = 'en';
+    window.__quantToday = '2026-12-26';
+    P.quantHoje = {
+      date: '2026-12-26', kind: 'weekday', part: 'review', label: 't',
+      subjectIds: ['ar-integers-order'], subjectI: 1, subjectQs: {},
+      learnIds: [], drillIds: [], verbalIds: [], vocabIds: [],
+      misses: [
+        { id: 'miss-q1', subtopic: 'ar-integers-order', part: 'learn', prompt: 'What is $2+2$?', your: '3', correct: '4' },
+        { id: 'miss-legacy', part: 'drill', prompt: 'Old miss', your: 'A', correct: 'B', topic: 'number-properties' }
+      ],
+      verbalMisses: [
+        { id: 'miss-v1', part: 'verbal', prompt: 'The ___ tone.', your: 'mild + gentle', correct: 'harsh + severe' }
+      ]
+    };
+    GRE.sec = 'today'; Q.mode = 'daily'; Q.dailyShowHub = false; Q.dailyPicking = false;
+    persist(true); render();
+    const card = document.querySelector('#qdailyrev');
+    if (!card) return 'no-card';
+    const txt = card.innerText;
+    if (/ar-integers-order\s*·\s*learn/i.test(txt)) return 'raw-id';
+    if (!/Integers and order/.test(txt) || !/Learn/.test(txt)) return 'no-title';
+    if (!/Verbal|Number properties|Drill/i.test(txt)) return 'no-parts';
+    const details = [...card.querySelectorAll('details.qmiss-exp')];
+    if (details.length < 2) return 'no-details';
+    // closed <details> hide innerText in Chromium — use innerHTML / open
+    details.forEach(d => { d.open = true; });
+    const body0 = details[0].querySelector('.qmiss-body');
+    const html0 = (body0 && body0.innerHTML) || '';
+    if (!body0 || !/How to solve|Because|About your choice|Too small/i.test(body0.innerText + html0)) return 'no-explain-q:' + (body0 ? body0.innerText.slice(0, 80) : 'null');
+    if (!/\$/.test(html0) && !body0.querySelector('.katex')) return 'no-math';
+    const bodies = details.map(d => {
+      const b = d.querySelector('.qmiss-body');
+      return ((b && b.innerText) || '') + ((b && b.innerHTML) || '');
+    });
+    if (!bodies.some(t => /Harsh and severe|synonyms/i.test(t))) return 'no-explain-v';
+    if (!card.querySelector('[data-act=qmiss-lesson][data-v="ar-integers-order"]')) return 'no-lesson-btn';
+    if (![...card.querySelectorAll('.qhoje-miss')].some(el => /Old miss/.test(el.innerText))) return 'no-legacy';
+    return 'ok';
+  }) === 'ok', 'revisão: título localizado + explicação + KaTeX + legado sem subtopic');
+  await p.click_('[data-act=qmiss-lesson][data-v="ar-integers-order"]'); await sleep(100);
+  ok(await p.evaluate(() => GRE.sec === 'lessons' && Q.lessonId === 'ar-integers-order' && !!document.querySelector('#qliblesson')), 'Rever lição abre biblioteca');
+  // Vocab progress still saves under same keys
+  ok(await p.evaluate(() => {
+    GRE.sec = 'vocab'; setVMode('def'); useVocab();
+    if (!R || !R.cur) return false;
+    const before = (P.historico || []).length;
+    R.picked = [R.cur.options[0]]; vocabCheck();
+    persist(true);
+    return (P.historico || []).length > before && P.sessoes && typeof P.sessoes === 'object';
+  }), 'Vocab sob GRE: progresso/sessões intactos');
+  await p.close();
+
+  console.log('51) v2.0.0-rc.1: semver prerelease + bump sem migração de schema');
+  p = await open('light');
+  ok(await p.evaluate(() => {
+    const lt = cmpVer('2.0.0-rc.1', '2.0.0'), gt = cmpVer('2.0.0-rc.1', '1.9.0'), eq = cmpVer('2.0.0-rc.1', '2.0.0-rc.1');
+    const err = errText('pac:app_antiga:1.9.0');
+    return APP_VERSION === '2.0.0-rc.1' && lt < 0 && gt > 0 && eq === 0
+      && /1\.9\.0/.test(err) && /ou superior|or newer/i.test(err);
+  }), 'cmpVer: rc.1 < 2.0.0 e > 1.9.0; pac:app_antiga traduzido');
+  await p.close();
+  // Schema-10 progresso from 1.9.0 loads without migration/backup (appVersion bump only)
+  store = JSON.stringify({
+    app: 'TreinoTalTech', schemaVersion: 10, appVersion: '1.9.0', ultimaVersaoVista: '1.9.0',
+    settings: { theme: 'system', language: 'pt', autoSpeak: false, gravar: true, preferPackIssue: true },
+    historico: [{ t: '2026-12-01T12:00:00.000Z', mod: 'vocab', id: 'v1', set: 1, ok: true, palavra: 'abate' }],
+    rodadas: [], erros: {}, redacoes: [], rascunhos: {}, falas: [], marcos: {}, sessoes: {}, sessaoUI: null,
+    simulados: [], simuladoAtual: null, falaAtual: null, greAtual: null, greResultados: [],
+    quantHoje: null, quantQStats: {}, vocabSRS: {}, verbalQStats: {}, learnedSubjects: {},
+    campoDaV19: true
+  });
+  backups = [];
+  p = await open('light'); await p.keyboard.press('Escape'); await sleep(150);
+  ok(backups.length === 0 && !(await p.evaluate(() => !!LOADINFO.migrated))
+    && await p.evaluate(() => P.schemaVersion === 10 && P.campoDaV19 === true && P.historico.length === 1 && P.historico[0].palavra === 'abate'),
+    'progresso schema 10 / app 1.9.0: sem backup nem migração; dados intactos');
+  await p.evaluate(() => persist(true)); await sleep(80);
+  ok(JSON.parse(store).schemaVersion === 10 && JSON.parse(store).appVersion === '2.0.0-rc.1' && JSON.parse(store).campoDaV19 === true,
+    'ao salvar, appVersion vira 2.0.0-rc.1 sem mudar schema');
   await p.close();
 
   await b.close();

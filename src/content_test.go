@@ -166,6 +166,32 @@ func TestPackRejeita(t *testing.T) {
 	}
 }
 
+func TestPackMinAppVersion(t *testing.T) {
+	t.Setenv("APPDATA", t.TempDir())
+	greJSON := `{"verbal":[{"id":"v1","type":"SE","sentence":"The ___ was clear.","options":["a","b","c","d","e","f"],"answers":["a","b"]}]}`
+	// Pack requiring 1.9.0 must import on 2.0.0-rc.1
+	okManifest := `{"id":"gre-min19","name":"GRE min 1.9","version":"1","type":"gre","minAppVersion":"1.9.0"}`
+	zp := mkZip(t, map[string]string{"manifest.json": okManifest, "gre_tests.json": greJSON})
+	if _, err := previewPack(zp); err != nil {
+		t.Fatalf("preview minAppVersion 1.9.0 on %s: %v", appVersion, err)
+	}
+	if _, err := importPack(zp, nil); err != nil {
+		t.Fatalf("import minAppVersion 1.9.0 on %s: %v", appVersion, err)
+	}
+	// Pack requiring a future release must be rejected
+	future := `{"id":"gre-future","name":"Future","version":"1","type":"gre","minAppVersion":"9.9.9"}`
+	zp2 := mkZip(t, map[string]string{"manifest.json": future, "gre_tests.json": greJSON})
+	if _, err := previewPack(zp2); err == nil || !strings.HasPrefix(err.Error(), "pac:app_antiga:") {
+		t.Fatalf("expected pac:app_antiga, got %v", err)
+	}
+	// Invalid minAppVersion
+	bad := `{"id":"gre-badmin","name":"Bad","version":"1","type":"gre","minAppVersion":"not-a-ver"}`
+	zp3 := mkZip(t, map[string]string{"manifest.json": bad, "gre_tests.json": greJSON})
+	if _, err := previewPack(zp3); err == nil || err.Error() != "pac:min_app_invalido" {
+		t.Fatalf("expected pac:min_app_invalido, got %v", err)
+	}
+}
+
 func TestZipName(t *testing.T) {
 	for in, want := range map[string]string{"a/b.txt": "a/b.txt", "a\\b": "a/b", "../a": "", "/a": "", "c:/x": "", "a/../../b": "", "./a": "a"} {
 		if got := zipName(in); got != want {
@@ -219,5 +245,213 @@ func TestPackTipoSimulados(t *testing.T) {
 	ps := installedPacks()
 	if len(ps) != 1 || ps[0].Type != "ets" || ps[0].Error != "" {
 		t.Fatalf("lista %+v", ps)
+	}
+}
+
+func TestPackGre(t *testing.T) {
+	t.Setenv("APPDATA", t.TempDir())
+	zp := mkZip(t, map[string]string{
+		"manifest.json": manifest("gre-starter", "gre", "1"),
+		"gre_tests.json": `{"verbal":[{"id":"x1","type":"SE"}],"quant":[{"id":"y1","type":"QC"}],"forms":[{"id":"form-a","title":"A"}]}`,
+	})
+	pv, err := previewPack(zp)
+	if err != nil || pv.Type != "gre" || len(pv.Tests) != 1 || pv.Tests[0] != "form-a" {
+		t.Fatalf("preview %+v %v", pv, err)
+	}
+	if _, err := importPack(zp, nil); err != nil {
+		t.Fatal(err)
+	}
+	d := greData()
+	if d == "" || !strings.Contains(d, `"x1"`) || !strings.Contains(d, `"form-a"`) {
+		t.Fatalf("greData %q", d)
+	}
+	if err := removePack("gre-starter"); err != nil {
+		t.Fatal(err)
+	}
+	if greData() != "" {
+		t.Fatal("gre data after remove")
+	}
+}
+
+// Pacote sintético (sem conteúdo oficial): figuras + issuePrompts only / misturados.
+func TestPackGreImagesAndIssuePrompts(t *testing.T) {
+	t.Setenv("APPDATA", t.TempDir())
+	// 1×1 PNG mínimo (bytes literais, não conteúdo oficial)
+	tinyPNG := "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\xf8\x0f\x00\x01\x01\x01\x00\x18\xdd\x8d\xb4\x00\x00\x00\x00IEND\xaeB`\x82"
+	greJSON := `{
+  "verbal":[{"id":"syn-v1","type":"SE","sentence":"The result was ___ and ___.","options":["mild","harsh","severe","gentle","acute","soft"],"answers":["harsh","severe"],"image":"img/fig.png"}],
+  "quant":[{"id":"syn-q1","type":"QC","prompt":"Quantity A: 2 | Quantity B: 3","options":["A","B","Equal","Cannot"],"answer":"B","image":"img/fig.png"}],
+  "issuePrompts":[{"id":"syn-iss-1","prompt":"Synthetic cities should fund public libraries.","instructions":"Discuss the extent to which you agree or disagree."}],
+  "forms":[{"id":"syn-form","title":"Synthetic form","awa":{"usePractice":true,"promptIndex":0},"sections":[{"id":"V1","measure":"verbal","minutes":18,"items":["syn-v1"]}]}]
+}`
+	zp := mkZip(t, map[string]string{
+		"manifest.json":  manifest("gre-synthetic", "gre", "1"),
+		"gre_tests.json": greJSON,
+		"img/fig.png":    tinyPNG,
+	})
+	pv, err := previewPack(zp)
+	if err != nil || pv.Type != "gre" || len(pv.Tests) != 1 || pv.Tests[0] != "syn-form" {
+		t.Fatalf("preview %+v %v", pv, err)
+	}
+	if _, err := importPack(zp, nil); err != nil {
+		t.Fatal(err)
+	}
+	d := greData()
+	if d == "" || !strings.Contains(d, `"syn-v1"`) || !strings.Contains(d, `"syn-iss-1"`) || !strings.Contains(d, `"issuePrompts"`) {
+		t.Fatalf("greData missing fields: %q", d)
+	}
+	// importer deve extrair img/*.png (sem filtro por extensão)
+	dir, err := packDir("gre-synthetic")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "img", "fig.png")); err != nil {
+		t.Fatalf("img/fig.png not extracted: %v", err)
+	}
+	img, err := greImage("img/fig.png")
+	if err != nil || img["mime"] != "image/png" || img["b64"] == "" {
+		t.Fatalf("greImage %+v %v", img, err)
+	}
+	if _, err := greImage("../etc/passwd"); err == nil {
+		t.Fatal("path traversal should fail")
+	}
+	if _, err := greImage("img/missing.png"); err == nil {
+		t.Fatal("missing image should fail")
+	}
+	// pacote só com issuePrompts (sem verbal/quant/forms) continua válido
+	zp2 := mkZip(t, map[string]string{
+		"manifest.json":  manifest("gre-prompts-only", "gre", "1"),
+		"gre_tests.json": `{"issuePrompts":[{"id":"only-1","prompt":"Only prompt.","instructions":"Agree or disagree."}]}`,
+	})
+	pv2, err := previewPack(zp2)
+	if err != nil || len(pv2.Tests) != 1 || pv2.Tests[0] != "prompts" {
+		t.Fatalf("prompts-only preview %+v %v", pv2, err)
+	}
+	if _, err := importPack(zp2, nil); err != nil {
+		t.Fatal(err)
+	}
+	d2 := greData()
+	if !strings.Contains(d2, `"only-1"`) || !strings.Contains(d2, `"syn-iss-1"`) {
+		t.Fatalf("merged issuePrompts: %q", d2)
+	}
+}
+
+func TestGreFormIDsIssuePromptsOnly(t *testing.T) {
+	ids, err := greFormIDs([]byte(`{"issuePrompts":[{"id":"a","prompt":"x"}]}`))
+	if err != nil || len(ids) != 1 || ids[0] != "prompts" {
+		t.Fatalf("%v %v", ids, err)
+	}
+	if _, err := greFormIDs([]byte(`{}`)); err == nil {
+		t.Fatal("empty gre_tests should fail")
+	}
+}
+
+func TestPackGreLessonsAndTopics(t *testing.T) {
+	t.Setenv("APPDATA", t.TempDir())
+	greJSON := []string{
+		`{"quant":[`,
+		`{"id":"learn-q1","type":"MC","topic":"exponents-roots","prompt":"What is 2^3?","options":["6","8","9"],"answer":"8",`,
+		`"solution":"2*2*2=8","solutionEn":"2*2*2=8",`,
+		`"method":{"pt":["Multiplique 2 tres vezes."],"en":["Multiply 2 three times."]},`,
+		`"optionNotes":[{"pt":"2*3=6","en":"2*3=6"},{"pt":"Correto.","en":"Correct."},{"pt":"3^2.","en":"That is 3^2."}]},`,
+		`{"id":"learn-q2","type":"NE","topic":"exponents-roots","prompt":"3^2 =","accept":["9"],"answer":"9"},`,
+		`{"id":"learn-q3","type":"QC","prompt":"A: 1 B: 2","options":["A","B","Equal","Cannot"],"answer":"B"}`,
+		`],`,
+		`"lessons":[`,
+		`{"topic":"exponents-roots","order":1,"title":{"pt":"Potencias","en":"Exponents"},`,
+		`"body":{"pt":"## Ideia\n\nUse am.\n","en":"## Idea\n\nUse am.\n"},`,
+		`"examples":[{"problem":{"pt":"2^2","en":"2^2"},"steps":{"pt":["2*2"],"en":["2*2"]},"answer":{"pt":"4","en":"4"}}]},`,
+		`{"topic":"unknown-custom-topic","order":99,"title":{"pt":"Custom","en":"Custom"},"body":{"pt":"x","en":"x"},"examples":[]}`,
+		`]}`,
+	}
+	zp := mkZip(t, map[string]string{
+		"manifest.json":  manifest("gre-learn", "gre", "1.3.0"),
+		"gre_tests.json": strings.Join(greJSON, ""),
+	})
+	pv, err := previewPack(zp)
+	if err != nil || pv.Type != "gre" || len(pv.Tests) != 1 || pv.Tests[0] != "bank" {
+		t.Fatalf("preview %+v %v", pv, err)
+	}
+	if _, err := importPack(zp, nil); err != nil {
+		t.Fatal(err)
+	}
+	d := greData()
+	if d == "" || !strings.Contains(d, `"learn-q1"`) || !strings.Contains(d, `"lessons"`) || !strings.Contains(d, `"exponents-roots"`) || !strings.Contains(d, `"unknown-custom-topic"`) || !strings.Contains(d, `"method"`) || !strings.Contains(d, `"optionNotes"`) {
+		t.Fatalf("greData lessons/topics missing: %q", d)
+	}
+	ids, err := greFormIDs([]byte(`{"lessons":[{"topic":"circles","order":1,"title":{"pt":"C","en":"C"},"body":{"pt":"b","en":"b"}}]}`))
+	if err != nil || len(ids) != 1 || ids[0] != "lessons" {
+		t.Fatalf("lessons-only ids %v %v", ids, err)
+	}
+}
+
+// Tiny 5-word vocab example for Sessão de hoje flashcards (not a full bank; tests only).
+func TestPackGreLessonsV2ByID(t *testing.T) {
+	t.Setenv("APPDATA", t.TempDir())
+	greJSON := `{
+  "lessonsSchema": 2,
+  "lessons":[
+    {"id":"np-div","section":"quant","topic":"number-properties","order":1,"title":{"pt":"Div","en":"Div"},"body":{"pt":"b","en":"b"},"keyFormulas":["$a|b$"],"requires":[]},
+    {"id":"np-primes","section":"quant","topic":"number-properties","order":2,"title":{"pt":"Primos","en":"Primes"},"body":{"pt":"p","en":"p"},"keyFormulas":[],"requires":["np-div"]},
+    {"topic":"circles","order":3,"title":{"pt":"C","en":"C"},"body":{"pt":"c","en":"c"}}
+  ],
+  "quant":[
+    {"id":"q1","type":"MC","topic":"number-properties","subtopic":"np-div","prompt":"x?","options":["A","B"],"answer":"B","pplus":72}
+  ]
+}`
+	zp := mkZip(t, map[string]string{
+		"manifest.json":  manifest("gre-lessons-v2", "gre", "2.0.0"),
+		"gre_tests.json": greJSON,
+	})
+	if _, err := importPack(zp, nil); err != nil {
+		t.Fatal(err)
+	}
+	d := greData()
+	if d == "" || !strings.Contains(d, `"np-div"`) || !strings.Contains(d, `"keyFormulas"`) || !strings.Contains(d, `"lessonsSchema":2`) || !strings.Contains(d, `"subtopic"`) || !strings.Contains(d, `"circles"`) {
+		t.Fatalf("greData lessons v2 missing: %q", d)
+	}
+}
+
+func TestPackGreVocab(t *testing.T) {
+	t.Setenv("APPDATA", t.TempDir())
+	greJSON := `{
+  "vocab":[
+    {"id":"ex-abate","word":"abate","pos":"v.","definition":"to become less intense","example":"The storm finally began to abate.","synonyms":["subside","ease"]},
+    {"id":"ex-cogent","word":"cogent","pos":"adj.","definition":"convincing","example":"a cogent argument"},
+    {"id":"ex-banal","word":"banal","definition":"trite","example":"a banal remark"},
+    {"id":"ex-candid","word":"candid","definition":"frank","example":"a candid reply"},
+    {"id":"ex-defer","word":"defer","definition":"to postpone","example":"They decided to defer the meeting."}
+  ]
+}`
+	zp := mkZip(t, map[string]string{
+		"manifest.json":  manifest("gre-vocab-ex", "gre", "1"),
+		"gre_tests.json": greJSON,
+	})
+	pv, err := previewPack(zp)
+	if err != nil || pv.Type != "gre" || len(pv.Tests) != 1 || pv.Tests[0] != "vocab" {
+		t.Fatalf("preview %+v %v", pv, err)
+	}
+	if _, err := importPack(zp, nil); err != nil {
+		t.Fatal(err)
+	}
+	d := greData()
+	if d == "" || !strings.Contains(d, `"ex-abate"`) || !strings.Contains(d, `"vocab"`) || !strings.Contains(d, `"abate"`) {
+		t.Fatalf("greData vocab missing: %q", d)
+	}
+	ids, err := greFormIDs([]byte(greJSON))
+	if err != nil || len(ids) != 1 || ids[0] != "vocab" {
+		t.Fatalf("vocab-only ids %v %v", ids, err)
+	}
+	// entries without id/word are skipped by greData merge
+	zp2 := mkZip(t, map[string]string{
+		"manifest.json":  manifest("gre-vocab-bad", "gre", "1"),
+		"gre_tests.json": `{"vocab":[{"id":"ok-1","word":"zeal","definition":"enthusiasm"},{"id":"","word":"nope","definition":"x"},{"word":"noid","definition":"x"}]}`,
+	})
+	if _, err := importPack(zp2, nil); err != nil {
+		t.Fatal(err)
+	}
+	d2 := greData()
+	if !strings.Contains(d2, `"ok-1"`) || strings.Contains(d2, `"nope"`) || strings.Contains(d2, `"noid"`) {
+		t.Fatalf("vocab merge should keep only valid ids: %q", d2)
 	}
 }

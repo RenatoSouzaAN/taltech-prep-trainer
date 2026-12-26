@@ -2,7 +2,7 @@
 // usage: node tools/hero.js <shotsDir> <lang en|pt> <out.png>
 const puppeteer = require('puppeteer-core'); const fs = require('fs'); const path = require('path');
 const [DIR, LANG, OUTF] = [process.argv[2] || path.join(__dirname, '..', 'shots', 'readme'), process.argv[3] || 'en', process.argv[4]];
-const VER = (fs.readFileSync(path.join(__dirname, '..', 'src', 'main.go'), 'utf8').match(/appVersion\s*=\s*"([^"]+)"/) || [])[1];
+const VER = (fs.readFileSync(path.join(__dirname, '..', 'src', 'version.go'), 'utf8').match(/appVersion\s*=\s*"([^"]+)"/) || [])[1];
 const T = { en: { name: 'TalTech Prep Trainer', lines: ['TalTech', 'Prep Trainer'], tag: 'Desktop study trainer for<br>GRE and TOEFL iBT preparation' },
             pt: { name: 'Treino TalTech', lines: ['Treino TalTech'], tag: 'Treinador de estudos para<br>GRE e TOEFL iBT' } }[LANG];
 const img = f => 'data:image/png;base64,' + fs.readFileSync(f).toString('base64');

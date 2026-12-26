@@ -2,6 +2,84 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.0.0-rc.1] - 2026-12-26
+
+### Changed
+- App version is **2.0.0-rc.1** (release candidate). Feature set matches the former 1.9.0-teste16 line (single GRE tab with Today · Lessons · Quant · Verbal · Vocab; miss review with explanations and Review lesson). Schema remains **10** — bumping the app version alone does not migrate `progresso.json`.
+- Optional pack manifest field `minAppVersion` (semver). Packs declaring `minAppVersion: "1.9.0"` are accepted on `2.0.0-rc.1`. Semver treats `2.0.0-rc.1` as lower than `2.0.0` (update checks / comparisons).
+
+## [1.9.0] - 2026-12-24
+
+### Added
+- **Today's session by subjects** (curriculum): each day takes the next untaught subjects in `order` (weekday 3, Sunday 6, configurable). Per subject: full lesson → 3–6 questions (or fewer if that is all the pack has) → mark taught → next lesson. Drill (10–15) only from taught subjects; Verbal: one subject/day + vocab SRS. Hints prefer `keyFormulas`. Schema 10 adds `learnedSubjects` (migration does not mark subjects taught — restart from basics).
+- Lessons v2: `id`, `section`, `keyFormulas`, `requires`; questions may set `subtopic`. Legacy lessons (topic-only) keep working (`id = topic`). Topic-only questions (no `subtopic`) are mixed practice on the last subject of that topic. Easier-first uses higher `pplus` first; missing `pplus` sorts to the middle.
+- **Adaptive difficulty** per subject from `pplus` bands (easy ≥70, medium 50–69 or missing, hard <50). Mastery = last 5 answers on that subject; hard unlocks at ≥80% (4/5) and locks again below 60%. Hub shows mastery (e.g. `3/5 · hard locked`).
+- **Lessons library** (GRE tab): all Quant/Verbal subjects by area, taught/mastery pills, open anytime; practice uses adaptive difficulty; taught only after practice completes (not on open). Legacy Learn-by-topic remains for packs without lessonsSchema 2.
+- Single **GRE** tab with sub-nav: Today · Lessons · Quant · Verbal · Vocab (standalone GRE Vocab top tab removed; vocab progress unchanged).
+- Miss review: lesson titles (not raw ids), localized Learn/Drill/Verbal, collapsible explanations (method / solution / optionNotes / verbal explanation), **Review lesson** opens Lessons library.
+
+### Fixed
+- Today's session hub: **Open miss review** clears `Q.dailyShowHub` so `#qdailyrev` actually opens after Concluir / Sessão de hoje (same for skip-verbal → review and `qdaily-miss`).
+- Lesson markdown: `#`/`##`/`###` headings and `- ` / `* ` bullets render (line-oriented mdLite); numbered lists as `<ol>`.
+- Inline `$16$` / paired numeric `$...$` renders as KaTeX (lone `$5` / `US$249` stay plain; `\$` literal).
+- `keyFormulas` items may be `{pt,en}` (localized); Verbal lesson header uses Verbal curriculum counter (not Quant subjectI).
+
+## [1.8.5] - 2026-12-23
+
+### Fixed
+- Inline `$...$` math inside `- ` / numbered list items, paragraphs, and Step lines stays inline (no empty `<li>`, no `.katex-display`); math segments are protected before list/line splitting and restored after. Only `$$...$$` is display. Commas inside `$x, y > 1$` no longer break the item.
+
+## [1.8.4] - 2026-12-23
+
+### Fixed
+- Today's session resume with gaps: `n`/`ok` count all answered-today ids in the queue (not only the prefix before the first gap); Next skips already-answered items; no duplicate “Session in progress” card while the question is on screen; preserves original `t0` when rebuilding.
+
+## [1.8.3] - 2026-12-23
+
+### Fixed
+- Today's session: `quantDaily:*` sessions no longer dropped on schema 8→9 / app update (restore after gre pack merge; resilient revive). Hub no longer rewrites `part` to `hub` (Continue preserved). Resume skips ids already answered today via `quantQStats`/misses. Hub "Today x/y" counts real answers, not full `learnIds`/`drillIds` lengths.
+
+## [1.8.2] - 2026-12-23
+
+### Added
+- Offline **KaTeX** typesetting for GRE stems, choices, tables, How to solve, why correct/incorrect, explanations, lessons (Markdown), miss review, and GRE result review. Pack-agnostic: `$...$` / `$$...$$`, `\$` literal dollar; `\n` line breaks; `- ` / `1. ` list lines. Safe `$` heuristic so `US$249` / `$5` stay plain text. Without `$`, caret exponents (`2^x`, `2^(d − 1)`) become superscripts and explanations split on ` • ` / `Step N:` / `Passo N:`. KaTeX errors fall back to raw text.
+- Numeric-entry scoring normalizes `\$` / `$...$` / light LaTeX in `accept`/`answer` so `36` and `$36` both match `\$36`.
+- Built-in Quant sample items converted to `$...$` where math appears (answer keys unchanged).
+
+## [1.8.1] - 2026-12-23
+
+### Added
+- GRE Quant **Não sei** button (shortcut `0` / `N`) in Aprender and Treino: records a miss, shows the solution like a wrong answer, and does not count toward Correct x/y.
+- **Sessão de hoje** light Verbal after Quant (skippable): ~10 Leitner vocab flashcards from an optional pack `vocab` array, plus 4 TC/SE or 1 RC on alternating weekdays; Saturday = due vocab + week's Verbal misses; Sunday optional. Vocab step is hidden when no pack provides `vocab`. Schema 9 adds `vocabSRS` and `verbalQStats`.
+
+### Unchanged
+- Schema 8 `progresso.json` files migrate to schema 9 with a `.bak` backup; optional `idk` flags remain additive.
+
+## [1.8.0] - 2026-12-23
+
+### Added
+- GRE Quant **Sessão de hoje** (Today's session): one-button daily plan with Aprender (topic questions, guided) then Treino (mixed ~1:45/question soft timer), Saturday misses review, Sunday note; resume mid-session after close/reopen.
+- Editable daily schedule (`QUANT_DAILY_PLAN`) by date/topic; from 2027-01-04 weekdays auto-pick weakest topics. Per-question stats and day state in `progresso.json` (schema 8).
+- Quant Learn mode (topics, lessons, guided practice) and GRE result review / RC–DI split from the 1.7 line, packaged as 1.8.0.
+
+### Unchanged
+- TOEFL features remain compatible; schema 7 files migrate automatically with a `.bak` backup.
+
+## [1.7.0] - 2026-03-17
+
+### Added
+- GRE General (shorter format since Sept 2023): timed section or full-test practice with Issue (30 min), Verbal 12/18 + 15/23, Quant 12/21 + 15/26, mark-for-review, free navigation within a section, and Verbal/Quant score estimates on the 130–170 scale clearly labeled as estimates (AWA self-score 0–6).
+- Verbal drills: Text Completion (1–3 blanks), Sentence Equivalence, Reading Comprehension (single, multiple-answer, select-in-passage).
+- Quant drills: multiple-answer MC, data interpretation sets, fraction numeric entry, on-screen calculator.
+- Content packs of type `gre` (`gre_tests.json`); see docs/gre-content-packs.md. Built-in original starter items cover each type.
+- Progress summary and export include Verbal GRE and saved GRE practices. Progress schema 7 (`greAtual`, `greResultados`).
+
+### Fixed
+- Rendering of pack stems tolerates a flat string (or other non-nested shapes) instead of throwing `forEach is not a function`.
+
+### Unchanged
+- TOEFL features and existing progress remain compatible; schema 6 files migrate automatically with a `.bak` backup.
+
 ## [1.6.1] - 2026-11-03
 
 ### Changed
