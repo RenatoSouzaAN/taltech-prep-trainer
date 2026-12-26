@@ -2,6 +2,16 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.0.0-rc.2] - 2026-12-26
+
+### Changed
+- Saturday is a normal study day (4 Quant subjects + 1 Verbal); Sunday stays 6 Quant + Verbal. Legacy `kind: "sat"` sessions still load; **New session today** rebuilds the weekday plan.
+- After all curriculum subjects are taught, daily sessions enter a review pass (~5 subjects/day): short recap + 3 harder/unseen questions, then drill/vocab. Tracks `learnedSubjects[id].passes` (Second pass x/67, then third…).
+- Today hub/start shows the day agenda with part counts (e.g. "Saturday: 4 Quant subjects, 1 Verbal, drill 12, vocab 10").
+- Verbal session header shows this part’s progress (e.g. week’s misses 1/2) instead of a misleading today x/y.
+- Feedback: option glossary (correct first); remap (A)–(F) to on-screen 1–6; strip `(P+ = …)`; show the answer once.
+- `learnedSubjects`: taught only after practice finishes; scrub stubs with `n: 0` and empty `date` on load. Miss flows no longer stamp Verbal subjects from item subtopics.
+
 ## [2.0.0-rc.1] - 2026-12-26
 
 ### Changed

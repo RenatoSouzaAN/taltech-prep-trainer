@@ -29,12 +29,15 @@ func TestCmpSemver(t *testing.T) {
 			t.Errorf("%s vs %s = %d, quer %d", c.a, c.b, g, c.w)
 		}
 	}
-	// App 2.0.0-rc.1 must accept packs that declare minAppVersion 1.9.0
+	// App 2.0.0-rc.* must accept packs that declare minAppVersion 1.9.0 and stay < 2.0.0
 	if cmpSemver(appVersion, "1.9.0") < 0 {
 		t.Fatalf("appVersion %s should be >= 1.9.0", appVersion)
 	}
 	if cmpSemver(appVersion, "2.0.0") >= 0 {
 		t.Fatalf("appVersion %s should be < 2.0.0", appVersion)
+	}
+	if cmpSemver(appVersion, "2.0.0-rc.1") < 0 {
+		t.Fatalf("appVersion %s should be >= 2.0.0-rc.1", appVersion)
 	}
 }
 

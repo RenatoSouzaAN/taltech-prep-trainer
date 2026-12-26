@@ -226,6 +226,8 @@ textarea.rvnote{min-height:0;height:54px;font-size:14px}
 .qex{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.qexsteps{margin:8px 0;padding-left:1.3em;line-height:1.5}.qexsteps li{margin:4px 0}
 .qmethod{margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;background:var(--bg)}
 .qoptnote{font-size:13px;line-height:1.4;margin:-2px 0 8px 8px;padding:6px 10px;border-radius:6px}.qoptnote.ok{background:var(--okb);color:var(--ok-ink)}.qoptnote.bad{background:var(--badb);color:var(--bad-ink)}
+.fb-glossary{margin-top:10px;padding-top:8px;border-top:1px solid var(--line,rgba(0,0,0,.08));font-size:13px;line-height:1.45}
+.fb-gloss{margin:4px 0}.fb-gloss.ok{font-weight:600}
 /* KaTeX / multi-step explanations */
 .fmt-lines{margin:0}.fmt-lines>li,.fmt-lines>div{margin:0.35em 0}.fmt-lines>li:first-child,.fmt-lines>div:first-child{margin-top:0}
 .katex{font-size:1.05em}.katex-display{margin:0.55em 0;overflow-x:auto;overflow-y:hidden}
@@ -255,6 +257,12 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true };
 const NOVIDADES = {
+  "2.0.0-rc.2": {
+    pt: ["Versão <b>2.0.0-rc.2</b>. Sábado = dia normal (4 Quant + Verbal); domingo 6 Quant. Após o currículo: segundo/terceiro passe (~5 matérias/dia).",
+      "Fluxo da sessão não pula Treino; rótulo do dia com partes; glossário das opções; letras (A)–(F) remapeadas para 1–6; sem vazamento P+; resposta uma vez; <code>learnedSubjects</code> limpa stubs."],
+    en: ["Version <b>2.0.0-rc.2</b>. Saturday = normal day (4 Quant + Verbal); Sunday 6 Quant. After the curriculum: second/third pass (~5 subjects/day).",
+      "Session flow no longer skips Drill; day agenda with parts; option glossary; letters (A)–(F) remapped to 1–6; no P+ leaks; answer shown once; <code>learnedSubjects</code> scrubs stubs."]
+  },
   "2.0.0-rc.1": {
     pt: ["Versão <b>2.0.0-rc.1</b> (release candidate). Mesmo app da linha 1.9: uma aba <b>GRE</b> (Hoje · Lições · Quant · Verbal · Vocab), revisão de erros com explicação e ‘Rever lição’. Progresso e schema 10 inalterados.",
       "Pacotes com <code>minAppVersion</code> (ex. 1.9.0) continuam aceitos; comparação semver trata o sufixo <code>-rc.1</code>."],
@@ -671,6 +679,7 @@ function adopt(o) { // objeto carregado/importado -> P (mantém campos desconhec
   if (!np.vocabSRS || typeof np.vocabSRS !== "object" || Array.isArray(np.vocabSRS)) np.vocabSRS = {};
   if (!np.verbalQStats || typeof np.verbalQStats !== "object" || Array.isArray(np.verbalQStats)) np.verbalQStats = {};
   if (!np.learnedSubjects || typeof np.learnedSubjects !== "object" || Array.isArray(np.learnedSubjects)) np.learnedSubjects = {};
+  else np.learnedSubjects = greScrubLearnedSubjects(np.learnedSubjects);
   return np;
 }
 async function loadP() {
@@ -1200,20 +1209,80 @@ function greWeakTopics(topics) {
   });
   return best;
 }
+/** Taught only after practice finishes (official date stamp). Stubs with empty date do not count. */
 function greIsTaught(id) {
-  return !!(P.learnedSubjects && P.learnedSubjects[id]);
+  const row = P.learnedSubjects && P.learnedSubjects[id];
+  return !!(row && row.date);
+}
+/** Drop ghost entries (n 0 + empty date) created by mid-answer tracking / miss flows. */
+function greScrubLearnedSubjects(map) {
+  if (!map || typeof map !== "object" || Array.isArray(map)) return {};
+  const out = {};
+  Object.keys(map).forEach(id => {
+    const row = map[id];
+    if (!row || typeof row !== "object") return;
+    if ((+row.n || 0) === 0 && !String(row.date || "").trim()) return;
+    out[id] = row;
+  });
+  return out;
+}
+function greSubjectPasses(id) {
+  if (!greIsTaught(id)) return 0;
+  const row = (P.learnedSubjects && P.learnedSubjects[id]) || {};
+  return Math.max(1, +row.passes || 1);
+}
+function greAllCurriculumSubjects() {
+  return greSubjects("quant").concat(greSubjects("verbal"));
+}
+function greAllSubjectsTaught() {
+  const all = greAllCurriculumSubjects();
+  return all.length > 0 && all.every(s => greIsTaught(s.id));
+}
+/** Next review pass number (2 = second pass). 0 while first teach pass is incomplete. */
+function greReviewPassTarget() {
+  if (!greAllSubjectsTaught()) return 0;
+  const all = greAllCurriculumSubjects();
+  const minP = Math.min.apply(null, all.map(s => greSubjectPasses(s.id)));
+  return minP + 1;
+}
+function grePassProgress(passN) {
+  const all = greAllCurriculumSubjects();
+  const done = all.filter(s => greSubjectPasses(s.id) >= passN).length;
+  return { done, total: all.length, passN };
+}
+function grePickPassSubjects(count) {
+  const want = Math.max(0, count || 0);
+  const target = greReviewPassTarget();
+  if (!target) return [];
+  const out = [];
+  for (const s of greAllCurriculumSubjects()) {
+    if (greSubjectPasses(s.id) >= target) continue;
+    out.push(s);
+    if (out.length >= want) break;
+  }
+  return out;
 }
 function greMarkTaught(id, n, ok) {
   if (!id) return;
   if (!P.learnedSubjects || typeof P.learnedSubjects !== "object") P.learnedSubjects = {};
   const prev = P.learnedSubjects[id] || {};
+  const passes = Math.max(1, +prev.passes || 1);
   P.learnedSubjects[id] = {
     date: quantTodayYMD(),
     n: +n || 0,
     ok: +ok || 0,
     recent: Array.isArray(prev.recent) ? prev.recent.slice(-5) : [],
-    hardUnlocked: !!prev.hardUnlocked
+    hardUnlocked: !!prev.hardUnlocked,
+    passes
   };
+}
+/** Finish a review-pass subject: bump passes to at least the session's passN. */
+function greMarkPassComplete(id, passN) {
+  if (!id || !greIsTaught(id)) return;
+  const row = P.learnedSubjects[id];
+  const target = Math.max(2, +passN || greReviewPassTarget() || 2);
+  row.passes = Math.max(+row.passes || 1, target);
+  row.date = quantTodayYMD();
 }
 /** Difficulty band from pplus (ETS % correct): easy ≥70, medium 50–69 or missing, hard <50. */
 function greDiffBand(q) {
@@ -1312,13 +1381,16 @@ function greDiffValue(q) {
 }
 
 /* ---------- GRE Quant · Sessão de hoje (currículo por matérias) ----------
-   QUANT_DAILY_PLAN: configurable subject counts + drill/verbal sizes.
-   Weekdays: N untaught subjects in curriculum order; Sunday: more subjects; Saturday: review only. */
+   QUANT_DAILY_PLAN: Mon–Sat = weekday (4 Quant + 1 Verbal); Sunday = 6 Quant + 1 Verbal.
+   Legacy kind "sat" (old Saturday review) still loads; New session rebuilds as weekday.
+   After all subjects taught → review passes (~5/day) with passes tracking. */
 const QUANT_DAILY_PLAN = {
-  subjectsWeekday: 3,
+  subjectsWeekday: 4,
   subjectsSunday: 6,
   qsPerSubjectMin: 3,
   qsPerSubjectMax: 6,
+  passSubjectsPerDay: 5,
+  passQsPerSubject: 3,
   drillMin: 10,
   drillMax: 15,
   drillN: 12,
@@ -1404,31 +1476,32 @@ function grePickUntaughtSubjects(section, count) {
   }
   return out;
 }
+function quantDayName(ymd) {
+  const names = LANG() === "en"
+    ? ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+    : ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+  return names[quantWeekday(ymd)] || "";
+}
 function quantResolveDayPlan(ymd) {
   const wd = quantWeekday(ymd);
-  if (wd === 6) {
-    return {
-      kind: "sat",
-      subjectCount: 0,
-      drillN: QUANT_DAILY_PLAN.drillN || 12,
-      label: L("Sábado — revisão (erros + treino do aprendido)", "Saturday — review (misses + drill of taught)")
-    };
-  }
+  const drillN = QUANT_DAILY_PLAN.drillN || 12;
+  // Sunday: more Quant subjects. Mon–Sat (incl. Saturday): normal weekday plan.
   if (wd === 0) {
     const n = QUANT_DAILY_PLAN.subjectsSunday || 6;
     return {
       kind: "sun",
       subjectCount: n,
-      drillN: QUANT_DAILY_PLAN.drillN || 12,
-      label: L("Domingo — " + n + " matérias", "Sunday — " + n + " subjects")
+      drillN,
+      label: L("Domingo — " + n + " matérias Quant", "Sunday — " + n + " Quant subjects")
     };
   }
-  const n = QUANT_DAILY_PLAN.subjectsWeekday || 3;
+  const n = QUANT_DAILY_PLAN.subjectsWeekday || 4;
+  const day = quantDayName(ymd);
   return {
     kind: "weekday",
     subjectCount: n,
-    drillN: QUANT_DAILY_PLAN.drillN || 12,
-    label: L(n + " matérias do currículo", n + " curriculum subjects")
+    drillN,
+    label: L(day + " — " + n + " matérias Quant", day + " — " + n + " Quant subjects")
   };
 }
 /**
@@ -1461,6 +1534,59 @@ function quantPickSubjectQuestions(pool, minN, maxN, subjectId) {
     a.rnd - b.rnd
   );
   return scored.slice(0, Math.min(hi, scored.length)).map(x => x.q);
+}
+/** Review-pass picks: favor unseen, then harder (lower pplus). */
+function quantPickPassQuestions(pool, n, section) {
+  const want = Math.max(1, n || QUANT_DAILY_PLAN.passQsPerSubject || 3);
+  const list = (pool || []).slice();
+  if (!list.length) return [];
+  const verbal = section === "verbal";
+  const scored = list.map(q => {
+    const st = verbal ? verbalQStat(q.id) : quantQStat(q.id);
+    const unseen = !st.seen ? 0 : 1;
+    const pplus = grePplusValue(q); // lower = harder
+    return { q, unseen, pplus, rnd: Math.random() };
+  });
+  scored.sort((a, b) => a.unseen - b.unseen || a.pplus - b.pplus || a.rnd - b.rnd);
+  return scored.slice(0, Math.min(want, scored.length)).map(x => x.q);
+}
+function quantDayPartsSummary(h) {
+  if (!h) return "";
+  const day = quantDayName(h.date || quantTodayYMD());
+  if (h.kind === "sat") {
+    const v = (h.vocabIds || []).length, vb = (h.verbalIds || []).length, d = (h.drillIds || []).length || h.drillN || 0;
+    return L(
+      day + ": revisão — vocab " + v + ", Verbal " + vb + ", treino " + d,
+      day + ": review — vocab " + v + ", Verbal " + vb + ", drill " + d
+    );
+  }
+  const nQ = (h.subjectIds || []).filter(id => {
+    const s = greLessonById(id);
+    return !s || s.section !== "verbal";
+  }).length;
+  const nVsub = (h.subjectIds || []).filter(id => {
+    const s = greLessonById(id);
+    return s && s.section === "verbal";
+  }).length;
+  let nVerbal = nVsub;
+  if (!h.verbalSkipped && !nVsub) {
+    if (h.verbalSubjectId || (h.verbalIds || []).length) nVerbal = 1;
+  }
+  const drill = (h.drillIds && h.drillIds.length) ? h.drillIds.length : (h.drillN || QUANT_DAILY_PLAN.drillN || 12);
+  const vocab = h.verbalSkipped ? 0 : ((h.vocabIds && h.vocabIds.length) ? h.vocabIds.length : (grePackVocab().length ? (QUANT_DAILY_PLAN.vocabN || 10) : 0));
+  if (h.kind === "pass" || h.passN) {
+    const pn = h.passN || greReviewPassTarget() || 2;
+    const passLbl = pn === 2 ? L("Segundo passe", "Second pass") : pn === 3 ? L("Terceiro passe", "Third pass") : L("Passe " + pn, "Pass " + pn);
+    const prog = grePassProgress(pn);
+    return L(
+      passLbl + " " + prog.done + "/" + prog.total + ": " + nQ + " matérias, treino " + drill + (vocab ? ", vocab " + vocab : ""),
+      passLbl + " " + prog.done + "/" + prog.total + ": " + nQ + " subjects, drill " + drill + (vocab ? ", vocab " + vocab : "")
+    );
+  }
+  return L(
+    day + ": " + nQ + " matérias Quant, " + nVerbal + " Verbal, treino " + drill + (vocab ? ", vocab " + vocab : ""),
+    day + ": " + nQ + " Quant subjects, " + nVerbal + " Verbal, drill " + drill + (vocab ? ", vocab " + vocab : "")
+  );
 }
 function quantPickIds(pool, n, prefer) {
   const list = (pool || []).slice();
@@ -1770,6 +1896,7 @@ function quantDailySyncCurrentLearnIds(h) {
   h.learnIds = sid && h.subjectQs ? (h.subjectQs[sid] || []).slice() : [];
 }
 function quantDailyBuildLists(h) {
+  // Legacy Saturday review saves (kind "sat") keep their light flow.
   if (h.kind === "sat") {
     if (!h.vocabIds) h.vocabIds = vocabPickDue(QUANT_DAILY_PLAN.satVocabN || 8, h.date).map(v => v.id);
     if (!h.verbalIds) {
@@ -1789,31 +1916,55 @@ function quantDailyBuildLists(h) {
       });
       h.drillIds = ids.slice(0, h.drillN || QUANT_DAILY_PLAN.drillN || 12);
     }
+    if (!h.partsLabel) h.partsLabel = quantDayPartsSummary(h);
     return;
   }
   if (!h.subjectIds) {
-    const n = h.subjectCount != null ? h.subjectCount : (h.kind === "sun" ? (QUANT_DAILY_PLAN.subjectsSunday || 6) : (QUANT_DAILY_PLAN.subjectsWeekday || 3));
-    const picked = grePickUntaughtSubjects("quant", n);
+    const teachN = h.subjectCount != null ? h.subjectCount : (h.kind === "sun" ? (QUANT_DAILY_PLAN.subjectsSunday || 6) : (QUANT_DAILY_PLAN.subjectsWeekday || 4));
+    let picked = grePickUntaughtSubjects("quant", teachN);
+    if (!picked.length && greAllSubjectsTaught()) {
+      // Second / third / … pass through curriculum (~5 subjects/day).
+      const passN = greReviewPassTarget();
+      h.kind = "pass";
+      h.passN = passN;
+      picked = grePickPassSubjects(QUANT_DAILY_PLAN.passSubjectsPerDay || 5);
+      h.subjectCount = picked.length;
+      const prog = grePassProgress(passN);
+      const passLbl = passN === 2 ? L("Segundo passe", "Second pass") : passN === 3 ? L("Terceiro passe", "Third pass") : L("Passe " + passN, "Pass " + passN);
+      h.label = passLbl + " " + prog.done + "/" + prog.total;
+    } else {
+      h.passN = 0;
+    }
     h.subjectIds = picked.map(s => s.id);
     h.topics = picked.map(s => s.topic);
-    h.label = picked.length
-      ? picked.map(s => locField(s.title) || s.id).join(" · ")
-      : L("Sem matérias novas — treino do aprendido", "No new subjects — drill of taught");
+    if (!(h.kind === "pass") && picked.length) {
+      h.label = picked.map(s => locField(s.title) || s.id).join(" · ");
+    } else if (!(h.kind === "pass") && !picked.length) {
+      h.label = L("Sem matérias novas — treino do aprendido", "No new subjects — drill of taught");
+    }
   }
   if (!h.subjectQs) {
     h.subjectQs = {};
+    const passMode = h.kind === "pass" || !!h.passN;
     (h.subjectIds || []).forEach(id => {
       const sub = greLessonById(id);
       const pool = greQuestionsForSubject(sub);
-      // Fewer than min is OK — take what exists.
-      h.subjectQs[id] = quantPickSubjectQuestions(pool, null, null, id).map(q => q.id);
+      if (passMode) {
+        h.subjectQs[id] = quantPickPassQuestions(pool, QUANT_DAILY_PLAN.passQsPerSubject || 3, sub && sub.section).map(q => q.id);
+      } else {
+        h.subjectQs[id] = quantPickSubjectQuestions(pool, null, null, id).map(q => q.id);
+      }
     });
   }
   quantDailySyncCurrentLearnIds(h);
   if (!h.drillIds) {
     h.drillIds = quantPickDrillQuestions(h.drillN || QUANT_DAILY_PLAN.drillN || 12).map(q => q.id);
   }
-  if (!h.verbalSkipped) {
+  // Pass-mode subjects may include Verbal lessons in subjectIds — skip separate Verbal step for those.
+  const passHasVerbal = (h.kind === "pass" || h.passN) && (h.subjectIds || []).some(id => {
+    const s = greLessonById(id); return s && s.section === "verbal";
+  });
+  if (!h.verbalSkipped && !passHasVerbal) {
     if (!h.vocabIds) h.vocabIds = vocabPickDue(QUANT_DAILY_PLAN.vocabN || 10, h.date).map(v => v.id);
     if (!h.verbalIds) {
       const pick = verbalPickDaily(h);
@@ -1821,7 +1972,10 @@ function quantDailyBuildLists(h) {
       h.verbalIds = pick.ids;
       h.verbalSubjectId = pick.subjectId || null;
     }
+  } else if (!h.verbalSkipped && passHasVerbal) {
+    if (!h.vocabIds) h.vocabIds = vocabPickDue(QUANT_DAILY_PLAN.vocabN || 10, h.date).map(v => v.id);
   }
+  h.partsLabel = quantDayPartsSummary(h);
 }
 function qDailyKey(part) { return "quantDaily:" + part; }
 function quantDailyAnsweredOkCount(answeredInQ, verbal) {
@@ -1882,9 +2036,16 @@ function startQuantDaily(part) {
   }
   if (part === "learn") quantDailySyncCurrentLearnIds(h);
   const ids = part === "learn" ? h.learnIds : part === "drill" ? h.drillIds : h.satIds;
+  const sub = part === "learn" ? quantDailyCurrentSubject(h) : null;
+  // Pass-mode may schedule Verbal subjects inside the learn loop.
+  if (part === "learn" && sub && sub.section === "verbal") {
+    const list = (ids || []).map(id => (DATA.greVerbal || []).find(q => q.id === id)).filter(Boolean);
+    const r = newRound(key, "verbalDaily", L("Sessão · ", "Session · ") + (locField(sub.title) || sub.id), sub.id, list, makeVerbalQ, "verbal");
+    if (keepT0) r.t0 = keepT0;
+    return quantDailySeekUnanswered(r, ids, verbalIdsAnsweredToday(), true);
+  }
   const list = (ids || []).map(id => (DATA.quant || []).find(q => q.id === id)).filter(Boolean);
   const mod = part === "learn" ? "quantLearn" : "quant";
-  const sub = part === "learn" ? quantDailyCurrentSubject(h) : null;
   const label = part === "learn"
     ? (L("Sessão · ", "Session · ") + (sub ? (locField(sub.title) || sub.id) : L("Aprender", "Learn")))
     : part === "drill" ? L("Sessão · Treino", "Session · Drill")
@@ -1970,14 +2131,44 @@ function quantDailyHintSteps(q) {
 function quantDailyMarkCurrentSubjectTaught(h) {
   const sid = (h.subjectIds || [])[h.subjectI || 0];
   if (!sid) return;
+  const sub = greLessonById(sid);
   const ids = (h.subjectQs && h.subjectQs[sid]) || h.learnIds || [];
   let n = 0, ok = 0;
   ids.forEach(id => {
-    const st = quantQStat(id);
+    const st = (sub && sub.section === "verbal") ? verbalQStat(id) : quantQStat(id);
     if (st.seen && st.lastDate === quantTodayYMD()) { n++; if (st.lastOk) ok++; }
   });
-  greMarkTaught(sid, n, ok);
-  quantMarkStudied([greLessonById(sid) && greLessonById(sid).topic].filter(Boolean));
+  if (h.kind === "pass" || h.passN) {
+    // Already taught — bump review pass counter after practice finishes.
+    if (!greIsTaught(sid)) greMarkTaught(sid, n, ok);
+    greMarkPassComplete(sid, h.passN);
+  } else {
+    greMarkTaught(sid, n, ok);
+  }
+  quantMarkStudied([sub && sub.topic].filter(Boolean));
+}
+function quantDailyHasDrillLeft(h) {
+  if (!h || !(h.drillIds || []).length) return false;
+  const aq = quantIdsAnsweredToday();
+  return (h.drillIds || []).some(id => !aq.has(id));
+}
+/** After Verbal (any kind): run remaining planned parts (drill on legacy sat) before review/done. */
+function quantDailyAdvanceAfterVerbal(h) {
+  if (h.verbalSubjectId) {
+    let n = 0, ok = 0;
+    (h.verbalIds || []).forEach(id => {
+      const st = verbalQStat(id);
+      if (st.seen && st.lastDate === quantTodayYMD()) { n++; if (st.lastOk) ok++; }
+    });
+    greMarkTaught(h.verbalSubjectId, n || (h.verbalIds || []).length, ok);
+  }
+  if (quantDailyHasDrillLeft(h)) {
+    h.part = "drill";
+    delete SESS[qDailyKey("drill")];
+    useQuantDaily("drill");
+    return;
+  }
+  h.part = "review";
 }
 function quantDailyAdvanceAfterSubject(h) {
   quantDailyMarkCurrentSubjectTaught(h);
@@ -1989,7 +2180,7 @@ function quantDailyAdvanceAfterSubject(h) {
     h.showLesson = true;
     return;
   }
-  // Rebuild drill now that today's subjects are taught
+  // Rebuild drill now that today's subjects are taught / pass-bumped
   h.drillIds = null;
   quantDailyBuildLists(h);
   if ((h.drillIds || []).length) {
@@ -2007,13 +2198,13 @@ function quantDailyOnPartEnd() {
     return;
   }
   if (h.part === "drill") {
+    // Legacy sat: drill is last Quant block before review. Weekday/pass: continue to vocab/verbal.
     if (h.kind === "sat") { h.part = "review"; return; }
     dailyAdvanceAfterQuant(h);
     return;
   }
   if (h.part === "verbal") {
-    if (h.verbalSubjectId) greMarkTaught(h.verbalSubjectId, (h.verbalIds || []).length, 0);
-    h.part = "review";
+    quantDailyAdvanceAfterVerbal(h);
   }
 }
 function quantDailyResumeFromStats(h) {
@@ -2043,18 +2234,31 @@ function quantDailyStart(forceNew) {
   if (forceNew || h.part === "hub" || h.part === "done") {
     if (forceNew) {
       delete SESS[qDailyKey("learn")]; delete SESS[qDailyKey("drill")]; delete SESS[qDailyKey("verbal")]; delete SESS[qDailyKey("sat")];
+      // New session on a legacy "sat" day → rebuild as today's normal plan (weekday/Sunday).
+      const plan = quantResolveDayPlan(h.date || quantTodayYMD());
+      h.kind = plan.kind;
+      h.subjectCount = plan.subjectCount;
+      h.drillN = plan.drillN;
+      h.label = plan.label;
+      h.passN = 0;
+      h.partsLabel = "";
       h.subjectIds = null; h.subjectQs = null; h.subjectI = 0;
       h.learnIds = null; h.drillIds = null; h.satIds = null; h.vocabIds = null; h.verbalIds = null;
-      h.verbalSubjectId = null;
+      h.verbalSubjectId = null; h.verbalMode = null;
       h.misses = []; h.verbalMisses = []; h.vocabI = 0; h.vocabReveal = false; h.verbalSkipped = false;
       h.showLesson = true;
     }
-    if (h.kind === "sat") {
+    if (h.kind === "sat" && !forceNew) {
+      // Continue an in-progress legacy Saturday review session.
       quantDailyBuildLists(h);
-      if (grePackVocab().length && (h.vocabIds || []).length) { h.part = "vocab"; h.vocabI = 0; h.vocabReveal = false; }
-      else if ((h.verbalIds || []).length) { h.part = "verbal"; useQuantDaily("verbal"); }
-      else if ((h.drillIds || []).length) { h.part = "drill"; useQuantDaily("drill"); }
-      else { h.part = "review"; }
+      if (h.part === "hub" || h.part === "done") {
+        if (grePackVocab().length && (h.vocabIds || []).length) { h.part = "vocab"; h.vocabI = 0; h.vocabReveal = false; }
+        else if ((h.verbalIds || []).length) { h.part = "verbal"; useQuantDaily("verbal"); }
+        else if ((h.drillIds || []).length) { h.part = "drill"; useQuantDaily("drill"); }
+        else { h.part = "review"; }
+      } else if (h.part === "verbal") useQuantDaily("verbal");
+      else if (h.part === "drill") useQuantDaily("drill");
+      else if (h.part === "vocab") { /* keep */ }
     } else {
       quantDailyBuildLists(h);
       const learn = SESS[qDailyKey("learn")], drill = SESS[qDailyKey("drill")], verbal = SESS[qDailyKey("verbal")];
@@ -2113,22 +2317,37 @@ function quantSubjectListHTML(ids) {
 function rQuantDailyHub() {
   const h = quantEnsureToday();
   quantDailyBuildLists(h);
-  const prog = greCurriculumProgress("quant");
+  const progQ = greCurriculumProgress("quant");
+  const progV = greCurriculumProgress("verbal");
+  const totalSub = progQ.total + progV.total;
+  const taughtSub = progQ.taught + progV.taught;
   const target = quantDailyTarget(h);
   const done = quantDailyDoneCount(h);
+  const parts = h.partsLabel || quantDayPartsSummary(h);
   let body = "";
   if (h.part === "done" || h.part === "review") {
-    body = `<p class="qhoje-prog">${L("Hoje", "Today")}: <b>${done}/${target || done}</b> · ${L("Currículo", "Curriculum")}: <b>${prog.taught}/${prog.total}</b> ${L("matérias", "subjects")}</p>
+    body = `<p class="qhoje-prog">${L("Hoje", "Today")}: <b>${done}/${target || done}</b> · ${L("Currículo", "Curriculum")}: <b>${taughtSub}/${totalSub}</b> ${L("matérias", "subjects")}</p>
       <div class="row"><button class="btn pri" data-act="qdaily-review">${L("Ver revisão dos erros", "Open miss review")}</button>
       <button class="btn" data-act="qdaily-new">${L("Recomeçar sessão de hoje", "Restart today's session")}</button></div>`;
   } else {
     const resumable = (h.part && h.part !== "hub") || inProgress(SESS[qDailyKey("learn")]) || inProgress(SESS[qDailyKey("drill")]) || inProgress(SESS[qDailyKey("verbal")]) || quantIdsAnsweredToday().size > 0 || verbalIdsAnsweredToday().size > 0 || (h.vocabI || 0) > 0;
-    const blurb = h.kind === "sat"
-      ? L("Sábado: revisão — vocab, erros Verbal e treino só do já aprendido.", "Saturday: review — vocab, Verbal misses, and drill only from taught subjects.")
-      : L("Cada matéria: lição → prática → próxima. Depois Treino só do aprendido, vocab e Verbal leve.", "Each subject: lesson → practice → next. Then Drill from taught only, vocab, and light Verbal.");
-    body = `<p class="mut">${blurb}</p>
+    let blurb;
+    if (h.kind === "sat") {
+      blurb = L("Sessão legada de sábado (revisão). Ao recomeçar, o dia vira plano normal (4 Quant + Verbal).", "Legacy Saturday review session. Restarting rebuilds a normal day (4 Quant + Verbal).");
+    } else if (h.kind === "pass" || h.passN) {
+      const pn = h.passN || greReviewPassTarget() || 2;
+      const prog = grePassProgress(pn);
+      blurb = L(
+        (pn === 2 ? "Segundo passe" : pn === 3 ? "Terceiro passe" : ("Passe " + pn)) + " " + prog.done + "/" + prog.total + ": recap curto → 3 questões → treino/vocab.",
+        (pn === 2 ? "Second pass" : pn === 3 ? "Third pass" : ("Pass " + pn)) + " " + prog.done + "/" + prog.total + ": short recap → 3 questions → drill/vocab."
+      );
+    } else {
+      blurb = L("Cada matéria: lição → prática → próxima. Depois Treino só do aprendido, vocab e Verbal.", "Each subject: lesson → practice → next. Then Drill from taught only, vocab, and Verbal.");
+    }
+    body = `<p class="qhoje-parts"><b>${esc(parts)}</b></p>
+      <p class="mut">${blurb}</p>
       <div class="qhoje-meta"><span class="qhoje-prog">${L("Hoje", "Today")}: <b>${done}/${target || "—"}</b></span>
-      <span class="pill">${L("Currículo", "Curriculum")}: ${prog.taught}/${prog.total}</span>
+      <span class="pill">${L("Currículo", "Curriculum")}: ${taughtSub}/${totalSub}</span>
       ${grePackVocab().length ? `<span class="pill">${grePackVocab().length} ${L("vocab no pacote", "pack vocab")}</span>` : `<span class="mut">${L("Sem vocab no pacote — passo de flashcards oculto.", "No pack vocab — flashcard step hidden.")}</span>`}</div>
       ${h.kind !== "sat" && (h.subjectIds || []).length ? `<div class="qhoje-meta" style="margin-top:8px">${quantSubjectListHTML(h.subjectIds)}</div>` : ""}
       <div class="row"><button class="btn pri" data-act="qdaily-go">${resumable ? L("Continuar sessão", "Continue session") : L("Começar sessão de hoje", "Start today's session")}</button>
@@ -2179,22 +2398,29 @@ function greMissExplainHTML(m) {
   const q = found.q;
   const bits = [];
   if (found.bank === "quant") {
-    const steps = locSteps(q.method);
+    const steps = locSteps(q.method).map(s => prepareExplainText(s, q, null));
     if (steps.length) bits.push(`<div class="qkind">${L("Como resolver", "How to solve")}</div><ol class="qexsteps">${steps.map(s => `<li>${fmtText(s)}</li>`).join("")}</ol>`);
-    const sol = L(q.solution || q.solutionEn || "", q.solutionEn || q.solution || "");
+    const sol = prepareExplainText(L(q.solution || q.solutionEn || "", q.solutionEn || q.solution || ""), q, null);
     if (sol) bits.push(`<div class="fmt-sol">${fmtText(sol)}</div>`);
     if (Array.isArray(q.optionNotes) && m.your && m.your !== L("Não sei", "Don't know")) {
       const opts = q.options || [];
       let yi = opts.findIndex(o => o === m.your);
       if (yi < 0) yi = opts.findIndex(o => String(o) === String(m.your));
       if (yi >= 0 && q.optionNotes[yi]) {
-        const note = locField(q.optionNotes[yi]);
+        const note = prepareExplainText(locField(q.optionNotes[yi]), q, null);
         if (note) bits.push(`<div class="qoptnote bad"><span class="mut">${L("Sobre a sua escolha", "About your choice")}:</span> ${fmtText(note)}</div>`);
       }
     }
+    const gloss = optionGlossaryHTML(q, null, q.type === "MA" ? (q.answers || []) : [q.answer]);
+    if (gloss) bits.push(gloss);
   } else {
-    const exp = L(q.explanationPt || q.explanation || "", q.explanation || q.explanationPt || "");
+    const exp = prepareExplainText(L(q.explanationPt || q.explanation || "", q.explanation || q.explanationPt || ""), q, null);
     if (exp) bits.push(`<div class="fmt-sol">${fmtText(exp)}</div>`);
+    const correctWords = q.type === "SE" ? (q.answers || []).slice()
+      : q.type === "TC" ? (q.answers || []).map((a, i) => ((q.choices || [])[i] || [])[a]).filter(Boolean)
+      : [];
+    const gloss = optionGlossaryHTML(q, null, correctWords);
+    if (gloss) bits.push(gloss);
   }
   if (!bits.length) return `<p class="mut">${L("Sem explicação nesta questão.", "No explanation on this question.")}</p>`;
   return bits.join("");
@@ -2266,15 +2492,33 @@ function rQuantDailyLesson(verbal) {
   const h = quantEnsureToday();
   const sub = verbal ? greLessonById(h.verbalSubjectId) : quantDailyCurrentSubject(h);
   const title = sub ? (locField(sub.title) || sub.id) : L("Matéria", "Subject");
-  const prog = greCurriculumProgress(verbal ? "verbal" : "quant");
-  const dayLabel = verbal
-    ? `${L("Verbal", "Verbal")} 1/${Math.max(1, QUANT_DAILY_PLAN.verbalSubjectsPerDay || 1)} · ${L("Currículo", "Curriculum")} ${prog.taught}/${prog.total}`
-    : `${L("Matéria", "Subject")} ${(h.subjectI || 0) + 1}/${(h.subjectIds || []).length || 1} · ${L("Currículo", "Curriculum")} ${prog.taught}/${prog.total}`;
+  const prog = greCurriculumProgress(verbal ? "verbal" : (sub && sub.section) || "quant");
+  const passMode = !verbal && (h.kind === "pass" || !!h.passN);
+  let dayLabel;
+  if (passMode) {
+    const pn = h.passN || greReviewPassTarget() || 2;
+    const pp = grePassProgress(pn);
+    const passLbl = pn === 2 ? L("Segundo passe", "Second pass") : pn === 3 ? L("Terceiro passe", "Third pass") : L("Passe " + pn, "Pass " + pn);
+    dayLabel = `${passLbl} ${pp.done}/${pp.total} · ${L("Matéria", "Subject")} ${(h.subjectI || 0) + 1}/${(h.subjectIds || []).length || 1}`;
+  } else if (verbal) {
+    dayLabel = `${L("Verbal", "Verbal")} 1/${Math.max(1, QUANT_DAILY_PLAN.verbalSubjectsPerDay || 1)} · ${L("Currículo", "Curriculum")} ${prog.taught}/${prog.total}`;
+  } else {
+    dayLabel = `${L("Matéria", "Subject")} ${(h.subjectI || 0) + 1}/${(h.subjectIds || []).length || 1} · ${L("Currículo", "Curriculum")} ${prog.taught}/${prog.total}`;
+  }
+  const parts = h.partsLabel || quantDayPartsSummary(h);
   let html = `<div class="card" id="qdailylesson"><div class="mhead"><h2>${esc(title)}</h2>
     <button class="btn ghost" data-act="qdaily-hub">← ${L("Sessão", "Session")}</button></div>
+    <p class="qhoje-parts mut">${esc(parts)}</p>
     <p class="mut">${esc(dayLabel)}</p>`;
   if (!sub) {
     html += `<p class="mut">${L("Lição não encontrada no pacote.", "Lesson not found in the pack.")}</p>`;
+  } else if (passMode) {
+    // Second-pass recap: key formulas + open full lesson; not the whole body by default.
+    html += keyFormulasHTML(sub.keyFormulas);
+    if (!sub.keyFormulas || !sub.keyFormulas.length) {
+      html += `<p class="mut">${L("Sem fórmulas-chave — abra a lição completa se quiser revisar.", "No key formulas — open the full lesson if you want a refresher.")}</p>`;
+    }
+    html += `<div class="row" style="margin-top:10px"><button class="btn" data-act="qdaily-reviewlesson">${L("Abrir lição completa", "Open full lesson")}</button></div>`;
   } else {
     html += `<div class="mdbody" lang="${LANG() === "en" ? "en" : "pt-BR"}">${mdLite(locField(sub.body))}</div>`;
     html += keyFormulasHTML(sub.keyFormulas);
@@ -2302,8 +2546,20 @@ function rQuantDailyRun() {
   const title = part === "learn"
     ? (sub ? (locField(sub.title) || sub.id) : L("Aprender", "Learn"))
     : part === "drill" ? L("Treino", "Drill") : L("Verbal", "Verbal");
+  // Verbal: show this part's question progress (not the whole-day today x/y, which misled on sat review).
+  let progSpan;
+  if (part === "verbal" && R && Array.isArray(R.queue)) {
+    const qi = Math.min((R.n || 0) + (R.cur ? 1 : 0), R.queue.length || 0);
+    const qtot = R.queue.length || (h.verbalIds || []).length || 0;
+    const modeLbl = h.verbalMode === "misses"
+      ? L("erros da semana", "week's misses")
+      : L("prática", "practice");
+    progSpan = ` · ${modeLbl} ${qi}/${qtot || "—"}`;
+  } else {
+    progSpan = ` · ${L("hoje", "today")} ${done}/${target || "—"}`;
+  }
   let htop = `<div class="card"><div class="mhead"><h3 style="margin:0">${esc(title)}
-    <span class="mut"> · ${L("hoje", "today")} ${done}/${target || "—"}</span></h3>
+    <span class="mut">${progSpan}</span></h3>
     <button class="btn ghost" data-act="qdaily-hub">← ${L("Sessão", "Session")}</button></div>
     ${part === "drill" ? `<div class="row" style="margin-top:8px">${quantDailySoftTimerHTML()}<span class="mut">${L("Timer leve — não interrompe a questão.", "Soft timer — does not stop the question.")}</span></div>` : ""}
     <div class="row" style="margin-top:8px">${part !== "verbal" ? `<button class="btn sm" data-act="calctog">${L("Calculadora na tela", "On-screen calculator")}</button>` : ""}
@@ -2318,11 +2574,12 @@ function rQuantDailyRun() {
       if (h.kind === "sat") { h.part = "review"; return rQuantDailyReview(); }
       dailyAdvanceAfterQuant(h); return rQuantDailyRun();
     }
-    if (part === "verbal") { h.part = "review"; return rQuantDailyReview(); }
+    if (part === "verbal") { quantDailyAdvanceAfterVerbal(h); return rQuantDailyRun(); }
     return htop + `<div class="card empty mut">${L("Sem questões para esta parte.", "No questions for this part.")}</div>` + calcHTML();
   }
   afterHooks.push(() => { calcPaint(); greLoadImages(); });
   if (part === "verbal") return htop + verbalRenderQ();
+  if (part === "learn" && sub && sub.section === "verbal") return htop + verbalRenderQ();
   return htop + quantItemCardHTML(guided) + calcHTML();
 }
 
@@ -2880,9 +3137,21 @@ function quantItemCardHTML(guided) {
   }
   if (R.done) {
     const ansShow = qt === "MA" ? (q.answers || []).join(", ") : (qt === "NE" ? (q.accept && q.accept.length ? q.accept.join(" / ") : q.answer) : q.answer);
-    const sol = L(q.solution || q.solutionEn || "", q.solutionEn || q.solution || "");
+    const solRaw = L(q.solution || q.solutionEn || "", q.solutionEn || q.solution || "");
+    const sol = prepareExplainText(solRaw, q, R && R.cur);
     const fbHead = R.lastIdk ? L("Não sei.", "Don't know.") : rightWrong(R.lastOk);
-    qBody += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${fbHead}</b> ${ansLbl()}: <b>${fmtText(ansShow)}</b>${sol ? `<div class="fmt-sol">${fmtText(sol)}</div>` : ""}</div>
+    const correctWords = qt === "MA" ? (q.answers || []).slice() : (qt === "NE" ? [] : [q.answer]);
+    const gloss = (qt === "MC" || qt === "QC" || qt === "MA" || (q.type === "DI" && (qt === "MC" || qt === "MA")))
+      ? optionGlossaryHTML(q, R && R.cur, correctWords) : "";
+    // Show optionNotes after answer for multi-choice (not only guided learn).
+    let notesBlock = "";
+    if ((qt === "MC" || qt === "QC" || qt === "MA") && Array.isArray(q.optionNotes) && !gloss) {
+      (q.options || []).forEach((o, k) => {
+        const want = qt === "MA" ? (q.answers || []).includes(o) : o === q.answer;
+        notesBlock += quantOptionNoteHTML(q, k, want);
+      });
+    }
+    qBody += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${fbHead}</b> ${ansLbl()}: <b>${fmtText(ansShow)}</b>${sol ? `<div class="fmt-sol">${fmtText(sol)}</div>` : ""}${notesBlock}${gloss}</div>
       <div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima questão", "Next question")} →</button></div>`;
   }
   if (useDISplit) h += greSplitHTML(L("Dados", "Data"), greImgHTML(q) + dataTableHTML(q), qBody);
@@ -2892,8 +3161,9 @@ function quantItemCardHTML(guided) {
 function quantOptionNoteHTML(q, i, isCorrect) {
   const notes = q.optionNotes;
   if (!Array.isArray(notes) || !notes[i]) return "";
-  const txt = locField(notes[i]);
+  let txt = locField(notes[i]);
   if (!txt) return "";
+  txt = prepareExplainText(txt, q, R && R.cur);
   return `<div class="qoptnote ${isCorrect ? "ok" : "bad"}"><span class="mut">${isCorrect ? L("Por que correta", "Why correct") : L("Por que incorreta", "Why incorrect")}:</span> ${fmtText(txt)}</div>`;
 }
 function quantCheck(val, opts) {
@@ -3258,7 +3528,10 @@ function verbalCheck(opts) {
   verbalTouchStat(it.id, ok, idk);
   const daily = Q.mode === "daily" && R.mod === "verbalDaily";
   const libVerbal = R.mod === "greLesson";
-  const vsid = libVerbal ? Q.lessonId : (daily && P.quantHoje && P.quantHoje.verbalSubjectId) || greQSubtopic(it) || null;
+  // Daily: only the planned verbalSubjectId (not miss-item subtopics → ghost stubs).
+  // Library / free Verbal tab: lesson id or item subtopic for mastery recent[] only (date empty ≠ taught).
+  const vsid = libVerbal ? Q.lessonId
+    : (daily ? (P.quantHoje && P.quantHoje.verbalSubjectId) : greQSubtopic(it)) || null;
   if (vsid) greRecordSubjectAnswer(vsid, ok);
   if (daily && !ok) {
     const h = P.quantHoje;
@@ -3287,11 +3560,148 @@ function verbalConfirmBar(act, enabled, label) {
     <button class="btn" data-act="vidk" title="${L("Atalho: 0 ou N", "Shortcut: 0 or N")}">${L("Não sei", "Don't know")}</button>
     <span class="mut">${L("Enter confirma · 0/N = não sei", "Enter confirms · 0/N = don't know")}</span></div>`;
 }
+/** Strip ETS-style difficulty leaks like "(P+ = 40%)" from shown text. */
+function stripPplusMeta(text) {
+  return String(text == null ? "" : text)
+    .replace(/\(\s*P\s*\+\s*=\s*[^)]*\)/gi, "")
+    .replace(/\bP\s*\+\s*=\s*\d+%?/gi, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\s+([.,;:])/g, "$1")
+    .trim();
+}
+/** Drop a leading/inline "Correct answer: …" / "Resposta correta: …" sentence (keeps the rest of the explanation). */
+function stripDuplicateAnswerLine(text) {
+  return String(text == null ? "" : text)
+    .replace(/\b(Correct answer|Resposta correta)\s*:\s*[^.!\n]*[.!?]?/gi, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+/** Map original option letters (A)=index0 to displayed 1-based numbers after shuffle. */
+function letterRemapMap(origList, dispList) {
+  const map = {};
+  (origList || []).forEach((opt, i) => {
+    const letter = "ABCDEFGH"[i];
+    if (!letter) return;
+    const di = (dispList || []).findIndex(o => o === opt);
+    map[letter] = di >= 0 ? String(di + 1) : String(opt);
+  });
+  return map;
+}
+function applyLetterRemap(text, map) {
+  if (!text || !map || !Object.keys(map).length) return text;
+  return String(text).replace(/\(([A-Ha-h])\)/g, (m, L) => {
+    const v = map[L.toUpperCase()];
+    return v != null ? "(" + v + ")" : m;
+  });
+}
+/** Build letter map for the current Verbal/Quant item vs on-screen options. */
+function feedbackLetterMap(it, cur) {
+  if (!it) return {};
+  if (it.type === "SE") return letterRemapMap(it.options || [], (cur && cur.options) || it.options || []);
+  if (it.type === "TC") {
+    // Merge blank maps: (A) in explanations usually refers to blank 1's original order.
+    const map = {};
+    ((it.choices || [])[0] || []).forEach((opt, i) => {
+      const letter = "ABCDEFGH"[i];
+      const disp = (cur && cur.choices && cur.choices[0]) || (it.choices && it.choices[0]) || [];
+      const di = disp.findIndex(o => o === opt);
+      if (letter) map[letter] = di >= 0 ? String(di + 1) : String(opt);
+    });
+    // Also map across all blanks using words when letters are ambiguous.
+    return map;
+  }
+  if (it.type === "RC") return {}; // unshuffled; letters stay valid
+  // Quant MC/QC/MA/DI — usually unshuffled, but still remap if display differs.
+  const orig = it.options || [];
+  const disp = (cur && cur.options) || orig;
+  return letterRemapMap(orig, disp);
+}
+function vocabGlossForWord(word) {
+  if (!word) return "";
+  const w = String(word).trim().toLowerCase();
+  const pack = grePackVocab().find(v => v && String(v.word || "").toLowerCase() === w);
+  if (pack && pack.definition) return String(pack.definition);
+  const bank = (typeof VOCAB_BY_WORD !== "undefined" && VOCAB_BY_WORD[w]) || null;
+  if (bank) {
+    if (LANG() === "en") return bank.definition || "";
+    return bank.pt || bank.definition || "";
+  }
+  return "";
+}
+/** Pull "word (gloss)" snippets from an explanation string. */
+function glossesFromExplanation(exp) {
+  const out = {};
+  String(exp || "").replace(/\b([A-Za-z][A-Za-z'-]{1,40})\s*\(([^)]{2,80})\)/g, (_, w, g) => {
+    if (!/^(correct|wrong|choice|option|blank|answer|resposta)/i.test(w)) out[w.toLowerCase()] = g.trim();
+    return _;
+  });
+  return out;
+}
+/**
+ * Small bilingual glossary under feedback: correct options first + highlighted.
+ * Sources: optionNotes → explanation glosses → pack/app vocab.
+ */
+function optionGlossaryHTML(it, cur, correctWords) {
+  if (!it) return "";
+  const words = [];
+  const seen = new Set();
+  const add = (w, correct) => {
+    const key = String(w || "").trim();
+    if (!key || seen.has(key.toLowerCase())) return;
+    seen.add(key.toLowerCase());
+    words.push({ w: key, correct: !!correct });
+  };
+  (correctWords || []).forEach(w => add(w, true));
+  if (it.type === "SE") {
+    ((cur && cur.options) || it.options || []).forEach(o => add(o, (it.answers || []).includes(o)));
+  } else if (it.type === "TC") {
+    ((cur && cur.choices) || it.choices || []).forEach((opts, bi) => {
+      const right = ((it.choices || [])[bi] || [])[(it.answers || [])[bi]];
+      (opts || []).forEach(o => add(o, o === right));
+    });
+  } else if (it.options && it.options.length && it.type !== "RC") {
+    const ans = it.type === "MA" ? (it.answers || []) : [it.answer];
+    (it.options || []).forEach(o => add(o, ans.includes(o)));
+  } else {
+    return "";
+  }
+  if (words.length < 2) return ""; // single NE/etc — skip
+  const exp = L(it.explanationPt || it.explanation || "", it.explanation || it.explanationEn || it.explanationPt || "");
+  const fromExp = glossesFromExplanation(exp);
+  const notes = Array.isArray(it.optionNotes) ? it.optionNotes : null;
+  const origOpts = it.options || ((it.choices || [])[0]) || [];
+  words.sort((a, b) => ((b.correct ? 1 : 0) - (a.correct ? 1 : 0)) || a.w.localeCompare(b.w));
+  const rows = words.map(({ w, correct }) => {
+    let gloss = "";
+    if (notes && origOpts.length) {
+      const oi = origOpts.findIndex(o => o === w);
+      if (oi >= 0 && notes[oi]) gloss = locField(notes[oi]) || "";
+    }
+    if (!gloss) gloss = fromExp[w.toLowerCase()] || "";
+    if (!gloss) gloss = vocabGlossForWord(w);
+    if (!gloss) return "";
+    return `<div class="fb-gloss${correct ? " ok" : ""}"><b>${esc(w)}</b> — ${esc(gloss)}</div>`;
+  }).filter(Boolean);
+  if (!rows.length) return "";
+  return `<div class="fb-glossary"><div class="mut">${L("Significado das opções", "Option meanings")}</div>${rows.join("")}</div>`;
+}
+function prepareExplainText(raw, it, cur) {
+  let t = stripPplusMeta(raw);
+  t = stripDuplicateAnswerLine(t);
+  t = applyLetterRemap(t, feedbackLetterMap(it, cur));
+  return t;
+}
 function verbalFbHTML(it) {
-  const exp = L(it.explanationPt || it.explanation || "", it.explanation || it.explanationPt || "");
+  const raw = L(it.explanationPt || it.explanation || "", it.explanation || it.explanationPt || "");
+  const exp = prepareExplainText(raw, it, R && R.cur);
   const head = R.lastIdk ? L("Não sei.", "Don't know.") : rightWrong(R.lastOk);
   const ans = verbalAnswerShow(it);
-  return `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${head}</b>${ans ? ` ${ansLbl()}: <b>${fmtText(ans)}</b>` : ""}${exp ? `<div class="fmt-sol">${fmtText(exp)}</div>` : ""}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
+  const correctWords = it.type === "SE" ? (it.answers || []).slice()
+    : it.type === "TC" ? (it.answers || []).map((a, i) => ((it.choices || [])[i] || [])[a]).filter(Boolean)
+    : [];
+  const gloss = optionGlossaryHTML(it, R && R.cur, correctWords);
+  return `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${head}</b>${ans ? ` ${ansLbl()}: <b>${fmtText(ans)}</b>` : ""}${exp ? `<div class="fmt-sol">${fmtText(exp)}</div>` : ""}${gloss}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
 }
 function verbalRenderQ() {
   const c = R.cur, it = c.item;
@@ -3683,7 +4093,7 @@ function greHasItemReview(r) {
 function greSolText(it) {
   const pt = it.explanationPt || it.solution || "";
   const en = it.explanation || it.solutionEn || it.solution || "";
-  return L(pt || en, en || pt);
+  return prepareExplainText(L(pt || en, en || pt), it, null);
 }
 function greFmtPickedTexts(opts, picked) {
   if (!Array.isArray(picked) || !picked.length) return L("(sem resposta)", "(no answer)");
@@ -5766,7 +6176,14 @@ document.addEventListener("click", async ev => {
       h.verbalSkipped = true;
       h.vocabIds = []; h.verbalIds = []; h.verbalSubjectId = null;
       if (h.part === "vocab" || h.part === "verbal" || h.part === "verbal-lesson") {
-        h.part = "review";
+        // Legacy sat: still need drill before review/done.
+        if (h.kind === "sat" && quantDailyHasDrillLeft(h)) {
+          h.part = "drill";
+          delete SESS[qDailyKey("drill")];
+          useQuantDaily("drill");
+        } else {
+          h.part = "review";
+        }
         Q.dailyShowHub = false;
         Q.dailyPicking = false;
       }

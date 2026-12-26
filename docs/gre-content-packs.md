@@ -202,7 +202,7 @@ Used by **GRE → Lessons / Quant Learn** (Lessons library + legacy Learn). The 
 
 Suggested `topic` ids: `number-properties`, `fractions-percents-ratios`, `exponents-roots`, `algebra-equations`, `inequalities-absolute-value`, `functions-sequences`, `word-problems-rates-work`, `coordinate-geometry`, `lines-angles-triangles`, `polygons-quadrilaterals`, `circles`, `solids-3d`, `statistics-distributions`, `sets-counting-probability`, `data-interpretation`, `quantitative-comparison-strategy`.
 
-**Sessão de hoje** (app v1.9+): curriculum of subjects (lessons) in `order`. Weekdays take 3 untaught subjects, Sunday 6, Saturday = review only (configurable in `QUANT_DAILY_PLAN`). Each subject: lesson → practice (3–6 questions, or fewer if that is all the pack has) → next. Drill only from taught subjects. Verbal: one subject/day + vocab SRS.
+**Sessão de hoje** (app v2.0.0-rc.2+): curriculum of subjects (lessons) in `order`. **Mon–Sat** take 4 untaught Quant subjects (+ 1 Verbal); **Sunday** takes 6 Quant (+ Verbal). Legacy Saturday review sessions (`kind: "sat"`) still load; starting a new session on that day rebuilds the normal plan. Each subject: lesson → practice (3–6 questions, or fewer if that is all the pack has) → next. Drill only from taught subjects. After every subject is taught, sessions enter a **review pass** (~5 subjects/day: short recap + 3 questions favoring harder/unseen), tracked via `learnedSubjects[id].passes`.
 
 ### `lessons` (v2 curriculum + Quant Learn)
 
