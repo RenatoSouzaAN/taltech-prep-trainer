@@ -257,6 +257,10 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true };
 const NOVIDADES = {
+  "2.0.1": {
+    pt: ["Versão <b>2.0.1</b>. Corrige o erro ao confirmar questões de Reading Comprehension de uma resposta (<code>want.includes is not a function</code>)."],
+    en: ["Version <b>2.0.1</b>. Fixes the error when confirming single-answer Reading Comprehension questions (<code>want.includes is not a function</code>)."]
+  },
   "2.0.0": {
     pt: ["Versão <b>2.0.0</b>. Sábado = dia normal (4 Quant + Verbal); domingo 6 Quant. Após o currículo: segundo/terceiro passe (~5 matérias/dia).",
       "Fluxo da sessão não pula Treino; rótulo do dia com partes; glossário das opções; letras (A)–(F) remapeadas para 1–6; sem vazamento P+; resposta uma vez; <code>learnedSubjects</code> limpa stubs."],
@@ -3722,7 +3726,7 @@ function verbalRenderQ() {
       right = `<div class="q"><p class="qtext">${fmtText(it.question)}${it.subtype === "multi" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
       (it.options || []).forEach((o, k) => {
         let cls = "";
-        const want = it.answers || [];
+        const want = [].concat(it.answers == null ? [] : it.answers);
         if (R.done) { if (want.includes(k)) cls = "ok"; else if ((c.picked || []).includes(k)) cls = "bad"; }
         else if ((c.picked || []).includes(k)) cls = "sel";
         right += `<button class="btn opt ${cls}" data-act="vpicki" data-v="${k}" ${R.done ? "disabled" : ""}>${LET(k)} ${fmtText(o)}</button>`;

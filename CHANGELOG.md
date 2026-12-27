@@ -2,6 +2,11 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.0.1] - 2026-12-27
+
+### Fixed
+- Confirming a single-answer Reading Comprehension question crashed with `want.includes is not a function` (answer stored as a number); the option list now normalizes it.
+
 ## [2.0.0] - 2026-12-26
 
 - Same features as 2.0.0-rc.2, published as a regular release.
