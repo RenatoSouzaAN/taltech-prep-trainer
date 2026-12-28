@@ -2,6 +2,12 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.1] - 2026-12-28
+
+### Fixed
+- Formulas/Dictionary right-edge tabs: border-radius flipped so inward corners are rounded and the window-edge corners stay flat (accounts for `rotate(180deg)` on vertical tabs).
+- Formulas subject `<select>` no longer closes immediately on click (`data-act` rebuild removed; drawer open animation no longer uses `transform`).
+
 ## [2.1.0] - 2026-12-28
 
 ### Fixed

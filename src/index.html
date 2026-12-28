@@ -248,11 +248,13 @@ table.mdtable .katex{font-size:1em}
 .qhoje-miss details.qmiss-exp{margin-top:8px}.qhoje-miss details.qmiss-exp>summary{cursor:pointer;font-weight:650;color:var(--acc)}
 .qhoje-miss .qmiss-body{margin-top:8px}.gresec-nav{display:flex;flex-wrap:wrap;gap:6px}
 .side-rail{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:6px;pointer-events:none}
-.side-rail .side-tab{pointer-events:auto;writing-mode:vertical-rl;transform:rotate(180deg);border:1px solid var(--line);border-right:0;border-radius:8px 0 0 8px;background:var(--card);color:var(--ink);padding:14px 7px;font:650 12px/1.2 "Segoe UI",system-ui,sans-serif;cursor:pointer;box-shadow:-2px 2px 8px rgba(0,0,0,.06)}
+/* rotate(180deg) flips corners: use TR/BR radius so after rotate the inward (visual left) corners are rounded and the window-edge (visual right) stays flat. */
+.side-rail .side-tab{pointer-events:auto;writing-mode:vertical-rl;transform:rotate(180deg);border:1px solid var(--line);border-right:0;border-radius:0 8px 8px 0;background:var(--card);color:var(--ink);padding:14px 7px;font:650 12px/1.2 "Segoe UI",system-ui,sans-serif;cursor:pointer;box-shadow:-2px 2px 8px rgba(0,0,0,.06)}
 .side-rail .side-tab.on{background:var(--pri2);color:var(--acc);border-color:var(--acc)}
 .side-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:45;border:0;padding:0;cursor:pointer}
+/* Opacity-only open animation — avoid transform on the drawer (breaks native <select> menus in WebView2/Chrome). */
 .side-drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,94vw);z-index:50;background:var(--card);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.12);display:flex;flex-direction:column;animation:sideIn .18s ease-out}
-@keyframes sideIn{from{transform:translateX(12px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes sideIn{from{opacity:.55}to{opacity:1}}
 .side-drawer .side-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .side-drawer .side-head h2{margin:0;font-size:1.1em;flex:1}
 .side-drawer .side-body{flex:1;overflow:auto;padding:12px 14px;font-size:14px;line-height:1.45}
@@ -285,6 +287,18 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "2027-01-04" };
 const NOVIDADES = {
+  "2.1.1": {
+    pt: [
+      "Versão <b>2.1.1</b>.",
+      "Abas laterais Fórmulas/Dicionário: cantos arredondados no lado de dentro (borda da janela fica reta).",
+      "Seletor de matéria em Fórmulas abre com um clique normal (não fecha sozinho)."
+    ],
+    en: [
+      "Version <b>2.1.1</b>.",
+      "Formulas/Dictionary side tabs: rounded corners on the inward side (window edge stays flat).",
+      "Formulas subject picker opens with a normal click (no longer closes immediately)."
+    ]
+  },
   "2.1.0": {
     pt: [
       "Versão <b>2.1.0</b>.",
@@ -6110,8 +6124,9 @@ function sideFormulasBody() {
   });
   const lesson = greLessonById(sid);
   const snips = lessonFormulaSnippets(lesson);
-  let body = `<label class="mut">${L("Matéria", "Subject")}</label>
-    <select id="side-fsubj" data-act="side-fsubj" style="width:100%;margin:6px 0 12px">${opts}</select>`;
+  // No data-act on <select>: a click would hit the global [data-act] handler and paintSidePanel() would replace the DOM mid-open.
+  let body = `<label class="mut" for="side-fsubj">${L("Matéria", "Subject")}</label>
+    <select id="side-fsubj" style="width:100%;margin:6px 0 12px">${opts}</select>`;
   if (!snips.length) body += `<p class="mut">${L("Sem fórmulas nesta matéria.", "No formulas for this subject.")}</p>`;
   else body += snips.map(s => `<div class="formula-block">${s.title ? `<div class="ft">${esc(s.title)}</div>` : ""}<div>${fmtText(s.formula)}</div>${s.note ? `<div class="fn">${fmtText(s.note)}</div>` : ""}</div>`).join("");
   return body;
@@ -6842,9 +6857,6 @@ document.addEventListener("click", async ev => {
       paintSidePanel(); break;
     }
     case "side-close": SIDE.tab = null; paintSidePanel(); break;
-    case "side-fsubj": {
-      const sel = $("#side-fsubj"); SIDE.formulaSubject = sel ? sel.value : v; paintSidePanel(); break;
-    }
     case "side-dict-filter": SIDE.dictFilter = v || "all"; paintSidePanel(); break;
     case "side-dict-letter": SIDE.dictLetter = v || ""; paintSidePanel(); break;
     case "side-dict-add": dictAddToVocabReview(v); paintSidePanel(); break;
