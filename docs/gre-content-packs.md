@@ -224,7 +224,7 @@ Set `"lessonsSchema": 2` on `gre_tests.json` when using v2 fields. Lessons merge
 
 ### `dictionary` (optional — Dictionary side tab)
 
-Top-level array merged across gre packs. When absent, the Dictionary tab still indexes pack `vocab` and Verbal option words/meanings.
+Top-level array merged across gre packs (by `word`, case-insensitive; first pack wins). The app also ships a built-in vocabulary dictionary; pack entries enrich or add words, and Verbal option words still attach `seenIn` links. When absent, the Dictionary tab still uses the built-in list plus pack `vocab` and Verbal option words/meanings.
 
 | Field | Notes |
 |-------|--------|

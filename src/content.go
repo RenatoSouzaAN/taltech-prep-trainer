@@ -164,8 +164,8 @@ func etsTestIDs(b []byte) ([]string, error) {
 	return ids, nil
 }
 
-// greFormIDs valida gre_tests.json (verbal/quant/forms/issuePrompts/lessons/vocab opcionais; precisa de pelo menos um).
-// Campos novos em itens (topic, method, optionNotes) e lessons[]/vocab[] são opcionais e não são rejeitados aqui.
+// greFormIDs valida gre_tests.json (verbal/quant/forms/issuePrompts/lessons/vocab/dictionary opcionais; precisa de pelo menos um de verbal/quant/forms/issuePrompts/lessons/vocab).
+// Campos novos em itens (topic, method, optionNotes) e lessons[]/vocab[]/dictionary[] são opcionais e não são rejeitados aqui.
 func greFormIDs(b []byte) ([]string, error) {
 	var o struct {
 		Verbal       []json.RawMessage `json:"verbal"`
@@ -173,6 +173,7 @@ func greFormIDs(b []byte) ([]string, error) {
 		IssuePrompts []json.RawMessage `json:"issuePrompts"`
 		Lessons      []json.RawMessage `json:"lessons"`
 		Vocab        []json.RawMessage `json:"vocab"`
+		Dictionary   []json.RawMessage `json:"dictionary"`
 		Forms        []struct {
 			ID string `json:"id"`
 		} `json:"forms"`

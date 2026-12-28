@@ -30,6 +30,11 @@ var dataJSON string
 //go:embed builtin_formulas.json
 var builtinFormulasJSON string
 
+// Built-in Dictionary drawer entries (array of {word,pos,meaning,example,synonyms}).
+//
+//go:embed builtin_dictionary.json
+var builtinDictionaryJSON string
+
 // KaTeX (local, offline): CSS has fonts inlined as data-URIs; injected into the page at startup.
 //
 //go:embed katex/katex.bundle.css
@@ -312,6 +317,8 @@ func main() {
 	html := strings.Replace(indexHTML, "/*__DATA__*/null", safe, 1)
 	safeFormulas := strings.ReplaceAll(builtinFormulasJSON, "</", "<\\/")
 	html = strings.Replace(html, "/*__FORMULAS__*/{}", safeFormulas, 1)
+	safeDict := strings.ReplaceAll(builtinDictionaryJSON, "</", "<\\/")
+	html = strings.Replace(html, "/*__DICTIONARY__*/[]", safeDict, 1)
 	html = strings.Replace(html, `/*__VER__*/"dev"`, `"`+appVersion+`"`, 1)
 	// KaTeX offline: inject CSS+JS (escape </script> inside the JS payload).
 	katexTag := "<style>" + katexCSS + "</style><script>" + strings.ReplaceAll(katexJS, "</", "<\\/") + "</script>"

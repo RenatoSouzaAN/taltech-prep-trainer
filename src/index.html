@@ -287,10 +287,21 @@ table.mdtable .katex{font-size:1em}
 "use strict";
 const DATA = /*__DATA__*/null;
 const BUILTIN_FORMULAS = /*__FORMULAS__*/{};
+const BUILTIN_DICTIONARY = /*__DICTIONARY__*/[];
 const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "2027-01-04" };
 const NOVIDADES = {
+  "2.1.3": {
+    pt: [
+      "Versão <b>2.1.3</b>.",
+      "Dicionário embutido (vocabulário) na aba Dicionário — significados EN/PT, exemplos e sinônimos mesmo sem pacote; entradas extra do pacote e links “visto em” continuam."
+    ],
+    en: [
+      "Version <b>2.1.3</b>.",
+      "Built-in vocabulary dictionary in the Dictionary tab — EN/PT meanings, examples, and synonyms even with no pack; extra pack entries and “seen in” links still merge in."
+    ]
+  },
   "2.1.2": {
     pt: [
       "Versão <b>2.1.2</b>.",
@@ -6174,7 +6185,8 @@ function dictNormalizeEntry(e, src) {
 }
 function dictAllEntries() {
   const m = {};
-  const add = (e) => { if (!e) return; const k = e.word.toLowerCase(); if (!m[k]) m[k] = e; else {
+  const add = (e) => { if (!e) return; const k = String(e.word || "").trim().toLowerCase(); if (!k) return;
+    if (!m[k]) m[k] = e; else {
     const cur = m[k];
     if (!cur.example && e.example) cur.example = e.example;
     if (!locField(cur.meaning) && locField(e.meaning)) cur.meaning = e.meaning;
@@ -6182,6 +6194,8 @@ function dictAllEntries() {
     cur.synonyms = Array.from(new Set((cur.synonyms || []).concat(e.synonyms || [])));
     cur.seenIn = Array.from(new Set((cur.seenIn || []).concat(e.seenIn || [])));
   }};
+  // Built-in first so every known word has full meaning/pos/example/synonyms without a pack.
+  (Array.isArray(BUILTIN_DICTIONARY) ? BUILTIN_DICTIONARY : []).forEach(x => add(dictNormalizeEntry(x, "builtin")));
   (Array.isArray(DATA.greDictionary) ? DATA.greDictionary : []).forEach(x => add(dictNormalizeEntry(x, "dictionary")));
   grePackVocab().forEach(v => add(dictNormalizeEntry({ id: v.id, word: v.word, pos: v.pos, meaning: v.definition, example: v.example, synonyms: v.synonyms }, "vocab")));
   (DATA.greVerbal || []).forEach(it => {

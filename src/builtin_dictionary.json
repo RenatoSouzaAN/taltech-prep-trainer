@@ -1,0 +1,6616 @@
+[
+  {
+    "word": "a boon to",
+    "pos": "phrase",
+    "meaning": {
+      "en": "a benefit or blessing for someone",
+      "pt": "um benefício ou uma bênção para alguém"
+    },
+    "example": "The new bridge was a boon to local farmers.",
+    "synonyms": [
+      "a blessing for",
+      "an advantage for"
+    ]
+  },
+  {
+    "word": "a brake on",
+    "pos": "phrase",
+    "meaning": {
+      "en": "something that slows or restrains someone or something",
+      "pt": "algo que freia ou contém alguém ou algo"
+    },
+    "example": "Her caution acted as a brake on his reckless spending.",
+    "synonyms": [
+      "a check on",
+      "a restraint on"
+    ]
+  },
+  {
+    "word": "a check on",
+    "pos": "phrase",
+    "meaning": {
+      "en": "a restraint or control that limits someone or something",
+      "pt": "um controle ou freio que limita alguém ou algo"
+    },
+    "example": "The courts serve as a check on executive power.",
+    "synonyms": [
+      "a brake on",
+      "a restraint on"
+    ]
+  },
+  {
+    "word": "a cynical",
+    "pos": "adjective",
+    "meaning": {
+      "en": "distrustful and believing people act mainly out of selfishness",
+      "pt": "desconfiado e que acredita que as pessoas agem sobretudo por egoísmo"
+    },
+    "example": "He was a cynical observer who doubted every promise.",
+    "synonyms": [
+      "a skeptical",
+      "a distrustful"
+    ]
+  },
+  {
+    "word": "a doctrinaire",
+    "pos": "adjective",
+    "meaning": {
+      "en": "rigidly applying a theory without regard for practical concerns",
+      "pt": "que aplica rigidamente uma teoria sem considerar questões práticas"
+    },
+    "example": "She was a doctrinaire manager who followed the manual even when it failed.",
+    "synonyms": [
+      "a dogmatic",
+      "a rigid"
+    ]
+  },
+  {
+    "word": "a hindrance to",
+    "pos": "phrase",
+    "meaning": {
+      "en": "something that makes progress difficult for someone",
+      "pt": "algo que dificulta o progresso de alguém"
+    },
+    "example": "The heavy rain was a hindrance to the rescue team.",
+    "synonyms": [
+      "an obstacle to",
+      "an impediment to"
+    ]
+  },
+  {
+    "word": "a judicious",
+    "pos": "adjective",
+    "meaning": {
+      "en": "showing good judgment; wise and careful",
+      "pt": "que demonstra bom julgamento; sensato e cuidadoso"
+    },
+    "example": "The board made a judicious choice of director.",
+    "synonyms": [
+      "a wise",
+      "a prudent"
+    ]
+  },
+  {
+    "word": "a signal to",
+    "pos": "phrase",
+    "meaning": {
+      "en": "a sign or indication given to someone",
+      "pt": "um sinal ou indicação dado a alguém"
+    },
+    "example": "The falling prices were a signal to investors.",
+    "synonyms": [
+      "an indication for",
+      "a sign to"
+    ]
+  },
+  {
+    "word": "a snare for",
+    "pos": "phrase",
+    "meaning": {
+      "en": "a trap set to catch someone",
+      "pt": "uma armadilha para capturar alguém"
+    },
+    "example": "The false offer turned out to be a snare for careless buyers.",
+    "synonyms": [
+      "a trap for",
+      "a lure for"
+    ]
+  },
+  {
+    "word": "abundant",
+    "pos": "adjective",
+    "meaning": {
+      "en": "existing in large quantities; plentiful",
+      "pt": "existente em grande quantidade; farto"
+    },
+    "example": "The region has abundant natural resources.",
+    "synonyms": [
+      "plentiful",
+      "copious"
+    ]
+  },
+  {
+    "word": "accelerated",
+    "pos": "verb",
+    "meaning": {
+      "en": "sped up; made to happen faster",
+      "pt": "acelerado; feito acontecer mais rápido"
+    },
+    "example": "The new funding accelerated the research.",
+    "synonyms": [
+      "hastened",
+      "quickened",
+      "expedited"
+    ]
+  },
+  {
+    "word": "accommodates",
+    "pos": "verb",
+    "meaning": {
+      "en": "makes room for or adapts to",
+      "pt": "abre espaço para ou se adapta a"
+    },
+    "example": "The schedule accommodates students who work.",
+    "synonyms": [
+      "adapts to",
+      "allows for",
+      "houses"
+    ]
+  },
+  {
+    "word": "acknowledge",
+    "pos": "verb",
+    "meaning": {
+      "en": "to admit or recognize that something is true or exists",
+      "pt": "admitir ou reconhecer que algo é verdade ou existe"
+    },
+    "example": "The company refused to acknowledge its mistake.",
+    "synonyms": [
+      "admit",
+      "recognize",
+      "concede"
+    ]
+  },
+  {
+    "word": "acumen",
+    "pos": "noun",
+    "meaning": {
+      "en": "the ability to make good judgments and quick decisions, especially in a particular field",
+      "pt": "capacidade de julgar bem e decidir rápido, sobretudo numa área específica"
+    },
+    "example": "Her business acumen turned the small shop into a national chain.",
+    "synonyms": [
+      "shrewdness",
+      "insight"
+    ]
+  },
+  {
+    "word": "adaptation",
+    "pos": "noun",
+    "meaning": {
+      "en": "the process of adjusting to new conditions",
+      "pt": "o processo de se ajustar a novas condições"
+    },
+    "example": "Adaptation to the cold took several weeks.",
+    "synonyms": [
+      "adjustment",
+      "acclimation"
+    ]
+  },
+  {
+    "word": "additive",
+    "pos": "noun",
+    "meaning": {
+      "en": "a substance added to something to improve or change it",
+      "pt": "uma substância acrescentada a algo para melhorá-lo ou alterá-lo"
+    },
+    "example": "Sugar is a common additive in drinks.",
+    "synonyms": [
+      "supplement",
+      "addition"
+    ]
+  },
+  {
+    "word": "adherent",
+    "pos": "noun",
+    "meaning": {
+      "en": "a supporter or follower of a person, party, or idea",
+      "pt": "apoiador ou seguidor de uma pessoa, partido ou ideia"
+    },
+    "example": "The movement gained adherents among young voters.",
+    "synonyms": [
+      "follower",
+      "supporter"
+    ]
+  },
+  {
+    "word": "advocate",
+    "pos": "noun",
+    "meaning": {
+      "en": "a person who publicly supports or recommends a cause or policy",
+      "pt": "pessoa que apoia ou recomenda publicamente uma causa ou política"
+    },
+    "example": "She is a tireless advocate for children's health.",
+    "synonyms": [
+      "supporter",
+      "proponent"
+    ]
+  },
+  {
+    "word": "aesthetic",
+    "pos": "adjective",
+    "meaning": {
+      "en": "relating to beauty or the appreciation of art and beauty",
+      "pt": "relativo à beleza ou à apreciação da arte e do belo"
+    },
+    "example": "The building's aesthetic appeal comes from its elegant curves.",
+    "synonyms": [
+      "artistic",
+      "tasteful"
+    ]
+  },
+  {
+    "word": "affiliations",
+    "pos": "noun",
+    "meaning": {
+      "en": "connections with groups or organizations",
+      "pt": "vínculos com grupos ou organizações"
+    },
+    "example": "He kept his political affiliations private.",
+    "synonyms": [
+      "associations",
+      "ties",
+      "allegiances"
+    ]
+  },
+  {
+    "word": "affirm",
+    "pos": "verb",
+    "meaning": {
+      "en": "to state positively or publicly that something is true; to uphold",
+      "pt": "afirmar de forma positiva ou pública que algo é verdade; sustentar"
+    },
+    "example": "The court affirmed the lower court's decision.",
+    "synonyms": [
+      "assert",
+      "confirm"
+    ]
+  },
+  {
+    "word": "amazes",
+    "pos": "verb",
+    "meaning": {
+      "en": "surprises greatly; astonishes",
+      "pt": "surpreende muito; espanta"
+    },
+    "example": "Her memory for names amazes everyone.",
+    "synonyms": [
+      "astonishes",
+      "astounds",
+      "surprises"
+    ]
+  },
+  {
+    "word": "ambient",
+    "pos": "adjective",
+    "meaning": {
+      "en": "relating to the surrounding area or environment",
+      "pt": "relativo ao ambiente ao redor"
+    },
+    "example": "The ambient noise in the café made recording difficult.",
+    "synonyms": [
+      "surrounding"
+    ]
+  },
+  {
+    "word": "ambiguity",
+    "pos": "noun",
+    "meaning": {
+      "en": "the quality of having more than one possible meaning, so that something is unclear",
+      "pt": "qualidade de ter mais de um sentido possível, ficando pouco claro"
+    },
+    "example": "The ambiguity of the contract's wording led to a long legal dispute.",
+    "synonyms": [
+      "vagueness",
+      "uncertainty"
+    ]
+  },
+  {
+    "word": "ambivalence",
+    "pos": "noun",
+    "meaning": {
+      "en": "the state of having mixed or conflicting feelings about something",
+      "pt": "estado de ter sentimentos mistos ou conflitantes sobre algo"
+    },
+    "example": "She felt ambivalence about the promotion, which brought more money but less free time.",
+    "synonyms": [
+      "indecision",
+      "uncertainty"
+    ]
+  },
+  {
+    "word": "ameliorate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to make something bad or unsatisfactory better",
+      "pt": "melhorar ou amenizar algo ruim ou insatisfatório"
+    },
+    "example": "The new irrigation system helped ameliorate the effects of the drought.",
+    "synonyms": [
+      "improve",
+      "alleviate"
+    ]
+  },
+  {
+    "word": "ameliorated",
+    "pos": "verb",
+    "meaning": {
+      "en": "made better; improved a bad situation",
+      "pt": "melhorado; amenizado uma situação ruim"
+    },
+    "example": "The reforms ameliorated working conditions.",
+    "synonyms": [
+      "improved",
+      "alleviated",
+      "mitigated"
+    ]
+  },
+  {
+    "word": "an adventurous",
+    "pos": "adjective",
+    "meaning": {
+      "en": "willing to take risks or try new things",
+      "pt": "disposto a correr riscos ou experimentar coisas novas"
+    },
+    "example": "He was an adventurous traveler who avoided guided tours.",
+    "synonyms": [
+      "a daring",
+      "a bold"
+    ]
+  },
+  {
+    "word": "an advocate for",
+    "pos": "phrase",
+    "meaning": {
+      "en": "a person who publicly supports someone or something",
+      "pt": "uma pessoa que apoia publicamente alguém ou algo"
+    },
+    "example": "She became an advocate for public libraries.",
+    "synonyms": [
+      "a supporter of",
+      "a proponent of"
+    ]
+  },
+  {
+    "word": "an apologist for",
+    "pos": "phrase",
+    "meaning": {
+      "en": "a person who defends or justifies someone or something controversial",
+      "pt": "uma pessoa que defende ou justifica alguém ou algo controverso"
+    },
+    "example": "Critics called him an apologist for the regime.",
+    "synonyms": [
+      "a defender of",
+      "a justifier of"
+    ]
+  },
+  {
+    "word": "an eclectic",
+    "pos": "adjective",
+    "meaning": {
+      "en": "drawing from many different sources or styles",
+      "pt": "que reúne elementos de muitas fontes ou estilos diferentes"
+    },
+    "example": "The café has an eclectic menu.",
+    "synonyms": [
+      "a diverse",
+      "a varied"
+    ]
+  },
+  {
+    "word": "an impediment to",
+    "pos": "phrase",
+    "meaning": {
+      "en": "an obstacle that blocks or delays something",
+      "pt": "um obstáculo que bloqueia ou atrasa algo"
+    },
+    "example": "Poor roads were an impediment to trade.",
+    "synonyms": [
+      "an obstacle to",
+      "a hindrance to"
+    ]
+  },
+  {
+    "word": "an indication for",
+    "pos": "phrase",
+    "meaning": {
+      "en": "a sign that points something out to someone",
+      "pt": "um indício que aponta algo a alguém"
+    },
+    "example": "The drop in sales was an indication for the managers that prices were too high.",
+    "synonyms": [
+      "a signal to",
+      "a sign for"
+    ]
+  },
+  {
+    "word": "an intermediary for",
+    "pos": "phrase",
+    "meaning": {
+      "en": "a go-between who acts between parties",
+      "pt": "um intermediário que atua entre as partes"
+    },
+    "example": "The lawyer served as an intermediary for the two families.",
+    "synonyms": [
+      "a go-between for",
+      "a mediator for"
+    ]
+  },
+  {
+    "word": "an obstacle to",
+    "pos": "phrase",
+    "meaning": {
+      "en": "something that blocks the way for someone or something",
+      "pt": "algo que bloqueia o caminho de alguém ou algo"
+    },
+    "example": "Lack of funding was an obstacle to the project.",
+    "synonyms": [
+      "a hindrance to",
+      "an impediment to"
+    ]
+  },
+  {
+    "word": "anoint",
+    "pos": "verb",
+    "meaning": {
+      "en": "to choose or designate someone officially for a role or honor",
+      "pt": "escolher ou designar oficialmente alguém para um cargo ou honraria"
+    },
+    "example": "Critics quickly anointed the young novelist as the voice of her generation.",
+    "synonyms": [
+      "designate",
+      "appoint"
+    ]
+  },
+  {
+    "word": "anticipate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to expect or predict something; to act in advance of",
+      "pt": "esperar ou prever algo; agir antes que aconteça"
+    },
+    "example": "We did not anticipate such a large crowd at the opening.",
+    "synonyms": [
+      "expect",
+      "foresee"
+    ]
+  },
+  {
+    "word": "anticipates",
+    "pos": "verb",
+    "meaning": {
+      "en": "expects or predicts; acts in advance of",
+      "pt": "espera ou prevê; age antes de"
+    },
+    "example": "The novel anticipates many modern concerns.",
+    "synonyms": [
+      "foresees",
+      "predicts",
+      "expects"
+    ]
+  },
+  {
+    "word": "antiquity",
+    "pos": "noun",
+    "meaning": {
+      "en": "the ancient past, especially before the Middle Ages",
+      "pt": "o passado antigo, especialmente antes da Idade Média"
+    },
+    "example": "Many of the tools on display date from antiquity.",
+    "synonyms": [
+      "ancient times"
+    ]
+  },
+  {
+    "word": "antithetical",
+    "pos": "adjective",
+    "meaning": {
+      "en": "directly opposed or contrasted",
+      "pt": "diretamente oposto ou contrário"
+    },
+    "example": "His casual attitude was antithetical to the discipline the job required.",
+    "synonyms": [
+      "opposite",
+      "contrary"
+    ]
+  },
+  {
+    "word": "apologist",
+    "pos": "noun",
+    "meaning": {
+      "en": "a person who defends or justifies a controversial person, idea, or institution",
+      "pt": "pessoa que defende ou justifica alguém, uma ideia ou instituição controversa"
+    },
+    "example": "He became a well-known apologist for the former regime.",
+    "synonyms": [
+      "defender",
+      "advocate"
+    ]
+  },
+  {
+    "word": "approximate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to come close to or resemble something",
+      "pt": "aproximar-se de ou assemelhar-se a algo"
+    },
+    "example": "The model can only approximate real weather.",
+    "synonyms": [
+      "resemble",
+      "approach",
+      "simulate"
+    ]
+  },
+  {
+    "word": "array",
+    "pos": "noun",
+    "meaning": {
+      "en": "an impressive display or wide range of things",
+      "pt": "conjunto impressionante ou ampla variedade de coisas"
+    },
+    "example": "The museum offers an array of exhibits on ancient civilizations.",
+    "synonyms": [
+      "assortment",
+      "range"
+    ]
+  },
+  {
+    "word": "art",
+    "pos": "noun",
+    "meaning": {
+      "en": "the creative expression of skill and imagination",
+      "pt": "a expressão criativa de habilidade e imaginação"
+    },
+    "example": "Her letters show the art of careful writing.",
+    "synonyms": [
+      "craft",
+      "skill",
+      "creativity"
+    ]
+  },
+  {
+    "word": "artisans",
+    "pos": "noun",
+    "meaning": {
+      "en": "skilled workers who make things by hand",
+      "pt": "trabalhadores habilidosos que fazem coisas à mão"
+    },
+    "example": "Local artisans sold their pottery at the fair.",
+    "synonyms": [
+      "craftspeople",
+      "craftsmen"
+    ]
+  },
+  {
+    "word": "artlessness",
+    "pos": "noun",
+    "meaning": {
+      "en": "the quality of seeming natural, simple, and without guile or artifice",
+      "pt": "qualidade de parecer natural, simples e sem malícia ou artifício"
+    },
+    "example": "The artlessness of the child's drawing gave it a special charm.",
+    "synonyms": [
+      "simplicity",
+      "ingenuousness"
+    ]
+  },
+  {
+    "word": "ascendancy",
+    "pos": "noun",
+    "meaning": {
+      "en": "a position of dominant power or influence",
+      "pt": "posição de poder ou influência dominante"
+    },
+    "example": "During that decade, the party gained ascendancy over its rivals.",
+    "synonyms": [
+      "dominance",
+      "supremacy"
+    ]
+  },
+  {
+    "word": "ascent",
+    "pos": "noun",
+    "meaning": {
+      "en": "a rise or upward movement, in position, rank, or physical height",
+      "pt": "subida ou ascensão, em posição, status ou altura"
+    },
+    "example": "Her rapid ascent to the top of the company surprised her former classmates.",
+    "synonyms": [
+      "rise",
+      "climb"
+    ]
+  },
+  {
+    "word": "ascertain",
+    "pos": "verb",
+    "meaning": {
+      "en": "to find out something for certain",
+      "pt": "descobrir algo com certeza; averiguar"
+    },
+    "example": "Investigators tried to ascertain the cause of the fire.",
+    "synonyms": [
+      "determine",
+      "establish"
+    ]
+  },
+  {
+    "word": "ascertained",
+    "pos": "verb",
+    "meaning": {
+      "en": "found out for certain",
+      "pt": "descoberto com certeza; averiguado"
+    },
+    "example": "Investigators ascertained the cause of the fire.",
+    "synonyms": [
+      "determined",
+      "established",
+      "discovered"
+    ]
+  },
+  {
+    "word": "aspiration",
+    "pos": "noun",
+    "meaning": {
+      "en": "a strong hope or ambition to achieve something",
+      "pt": "uma forte esperança ou ambição de alcançar algo"
+    },
+    "example": "Her aspiration was to become a surgeon.",
+    "synonyms": [
+      "ambition",
+      "goal",
+      "aim"
+    ]
+  },
+  {
+    "word": "assimilate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to absorb and integrate ideas, people, or culture into something larger",
+      "pt": "absorver e integrar ideias, pessoas ou culturas a algo maior"
+    },
+    "example": "Immigrants often assimilate elements of the new culture while keeping their own traditions.",
+    "synonyms": [
+      "absorb",
+      "integrate"
+    ]
+  },
+  {
+    "word": "assuage",
+    "pos": "verb",
+    "meaning": {
+      "en": "to make an unpleasant feeling less intense; to soothe",
+      "pt": "tornar um sentimento desagradável menos intenso; aliviar"
+    },
+    "example": "A sincere apology did little to assuage her anger.",
+    "synonyms": [
+      "soothe",
+      "alleviate"
+    ]
+  },
+  {
+    "word": "assumption",
+    "pos": "noun",
+    "meaning": {
+      "en": "something accepted as true without proof",
+      "pt": "algo aceito como verdadeiro sem prova; pressuposto"
+    },
+    "example": "The plan rests on the assumption that prices will remain stable.",
+    "synonyms": [
+      "premise",
+      "supposition"
+    ]
+  },
+  {
+    "word": "astonishing",
+    "pos": "adjective",
+    "meaning": {
+      "en": "extremely surprising",
+      "pt": "extremamente surpreendente"
+    },
+    "example": "The team made an astonishing recovery.",
+    "synonyms": [
+      "amazing",
+      "astounding",
+      "remarkable"
+    ]
+  },
+  {
+    "word": "astonishment",
+    "pos": "noun",
+    "meaning": {
+      "en": "great surprise or amazement",
+      "pt": "grande surpresa ou espanto"
+    },
+    "example": "She stared at the results in astonishment.",
+    "synonyms": [
+      "amazement",
+      "surprise",
+      "wonder"
+    ]
+  },
+  {
+    "word": "attribute",
+    "pos": "noun",
+    "meaning": {
+      "en": "a quality or feature regarded as characteristic of someone or something",
+      "pt": "qualidade ou característica própria de alguém ou algo"
+    },
+    "example": "Patience is an essential attribute for a good teacher.",
+    "synonyms": [
+      "characteristic",
+      "trait"
+    ]
+  },
+  {
+    "word": "austere",
+    "pos": "adjective",
+    "meaning": {
+      "en": "severe or strict in appearance or manner; plain and without decoration or comfort",
+      "pt": "severo ou rígido na aparência ou no modo; simples e sem enfeites ou conforto"
+    },
+    "example": "The monks lived an austere life in bare stone cells.",
+    "synonyms": [
+      "stark",
+      "severe"
+    ]
+  },
+  {
+    "word": "avarice",
+    "pos": "noun",
+    "meaning": {
+      "en": "extreme greed for wealth or material gain",
+      "pt": "ganância extrema por riqueza ou bens materiais"
+    },
+    "example": "The landlord's avarice led him to raise rents far beyond what tenants could afford.",
+    "synonyms": [
+      "greed",
+      "acquisitiveness"
+    ]
+  },
+  {
+    "word": "avowed",
+    "pos": "adjective",
+    "meaning": {
+      "en": "openly declared or acknowledged",
+      "pt": "declarado ou reconhecido abertamente"
+    },
+    "example": "He is an avowed supporter of stricter environmental laws.",
+    "synonyms": [
+      "declared",
+      "professed"
+    ]
+  },
+  {
+    "word": "banal",
+    "pos": "adjective",
+    "meaning": {
+      "en": "lacking originality; dull and commonplace",
+      "pt": "sem originalidade; banal e comum"
+    },
+    "example": "The speech was full of banal phrases that no one remembered afterward.",
+    "synonyms": [
+      "trite",
+      "hackneyed"
+    ]
+  },
+  {
+    "word": "based on",
+    "pos": "phrase",
+    "meaning": {
+      "en": "built on or derived from something",
+      "pt": "construído sobre ou derivado de algo"
+    },
+    "example": "The film is based on a true story.",
+    "synonyms": [
+      "derivative of",
+      "founded on",
+      "derived from"
+    ]
+  },
+  {
+    "word": "baseness",
+    "pos": "noun",
+    "meaning": {
+      "en": "lack of moral worth; the quality of being dishonorable or contemptible",
+      "pt": "falta de valor moral; baixeza ou vileza"
+    },
+    "example": "The baseness of the betrayal shocked even his rivals.",
+    "synonyms": [
+      "vileness",
+      "depravity"
+    ]
+  },
+  {
+    "word": "beautiful",
+    "pos": "adjective",
+    "meaning": {
+      "en": "pleasing to the senses or mind",
+      "pt": "agradável aos sentidos ou à mente"
+    },
+    "example": "The garden looked beautiful in spring.",
+    "synonyms": [
+      "lovely",
+      "attractive",
+      "exquisite"
+    ]
+  },
+  {
+    "word": "befriend",
+    "pos": "verb",
+    "meaning": {
+      "en": "to become a friend to someone",
+      "pt": "tornar-se amigo de alguém"
+    },
+    "example": "She tried to befriend the new student.",
+    "synonyms": [
+      "make friends with",
+      "welcome"
+    ]
+  },
+  {
+    "word": "beguile",
+    "pos": "verb",
+    "meaning": {
+      "en": "to charm or deceive someone, often in a misleading way",
+      "pt": "encantar ou enganar alguém, muitas vezes de forma ilusória"
+    },
+    "example": "The salesman beguiled customers with promises he never intended to keep.",
+    "synonyms": [
+      "deceive",
+      "charm"
+    ]
+  },
+  {
+    "word": "beholden",
+    "pos": "adjective",
+    "meaning": {
+      "en": "owing thanks or a duty to someone because of a favor or debt",
+      "pt": "em dívida de gratidão ou obrigação com alguém por um favor"
+    },
+    "example": "She refused the gift because she did not want to be beholden to anyone.",
+    "synonyms": [
+      "indebted",
+      "obligated"
+    ]
+  },
+  {
+    "word": "beholden to",
+    "pos": "phrase",
+    "meaning": {
+      "en": "owing gratitude or obligation to someone",
+      "pt": "em dívida de gratidão ou obrigação com alguém"
+    },
+    "example": "The senator felt beholden to his donors.",
+    "synonyms": [
+      "indebted to",
+      "obligated to"
+    ]
+  },
+  {
+    "word": "belie",
+    "pos": "verb",
+    "meaning": {
+      "en": "to give a false impression of something; to contradict or show to be false",
+      "pt": "dar uma falsa impressão de algo; contradizer ou desmentir"
+    },
+    "example": "Her calm voice belied the nervousness she felt inside.",
+    "synonyms": [
+      "contradict",
+      "misrepresent"
+    ]
+  },
+  {
+    "word": "benign",
+    "pos": "adjective",
+    "meaning": {
+      "en": "gentle, kind, or not harmful",
+      "pt": "gentil, bondoso ou inofensivo"
+    },
+    "example": "The tumor turned out to be benign, to everyone's relief.",
+    "synonyms": [
+      "harmless",
+      "mild"
+    ]
+  },
+  {
+    "word": "biased against",
+    "pos": "phrase",
+    "meaning": {
+      "en": "unfairly prejudiced against someone or something",
+      "pt": "injustamente preconceituoso contra alguém ou algo"
+    },
+    "example": "The test seemed biased against younger applicants.",
+    "synonyms": [
+      "prejudiced against",
+      "hostile to"
+    ]
+  },
+  {
+    "word": "boon",
+    "pos": "noun",
+    "meaning": {
+      "en": "something helpful, beneficial, or welcome",
+      "pt": "algo útil, benéfico ou bem-vindo; uma bênção"
+    },
+    "example": "The new train line was a boon to commuters who had relied on crowded buses.",
+    "synonyms": [
+      "benefit",
+      "blessing"
+    ]
+  },
+  {
+    "word": "brilliance",
+    "pos": "noun",
+    "meaning": {
+      "en": "exceptional talent or intelligence; brightness",
+      "pt": "talento ou inteligência excepcional; brilho"
+    },
+    "example": "The brilliance of her argument won over the jury.",
+    "synonyms": [
+      "genius",
+      "talent",
+      "luminosity"
+    ]
+  },
+  {
+    "word": "bungling",
+    "pos": "noun",
+    "meaning": {
+      "en": "clumsy, incompetent handling of a task",
+      "pt": "execução desajeitada e incompetente de uma tarefa"
+    },
+    "example": "The bungling of the investigation allowed the suspect to escape.",
+    "synonyms": [
+      "incompetence",
+      "mismanagement"
+    ]
+  },
+  {
+    "word": "casual",
+    "pos": "adjective",
+    "meaning": {
+      "en": "relaxed and informal; not careful or thorough",
+      "pt": "descontraído e informal; pouco cuidadoso ou minucioso"
+    },
+    "example": "Even a casual reader would notice the error.",
+    "synonyms": [
+      "offhand",
+      "informal",
+      "careless"
+    ]
+  },
+  {
+    "word": "cede",
+    "pos": "verb",
+    "meaning": {
+      "en": "to give up power, territory, or rights to another, especially formally",
+      "pt": "ceder poder, território ou direitos a outro, sobretudo formalmente"
+    },
+    "example": "After the war, the country ceded two provinces to its neighbor.",
+    "synonyms": [
+      "surrender",
+      "relinquish"
+    ]
+  },
+  {
+    "word": "certainty of our entitlement",
+    "pos": "phrase",
+    "meaning": {
+      "en": "confidence that we have a right to something",
+      "pt": "confiança de que temos direito a algo"
+    },
+    "example": "The ruling shook the certainty of our entitlement to the land.",
+    "synonyms": [
+      "assurance of our right"
+    ]
+  },
+  {
+    "word": "chic",
+    "pos": "adjective",
+    "meaning": {
+      "en": "elegantly and stylishly fashionable",
+      "pt": "elegante e estilosamente na moda"
+    },
+    "example": "The small boutique sells chic clothing at surprisingly low prices.",
+    "synonyms": [
+      "elegant",
+      "stylish",
+      "fashionable"
+    ]
+  },
+  {
+    "word": "chronically",
+    "pos": "adverb",
+    "meaning": {
+      "en": "in a long-lasting or constantly recurring way",
+      "pt": "de forma duradoura ou constantemente recorrente"
+    },
+    "example": "The town is chronically short of water.",
+    "synonyms": [
+      "persistently",
+      "habitually"
+    ]
+  },
+  {
+    "word": "cinematic",
+    "pos": "adjective",
+    "meaning": {
+      "en": "relating to films or having the qualities of film",
+      "pt": "relativo ao cinema ou com qualidades de filme"
+    },
+    "example": "The novel has a cinematic sweep.",
+    "synonyms": [
+      "filmic",
+      "movie-like"
+    ]
+  },
+  {
+    "word": "circumstantial",
+    "pos": "adjective",
+    "meaning": {
+      "en": "fully detailed about particulars; (of evidence) pointing to a conclusion indirectly rather than proving it directly",
+      "pt": "detalhado; (de provas) que aponta indiretamente para uma conclusão sem prová-la diretamente"
+    },
+    "example": "The case rested on circumstantial evidence, since no witness had seen the crime.",
+    "synonyms": [
+      "indirect",
+      "incidental"
+    ]
+  },
+  {
+    "word": "clear",
+    "pos": "adjective",
+    "meaning": {
+      "en": "easy to understand; transparent",
+      "pt": "fácil de entender; transparente"
+    },
+    "example": "Her instructions were clear and brief.",
+    "synonyms": [
+      "lucid",
+      "plain",
+      "intelligible"
+    ]
+  },
+  {
+    "word": "clearheaded",
+    "pos": "adjective",
+    "meaning": {
+      "en": "thinking clearly and sensibly",
+      "pt": "que pensa com clareza e bom senso"
+    },
+    "example": "A clearheaded leader stayed calm during the crisis.",
+    "synonyms": [
+      "lucid",
+      "sensible",
+      "level-headed"
+    ]
+  },
+  {
+    "word": "coalesce",
+    "pos": "verb",
+    "meaning": {
+      "en": "to come together and form a single whole",
+      "pt": "unir-se e formar um todo único"
+    },
+    "example": "Several small protest groups coalesced into one national movement.",
+    "synonyms": [
+      "merge",
+      "unite"
+    ]
+  },
+  {
+    "word": "coeval",
+    "pos": "adjective",
+    "meaning": {
+      "en": "having the same age or date of origin; contemporary",
+      "pt": "da mesma idade ou época de origem; contemporâneo"
+    },
+    "example": "The fossils are coeval with rocks found on the other side of the valley.",
+    "synonyms": [
+      "contemporary",
+      "contemporaneous"
+    ]
+  },
+  {
+    "word": "coexisting",
+    "pos": "verb",
+    "meaning": {
+      "en": "existing at the same time or in the same place",
+      "pt": "existindo ao mesmo tempo ou no mesmo lugar"
+    },
+    "example": "Two traditions are coexisting in the region.",
+    "synonyms": [
+      "co-occurring",
+      "living together"
+    ]
+  },
+  {
+    "word": "coherence",
+    "pos": "noun",
+    "meaning": {
+      "en": "the quality of being logical, consistent, and forming a unified whole",
+      "pt": "qualidade de ser lógico, consistente e formar um todo unificado"
+    },
+    "example": "The essay lacks coherence because its paragraphs jump between unrelated topics.",
+    "synonyms": [
+      "consistency",
+      "unity"
+    ]
+  },
+  {
+    "word": "collude",
+    "pos": "verb",
+    "meaning": {
+      "en": "to cooperate secretly with others for a dishonest or illegal purpose",
+      "pt": "cooperar secretamente com outros para um fim desonesto ou ilegal"
+    },
+    "example": "The two firms were accused of colluding to keep prices artificially high.",
+    "synonyms": [
+      "conspire",
+      "plot"
+    ]
+  },
+  {
+    "word": "collude in",
+    "pos": "phrase",
+    "meaning": {
+      "en": "to cooperate secretly in something dishonest",
+      "pt": "cooperar secretamente em algo desonesto"
+    },
+    "example": "Two officials were accused of colluding in the fraud.",
+    "synonyms": [
+      "conspire in",
+      "connive in"
+    ]
+  },
+  {
+    "word": "commercial",
+    "pos": "adjective",
+    "meaning": {
+      "en": "concerned with business or making money",
+      "pt": "ligado a negócios ou a ganhar dinheiro"
+    },
+    "example": "The film was a commercial success.",
+    "synonyms": [
+      "business",
+      "profit-oriented"
+    ]
+  },
+  {
+    "word": "commonplace",
+    "pos": "adjective",
+    "meaning": {
+      "en": "ordinary and not unusual; occurring frequently",
+      "pt": "comum e nada incomum; que ocorre com frequência"
+    },
+    "example": "Video calls, once a novelty, are now commonplace.",
+    "synonyms": [
+      "ordinary",
+      "unremarkable"
+    ]
+  },
+  {
+    "word": "compatible",
+    "pos": "adjective",
+    "meaning": {
+      "en": "able to exist or work together without conflict",
+      "pt": "capaz de coexistir ou funcionar junto sem conflito"
+    },
+    "example": "The new software is compatible with older operating systems.",
+    "synonyms": [
+      "consistent",
+      "harmonious"
+    ]
+  },
+  {
+    "word": "compelling",
+    "pos": "adjective",
+    "meaning": {
+      "en": "convincing and powerfully persuasive; also, evoking strong interest",
+      "pt": "convincente e muito persuasivo; também, que desperta forte interesse"
+    },
+    "example": "The lawyer presented a compelling argument that swayed the jury.",
+    "synonyms": [
+      "convincing",
+      "persuasive"
+    ]
+  },
+  {
+    "word": "competitively",
+    "pos": "adverb",
+    "meaning": {
+      "en": "in a way that seeks to win against others",
+      "pt": "de modo que busca vencer os outros"
+    },
+    "example": "The two shops priced their goods competitively.",
+    "synonyms": [
+      "rivalrously",
+      "aggressively"
+    ]
+  },
+  {
+    "word": "complex",
+    "pos": "adjective",
+    "meaning": {
+      "en": "made of many connected parts; complicated",
+      "pt": "formado por muitas partes conectadas; complicado"
+    },
+    "example": "The tax code is highly complex.",
+    "synonyms": [
+      "complicated",
+      "intricate",
+      "elaborate"
+    ]
+  },
+  {
+    "word": "complimented",
+    "pos": "verb",
+    "meaning": {
+      "en": "praised or expressed admiration for",
+      "pt": "elogiado ou expressado admiração por"
+    },
+    "example": "The teacher complimented her essay.",
+    "synonyms": [
+      "praised",
+      "commended",
+      "lauded"
+    ]
+  },
+  {
+    "word": "comport",
+    "pos": "verb",
+    "meaning": {
+      "en": "to be in agreement or consistent with something (comport with); also, to behave in a certain way",
+      "pt": "estar de acordo ou ser compatível com algo; também, comportar-se de certo modo"
+    },
+    "example": "His lavish spending did not comport with his claims of poverty.",
+    "synonyms": [
+      "agree",
+      "accord"
+    ]
+  },
+  {
+    "word": "comprehensive",
+    "pos": "adjective",
+    "meaning": {
+      "en": "including all or nearly all elements",
+      "pt": "que inclui todos ou quase todos os elementos"
+    },
+    "example": "The report gives a comprehensive overview.",
+    "synonyms": [
+      "inclusive",
+      "complete",
+      "thorough"
+    ]
+  },
+  {
+    "word": "compromise",
+    "pos": "verb",
+    "meaning": {
+      "en": "to weaken or damage something, especially by accepting lower standards; also, to settle a dispute by mutual concession",
+      "pt": "enfraquecer ou prejudicar algo, sobretudo aceitando padrões mais baixos; também, chegar a um acordo por concessões mútuas"
+    },
+    "example": "Cutting corners on materials would compromise the safety of the bridge.",
+    "synonyms": [
+      "undermine",
+      "weaken"
+    ]
+  },
+  {
+    "word": "conceal",
+    "pos": "verb",
+    "meaning": {
+      "en": "to hide or keep secret",
+      "pt": "esconder ou manter em segredo"
+    },
+    "example": "He tried to conceal his disappointment.",
+    "synonyms": [
+      "hide",
+      "mask",
+      "cover"
+    ]
+  },
+  {
+    "word": "concede",
+    "pos": "verb",
+    "meaning": {
+      "en": "to admit that something is true, often reluctantly",
+      "pt": "admitir que algo é verdade, muitas vezes a contragosto"
+    },
+    "example": "Even her critics conceded that the plan had reduced traffic.",
+    "synonyms": [
+      "acknowledge",
+      "admit"
+    ]
+  },
+  {
+    "word": "concern",
+    "pos": "noun",
+    "meaning": {
+      "en": "a worry or matter of interest",
+      "pt": "uma preocupação ou assunto de interesse"
+    },
+    "example": "Rising costs are a major concern.",
+    "synonyms": [
+      "worry",
+      "anxiety",
+      "issue"
+    ]
+  },
+  {
+    "word": "confound",
+    "pos": "verb",
+    "meaning": {
+      "en": "to confuse or bewilder; to mix up or fail to distinguish",
+      "pt": "confundir ou deixar perplexo; misturar ou não distinguir"
+    },
+    "example": "The unexpected results confounded researchers who had predicted the opposite.",
+    "synonyms": [
+      "confuse",
+      "baffle"
+    ]
+  },
+  {
+    "word": "confounded",
+    "pos": "verb",
+    "meaning": {
+      "en": "confused or bewildered",
+      "pt": "confundido ou deixado perplexo"
+    },
+    "example": "The results confounded the experts.",
+    "synonyms": [
+      "confused",
+      "bewildered",
+      "baffled"
+    ]
+  },
+  {
+    "word": "confounds",
+    "pos": "verb",
+    "meaning": {
+      "en": "confuses or bewilders",
+      "pt": "confunde ou deixa perplexo"
+    },
+    "example": "The ending of the story confounds readers.",
+    "synonyms": [
+      "confuses",
+      "bewilders",
+      "baffles"
+    ]
+  },
+  {
+    "word": "confront",
+    "pos": "verb",
+    "meaning": {
+      "en": "to face or deal with a problem or enemy directly",
+      "pt": "encarar ou enfrentar diretamente um problema ou inimigo"
+    },
+    "example": "The city must confront the rising cost of housing.",
+    "synonyms": [
+      "face",
+      "tackle"
+    ]
+  },
+  {
+    "word": "congestion",
+    "pos": "noun",
+    "meaning": {
+      "en": "overcrowding, especially of traffic",
+      "pt": "superlotação, especialmente de trânsito"
+    },
+    "example": "New bus lanes reduced congestion downtown.",
+    "synonyms": [
+      "crowding",
+      "gridlock",
+      "blockage"
+    ]
+  },
+  {
+    "word": "consequence",
+    "pos": "noun",
+    "meaning": {
+      "en": "importance or significance; also, a result or effect",
+      "pt": "importância ou relevância; também, resultado ou efeito"
+    },
+    "example": "The decision was of little consequence to most residents.",
+    "synonyms": [
+      "importance",
+      "significance"
+    ]
+  },
+  {
+    "word": "consequently",
+    "pos": "adverb",
+    "meaning": {
+      "en": "as a result",
+      "pt": "como resultado"
+    },
+    "example": "It rained; consequently, the game was canceled.",
+    "synonyms": [
+      "therefore",
+      "thus",
+      "hence"
+    ]
+  },
+  {
+    "word": "consolidated around",
+    "pos": "phrase",
+    "meaning": {
+      "en": "gathered or united around a center",
+      "pt": "reunido ou unido em torno de um centro"
+    },
+    "example": "Power was consolidated around the capital.",
+    "synonyms": [
+      "centered around",
+      "gathered around"
+    ]
+  },
+  {
+    "word": "constricting",
+    "pos": "adjective",
+    "meaning": {
+      "en": "limiting freedom or restricting movement",
+      "pt": "que limita a liberdade ou restringe o movimento"
+    },
+    "example": "The constricting rules left employees little room for creativity.",
+    "synonyms": [
+      "restrictive",
+      "limiting"
+    ]
+  },
+  {
+    "word": "construe",
+    "pos": "verb",
+    "meaning": {
+      "en": "to interpret or understand something in a particular way",
+      "pt": "interpretar ou entender algo de determinada maneira"
+    },
+    "example": "Her silence was construed as agreement, though she had simply not heard the question.",
+    "synonyms": [
+      "interpret",
+      "understand"
+    ]
+  },
+  {
+    "word": "contemporary",
+    "pos": "adjective",
+    "meaning": {
+      "en": "belonging to the present time, or to the same time as something else",
+      "pt": "pertencente ao tempo presente, ou à mesma época de outra coisa"
+    },
+    "example": "The museum shows contemporary art.",
+    "synonyms": [
+      "modern",
+      "current",
+      "coeval"
+    ]
+  },
+  {
+    "word": "contemptuous",
+    "pos": "adjective",
+    "meaning": {
+      "en": "showing contempt; scornful",
+      "pt": "que demonstra desprezo; desdenhoso"
+    },
+    "example": "She gave a contemptuous laugh and walked away.",
+    "synonyms": [
+      "scornful",
+      "disdainful"
+    ]
+  },
+  {
+    "word": "contend",
+    "pos": "verb",
+    "meaning": {
+      "en": "to assert or argue a position; also, to compete or struggle",
+      "pt": "afirmar ou defender uma posição; também, competir ou lutar"
+    },
+    "example": "Some historians contend that the letter was written much later.",
+    "synonyms": [
+      "argue",
+      "claim"
+    ]
+  },
+  {
+    "word": "contentious",
+    "pos": "adjective",
+    "meaning": {
+      "en": "causing or likely to cause disagreement or argument; fond of arguing",
+      "pt": "que causa ou tende a causar desacordo; briguento"
+    },
+    "example": "Immigration remains a contentious issue in many countries.",
+    "synonyms": [
+      "controversial",
+      "disputatious"
+    ]
+  },
+  {
+    "word": "contradictory",
+    "pos": "adjective",
+    "meaning": {
+      "en": "in conflict with or opposite to something else; containing opposing elements",
+      "pt": "em conflito ou oposição com outra coisa; que contém elementos opostos"
+    },
+    "example": "The two reports gave contradictory accounts of the accident.",
+    "synonyms": [
+      "conflicting",
+      "inconsistent"
+    ]
+  },
+  {
+    "word": "convention",
+    "pos": "noun",
+    "meaning": {
+      "en": "a widely accepted way of doing things; a customary practice",
+      "pt": "maneira amplamente aceita de fazer as coisas; prática costumeira"
+    },
+    "example": "By convention, the bride's family hosts the rehearsal dinner.",
+    "synonyms": [
+      "custom",
+      "tradition"
+    ]
+  },
+  {
+    "word": "conventional",
+    "pos": "adjective",
+    "meaning": {
+      "en": "following usual or traditional ways",
+      "pt": "que segue modos usuais ou tradicionais"
+    },
+    "example": "She rejected conventional methods.",
+    "synonyms": [
+      "traditional",
+      "orthodox",
+      "customary"
+    ]
+  },
+  {
+    "word": "cooperatively",
+    "pos": "adverb",
+    "meaning": {
+      "en": "by working together with others",
+      "pt": "trabalhando junto com outros"
+    },
+    "example": "The neighbors worked cooperatively to clean the park.",
+    "synonyms": [
+      "harmoniously",
+      "collaboratively",
+      "jointly"
+    ]
+  },
+  {
+    "word": "copious",
+    "pos": "adjective",
+    "meaning": {
+      "en": "abundant; in large quantities",
+      "pt": "abundante; em grande quantidade"
+    },
+    "example": "She took copious notes during every lecture.",
+    "synonyms": [
+      "abundant",
+      "plentiful"
+    ]
+  },
+  {
+    "word": "copious amounts",
+    "pos": "phrase",
+    "meaning": {
+      "en": "large quantities",
+      "pt": "grandes quantidades"
+    },
+    "example": "The plant needs copious amounts of water.",
+    "synonyms": [
+      "abundant quantities",
+      "plentiful supplies"
+    ]
+  },
+  {
+    "word": "correspondence",
+    "pos": "noun",
+    "meaning": {
+      "en": "a close similarity or connection; also letters exchanged",
+      "pt": "uma semelhança ou ligação estreita; também cartas trocadas"
+    },
+    "example": "There is a close correspondence between the two maps.",
+    "synonyms": [
+      "similarity",
+      "agreement",
+      "correlation"
+    ]
+  },
+  {
+    "word": "corrupted nature",
+    "pos": "phrase",
+    "meaning": {
+      "en": "a damaged, spoiled, or dishonest character",
+      "pt": "um caráter danificado, estragado ou desonesto"
+    },
+    "example": "The corrupted nature of the data made the results useless.",
+    "synonyms": [
+      "tainted character",
+      "spoiled quality"
+    ]
+  },
+  {
+    "word": "cosmopolitan",
+    "pos": "adjective",
+    "meaning": {
+      "en": "familiar with and at ease among many different countries and cultures",
+      "pt": "familiarizado e à vontade entre muitos países e culturas diferentes"
+    },
+    "example": "Years of living abroad gave her a cosmopolitan outlook.",
+    "synonyms": [
+      "worldly",
+      "sophisticated"
+    ]
+  },
+  {
+    "word": "counterweight",
+    "pos": "noun",
+    "meaning": {
+      "en": "a weight or force that balances or offsets another",
+      "pt": "peso ou força que equilibra ou compensa outra"
+    },
+    "example": "An independent judiciary serves as a counterweight to executive power.",
+    "synonyms": [
+      "balance",
+      "offset"
+    ]
+  },
+  {
+    "word": "craft",
+    "pos": "noun",
+    "meaning": {
+      "en": "skill, especially in making things; cunning",
+      "pt": "habilidade, sobretudo em fazer coisas; astúcia"
+    },
+    "example": "The poem was written with great craft.",
+    "synonyms": [
+      "cunning",
+      "skill",
+      "artistry"
+    ]
+  },
+  {
+    "word": "craftily",
+    "pos": "adverb",
+    "meaning": {
+      "en": "in a cunning or sly way",
+      "pt": "de maneira astuta ou ardilosa"
+    },
+    "example": "He craftily avoided answering the question.",
+    "synonyms": [
+      "deviously",
+      "cunningly",
+      "slyly"
+    ]
+  },
+  {
+    "word": "create",
+    "pos": "verb",
+    "meaning": {
+      "en": "to bring something into existence",
+      "pt": "trazer algo à existência"
+    },
+    "example": "The speech helped create a sense of unity.",
+    "synonyms": [
+      "produce",
+      "generate",
+      "make"
+    ]
+  },
+  {
+    "word": "credence",
+    "pos": "noun",
+    "meaning": {
+      "en": "belief in or acceptance of something as true",
+      "pt": "crença ou aceitação de algo como verdadeiro; crédito"
+    },
+    "example": "Few scientists gave credence to the claim that the mineral had healing powers.",
+    "synonyms": [
+      "belief",
+      "credibility"
+    ]
+  },
+  {
+    "word": "credulity",
+    "pos": "noun",
+    "meaning": {
+      "en": "a tendency to believe things too readily",
+      "pt": "tendência a acreditar nas coisas com facilidade demais"
+    },
+    "example": "The advertisement exploited the credulity of buyers who wanted a miracle cure.",
+    "synonyms": [
+      "gullibility",
+      "naivete"
+    ]
+  },
+  {
+    "word": "criticized",
+    "pos": "verb",
+    "meaning": {
+      "en": "pointed out the faults of",
+      "pt": "apontado as falhas de; criticado"
+    },
+    "example": "Reviewers criticized the book's ending.",
+    "synonyms": [
+      "censured",
+      "faulted",
+      "condemned"
+    ]
+  },
+  {
+    "word": "crowded",
+    "pos": "adjective",
+    "meaning": {
+      "en": "full of people or things",
+      "pt": "cheio de pessoas ou coisas"
+    },
+    "example": "The train was crowded at rush hour.",
+    "synonyms": [
+      "packed",
+      "congested",
+      "jammed"
+    ]
+  },
+  {
+    "word": "crucial to",
+    "pos": "phrase",
+    "meaning": {
+      "en": "extremely important or essential for",
+      "pt": "extremamente importante ou essencial para"
+    },
+    "example": "Water is crucial to life.",
+    "synonyms": [
+      "essential to",
+      "vital to"
+    ]
+  },
+  {
+    "word": "cunning",
+    "pos": "noun",
+    "meaning": {
+      "en": "skill in deceiving others, or cleverness and ingenuity in achieving something",
+      "pt": "habilidade de enganar os outros, ou esperteza e engenhosidade para conseguir algo"
+    },
+    "example": "The fox escaped the hunters through sheer cunning.",
+    "synonyms": [
+      "craft",
+      "craftiness",
+      "guile"
+    ]
+  },
+  {
+    "word": "cynical",
+    "pos": "adjective",
+    "meaning": {
+      "en": "believing that people are motivated mainly by selfishness; distrustful of others' sincerity",
+      "pt": "que acredita que as pessoas agem principalmente por egoísmo; desconfiado"
+    },
+    "example": "After years of broken promises, voters grew cynical about politicians' pledges.",
+    "synonyms": [
+      "skeptical",
+      "distrustful"
+    ]
+  },
+  {
+    "word": "deceit",
+    "pos": "noun",
+    "meaning": {
+      "en": "the action of deceiving or misleading someone",
+      "pt": "ação de enganar ou ludibriar alguém"
+    },
+    "example": "The contract was obtained through deceit.",
+    "synonyms": [
+      "deception",
+      "duplicity"
+    ]
+  },
+  {
+    "word": "deep",
+    "pos": "adjective",
+    "meaning": {
+      "en": "extending far down; profound or intense",
+      "pt": "que se estende muito para baixo; profundo ou intenso"
+    },
+    "example": "The essay offers a deep analysis of the crisis.",
+    "synonyms": [
+      "profound",
+      "intense",
+      "thorough"
+    ]
+  },
+  {
+    "word": "defiant",
+    "pos": "adjective",
+    "meaning": {
+      "en": "openly resisting or challenging authority, rules, or opposition",
+      "pt": "que resiste ou desafia abertamente a autoridade, as regras ou a oposição"
+    },
+    "example": "The defiant student refused to apologize for speaking out.",
+    "synonyms": [
+      "rebellious",
+      "insubordinate"
+    ]
+  },
+  {
+    "word": "deliberate",
+    "pos": "adjective",
+    "meaning": {
+      "en": "done consciously and intentionally; also, careful and unhurried",
+      "pt": "feito de forma consciente e intencional; também, cuidadoso e sem pressa"
+    },
+    "example": "The damage was deliberate, not the result of an accident.",
+    "synonyms": [
+      "intentional",
+      "calculated"
+    ]
+  },
+  {
+    "word": "delicacy",
+    "pos": "noun",
+    "meaning": {
+      "en": "fineness, subtlety, or fragility",
+      "pt": "fineza, sutileza ou fragilidade"
+    },
+    "example": "The painting is admired for its delicacy.",
+    "synonyms": [
+      "subtlety",
+      "fineness",
+      "fragility"
+    ]
+  },
+  {
+    "word": "delimit",
+    "pos": "verb",
+    "meaning": {
+      "en": "to determine or mark the boundaries or limits of something",
+      "pt": "determinar ou marcar as fronteiras ou limites de algo"
+    },
+    "example": "The treaty delimited the border between the two nations.",
+    "synonyms": [
+      "demarcate",
+      "define"
+    ]
+  },
+  {
+    "word": "demarcation",
+    "pos": "noun",
+    "meaning": {
+      "en": "the action of fixing or marking a boundary; a dividing line",
+      "pt": "ação de fixar ou marcar uma fronteira; linha divisória"
+    },
+    "example": "The river serves as the demarcation between the two counties.",
+    "synonyms": [
+      "boundary",
+      "division"
+    ]
+  },
+  {
+    "word": "depleted",
+    "pos": "adjective",
+    "meaning": {
+      "en": "reduced greatly in quantity; used up",
+      "pt": "muito reduzido em quantidade; esgotado"
+    },
+    "example": "After years of overfishing, the depleted stocks could no longer support the village.",
+    "synonyms": [
+      "exhausted",
+      "diminished"
+    ]
+  },
+  {
+    "word": "derivative",
+    "pos": "adjective",
+    "meaning": {
+      "en": "imitative of someone else's work; not original",
+      "pt": "que imita o trabalho de outra pessoa; sem originalidade"
+    },
+    "example": "Critics dismissed the album as derivative of earlier rock bands.",
+    "synonyms": [
+      "unoriginal",
+      "imitative"
+    ]
+  },
+  {
+    "word": "derivative of",
+    "pos": "phrase",
+    "meaning": {
+      "en": "copied or developed from something else",
+      "pt": "copiado ou desenvolvido a partir de outra coisa"
+    },
+    "example": "His style is derivative of earlier painters.",
+    "synonyms": [
+      "based on",
+      "imitative of",
+      "derived from"
+    ]
+  },
+  {
+    "word": "detached",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not influenced by personal feelings; objective and emotionally uninvolved",
+      "pt": "não influenciado por sentimentos pessoais; objetivo e emocionalmente distante"
+    },
+    "example": "A judge must remain detached when weighing the evidence.",
+    "synonyms": [
+      "impartial",
+      "dispassionate"
+    ]
+  },
+  {
+    "word": "detrimental",
+    "pos": "adjective",
+    "meaning": {
+      "en": "causing harm or damage",
+      "pt": "que causa dano ou prejuízo"
+    },
+    "example": "Lack of sleep is detrimental to concentration.",
+    "synonyms": [
+      "harmful",
+      "damaging"
+    ]
+  },
+  {
+    "word": "devastation",
+    "pos": "noun",
+    "meaning": {
+      "en": "great destruction or damage",
+      "pt": "grande destruição ou dano"
+    },
+    "example": "The storm left devastation along the coast.",
+    "synonyms": [
+      "destruction",
+      "ruin",
+      "havoc"
+    ]
+  },
+  {
+    "word": "deviate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to depart from an established course, standard, or norm",
+      "pt": "afastar-se de um curso, padrão ou norma estabelecidos"
+    },
+    "example": "The pilot did not deviate from the planned route.",
+    "synonyms": [
+      "diverge",
+      "stray"
+    ]
+  },
+  {
+    "word": "devious",
+    "pos": "adjective",
+    "meaning": {
+      "en": "dishonest and sneaky; also, indirect or winding",
+      "pt": "desonesto e sorrateiro; também, indireto ou tortuoso"
+    },
+    "example": "The devious dealer hid the car's accident history from buyers.",
+    "synonyms": [
+      "cunning",
+      "deceitful"
+    ]
+  },
+  {
+    "word": "deviously",
+    "pos": "adverb",
+    "meaning": {
+      "en": "in a dishonest or indirect way",
+      "pt": "de maneira desonesta ou indireta"
+    },
+    "example": "She deviously hid the real costs.",
+    "synonyms": [
+      "craftily",
+      "slyly",
+      "underhandedly"
+    ]
+  },
+  {
+    "word": "diagnosed",
+    "pos": "verb",
+    "meaning": {
+      "en": "identified the nature of a problem or illness",
+      "pt": "identificado a natureza de um problema ou doença"
+    },
+    "example": "The engineer diagnosed the fault quickly.",
+    "synonyms": [
+      "identified",
+      "determined",
+      "detected"
+    ]
+  },
+  {
+    "word": "diffidence",
+    "pos": "noun",
+    "meaning": {
+      "en": "shyness and lack of self-confidence",
+      "pt": "timidez e falta de autoconfiança"
+    },
+    "example": "His diffidence kept him from sharing his ideas in meetings.",
+    "synonyms": [
+      "shyness",
+      "timidity"
+    ]
+  },
+  {
+    "word": "disappear",
+    "pos": "verb",
+    "meaning": {
+      "en": "to cease to be visible or to exist",
+      "pt": "deixar de ser visível ou de existir"
+    },
+    "example": "The fog began to disappear.",
+    "synonyms": [
+      "vanish",
+      "fade",
+      "evaporate"
+    ]
+  },
+  {
+    "word": "discern",
+    "pos": "verb",
+    "meaning": {
+      "en": "to perceive, recognize, or distinguish something, often with difficulty",
+      "pt": "perceber, reconhecer ou distinguir algo, muitas vezes com dificuldade"
+    },
+    "example": "In the fog, we could barely discern the outline of the lighthouse.",
+    "synonyms": [
+      "detect",
+      "perceive"
+    ]
+  },
+  {
+    "word": "discussed",
+    "pos": "verb",
+    "meaning": {
+      "en": "talked or written about in detail",
+      "pt": "falado ou escrito sobre em detalhe; discutido"
+    },
+    "example": "The issue was discussed at the meeting.",
+    "synonyms": [
+      "debated",
+      "examined",
+      "considered"
+    ]
+  },
+  {
+    "word": "disingenuous",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not sincere or candid; pretending to know less than one really does",
+      "pt": "não sincero nem franco; que finge saber menos do que realmente sabe"
+    },
+    "example": "It was disingenuous of him to claim he had never heard of the rule he himself had written.",
+    "synonyms": [
+      "insincere",
+      "deceitful"
+    ]
+  },
+  {
+    "word": "disingenuously",
+    "pos": "adverb",
+    "meaning": {
+      "en": "in an insincere way that hides one's true knowledge or intent",
+      "pt": "de forma insincera, escondendo o que realmente se sabe ou pretende"
+    },
+    "example": "He disingenuously claimed he had never seen the memo.",
+    "synonyms": [
+      "insincerely",
+      "deceitfully"
+    ]
+  },
+  {
+    "word": "disinterested",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not influenced by personal interest; impartial",
+      "pt": "não influenciado por interesse pessoal; imparcial"
+    },
+    "example": "The dispute was settled by a disinterested third party.",
+    "synonyms": [
+      "impartial",
+      "unbiased"
+    ]
+  },
+  {
+    "word": "dismiss",
+    "pos": "verb",
+    "meaning": {
+      "en": "to reject as unworthy of attention",
+      "pt": "rejeitar como indigno de atenção"
+    },
+    "example": "Do not dismiss the idea too quickly.",
+    "synonyms": [
+      "ignore",
+      "reject",
+      "disregard"
+    ]
+  },
+  {
+    "word": "dismissing",
+    "pos": "verb",
+    "meaning": {
+      "en": "rejecting as unworthy of attention",
+      "pt": "rejeitando como indigno de atenção"
+    },
+    "example": "Dismissing the evidence was a mistake.",
+    "synonyms": [
+      "rejecting",
+      "ignoring",
+      "disregarding"
+    ]
+  },
+  {
+    "word": "disordered",
+    "pos": "adjective",
+    "meaning": {
+      "en": "lacking order; confused",
+      "pt": "sem ordem; confuso"
+    },
+    "example": "His notes were disordered and hard to follow.",
+    "synonyms": [
+      "chaotic",
+      "disorganized",
+      "jumbled"
+    ]
+  },
+  {
+    "word": "disparage",
+    "pos": "verb",
+    "meaning": {
+      "en": "to speak of someone or something as unimportant or of little worth",
+      "pt": "falar de alguém ou algo como sem importância ou de pouco valor; depreciar"
+    },
+    "example": "He never disparaged his competitors, even when he disagreed with them.",
+    "synonyms": [
+      "belittle",
+      "denigrate"
+    ]
+  },
+  {
+    "word": "disparaged",
+    "pos": "verb",
+    "meaning": {
+      "en": "spoken of as unimportant or of little worth",
+      "pt": "tratado como sem importância ou de pouco valor; depreciado"
+    },
+    "example": "Critics disparaged her early work.",
+    "synonyms": [
+      "belittled",
+      "denigrated",
+      "slighted"
+    ]
+  },
+  {
+    "word": "disparate",
+    "pos": "adjective",
+    "meaning": {
+      "en": "fundamentally different or distinct in kind",
+      "pt": "fundamentalmente diferente ou distinto em natureza"
+    },
+    "example": "The study combined data from disparate sources, including surveys and hospital records.",
+    "synonyms": [
+      "dissimilar",
+      "diverse"
+    ]
+  },
+  {
+    "word": "dispassionate",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not influenced by strong emotion; calm and impartial",
+      "pt": "não influenciado por emoções fortes; calmo e imparcial"
+    },
+    "example": "The committee asked for a dispassionate review of the evidence.",
+    "synonyms": [
+      "impartial",
+      "objective"
+    ]
+  },
+  {
+    "word": "disregard",
+    "pos": "verb",
+    "meaning": {
+      "en": "to pay no attention to; to ignore",
+      "pt": "não dar atenção a; ignorar"
+    },
+    "example": "The driver disregarded the warning signs and continued down the road.",
+    "synonyms": [
+      "ignore",
+      "overlook"
+    ]
+  },
+  {
+    "word": "disregard for",
+    "pos": "phrase",
+    "meaning": {
+      "en": "lack of attention or respect for something",
+      "pt": "falta de atenção ou respeito por algo"
+    },
+    "example": "His disregard for the rules annoyed the staff.",
+    "synonyms": [
+      "neglect of",
+      "indifference to"
+    ]
+  },
+  {
+    "word": "disregarded",
+    "pos": "verb",
+    "meaning": {
+      "en": "ignored or paid no attention to",
+      "pt": "ignorado ou sem receber atenção"
+    },
+    "example": "The warning was disregarded.",
+    "synonyms": [
+      "ignored",
+      "neglected",
+      "overlooked"
+    ]
+  },
+  {
+    "word": "dissemination",
+    "pos": "noun",
+    "meaning": {
+      "en": "the act of spreading information, ideas, or knowledge widely",
+      "pt": "ato de espalhar amplamente informações, ideias ou conhecimento"
+    },
+    "example": "The internet has accelerated the dissemination of scientific findings.",
+    "synonyms": [
+      "spread",
+      "distribution"
+    ]
+  },
+  {
+    "word": "distinguishable from",
+    "pos": "phrase",
+    "meaning": {
+      "en": "able to be told apart from",
+      "pt": "capaz de ser distinguido de"
+    },
+    "example": "The copy is barely distinguishable from the original.",
+    "synonyms": [
+      "distinct from",
+      "different from"
+    ]
+  },
+  {
+    "word": "diverse",
+    "pos": "adjective",
+    "meaning": {
+      "en": "showing great variety; very different from one another",
+      "pt": "que mostra grande variedade; muito diferente entre si"
+    },
+    "example": "The panel included experts from diverse backgrounds.",
+    "synonyms": [
+      "varied",
+      "assorted"
+    ]
+  },
+  {
+    "word": "doctrinaire",
+    "pos": "adjective",
+    "meaning": {
+      "en": "seeking to apply a theory or doctrine rigidly, without regard for practical concerns",
+      "pt": "que busca aplicar rigidamente uma teoria ou doutrina, sem considerar a prática"
+    },
+    "example": "His doctrinaire approach ignored evidence that contradicted his favorite theory.",
+    "synonyms": [
+      "dogmatic",
+      "rigid"
+    ]
+  },
+  {
+    "word": "dramatic",
+    "pos": "adjective",
+    "meaning": {
+      "en": "relating to drama; striking or sudden",
+      "pt": "relativo ao drama; marcante ou repentino"
+    },
+    "example": "There was a dramatic drop in prices.",
+    "synonyms": [
+      "theatrical",
+      "striking",
+      "sudden"
+    ]
+  },
+  {
+    "word": "dubious",
+    "pos": "adjective",
+    "meaning": {
+      "en": "doubtful or questionable; of uncertain value or truth",
+      "pt": "duvidoso ou questionável; de valor ou veracidade incertos"
+    },
+    "example": "He has the dubious honor of being the only player to lose every match.",
+    "synonyms": [
+      "doubtful",
+      "questionable"
+    ]
+  },
+  {
+    "word": "duplicity",
+    "pos": "noun",
+    "meaning": {
+      "en": "deceitfulness; acting in a way that hides one's true intentions",
+      "pt": "falsidade; agir escondendo as verdadeiras intenções"
+    },
+    "example": "The negotiator's duplicity was exposed when the secret emails were leaked.",
+    "synonyms": [
+      "deceit",
+      "double-dealing"
+    ]
+  },
+  {
+    "word": "durable",
+    "pos": "adjective",
+    "meaning": {
+      "en": "able to last a long time without damage",
+      "pt": "capaz de durar muito tempo sem se danificar"
+    },
+    "example": "The fabric is durable enough to withstand years of daily use.",
+    "synonyms": [
+      "long-lasting",
+      "sturdy"
+    ]
+  },
+  {
+    "word": "eccentric",
+    "pos": "adjective",
+    "meaning": {
+      "en": "unconventional and slightly strange in behavior or appearance",
+      "pt": "fora do convencional e um pouco estranho no comportamento ou na aparência"
+    },
+    "example": "The eccentric inventor filled his house with clocks of every size.",
+    "synonyms": [
+      "odd",
+      "unconventional"
+    ]
+  },
+  {
+    "word": "eclectic",
+    "pos": "adjective",
+    "meaning": {
+      "en": "drawing from a wide variety of sources, styles, or ideas",
+      "pt": "que reúne elementos de uma grande variedade de fontes, estilos ou ideias"
+    },
+    "example": "The restaurant's eclectic menu combines dishes from Japan, Mexico, and Italy.",
+    "synonyms": [
+      "varied",
+      "diverse"
+    ]
+  },
+  {
+    "word": "eclecticism",
+    "pos": "noun",
+    "meaning": {
+      "en": "the practice of drawing ideas, styles, or tastes from a wide variety of sources",
+      "pt": "prática de tirar ideias, estilos ou gostos de uma grande variedade de fontes"
+    },
+    "example": "The architect's eclecticism is visible in the mix of Gothic and modern elements.",
+    "synonyms": [
+      "variety"
+    ]
+  },
+  {
+    "word": "elegant",
+    "pos": "adjective",
+    "meaning": {
+      "en": "graceful and stylish",
+      "pt": "gracioso e estiloso"
+    },
+    "example": "She wore an elegant dress.",
+    "synonyms": [
+      "chic",
+      "graceful",
+      "refined"
+    ]
+  },
+  {
+    "word": "elevate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to raise to a higher position, level, or status",
+      "pt": "elevar a uma posição, nível ou status mais alto"
+    },
+    "example": "The award elevated her from a promising newcomer to a respected author.",
+    "synonyms": [
+      "raise",
+      "promote"
+    ]
+  },
+  {
+    "word": "elicit",
+    "pos": "verb",
+    "meaning": {
+      "en": "to draw out a response, answer, or reaction",
+      "pt": "provocar ou obter uma resposta ou reação"
+    },
+    "example": "The question elicited a long and thoughtful reply.",
+    "synonyms": [
+      "evoke",
+      "provoke"
+    ]
+  },
+  {
+    "word": "elite",
+    "pos": "noun",
+    "meaning": {
+      "en": "a group of people regarded as the best or most powerful in a society or field",
+      "pt": "grupo de pessoas consideradas as melhores ou mais poderosas de uma sociedade ou área"
+    },
+    "example": "Only a small elite could afford to attend the university at that time.",
+    "synonyms": [
+      "elite group",
+      "privileged class"
+    ]
+  },
+  {
+    "word": "elusive",
+    "pos": "adjective",
+    "meaning": {
+      "en": "difficult to find, catch, define, or achieve",
+      "pt": "difícil de encontrar, capturar, definir ou alcançar"
+    },
+    "example": "A cure for the disease has remained elusive for decades.",
+    "synonyms": [
+      "evasive",
+      "indefinable"
+    ]
+  },
+  {
+    "word": "embrace",
+    "pos": "verb",
+    "meaning": {
+      "en": "to accept or support willingly and enthusiastically",
+      "pt": "aceitar ou apoiar de bom grado e com entusiasmo"
+    },
+    "example": "Many businesses have embraced remote work.",
+    "synonyms": [
+      "adopt",
+      "welcome"
+    ]
+  },
+  {
+    "word": "emerge",
+    "pos": "verb",
+    "meaning": {
+      "en": "to come into view or become known",
+      "pt": "aparecer ou tornar-se conhecido"
+    },
+    "example": "New evidence began to emerge.",
+    "synonyms": [
+      "appear",
+      "surface",
+      "arise"
+    ]
+  },
+  {
+    "word": "eminent",
+    "pos": "adjective",
+    "meaning": {
+      "en": "famous and respected in a particular field",
+      "pt": "famoso e respeitado numa área específica"
+    },
+    "example": "An eminent historian was invited to give the opening lecture.",
+    "synonyms": [
+      "distinguished",
+      "renowned"
+    ]
+  },
+  {
+    "word": "encouraged",
+    "pos": "verb",
+    "meaning": {
+      "en": "supported or promoted",
+      "pt": "apoiado ou promovido; incentivado"
+    },
+    "example": "The program encouraged students to read.",
+    "synonyms": [
+      "fostered",
+      "promoted",
+      "supported"
+    ]
+  },
+  {
+    "word": "enervate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to weaken or drain of energy",
+      "pt": "enfraquecer ou drenar a energia"
+    },
+    "example": "The long heat wave enervated the workers, who could barely finish their shifts.",
+    "synonyms": [
+      "weaken",
+      "debilitate"
+    ]
+  },
+  {
+    "word": "enhance",
+    "pos": "verb",
+    "meaning": {
+      "en": "to improve the quality, value, or extent of something",
+      "pt": "melhorar a qualidade, o valor ou a extensão de algo"
+    },
+    "example": "Good lighting can enhance the appearance of a room.",
+    "synonyms": [
+      "improve",
+      "strengthen"
+    ]
+  },
+  {
+    "word": "enlightened",
+    "pos": "adjective",
+    "meaning": {
+      "en": "well informed, rational, and free from prejudice or superstition",
+      "pt": "bem informado, racional e livre de preconceito ou superstição"
+    },
+    "example": "The enlightened ruler supported education and religious tolerance.",
+    "synonyms": [
+      "informed",
+      "progressive"
+    ]
+  },
+  {
+    "word": "equivocal",
+    "pos": "adjective",
+    "meaning": {
+      "en": "open to more than one interpretation; unclear or deliberately ambiguous",
+      "pt": "aberto a mais de uma interpretação; pouco claro ou deliberadamente ambíguo"
+    },
+    "example": "The minister gave an equivocal answer that neither confirmed nor denied the rumor.",
+    "synonyms": [
+      "ambiguous",
+      "vague"
+    ]
+  },
+  {
+    "word": "equivocation",
+    "pos": "noun",
+    "meaning": {
+      "en": "the use of ambiguous or evasive language to avoid the truth or commitment",
+      "pt": "uso de linguagem ambígua ou evasiva para evitar a verdade ou um compromisso"
+    },
+    "example": "The candidate's equivocation on taxes left voters unsure of his plans.",
+    "synonyms": [
+      "ambiguity",
+      "evasiveness"
+    ]
+  },
+  {
+    "word": "eradicate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to destroy or get rid of something completely",
+      "pt": "destruir ou eliminar algo completamente"
+    },
+    "example": "The campaign to eradicate the disease succeeded in most regions.",
+    "synonyms": [
+      "eliminate",
+      "wipe out"
+    ]
+  },
+  {
+    "word": "erudite",
+    "pos": "adjective",
+    "meaning": {
+      "en": "having or showing deep knowledge gained from extensive study",
+      "pt": "que tem ou demonstra conhecimento profundo adquirido com muito estudo"
+    },
+    "example": "Her erudite lecture drew on sources in five languages.",
+    "synonyms": [
+      "learned",
+      "scholarly"
+    ]
+  },
+  {
+    "word": "esteemed",
+    "pos": "adjective",
+    "meaning": {
+      "en": "highly respected and admired",
+      "pt": "muito respeitado e admirado"
+    },
+    "example": "The esteemed professor had taught at the university for forty years.",
+    "synonyms": [
+      "respected",
+      "revered"
+    ]
+  },
+  {
+    "word": "ethos",
+    "pos": "noun",
+    "meaning": {
+      "en": "the characteristic spirit, values, and beliefs of a community, culture, or era",
+      "pt": "espírito, valores e crenças característicos de uma comunidade ou cultura"
+    },
+    "example": "The company's ethos values teamwork over individual competition.",
+    "synonyms": [
+      "spirit",
+      "values"
+    ]
+  },
+  {
+    "word": "evasiveness",
+    "pos": "noun",
+    "meaning": {
+      "en": "the tendency to avoid answering directly or dealing with something",
+      "pt": "tendência a evitar responder diretamente ou lidar com algo"
+    },
+    "example": "The senator's evasiveness on the question frustrated the reporters.",
+    "synonyms": [
+      "equivocation",
+      "avoidance"
+    ]
+  },
+  {
+    "word": "exacerbate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to make a problem or bad situation worse",
+      "pt": "piorar um problema ou uma situação ruim"
+    },
+    "example": "The shortage of doctors exacerbated the crisis in rural hospitals.",
+    "synonyms": [
+      "worsen",
+      "aggravate"
+    ]
+  },
+  {
+    "word": "exacerbated",
+    "pos": "verb",
+    "meaning": {
+      "en": "made a problem worse",
+      "pt": "piorado um problema"
+    },
+    "example": "The drought exacerbated the food shortage.",
+    "synonyms": [
+      "worsened",
+      "aggravated",
+      "intensified"
+    ]
+  },
+  {
+    "word": "exceed",
+    "pos": "verb",
+    "meaning": {
+      "en": "to go beyond a limit or be greater than something",
+      "pt": "ultrapassar um limite ou ser maior que algo"
+    },
+    "example": "Costs should not exceed the budget.",
+    "synonyms": [
+      "surpass",
+      "outstrip",
+      "go beyond"
+    ]
+  },
+  {
+    "word": "exclusively",
+    "pos": "adverb",
+    "meaning": {
+      "en": "only; to the exclusion of everything or everyone else",
+      "pt": "somente; excluindo todo o resto ou todos os outros"
+    },
+    "example": "The club is open exclusively to members.",
+    "synonyms": [
+      "solely",
+      "only"
+    ]
+  },
+  {
+    "word": "exculpate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to clear someone of blame or guilt",
+      "pt": "livrar alguém de culpa"
+    },
+    "example": "New evidence finally exculpated the defendant after ten years in prison.",
+    "synonyms": [
+      "exonerate",
+      "absolve"
+    ]
+  },
+  {
+    "word": "exigent",
+    "pos": "adjective",
+    "meaning": {
+      "en": "requiring immediate attention or action; urgent",
+      "pt": "que exige atenção ou ação imediata; urgente"
+    },
+    "example": "The exigent demands of the emergency left no time for debate.",
+    "synonyms": [
+      "urgent",
+      "pressing"
+    ]
+  },
+  {
+    "word": "exposition",
+    "pos": "noun",
+    "meaning": {
+      "en": "a clear and detailed explanation or description of a theory or idea",
+      "pt": "explicação ou descrição clara e detalhada de uma teoria ou ideia"
+    },
+    "example": "The book's first chapter is an exposition of the author's main theory.",
+    "synonyms": [
+      "explanation",
+      "presentation"
+    ]
+  },
+  {
+    "word": "externalities",
+    "pos": "noun",
+    "meaning": {
+      "en": "side effects of an activity that affect others who did not choose them",
+      "pt": "efeitos colaterais de uma atividade que afetam terceiros"
+    },
+    "example": "Pollution is one of the negative externalities of industry.",
+    "synonyms": [
+      "side effects",
+      "spillovers"
+    ]
+  },
+  {
+    "word": "extraneous",
+    "pos": "adjective",
+    "meaning": {
+      "en": "irrelevant or unrelated to the subject at hand",
+      "pt": "irrelevante ou sem relação com o assunto em questão"
+    },
+    "example": "The editor removed extraneous details that distracted from the main argument.",
+    "synonyms": [
+      "irrelevant",
+      "superfluous"
+    ]
+  },
+  {
+    "word": "extravagant",
+    "pos": "adjective",
+    "meaning": {
+      "en": "excessive, especially in spending; exceeding what is reasonable",
+      "pt": "excessivo, especialmente em gastos; além do razoável"
+    },
+    "example": "His extravagant claims about the product were not supported by any test.",
+    "synonyms": [
+      "excessive",
+      "lavish"
+    ]
+  },
+  {
+    "word": "fastidious",
+    "pos": "adjective",
+    "meaning": {
+      "en": "very attentive to detail and accuracy; hard to please",
+      "pt": "muito atento a detalhes e precisão; difícil de agradar"
+    },
+    "example": "The fastidious editor checked every footnote twice.",
+    "synonyms": [
+      "meticulous",
+      "exacting"
+    ]
+  },
+  {
+    "word": "fiction",
+    "pos": "noun",
+    "meaning": {
+      "en": "literature about imaginary events; something invented",
+      "pt": "literatura sobre eventos imaginários; algo inventado"
+    },
+    "example": "She reads mostly historical fiction.",
+    "synonyms": [
+      "invention",
+      "fantasy",
+      "storytelling"
+    ]
+  },
+  {
+    "word": "flaccid",
+    "pos": "adjective",
+    "meaning": {
+      "en": "soft and limp; lacking firmness or force",
+      "pt": "mole e frouxo; sem firmeza ou força"
+    },
+    "example": "The plant's flaccid leaves showed that it needed water.",
+    "synonyms": [
+      "limp",
+      "slack"
+    ]
+  },
+  {
+    "word": "foolhardy",
+    "pos": "adjective",
+    "meaning": {
+      "en": "bold in a reckless or foolish way",
+      "pt": "ousado de forma imprudente ou tola"
+    },
+    "example": "It would be foolhardy to sail into the storm without checking the forecast.",
+    "synonyms": [
+      "reckless",
+      "rash"
+    ]
+  },
+  {
+    "word": "forestall",
+    "pos": "verb",
+    "meaning": {
+      "en": "to prevent or delay something by acting in advance",
+      "pt": "impedir ou adiar algo agindo antes"
+    },
+    "example": "The company cut prices to forestall competition from new rivals.",
+    "synonyms": [
+      "prevent",
+      "avert"
+    ]
+  },
+  {
+    "word": "forestalled",
+    "pos": "verb",
+    "meaning": {
+      "en": "prevented by acting in advance",
+      "pt": "impedido por agir antecipadamente"
+    },
+    "example": "Quick action forestalled a crisis.",
+    "synonyms": [
+      "prevented",
+      "preempted",
+      "averted"
+    ]
+  },
+  {
+    "word": "foster",
+    "pos": "verb",
+    "meaning": {
+      "en": "to encourage or promote the development of something",
+      "pt": "incentivar ou promover o desenvolvimento de algo"
+    },
+    "example": "The program aims to foster cooperation between schools and local businesses.",
+    "synonyms": [
+      "encourage",
+      "promote"
+    ]
+  },
+  {
+    "word": "fostered",
+    "pos": "verb",
+    "meaning": {
+      "en": "promoted the development of",
+      "pt": "promovido o desenvolvimento de"
+    },
+    "example": "The club fostered a love of science.",
+    "synonyms": [
+      "encouraged",
+      "promoted",
+      "nurtured"
+    ]
+  },
+  {
+    "word": "fundamental",
+    "pos": "adjective",
+    "meaning": {
+      "en": "basic and essential",
+      "pt": "básico e essencial"
+    },
+    "example": "Trust is fundamental to friendship.",
+    "synonyms": [
+      "essential",
+      "basic",
+      "foundational"
+    ]
+  },
+  {
+    "word": "galvanize",
+    "pos": "verb",
+    "meaning": {
+      "en": "to shock or excite someone into taking action",
+      "pt": "chocar ou estimular alguém a agir"
+    },
+    "example": "The documentary galvanized viewers to demand cleaner rivers.",
+    "synonyms": [
+      "spur",
+      "rouse"
+    ]
+  },
+  {
+    "word": "gloom",
+    "pos": "noun",
+    "meaning": {
+      "en": "darkness; sadness or pessimism",
+      "pt": "escuridão; tristeza ou pessimismo"
+    },
+    "example": "A sense of gloom filled the room.",
+    "synonyms": [
+      "darkness",
+      "sadness",
+      "despondency"
+    ]
+  },
+  {
+    "word": "guarded",
+    "pos": "adjective",
+    "meaning": {
+      "en": "cautious and revealing little; reserved",
+      "pt": "cauteloso e que revela pouco; reservado"
+    },
+    "example": "He gave only a guarded response when asked about his plans.",
+    "synonyms": [
+      "cautious",
+      "reserved"
+    ]
+  },
+  {
+    "word": "guileless",
+    "pos": "adjective",
+    "meaning": {
+      "en": "innocent and without deception; sincere",
+      "pt": "inocente e sem engano; sincero"
+    },
+    "example": "The guileless child told the guests exactly what she thought of their gifts.",
+    "synonyms": [
+      "ingenuous",
+      "artless"
+    ]
+  },
+  {
+    "word": "handpicked",
+    "pos": "adjective",
+    "meaning": {
+      "en": "chosen carefully for a particular purpose",
+      "pt": "escolhido cuidadosamente para um fim específico"
+    },
+    "example": "A handpicked team led the project.",
+    "synonyms": [
+      "selected",
+      "chosen"
+    ]
+  },
+  {
+    "word": "haphazard",
+    "pos": "adjective",
+    "meaning": {
+      "en": "lacking order, planning, or organization; done by chance",
+      "pt": "sem ordem, planejamento ou organização; feito ao acaso"
+    },
+    "example": "The files had been stored in a haphazard way, so finding anything took hours.",
+    "synonyms": [
+      "random",
+      "unsystematic"
+    ]
+  },
+  {
+    "word": "harmless",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not able or likely to cause harm",
+      "pt": "incapaz ou improvável de causar dano"
+    },
+    "example": "The snake was harmless.",
+    "synonyms": [
+      "innocuous",
+      "benign",
+      "safe"
+    ]
+  },
+  {
+    "word": "harmonious",
+    "pos": "adjective",
+    "meaning": {
+      "en": "forming a pleasing or peaceful whole",
+      "pt": "que forma um todo agradável ou pacífico"
+    },
+    "example": "The colors create a harmonious design.",
+    "synonyms": [
+      "balanced",
+      "concordant",
+      "peaceful"
+    ]
+  },
+  {
+    "word": "harmoniously",
+    "pos": "adverb",
+    "meaning": {
+      "en": "in a peaceful and cooperative way",
+      "pt": "de maneira pacífica e cooperativa"
+    },
+    "example": "The two teams worked harmoniously.",
+    "synonyms": [
+      "cooperatively",
+      "peacefully",
+      "amicably"
+    ]
+  },
+  {
+    "word": "hectic",
+    "pos": "adjective",
+    "meaning": {
+      "en": "full of frantic activity",
+      "pt": "cheio de atividade frenética"
+    },
+    "example": "It was a hectic week at the office.",
+    "synonyms": [
+      "frantic",
+      "busy",
+      "frenetic"
+    ]
+  },
+  {
+    "word": "hidden",
+    "pos": "adjective",
+    "meaning": {
+      "en": "kept out of sight; concealed",
+      "pt": "mantido fora de vista; oculto"
+    },
+    "example": "They found a hidden door.",
+    "synonyms": [
+      "concealed",
+      "obscured",
+      "secret"
+    ]
+  },
+  {
+    "word": "hindrance",
+    "pos": "noun",
+    "meaning": {
+      "en": "something that makes progress or action difficult; an obstacle",
+      "pt": "algo que dificulta o progresso ou a ação; um obstáculo"
+    },
+    "example": "Lack of funding proved a major hindrance to the research.",
+    "synonyms": [
+      "obstacle",
+      "impediment"
+    ]
+  },
+  {
+    "word": "hypotheses",
+    "pos": "noun",
+    "meaning": {
+      "en": "proposed explanations to be tested",
+      "pt": "explicações propostas para serem testadas"
+    },
+    "example": "The researchers tested two hypotheses.",
+    "synonyms": [
+      "theories",
+      "suppositions",
+      "conjectures"
+    ]
+  },
+  {
+    "word": "idiosyncratic",
+    "pos": "adjective",
+    "meaning": {
+      "en": "peculiar or individual to a particular person",
+      "pt": "peculiar ou próprio de uma pessoa específica"
+    },
+    "example": "The painter's idiosyncratic style is easy to recognize.",
+    "synonyms": [
+      "distinctive",
+      "peculiar"
+    ]
+  },
+  {
+    "word": "ignore",
+    "pos": "verb",
+    "meaning": {
+      "en": "to pay no attention to",
+      "pt": "não dar atenção a"
+    },
+    "example": "She chose to ignore the rumor.",
+    "synonyms": [
+      "dismiss",
+      "disregard",
+      "overlook"
+    ]
+  },
+  {
+    "word": "illuminate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to light up or make clearer",
+      "pt": "iluminar ou esclarecer"
+    },
+    "example": "The letters illuminate her motives.",
+    "synonyms": [
+      "clarify",
+      "elucidate",
+      "light"
+    ]
+  },
+  {
+    "word": "illuminated",
+    "pos": "verb",
+    "meaning": {
+      "en": "lit up; made clearer",
+      "pt": "iluminado; esclarecido"
+    },
+    "example": "The study illuminated the causes of the disease.",
+    "synonyms": [
+      "lit",
+      "clarified",
+      "elucidated"
+    ]
+  },
+  {
+    "word": "impediment",
+    "pos": "noun",
+    "meaning": {
+      "en": "something that obstructs or delays progress",
+      "pt": "algo que obstrui ou atrasa o progresso"
+    },
+    "example": "Poor roads are an impediment to trade in the region.",
+    "synonyms": [
+      "obstacle",
+      "hindrance"
+    ]
+  },
+  {
+    "word": "imperceptible",
+    "pos": "adjective",
+    "meaning": {
+      "en": "impossible or very difficult to perceive",
+      "pt": "impossível ou muito difícil de perceber"
+    },
+    "example": "The change in temperature was so gradual as to be almost imperceptible.",
+    "synonyms": [
+      "unnoticeable",
+      "undetectable"
+    ]
+  },
+  {
+    "word": "imperceptibly",
+    "pos": "adverb",
+    "meaning": {
+      "en": "in a way too slight to notice",
+      "pt": "de modo leve demais para ser notado"
+    },
+    "example": "The seasons changed imperceptibly.",
+    "synonyms": [
+      "indiscernibly",
+      "subtly",
+      "gradually"
+    ]
+  },
+  {
+    "word": "imperturbable",
+    "pos": "adjective",
+    "meaning": {
+      "en": "unable to be upset or excited; always calm",
+      "pt": "incapaz de se abalar ou se agitar; sempre calmo"
+    },
+    "example": "The imperturbable pilot spoke calmly even as the plane shook.",
+    "synonyms": [
+      "unflappable",
+      "composed"
+    ]
+  },
+  {
+    "word": "imply",
+    "pos": "verb",
+    "meaning": {
+      "en": "to suggest something without stating it directly",
+      "pt": "sugerir algo sem dizer diretamente"
+    },
+    "example": "Her silence seemed to imply that she disagreed.",
+    "synonyms": [
+      "suggest",
+      "insinuate"
+    ]
+  },
+  {
+    "word": "impulsive",
+    "pos": "adjective",
+    "meaning": {
+      "en": "acting suddenly without careful thought",
+      "pt": "que age de repente sem pensar com cuidado"
+    },
+    "example": "An impulsive purchase left him short of money for the rest of the month.",
+    "synonyms": [
+      "rash",
+      "spontaneous"
+    ]
+  },
+  {
+    "word": "impulsively",
+    "pos": "adverb",
+    "meaning": {
+      "en": "suddenly and without careful thought",
+      "pt": "de repente e sem pensar com cuidado"
+    },
+    "example": "He impulsively bought the car.",
+    "synonyms": [
+      "rashly",
+      "spontaneously",
+      "hastily"
+    ]
+  },
+  {
+    "word": "impute",
+    "pos": "verb",
+    "meaning": {
+      "en": "to attribute something, especially a fault or quality, to someone",
+      "pt": "atribuir algo, especialmente uma falha ou qualidade, a alguém"
+    },
+    "example": "It is unfair to impute bad motives to people you have never met.",
+    "synonyms": [
+      "attribute",
+      "ascribe"
+    ]
+  },
+  {
+    "word": "inadvertent",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not deliberate; unintentional",
+      "pt": "não deliberado; não intencional"
+    },
+    "example": "An inadvertent error in the spreadsheet changed the totals.",
+    "synonyms": [
+      "unintentional",
+      "accidental"
+    ]
+  },
+  {
+    "word": "inalienable",
+    "pos": "adjective",
+    "meaning": {
+      "en": "unable to be taken away from or given away by the possessor",
+      "pt": "que não pode ser tirado nem cedido por quem o possui"
+    },
+    "example": "The declaration describes liberty as an inalienable right.",
+    "synonyms": [
+      "inviolable",
+      "absolute"
+    ]
+  },
+  {
+    "word": "inarticulate",
+    "pos": "adjective",
+    "meaning": {
+      "en": "unable to express oneself clearly in words",
+      "pt": "incapaz de se expressar claramente em palavras"
+    },
+    "example": "He was so nervous that he became almost inarticulate during the interview.",
+    "synonyms": [
+      "tongue-tied",
+      "halting"
+    ]
+  },
+  {
+    "word": "inclusive",
+    "pos": "adjective",
+    "meaning": {
+      "en": "including everyone or everything",
+      "pt": "que inclui todos ou tudo"
+    },
+    "example": "The school aims to be inclusive.",
+    "synonyms": [
+      "comprehensive",
+      "all-embracing",
+      "broad"
+    ]
+  },
+  {
+    "word": "incorporate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to include something as part of a whole",
+      "pt": "incluir algo como parte de um todo"
+    },
+    "example": "The new edition incorporates corrections suggested by readers.",
+    "synonyms": [
+      "include",
+      "integrate"
+    ]
+  },
+  {
+    "word": "incorporated into",
+    "pos": "phrase",
+    "meaning": {
+      "en": "included as part of",
+      "pt": "incluído como parte de"
+    },
+    "example": "Local customs were incorporated into the festival.",
+    "synonyms": [
+      "integrated into",
+      "absorbed into"
+    ]
+  },
+  {
+    "word": "indebted",
+    "pos": "adjective",
+    "meaning": {
+      "en": "owing money, gratitude, or thanks to someone",
+      "pt": "que deve dinheiro, gratidão ou agradecimento a alguém"
+    },
+    "example": "The author said she was indebted to her editor for many improvements.",
+    "synonyms": [
+      "beholden",
+      "grateful"
+    ]
+  },
+  {
+    "word": "indebted to",
+    "pos": "phrase",
+    "meaning": {
+      "en": "owing money or gratitude to",
+      "pt": "que deve dinheiro ou gratidão a"
+    },
+    "example": "Modern physics is indebted to earlier discoveries.",
+    "synonyms": [
+      "beholden to",
+      "obligated to"
+    ]
+  },
+  {
+    "word": "indefatigable",
+    "pos": "adjective",
+    "meaning": {
+      "en": "never tiring; tirelessly persistent",
+      "pt": "que nunca se cansa; incansavelmente persistente"
+    },
+    "example": "The indefatigable volunteers worked through the night to finish the shelter.",
+    "synonyms": [
+      "tireless",
+      "unflagging"
+    ]
+  },
+  {
+    "word": "indifferent",
+    "pos": "adjective",
+    "meaning": {
+      "en": "having no particular interest or concern",
+      "pt": "sem interesse ou preocupação particular"
+    },
+    "example": "He seemed indifferent to the outcome.",
+    "synonyms": [
+      "unconcerned",
+      "apathetic",
+      "detached"
+    ]
+  },
+  {
+    "word": "indigenous",
+    "pos": "adjective",
+    "meaning": {
+      "en": "originating or occurring naturally in a particular place; native",
+      "pt": "originário ou que ocorre naturalmente num lugar; nativo"
+    },
+    "example": "The indigenous plants of the region are well adapted to drought.",
+    "synonyms": [
+      "native",
+      "aboriginal"
+    ]
+  },
+  {
+    "word": "indistinguishable",
+    "pos": "adjective",
+    "meaning": {
+      "en": "impossible to tell apart",
+      "pt": "impossível de distinguir"
+    },
+    "example": "The twins were almost indistinguishable.",
+    "synonyms": [
+      "identical",
+      "alike"
+    ]
+  },
+  {
+    "word": "inept",
+    "pos": "adjective",
+    "meaning": {
+      "en": "lacking skill or competence",
+      "pt": "sem habilidade ou competência"
+    },
+    "example": "His inept handling of the complaint made the customer even angrier.",
+    "synonyms": [
+      "incompetent",
+      "clumsy"
+    ]
+  },
+  {
+    "word": "infectious",
+    "pos": "adjective",
+    "meaning": {
+      "en": "spreading easily from one person to another",
+      "pt": "que se espalha facilmente de uma pessoa para outra"
+    },
+    "example": "Her laughter was infectious.",
+    "synonyms": [
+      "contagious",
+      "catching"
+    ]
+  },
+  {
+    "word": "inherent",
+    "pos": "adjective",
+    "meaning": {
+      "en": "existing as a natural or permanent part of something",
+      "pt": "que existe como parte natural ou permanente de algo"
+    },
+    "example": "There are inherent risks in any experimental surgery.",
+    "synonyms": [
+      "intrinsic",
+      "innate"
+    ]
+  },
+  {
+    "word": "innocence",
+    "pos": "noun",
+    "meaning": {
+      "en": "lack of guilt; simplicity or naivety",
+      "pt": "ausência de culpa; simplicidade ou ingenuidade"
+    },
+    "example": "The child's innocence was touching.",
+    "synonyms": [
+      "artlessness",
+      "naivety",
+      "guilelessness"
+    ]
+  },
+  {
+    "word": "innovative",
+    "pos": "adjective",
+    "meaning": {
+      "en": "introducing new ideas, methods, or products",
+      "pt": "que introduz novas ideias, métodos ou produtos"
+    },
+    "example": "The innovative design reduced energy use by half.",
+    "synonyms": [
+      "original",
+      "inventive"
+    ]
+  },
+  {
+    "word": "innovator",
+    "pos": "noun",
+    "meaning": {
+      "en": "a person who introduces new ideas or methods",
+      "pt": "uma pessoa que introduz novas ideias ou métodos"
+    },
+    "example": "He was an innovator in bridge design.",
+    "synonyms": [
+      "pioneer",
+      "trailblazer"
+    ]
+  },
+  {
+    "word": "inscrutable",
+    "pos": "adjective",
+    "meaning": {
+      "en": "impossible to understand or interpret",
+      "pt": "impossível de entender ou interpretar"
+    },
+    "example": "The ancient symbols remained inscrutable to every scholar who studied them.",
+    "synonyms": [
+      "uninformative",
+      "mysterious",
+      "enigmatic"
+    ]
+  },
+  {
+    "word": "insensitivity",
+    "pos": "noun",
+    "meaning": {
+      "en": "lack of concern for others' feelings",
+      "pt": "falta de consideração pelos sentimentos dos outros"
+    },
+    "example": "His insensitivity offended the guests.",
+    "synonyms": [
+      "callousness",
+      "indifference",
+      "tactlessness"
+    ]
+  },
+  {
+    "word": "insightful",
+    "pos": "adjective",
+    "meaning": {
+      "en": "showing deep understanding",
+      "pt": "que mostra compreensão profunda"
+    },
+    "example": "She gave an insightful review.",
+    "synonyms": [
+      "perceptive",
+      "discerning",
+      "penetrating"
+    ]
+  },
+  {
+    "word": "insincere",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not expressing genuine feelings; hypocritical",
+      "pt": "que não expressa sentimentos genuínos; hipócrita"
+    },
+    "example": "His insincere apology only made the situation worse.",
+    "synonyms": [
+      "false",
+      "hypocritical"
+    ]
+  },
+  {
+    "word": "insular",
+    "pos": "adjective",
+    "meaning": {
+      "en": "narrow-minded and interested only in one's own group or country, with little contact with the outside world",
+      "pt": "de mente fechada e interessado só no próprio grupo ou país, com pouco contato com o mundo"
+    },
+    "example": "Growing up in an insular village, he had never met anyone from another culture.",
+    "synonyms": [
+      "provincial",
+      "narrow-minded"
+    ]
+  },
+  {
+    "word": "integration",
+    "pos": "noun",
+    "meaning": {
+      "en": "the combining of parts or groups into a whole",
+      "pt": "a combinação de partes ou grupos num todo"
+    },
+    "example": "The integration of the two systems took months.",
+    "synonyms": [
+      "unification",
+      "assimilation",
+      "merging"
+    ]
+  },
+  {
+    "word": "intermediary",
+    "pos": "noun",
+    "meaning": {
+      "en": "a person who acts as a go-between or mediator between others",
+      "pt": "pessoa que atua como ponte ou mediador entre outros"
+    },
+    "example": "A neutral intermediary helped the two sides reach an agreement.",
+    "synonyms": [
+      "mediator",
+      "go-between"
+    ]
+  },
+  {
+    "word": "internationalism",
+    "pos": "noun",
+    "meaning": {
+      "en": "the belief in cooperation among nations",
+      "pt": "a crença na cooperação entre as nações"
+    },
+    "example": "Her internationalism shaped her foreign policy.",
+    "synonyms": [
+      "cosmopolitanism",
+      "globalism"
+    ]
+  },
+  {
+    "word": "intimate",
+    "pos": "adjective",
+    "meaning": {
+      "en": "closely personal and private; also, having a close relationship",
+      "pt": "muito pessoal e privado; também, que tem relação próxima"
+    },
+    "example": "The diary offers an intimate portrait of the writer's daily life.",
+    "synonyms": [
+      "personal",
+      "private"
+    ]
+  },
+  {
+    "word": "intuitive",
+    "pos": "adjective",
+    "meaning": {
+      "en": "based on instinct rather than reasoning",
+      "pt": "baseado no instinto e não no raciocínio"
+    },
+    "example": "He made an intuitive guess.",
+    "synonyms": [
+      "instinctive",
+      "instinctual"
+    ]
+  },
+  {
+    "word": "invalidate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to show that something is false or unsound; to make something no longer valid",
+      "pt": "mostrar que algo é falso ou infundado; tornar algo sem validade"
+    },
+    "example": "The discovery of forged data invalidated the study's conclusions.",
+    "synonyms": [
+      "disprove",
+      "nullify"
+    ]
+  },
+  {
+    "word": "invalidated",
+    "pos": "verb",
+    "meaning": {
+      "en": "shown to be false or made no longer valid",
+      "pt": "mostrado como falso ou tornado sem validade"
+    },
+    "example": "New data invalidated the theory.",
+    "synonyms": [
+      "disproved",
+      "nullified",
+      "refuted"
+    ]
+  },
+  {
+    "word": "inventiveness",
+    "pos": "noun",
+    "meaning": {
+      "en": "the ability to create new things or ideas",
+      "pt": "a capacidade de criar coisas ou ideias novas"
+    },
+    "example": "The toy shows real inventiveness.",
+    "synonyms": [
+      "creativity",
+      "ingenuity",
+      "originality"
+    ]
+  },
+  {
+    "word": "invulnerable",
+    "pos": "adjective",
+    "meaning": {
+      "en": "impossible to harm, damage, or defeat",
+      "pt": "impossível de ferir, danificar ou derrotar"
+    },
+    "example": "No computer system is completely invulnerable to attack.",
+    "synonyms": [
+      "impregnable",
+      "unassailable"
+    ]
+  },
+  {
+    "word": "ironic",
+    "pos": "adjective",
+    "meaning": {
+      "en": "happening in a way that is contrary to what is expected; using irony",
+      "pt": "que acontece de modo contrário ao esperado; que usa ironia"
+    },
+    "example": "It was ironic that the fire station itself burned down.",
+    "synonyms": [
+      "paradoxical"
+    ]
+  },
+  {
+    "word": "irregularly",
+    "pos": "adverb",
+    "meaning": {
+      "en": "in an uneven or inconsistent way",
+      "pt": "de maneira desigual ou inconsistente"
+    },
+    "example": "The bus runs irregularly on weekends.",
+    "synonyms": [
+      "unevenly",
+      "erratically",
+      "inconsistently"
+    ]
+  },
+  {
+    "word": "irreversibly",
+    "pos": "adverb",
+    "meaning": {
+      "en": "in a way that cannot be undone",
+      "pt": "de modo que não pode ser desfeito"
+    },
+    "example": "The flood irreversibly changed the river's course.",
+    "synonyms": [
+      "permanently",
+      "irrevocably"
+    ]
+  },
+  {
+    "word": "irritated at",
+    "pos": "phrase",
+    "meaning": {
+      "en": "annoyed by",
+      "pt": "irritado com"
+    },
+    "example": "She was irritated at the delay.",
+    "synonyms": [
+      "annoyed at",
+      "vexed by"
+    ]
+  },
+  {
+    "word": "judicious",
+    "pos": "adjective",
+    "meaning": {
+      "en": "showing good judgment; wise and careful",
+      "pt": "que mostra bom julgamento; sensato e cuidadoso"
+    },
+    "example": "A judicious use of savings helped the family survive the recession.",
+    "synonyms": [
+      "prudent",
+      "sensible"
+    ]
+  },
+  {
+    "word": "justification",
+    "pos": "noun",
+    "meaning": {
+      "en": "a reason that shows something is right or reasonable",
+      "pt": "uma razão que mostra que algo é certo ou razoável"
+    },
+    "example": "There is no justification for the delay.",
+    "synonyms": [
+      "rationale",
+      "reason",
+      "grounds"
+    ]
+  },
+  {
+    "word": "laudatory",
+    "pos": "adjective",
+    "meaning": {
+      "en": "expressing praise",
+      "pt": "que expressa elogio"
+    },
+    "example": "The laudatory reviews called the novel a masterpiece.",
+    "synonyms": [
+      "complimentary",
+      "eulogistic"
+    ]
+  },
+  {
+    "word": "less sanguine",
+    "pos": "phrase",
+    "meaning": {
+      "en": "less optimistic or hopeful",
+      "pt": "menos otimista ou esperançoso"
+    },
+    "example": "After the setback, investors were less sanguine.",
+    "synonyms": [
+      "less optimistic",
+      "more pessimistic"
+    ]
+  },
+  {
+    "word": "levied",
+    "pos": "verb",
+    "meaning": {
+      "en": "imposed and collected, especially a tax",
+      "pt": "imposto e cobrado, especialmente um tributo"
+    },
+    "example": "The city levied a new tax on hotels.",
+    "synonyms": [
+      "imposed",
+      "charged",
+      "exacted"
+    ]
+  },
+  {
+    "word": "litigation",
+    "pos": "noun",
+    "meaning": {
+      "en": "the process of taking legal action",
+      "pt": "o processo de mover uma ação judicial"
+    },
+    "example": "The dispute ended in litigation.",
+    "synonyms": [
+      "lawsuit",
+      "legal action"
+    ]
+  },
+  {
+    "word": "litigious",
+    "pos": "adjective",
+    "meaning": {
+      "en": "inclined to bring lawsuits; relating to litigation",
+      "pt": "propenso a abrir processos judiciais; relativo a litígio"
+    },
+    "example": "The company avoided the litigious market, fearing costly legal battles.",
+    "synonyms": [
+      "contentious",
+      "disputatious"
+    ]
+  },
+  {
+    "word": "logical",
+    "pos": "adjective",
+    "meaning": {
+      "en": "following clear and sound reasoning",
+      "pt": "que segue um raciocínio claro e sólido"
+    },
+    "example": "That is a logical conclusion.",
+    "synonyms": [
+      "rational",
+      "reasoned",
+      "coherent"
+    ]
+  },
+  {
+    "word": "magnify",
+    "pos": "verb",
+    "meaning": {
+      "en": "to make something appear larger; to intensify or exaggerate",
+      "pt": "fazer algo parecer maior; intensificar ou exagerar"
+    },
+    "example": "The lens magnifies the image ten times.",
+    "synonyms": [
+      "enlarge",
+      "amplify"
+    ]
+  },
+  {
+    "word": "maladroitness",
+    "pos": "noun",
+    "meaning": {
+      "en": "clumsiness or lack of skill, especially in handling situations",
+      "pt": "falta de jeito ou de habilidade, sobretudo ao lidar com situações"
+    },
+    "example": "His maladroitness in negotiations cost the company the deal.",
+    "synonyms": [
+      "clumsiness",
+      "ineptitude"
+    ]
+  },
+  {
+    "word": "malleable",
+    "pos": "adjective",
+    "meaning": {
+      "en": "easily shaped, influenced, or changed",
+      "pt": "facilmente moldado, influenciado ou mudado"
+    },
+    "example": "Young minds are malleable and quickly absorb new habits.",
+    "synonyms": [
+      "plastic",
+      "pliable",
+      "adaptable"
+    ]
+  },
+  {
+    "word": "matched",
+    "pos": "verb",
+    "meaning": {
+      "en": "corresponded to or equaled",
+      "pt": "correspondido a ou igualado"
+    },
+    "example": "Sales matched last year's figures.",
+    "synonyms": [
+      "paralleled",
+      "equaled",
+      "mirrored"
+    ]
+  },
+  {
+    "word": "matrix",
+    "pos": "noun",
+    "meaning": {
+      "en": "an arrangement of things in rows and columns; the environment in which something develops",
+      "pt": "um arranjo de coisas em linhas e colunas; o meio em que algo se desenvolve"
+    },
+    "example": "The samples were placed in a matrix of small wells.",
+    "synonyms": [
+      "grid",
+      "array",
+      "framework"
+    ]
+  },
+  {
+    "word": "maturity",
+    "pos": "noun",
+    "meaning": {
+      "en": "the state of being fully developed or grown up",
+      "pt": "o estado de estar plenamente desenvolvido ou maduro"
+    },
+    "example": "The essay shows maturity of judgment.",
+    "synonyms": [
+      "adulthood",
+      "ripeness",
+      "development"
+    ]
+  },
+  {
+    "word": "mendacity",
+    "pos": "noun",
+    "meaning": {
+      "en": "the tendency to be untruthful; habitual lying",
+      "pt": "tendência a não dizer a verdade; mentira habitual"
+    },
+    "example": "The witness's mendacity became clear when his story changed three times.",
+    "synonyms": [
+      "prevarication",
+      "dishonesty",
+      "deceitfulness"
+    ]
+  },
+  {
+    "word": "mimic",
+    "pos": "verb",
+    "meaning": {
+      "en": "to imitate or copy the appearance or behavior of something",
+      "pt": "imitar ou copiar a aparência ou o comportamento de algo"
+    },
+    "example": "The young singer began by mimicking the style of her favorite performer.",
+    "synonyms": [
+      "imitate",
+      "copy"
+    ]
+  },
+  {
+    "word": "mimicking",
+    "pos": "verb",
+    "meaning": {
+      "en": "imitating or copying",
+      "pt": "imitando ou copiando"
+    },
+    "example": "The robot learned by mimicking human movements.",
+    "synonyms": [
+      "imitating",
+      "copying",
+      "aping"
+    ]
+  },
+  {
+    "word": "misapprehension",
+    "pos": "noun",
+    "meaning": {
+      "en": "a mistaken belief or misunderstanding",
+      "pt": "crença equivocada ou mal-entendido"
+    },
+    "example": "He was under the misapprehension that the museum was free on Sundays.",
+    "synonyms": [
+      "misconception",
+      "misunderstanding"
+    ]
+  },
+  {
+    "word": "misconception",
+    "pos": "noun",
+    "meaning": {
+      "en": "a mistaken belief or view",
+      "pt": "crença ou visão equivocada"
+    },
+    "example": "A common misconception is that bats are blind.",
+    "synonyms": [
+      "misunderstanding",
+      "fallacy"
+    ]
+  },
+  {
+    "word": "missing from",
+    "pos": "phrase",
+    "meaning": {
+      "en": "absent from",
+      "pt": "ausente de"
+    },
+    "example": "Two pages are missing from the report.",
+    "synonyms": [
+      "absent from",
+      "lacking in"
+    ]
+  },
+  {
+    "word": "modern",
+    "pos": "adjective",
+    "meaning": {
+      "en": "relating to the present or recent times",
+      "pt": "relativo ao presente ou a tempos recentes"
+    },
+    "example": "The building has a modern design.",
+    "synonyms": [
+      "contemporary",
+      "current",
+      "up-to-date"
+    ]
+  },
+  {
+    "word": "modish",
+    "pos": "adjective",
+    "meaning": {
+      "en": "following current fashion; trendy",
+      "pt": "que segue a moda atual; da moda"
+    },
+    "example": "The café was full of modish furniture that looked dated only a few years later.",
+    "synonyms": [
+      "fashionable",
+      "trendy"
+    ]
+  },
+  {
+    "word": "monochromatic",
+    "pos": "adjective",
+    "meaning": {
+      "en": "having or using only one color",
+      "pt": "que tem ou usa uma só cor"
+    },
+    "example": "The photographer is known for monochromatic portraits in shades of gray.",
+    "synonyms": [
+      "monochrome",
+      "single-colored"
+    ]
+  },
+  {
+    "word": "more cynical",
+    "pos": "phrase",
+    "meaning": {
+      "en": "more distrustful of people's motives",
+      "pt": "mais desconfiado das intenções das pessoas"
+    },
+    "example": "The scandal made voters more cynical.",
+    "synonyms": [
+      "more distrustful",
+      "more skeptical"
+    ]
+  },
+  {
+    "word": "mores",
+    "pos": "noun",
+    "meaning": {
+      "en": "the customs, conventions, and moral values of a particular group or society",
+      "pt": "costumes, convenções e valores morais de um grupo ou sociedade"
+    },
+    "example": "The novel depicts the mores of a small town in the nineteenth century.",
+    "synonyms": [
+      "customs",
+      "conventions"
+    ]
+  },
+  {
+    "word": "mortality",
+    "pos": "noun",
+    "meaning": {
+      "en": "the rate of death; the state of being subject to death",
+      "pt": "a taxa de mortalidade; a condição de estar sujeito à morte"
+    },
+    "example": "Infant mortality fell sharply.",
+    "synonyms": [
+      "death rate",
+      "fatality"
+    ]
+  },
+  {
+    "word": "multifaceted",
+    "pos": "adjective",
+    "meaning": {
+      "en": "having many different aspects or features",
+      "pt": "que tem muitos aspectos ou características diferentes"
+    },
+    "example": "Poverty is a multifaceted problem that involves health, education, and housing.",
+    "synonyms": [
+      "complex",
+      "many-sided"
+    ]
+  },
+  {
+    "word": "murky",
+    "pos": "adjective",
+    "meaning": {
+      "en": "dark and gloomy; also, unclear or hard to understand",
+      "pt": "escuro e sombrio; também, pouco claro ou difícil de entender"
+    },
+    "example": "The origins of the tradition are murky and disputed by historians.",
+    "synonyms": [
+      "obscure",
+      "unclear"
+    ]
+  },
+  {
+    "word": "narrative",
+    "pos": "adjective",
+    "meaning": {
+      "en": "relating to storytelling",
+      "pt": "relativo à narração de histórias"
+    },
+    "example": "The film has a strong narrative structure.",
+    "synonyms": [
+      "storytelling",
+      "story-based"
+    ]
+  },
+  {
+    "word": "nascent",
+    "pos": "adjective",
+    "meaning": {
+      "en": "just beginning to exist or develop; emerging",
+      "pt": "que está começando a existir ou se desenvolver; emergente"
+    },
+    "example": "The nascent industry struggled to attract investors.",
+    "synonyms": [
+      "emerging",
+      "budding"
+    ]
+  },
+  {
+    "word": "naïveté",
+    "pos": "noun",
+    "meaning": {
+      "en": "lack of experience, wisdom, or sophistication; innocence",
+      "pt": "falta de experiência, sabedoria ou sofisticação; inocência"
+    },
+    "example": "Her naïveté about money made her an easy target for the scam.",
+    "synonyms": [
+      "innocence",
+      "gullibility",
+      "simplicity"
+    ]
+  },
+  {
+    "word": "neglect",
+    "pos": "noun",
+    "meaning": {
+      "en": "failure to give proper attention or care",
+      "pt": "falta de atenção ou cuidado adequado"
+    },
+    "example": "The building suffered from years of neglect.",
+    "synonyms": [
+      "disregard",
+      "inattention"
+    ]
+  },
+  {
+    "word": "neglected",
+    "pos": "verb",
+    "meaning": {
+      "en": "given too little attention or care",
+      "pt": "que recebeu pouca atenção ou cuidado; negligenciado"
+    },
+    "example": "The garden had been neglected for years.",
+    "synonyms": [
+      "slighted",
+      "ignored",
+      "overlooked"
+    ]
+  },
+  {
+    "word": "nettle",
+    "pos": "verb",
+    "meaning": {
+      "en": "to irritate or annoy",
+      "pt": "irritar ou incomodar"
+    },
+    "example": "His habit of interrupting nettled everyone at the meeting.",
+    "synonyms": [
+      "irritate",
+      "annoy"
+    ]
+  },
+  {
+    "word": "nettles",
+    "pos": "verb",
+    "meaning": {
+      "en": "irritates or annoys",
+      "pt": "irrita ou incomoda"
+    },
+    "example": "His constant lateness nettles the manager.",
+    "synonyms": [
+      "irritates",
+      "annoys",
+      "vexes"
+    ]
+  },
+  {
+    "word": "neutrality",
+    "pos": "noun",
+    "meaning": {
+      "en": "the state of not taking sides",
+      "pt": "o estado de não tomar partido"
+    },
+    "example": "The referee's neutrality was questioned.",
+    "synonyms": [
+      "impartiality",
+      "objectivity",
+      "nonalignment"
+    ]
+  },
+  {
+    "word": "nonetheless",
+    "pos": "adverb",
+    "meaning": {
+      "en": "in spite of that",
+      "pt": "apesar disso"
+    },
+    "example": "The task was hard; nonetheless, she finished it.",
+    "synonyms": [
+      "nevertheless",
+      "however",
+      "still"
+    ]
+  },
+  {
+    "word": "nuance",
+    "pos": "noun",
+    "meaning": {
+      "en": "a subtle difference in meaning, feeling, expression, or sound",
+      "pt": "diferença sutil de sentido, sentimento, expressão ou som"
+    },
+    "example": "A skilled translator captures the nuances of the original text.",
+    "synonyms": [
+      "subtlety",
+      "shade"
+    ]
+  },
+  {
+    "word": "objurgation",
+    "pos": "noun",
+    "meaning": {
+      "en": "a harsh scolding or rebuke",
+      "pt": "repreensão ou bronca severa"
+    },
+    "example": "The coach's objurgation after the loss left the players silent.",
+    "synonyms": [
+      "rebuke",
+      "reprimand"
+    ]
+  },
+  {
+    "word": "obliquely",
+    "pos": "adverb",
+    "meaning": {
+      "en": "indirectly or in a way that is not straight or straightforward",
+      "pt": "indiretamente ou de modo que não é reto nem direto"
+    },
+    "example": "The novel comments obliquely on the politics of its time.",
+    "synonyms": [
+      "indirectly"
+    ]
+  },
+  {
+    "word": "obscure",
+    "pos": "verb",
+    "meaning": {
+      "en": "to hide from view or make unclear",
+      "pt": "esconder da vista ou tornar obscuro"
+    },
+    "example": "Clouds obscure the mountain.",
+    "synonyms": [
+      "overshadowed",
+      "conceal",
+      "hide",
+      "cloud"
+    ]
+  },
+  {
+    "word": "observation",
+    "pos": "noun",
+    "meaning": {
+      "en": "a remark based on what one has noticed; the act of watching",
+      "pt": "um comentário baseado no que se notou; o ato de observar"
+    },
+    "example": "Her observation about the market proved correct.",
+    "synonyms": [
+      "remark",
+      "comment",
+      "noticing"
+    ]
+  },
+  {
+    "word": "obviate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to remove or prevent a difficulty or need; to make something unnecessary",
+      "pt": "remover ou prevenir uma dificuldade ou necessidade; tornar algo desnecessário"
+    },
+    "example": "Careful planning obviated the need for costly last-minute changes.",
+    "synonyms": [
+      "prevent",
+      "preclude"
+    ]
+  },
+  {
+    "word": "obviated",
+    "pos": "verb",
+    "meaning": {
+      "en": "removed or made unnecessary",
+      "pt": "removido ou tornado desnecessário"
+    },
+    "example": "The new tool obviated the need for manual checks.",
+    "synonyms": [
+      "prevented",
+      "removed",
+      "eliminated"
+    ]
+  },
+  {
+    "word": "odorous",
+    "pos": "adjective",
+    "meaning": {
+      "en": "having a noticeable smell",
+      "pt": "que tem um cheiro perceptível"
+    },
+    "example": "The odorous cheese filled the kitchen.",
+    "synonyms": [
+      "fragrant",
+      "smelly",
+      "aromatic"
+    ]
+  },
+  {
+    "word": "offset",
+    "pos": "verb",
+    "meaning": {
+      "en": "to counteract or compensate for something",
+      "pt": "contrabalançar ou compensar algo"
+    },
+    "example": "Savings on fuel offset the higher cost of the new equipment.",
+    "synonyms": [
+      "counterbalance",
+      "compensate"
+    ]
+  },
+  {
+    "word": "omniscience",
+    "pos": "noun",
+    "meaning": {
+      "en": "the state of knowing everything",
+      "pt": "estado de saber tudo"
+    },
+    "example": "The narrator speaks with an omniscience that lets readers see every character's thoughts.",
+    "synonyms": [
+      "all-knowingness",
+      "infinite knowledge"
+    ]
+  },
+  {
+    "word": "opportunism",
+    "pos": "noun",
+    "meaning": {
+      "en": "the practice of taking advantage of situations for one's own benefit, often without regard for principles",
+      "pt": "prática de se aproveitar de situações em benefício próprio, sem se prender a princípios"
+    },
+    "example": "Critics saw his sudden change of party as pure opportunism.",
+    "synonyms": [
+      "expediency",
+      "self-interest"
+    ]
+  },
+  {
+    "word": "optimism",
+    "pos": "noun",
+    "meaning": {
+      "en": "hopefulness and confidence about the future",
+      "pt": "esperança e confiança no futuro"
+    },
+    "example": "There was optimism about the recovery.",
+    "synonyms": [
+      "hopefulness",
+      "confidence",
+      "sanguinity"
+    ]
+  },
+  {
+    "word": "original",
+    "pos": "adjective",
+    "meaning": {
+      "en": "new and creative; not copied",
+      "pt": "novo e criativo; não copiado"
+    },
+    "example": "The designer had an original idea.",
+    "synonyms": [
+      "innovative",
+      "novel",
+      "inventive"
+    ]
+  },
+  {
+    "word": "originator",
+    "pos": "noun",
+    "meaning": {
+      "en": "the person who first creates or starts something",
+      "pt": "a pessoa que primeiro cria ou inicia algo"
+    },
+    "example": "She is the originator of the method.",
+    "synonyms": [
+      "creator",
+      "founder",
+      "inventor"
+    ]
+  },
+  {
+    "word": "orthodox",
+    "pos": "adjective",
+    "meaning": {
+      "en": "conforming to traditional, established, or accepted beliefs and practices",
+      "pt": "que segue crenças e práticas tradicionais, estabelecidas ou aceitas"
+    },
+    "example": "His orthodox interpretation of the text was challenged by younger scholars.",
+    "synonyms": [
+      "conventional",
+      "traditional"
+    ]
+  },
+  {
+    "word": "orthodoxy",
+    "pos": "noun",
+    "meaning": {
+      "en": "beliefs or practices that are generally accepted as traditional or correct",
+      "pt": "crenças ou práticas geralmente aceitas como tradicionais ou corretas"
+    },
+    "example": "The new theory challenged the scientific orthodoxy of the time.",
+    "synonyms": [
+      "convention",
+      "dogma"
+    ]
+  },
+  {
+    "word": "outstrip",
+    "pos": "verb",
+    "meaning": {
+      "en": "to exceed, surpass, or move faster than",
+      "pt": "exceder, superar ou ir mais rápido que"
+    },
+    "example": "Demand for the product quickly outstripped supply.",
+    "synonyms": [
+      "surpass",
+      "exceed"
+    ]
+  },
+  {
+    "word": "overlooked",
+    "pos": "verb",
+    "meaning": {
+      "en": "failed to notice or ignored",
+      "pt": "deixado de notar ou ignorado"
+    },
+    "example": "The editor overlooked a small error.",
+    "synonyms": [
+      "missed",
+      "neglected",
+      "disregarded"
+    ]
+  },
+  {
+    "word": "overrated",
+    "pos": "verb",
+    "meaning": {
+      "en": "rated or valued too highly",
+      "pt": "avaliado ou valorizado demais; superestimado"
+    },
+    "example": "Many readers think the novel is overrated.",
+    "synonyms": [
+      "overvalued",
+      "overestimated",
+      "overpraised"
+    ]
+  },
+  {
+    "word": "overshadow",
+    "pos": "verb",
+    "meaning": {
+      "en": "to make something seem less important or impressive by comparison; to dominate",
+      "pt": "fazer algo parecer menos importante ou impressionante por comparação; ofuscar"
+    },
+    "example": "The scandal overshadowed all of the administration's earlier achievements.",
+    "synonyms": [
+      "eclipse",
+      "outshine"
+    ]
+  },
+  {
+    "word": "overshadowed",
+    "pos": "verb",
+    "meaning": {
+      "en": "made to seem less important by comparison",
+      "pt": "feito parecer menos importante por comparação; ofuscado"
+    },
+    "example": "The scandal overshadowed her achievements.",
+    "synonyms": [
+      "obscure",
+      "eclipsed",
+      "outshone",
+      "obscured"
+    ]
+  },
+  {
+    "word": "oversimplified",
+    "pos": "adjective",
+    "meaning": {
+      "en": "made simpler than reality, so that important details are lost",
+      "pt": "simplificado além da conta, perdendo detalhes importantes"
+    },
+    "example": "That explanation is oversimplified.",
+    "synonyms": [
+      "simplistic",
+      "reductive"
+    ]
+  },
+  {
+    "word": "painstaking",
+    "pos": "adjective",
+    "meaning": {
+      "en": "done with or showing great care and thoroughness",
+      "pt": "feito com ou que demonstra muito cuidado e minúcia"
+    },
+    "example": "The restoration required painstaking work on each tiny piece of glass.",
+    "synonyms": [
+      "meticulous",
+      "thorough"
+    ]
+  },
+  {
+    "word": "pan",
+    "pos": "verb",
+    "meaning": {
+      "en": "to criticize something severely",
+      "pt": "criticar algo severamente"
+    },
+    "example": "Reviewers panned the sequel, calling it dull and predictable.",
+    "synonyms": [
+      "criticize",
+      "condemn"
+    ]
+  },
+  {
+    "word": "panned",
+    "pos": "verb",
+    "meaning": {
+      "en": "criticized severely",
+      "pt": "criticado severamente"
+    },
+    "example": "Critics panned the new film.",
+    "synonyms": [
+      "criticized",
+      "slammed",
+      "condemned"
+    ]
+  },
+  {
+    "word": "parallel",
+    "pos": "verb",
+    "meaning": {
+      "en": "to be similar to or occur alongside something; to correspond to",
+      "pt": "ser semelhante a ou ocorrer ao lado de algo; corresponder a"
+    },
+    "example": "The rise in housing prices paralleled the growth of the city's population.",
+    "synonyms": [
+      "correspond to",
+      "match"
+    ]
+  },
+  {
+    "word": "paralleled",
+    "pos": "verb",
+    "meaning": {
+      "en": "corresponded to or happened alongside",
+      "pt": "correspondido a ou acontecido em paralelo"
+    },
+    "example": "The rise in wages paralleled the rise in prices.",
+    "synonyms": [
+      "matched",
+      "mirrored",
+      "corresponded to"
+    ]
+  },
+  {
+    "word": "parameters",
+    "pos": "noun",
+    "meaning": {
+      "en": "measurable factors that define a system or set its limits",
+      "pt": "fatores mensuráveis que definem um sistema ou seus limites"
+    },
+    "example": "The study measured several parameters of sleep.",
+    "synonyms": [
+      "variables",
+      "factors",
+      "limits"
+    ]
+  },
+  {
+    "word": "partiality",
+    "pos": "noun",
+    "meaning": {
+      "en": "unfair bias in favor of one person or side",
+      "pt": "viés injusto a favor de uma pessoa ou lado"
+    },
+    "example": "The referee was accused of partiality toward the home team.",
+    "synonyms": [
+      "bias",
+      "favoritism"
+    ]
+  },
+  {
+    "word": "partiality toward",
+    "pos": "phrase",
+    "meaning": {
+      "en": "an unfair preference for",
+      "pt": "uma preferência injusta por"
+    },
+    "example": "The judge showed partiality toward the home team.",
+    "synonyms": [
+      "bias toward",
+      "favoritism for"
+    ]
+  },
+  {
+    "word": "partisan",
+    "pos": "adjective",
+    "meaning": {
+      "en": "strongly supporting a particular party, cause, or person, often in a biased way",
+      "pt": "que apoia fortemente um partido, causa ou pessoa, muitas vezes de forma tendenciosa"
+    },
+    "example": "The newspaper's partisan coverage praised only one candidate and ignored the other's proposals.",
+    "synonyms": [
+      "biased",
+      "one-sided"
+    ]
+  },
+  {
+    "word": "partisanship",
+    "pos": "noun",
+    "meaning": {
+      "en": "strong, often biased support for a particular party, cause, or person",
+      "pt": "apoio forte, muitas vezes tendencioso, a um partido, causa ou pessoa"
+    },
+    "example": "Partisanship in Congress made it difficult to pass the bill.",
+    "synonyms": [
+      "partiality",
+      "bias"
+    ]
+  },
+  {
+    "word": "passive",
+    "pos": "adjective",
+    "meaning": {
+      "en": "receiving or accepting what happens without acting or resisting",
+      "pt": "que recebe ou aceita o que acontece sem agir nem resistir"
+    },
+    "example": "Students should not be passive listeners.",
+    "synonyms": [
+      "inactive",
+      "inert",
+      "supine"
+    ]
+  },
+  {
+    "word": "paucity",
+    "pos": "noun",
+    "meaning": {
+      "en": "the presence of something in only small or insufficient amounts; scarcity",
+      "pt": "presença de algo em quantidade pequena ou insuficiente; escassez"
+    },
+    "example": "The paucity of data makes it hard to draw firm conclusions.",
+    "synonyms": [
+      "scarcity",
+      "shortage"
+    ]
+  },
+  {
+    "word": "pedestrian",
+    "pos": "adjective",
+    "meaning": {
+      "en": "lacking imagination; dull and ordinary",
+      "pt": "sem imaginação; sem graça e comum"
+    },
+    "example": "The film's pedestrian plot disappointed fans of the director's earlier work.",
+    "synonyms": [
+      "mundane",
+      "uninspired"
+    ]
+  },
+  {
+    "word": "perceptual",
+    "pos": "adjective",
+    "meaning": {
+      "en": "relating to perception through the senses",
+      "pt": "relativo à percepção pelos sentidos"
+    },
+    "example": "The experiment measured perceptual changes.",
+    "synonyms": [
+      "sensory"
+    ]
+  },
+  {
+    "word": "permanently",
+    "pos": "adverb",
+    "meaning": {
+      "en": "forever; in a lasting way",
+      "pt": "para sempre; de forma duradoura"
+    },
+    "example": "The store closed permanently.",
+    "synonyms": [
+      "forever",
+      "indefinitely",
+      "lastingly"
+    ]
+  },
+  {
+    "word": "perseverance",
+    "pos": "noun",
+    "meaning": {
+      "en": "steady persistence in a course of action despite difficulty",
+      "pt": "persistência firme num caminho apesar das dificuldades"
+    },
+    "example": "Learning a new language takes patience and perseverance.",
+    "synonyms": [
+      "persistence",
+      "tenacity"
+    ]
+  },
+  {
+    "word": "persistent",
+    "pos": "adjective",
+    "meaning": {
+      "en": "continuing firmly despite difficulty or opposition; lasting",
+      "pt": "que continua firme apesar de dificuldades ou oposição; duradouro"
+    },
+    "example": "Persistent rumors continued to circulate long after they were denied.",
+    "synonyms": [
+      "tenacious",
+      "dogged"
+    ]
+  },
+  {
+    "word": "pertinacious",
+    "pos": "adjective",
+    "meaning": {
+      "en": "stubbornly persistent; holding firmly to an opinion or course of action",
+      "pt": "teimosamente persistente; que se apega firmemente a uma opinião ou linha de ação"
+    },
+    "example": "The pertinacious reporter kept asking the same question until she got an answer.",
+    "synonyms": [
+      "persistent",
+      "tenacious"
+    ]
+  },
+  {
+    "word": "peruse",
+    "pos": "verb",
+    "meaning": {
+      "en": "to read or examine something carefully",
+      "pt": "ler ou examinar algo com cuidado"
+    },
+    "example": "Please peruse the contract before signing it.",
+    "synonyms": [
+      "study",
+      "examine"
+    ]
+  },
+  {
+    "word": "phenomenon",
+    "pos": "noun",
+    "meaning": {
+      "en": "an observable fact or event",
+      "pt": "um fato ou evento observável"
+    },
+    "example": "Rainbows are a natural phenomenon.",
+    "synonyms": [
+      "occurrence",
+      "event"
+    ]
+  },
+  {
+    "word": "pioneering",
+    "pos": "adjective",
+    "meaning": {
+      "en": "being the first to develop or use new methods",
+      "pt": "que é o primeiro a desenvolver ou usar novos métodos"
+    },
+    "example": "Her pioneering research opened a new field.",
+    "synonyms": [
+      "groundbreaking",
+      "innovative",
+      "trailblazing"
+    ]
+  },
+  {
+    "word": "plastic",
+    "pos": "adjective",
+    "meaning": {
+      "en": "easily shaped, molded, or changed",
+      "pt": "facilmente moldado ou alterado"
+    },
+    "example": "The brains of young children are remarkably plastic.",
+    "synonyms": [
+      "malleable",
+      "flexible"
+    ]
+  },
+  {
+    "word": "plausibility of our hypotheses",
+    "pos": "phrase",
+    "meaning": {
+      "en": "how believable or reasonable our hypotheses seem",
+      "pt": "o quanto nossas hipóteses parecem críveis ou razoáveis"
+    },
+    "example": "New evidence increased the plausibility of our hypotheses.",
+    "synonyms": [
+      "credibility of our hypotheses"
+    ]
+  },
+  {
+    "word": "plausible",
+    "pos": "adjective",
+    "meaning": {
+      "en": "seeming reasonable or probable; believable",
+      "pt": "que parece razoável ou provável; crível"
+    },
+    "example": "The detective found the suspect's explanation plausible but unproven.",
+    "synonyms": [
+      "credible",
+      "believable"
+    ]
+  },
+  {
+    "word": "pleading",
+    "pos": "noun",
+    "meaning": {
+      "en": "the formal statements of a party's claims in a lawsuit",
+      "pt": "as declarações formais das alegações de uma parte num processo"
+    },
+    "example": "The lawyer drafted the pleading carefully.",
+    "synonyms": [
+      "petition",
+      "claim"
+    ]
+  },
+  {
+    "word": "pleases",
+    "pos": "verb",
+    "meaning": {
+      "en": "makes happy or satisfied",
+      "pt": "agrada ou satisfaz"
+    },
+    "example": "The result pleases the whole team.",
+    "synonyms": [
+      "delights",
+      "satisfies",
+      "gratifies"
+    ]
+  },
+  {
+    "word": "plentiful",
+    "pos": "adjective",
+    "meaning": {
+      "en": "existing in large amounts",
+      "pt": "existente em grande quantidade"
+    },
+    "example": "Food was plentiful that year.",
+    "synonyms": [
+      "abundant",
+      "copious",
+      "ample"
+    ]
+  },
+  {
+    "word": "poised",
+    "pos": "adjective",
+    "meaning": {
+      "en": "calm and self-assured; also, balanced and ready to act",
+      "pt": "calmo e seguro de si; também, equilibrado e pronto para agir"
+    },
+    "example": "The poised speaker answered every hostile question with ease.",
+    "synonyms": [
+      "composed",
+      "self-assured"
+    ]
+  },
+  {
+    "word": "polarize",
+    "pos": "verb",
+    "meaning": {
+      "en": "to divide people into two sharply opposing groups",
+      "pt": "dividir as pessoas em dois grupos fortemente opostos"
+    },
+    "example": "The debate polarized the community into two hostile camps.",
+    "synonyms": [
+      "divide",
+      "split"
+    ]
+  },
+  {
+    "word": "polarizes",
+    "pos": "verb",
+    "meaning": {
+      "en": "divides into sharply opposing groups",
+      "pt": "divide em grupos fortemente opostos"
+    },
+    "example": "The issue polarizes voters.",
+    "synonyms": [
+      "divides",
+      "splits"
+    ]
+  },
+  {
+    "word": "polemical",
+    "pos": "adjective",
+    "meaning": {
+      "en": "involving strong, aggressive argument or controversy",
+      "pt": "que envolve argumentação forte e agressiva ou controvérsia"
+    },
+    "example": "The essay is a polemical attack on the government's education policy.",
+    "synonyms": [
+      "contentious",
+      "controversial"
+    ]
+  },
+  {
+    "word": "politicize",
+    "pos": "verb",
+    "meaning": {
+      "en": "to make something political or politically controversial",
+      "pt": "tornar algo político ou politicamente controverso"
+    },
+    "example": "Critics argued that the agency had politicized decisions that should be based on science.",
+    "synonyms": [
+      "bring into politics",
+      "make controversial"
+    ]
+  },
+  {
+    "word": "politicized",
+    "pos": "verb",
+    "meaning": {
+      "en": "made political or politically controversial",
+      "pt": "tornado político ou politicamente controverso"
+    },
+    "example": "The debate became politicized.",
+    "synonyms": [
+      "made political"
+    ]
+  },
+  {
+    "word": "polluted",
+    "pos": "adjective",
+    "meaning": {
+      "en": "contaminated with harmful substances",
+      "pt": "contaminado com substâncias nocivas"
+    },
+    "example": "The river was heavily polluted.",
+    "synonyms": [
+      "contaminated",
+      "tainted",
+      "fouled"
+    ]
+  },
+  {
+    "word": "portentous",
+    "pos": "adjective",
+    "meaning": {
+      "en": "pompously solemn or overly significant; also, giving a warning of something to come",
+      "pt": "pomposamente solene ou exageradamente significativo; também, que anuncia algo ruim"
+    },
+    "example": "The speaker adopted a portentous tone, as if announcing the end of the world.",
+    "synonyms": [
+      "pompous",
+      "ominous"
+    ]
+  },
+  {
+    "word": "posture",
+    "pos": "noun",
+    "meaning": {
+      "en": "the way a person holds their body; an attitude",
+      "pt": "a maneira como alguém posiciona o corpo; uma postura ou atitude"
+    },
+    "example": "The figure in the painting has a stiff posture.",
+    "synonyms": [
+      "stance",
+      "bearing",
+      "pose"
+    ]
+  },
+  {
+    "word": "precarious",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not securely in position; dangerously unstable or uncertain",
+      "pt": "sem posição segura; perigosamente instável ou incerto"
+    },
+    "example": "The ladder stood in a precarious position on the uneven ground.",
+    "synonyms": [
+      "unstable",
+      "insecure"
+    ]
+  },
+  {
+    "word": "precariously",
+    "pos": "adverb",
+    "meaning": {
+      "en": "in an unstable or insecure way",
+      "pt": "de maneira instável ou insegura"
+    },
+    "example": "The vase sat precariously on the edge.",
+    "synonyms": [
+      "unstably",
+      "insecurely",
+      "perilously"
+    ]
+  },
+  {
+    "word": "precedence",
+    "pos": "noun",
+    "meaning": {
+      "en": "the condition of coming before others in time, order, or importance",
+      "pt": "condição de vir antes dos outros em tempo, ordem ou importância"
+    },
+    "example": "Safety concerns should take precedence over speed.",
+    "synonyms": [
+      "priority",
+      "antecedence"
+    ]
+  },
+  {
+    "word": "predecessor",
+    "pos": "noun",
+    "meaning": {
+      "en": "a person or thing that came before another in a position or role",
+      "pt": "pessoa ou coisa que veio antes de outra numa posição ou função"
+    },
+    "example": "The new director kept many policies of her predecessor.",
+    "synonyms": [
+      "forerunner",
+      "antecedent"
+    ]
+  },
+  {
+    "word": "preeminence",
+    "pos": "noun",
+    "meaning": {
+      "en": "the state of being superior to all others",
+      "pt": "estado de ser superior a todos os outros"
+    },
+    "example": "The university's preeminence in engineering attracts students from around the world.",
+    "synonyms": [
+      "supremacy",
+      "dominance"
+    ]
+  },
+  {
+    "word": "premiered",
+    "pos": "verb",
+    "meaning": {
+      "en": "performed or shown publicly for the first time",
+      "pt": "apresentado ou exibido publicamente pela primeira vez"
+    },
+    "example": "The opera premiered in Vienna.",
+    "synonyms": [
+      "debuted",
+      "opened"
+    ]
+  },
+  {
+    "word": "prescient",
+    "pos": "adjective",
+    "meaning": {
+      "en": "having knowledge of or foresight about future events",
+      "pt": "que tem conhecimento ou previsão de eventos futuros"
+    },
+    "example": "Her prescient warning about the housing market went unheeded.",
+    "synonyms": [
+      "foresighted",
+      "prophetic"
+    ]
+  },
+  {
+    "word": "prevalence",
+    "pos": "noun",
+    "meaning": {
+      "en": "the fact or condition of being widespread or common",
+      "pt": "fato ou condição de ser difundido ou comum"
+    },
+    "example": "The prevalence of smartphones has changed how people read news.",
+    "synonyms": [
+      "commonness",
+      "frequency"
+    ]
+  },
+  {
+    "word": "prevarication",
+    "pos": "noun",
+    "meaning": {
+      "en": "the act of avoiding the truth by speaking evasively or lying",
+      "pt": "ato de evitar a verdade falando de forma evasiva ou mentindo"
+    },
+    "example": "After much prevarication, the official finally admitted that the funds were missing.",
+    "synonyms": [
+      "mendacity",
+      "evasiveness",
+      "lying"
+    ]
+  },
+  {
+    "word": "pristine",
+    "pos": "adjective",
+    "meaning": {
+      "en": "in its original, unspoiled condition; perfectly clean",
+      "pt": "em sua condição original e intocada; perfeitamente limpo"
+    },
+    "example": "The remote lake remains in pristine condition.",
+    "synonyms": [
+      "unspoiled",
+      "immaculate"
+    ]
+  },
+  {
+    "word": "problematic",
+    "pos": "adjective",
+    "meaning": {
+      "en": "causing problems or difficulties",
+      "pt": "que causa problemas ou dificuldades"
+    },
+    "example": "The plan's funding is problematic.",
+    "synonyms": [
+      "troublesome",
+      "difficult",
+      "questionable"
+    ]
+  },
+  {
+    "word": "profound",
+    "pos": "adjective",
+    "meaning": {
+      "en": "very great or intense; showing deep insight or understanding",
+      "pt": "muito grande ou intenso; que mostra percepção ou compreensão profunda"
+    },
+    "example": "The discovery had a profound effect on modern medicine.",
+    "synonyms": [
+      "deep",
+      "far-reaching"
+    ]
+  },
+  {
+    "word": "prolonged",
+    "pos": "adjective",
+    "meaning": {
+      "en": "continuing for a long time, often longer than usual",
+      "pt": "que continua por muito tempo, muitas vezes mais que o normal"
+    },
+    "example": "A prolonged drought damaged crops across the region.",
+    "synonyms": [
+      "extended",
+      "lengthy"
+    ]
+  },
+  {
+    "word": "propaganda",
+    "pos": "noun",
+    "meaning": {
+      "en": "biased information spread to promote a cause",
+      "pt": "informação tendenciosa divulgada para promover uma causa"
+    },
+    "example": "The posters were wartime propaganda.",
+    "synonyms": [
+      "publicity",
+      "indoctrination"
+    ]
+  },
+  {
+    "word": "propel",
+    "pos": "verb",
+    "meaning": {
+      "en": "to drive or push something forward",
+      "pt": "impulsionar ou empurrar algo para frente"
+    },
+    "example": "Strong winds propelled the boat across the bay.",
+    "synonyms": [
+      "drive",
+      "push"
+    ]
+  },
+  {
+    "word": "propertied",
+    "pos": "adjective",
+    "meaning": {
+      "en": "owning land or other valuable property",
+      "pt": "que possui terras ou outros bens valiosos"
+    },
+    "example": "Only the propertied class could vote.",
+    "synonyms": [
+      "landowning",
+      "wealthy"
+    ]
+  },
+  {
+    "word": "proponent",
+    "pos": "noun",
+    "meaning": {
+      "en": "a person who advocates or supports a theory, proposal, or cause",
+      "pt": "pessoa que defende ou apoia uma teoria, proposta ou causa"
+    },
+    "example": "She is a leading proponent of renewable energy.",
+    "synonyms": [
+      "advocate",
+      "supporter"
+    ]
+  },
+  {
+    "word": "prosecuted",
+    "pos": "verb",
+    "meaning": {
+      "en": "charged and tried in court for a crime",
+      "pt": "acusado e julgado em tribunal por um crime"
+    },
+    "example": "The officials were prosecuted for fraud.",
+    "synonyms": [
+      "tried",
+      "indicted",
+      "charged"
+    ]
+  },
+  {
+    "word": "protected",
+    "pos": "adjective",
+    "meaning": {
+      "en": "kept safe from harm",
+      "pt": "mantido a salvo de danos"
+    },
+    "example": "The bay is protected from strong winds.",
+    "synonyms": [
+      "sheltered",
+      "guarded",
+      "shielded"
+    ]
+  },
+  {
+    "word": "purposeful",
+    "pos": "adjective",
+    "meaning": {
+      "en": "having a clear intention or aim",
+      "pt": "que tem uma intenção ou objetivo claro"
+    },
+    "example": "Her movements were slow and purposeful.",
+    "synonyms": [
+      "deliberate",
+      "intentional"
+    ]
+  },
+  {
+    "word": "qualitatively",
+    "pos": "adverb",
+    "meaning": {
+      "en": "in terms of kind or quality rather than amount",
+      "pt": "em termos de tipo ou qualidade, e não de quantidade"
+    },
+    "example": "The two results differ qualitatively.",
+    "synonyms": [
+      "in kind",
+      "essentially"
+    ]
+  },
+  {
+    "word": "quirkiness",
+    "pos": "noun",
+    "meaning": {
+      "en": "the quality of being unusual or odd in an interesting way",
+      "pt": "qualidade de ser incomum ou peculiar de um jeito interessante"
+    },
+    "example": "The film's quirkiness charmed some viewers and confused others.",
+    "synonyms": [
+      "eccentricity",
+      "oddness"
+    ]
+  },
+  {
+    "word": "recapitulate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to summarize and restate the main points of something",
+      "pt": "resumir e repetir os pontos principais de algo"
+    },
+    "example": "At the end of the lecture, the professor recapitulated the key arguments.",
+    "synonyms": [
+      "summarize",
+      "restate"
+    ]
+  },
+  {
+    "word": "recapitulates",
+    "pos": "verb",
+    "meaning": {
+      "en": "summarizes or repeats the main points of",
+      "pt": "resume ou repete os pontos principais de"
+    },
+    "example": "The final chapter recapitulates the argument.",
+    "synonyms": [
+      "summarizes",
+      "recaps",
+      "restates"
+    ]
+  },
+  {
+    "word": "reconcile",
+    "pos": "verb",
+    "meaning": {
+      "en": "to make two ideas or accounts consistent with each other; to restore friendly relations",
+      "pt": "tornar duas ideias ou relatos compatíveis; restaurar relações amigáveis"
+    },
+    "example": "It is difficult to reconcile the two witnesses' conflicting accounts.",
+    "synonyms": [
+      "harmonize",
+      "settle"
+    ]
+  },
+  {
+    "word": "reconciliation",
+    "pos": "noun",
+    "meaning": {
+      "en": "the restoration of friendly relations; the act of making consistent",
+      "pt": "restauração de relações amigáveis; ato de tornar compatível"
+    },
+    "example": "The reconciliation between the two families ended years of feuding.",
+    "synonyms": [
+      "reunion",
+      "harmonization"
+    ]
+  },
+  {
+    "word": "reigns",
+    "pos": "verb",
+    "meaning": {
+      "en": "rules; prevails or dominates",
+      "pt": "governa; prevalece ou domina"
+    },
+    "example": "Silence reigns in the library at night.",
+    "synonyms": [
+      "prevails",
+      "dominates",
+      "rules"
+    ]
+  },
+  {
+    "word": "reinforce",
+    "pos": "verb",
+    "meaning": {
+      "en": "to strengthen or support something",
+      "pt": "fortalecer ou apoiar algo"
+    },
+    "example": "The new evidence reinforced the researchers' earlier conclusions.",
+    "synonyms": [
+      "strengthen",
+      "bolster"
+    ]
+  },
+  {
+    "word": "relentless",
+    "pos": "adjective",
+    "meaning": {
+      "en": "never stopping or easing; persistent and harsh",
+      "pt": "que nunca para nem diminui; persistente e implacável"
+    },
+    "example": "Relentless rain flooded the valley for three days.",
+    "synonyms": [
+      "unrelenting",
+      "incessant"
+    ]
+  },
+  {
+    "word": "relentlessly",
+    "pos": "adverb",
+    "meaning": {
+      "en": "without stopping or easing",
+      "pt": "sem parar nem diminuir"
+    },
+    "example": "The rain fell relentlessly.",
+    "synonyms": [
+      "incessantly",
+      "persistently",
+      "unceasingly"
+    ]
+  },
+  {
+    "word": "relevance",
+    "pos": "noun",
+    "meaning": {
+      "en": "the quality of being closely connected to the matter at hand",
+      "pt": "a qualidade de estar intimamente ligado ao assunto em questão"
+    },
+    "example": "The witness's relevance to the case was clear.",
+    "synonyms": [
+      "pertinence",
+      "applicability"
+    ]
+  },
+  {
+    "word": "replicate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to make an exact copy of something; to reproduce a result",
+      "pt": "fazer uma cópia exata de algo; reproduzir um resultado"
+    },
+    "example": "Other laboratories were unable to replicate the experiment's findings.",
+    "synonyms": [
+      "reproduce",
+      "duplicate"
+    ]
+  },
+  {
+    "word": "reproducible",
+    "pos": "adjective",
+    "meaning": {
+      "en": "able to be copied or repeated with the same result",
+      "pt": "que pode ser copiado ou repetido com o mesmo resultado"
+    },
+    "example": "A good experiment is reproducible.",
+    "synonyms": [
+      "replicable",
+      "repeatable"
+    ]
+  },
+  {
+    "word": "repudiate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to reject or refuse to accept something as true, valid, or binding",
+      "pt": "rejeitar ou recusar aceitar algo como verdadeiro, válido ou obrigatório"
+    },
+    "example": "The scientist repudiated the study's conclusions after finding errors in the data.",
+    "synonyms": [
+      "reject",
+      "renounce"
+    ]
+  },
+  {
+    "word": "repudiated",
+    "pos": "verb",
+    "meaning": {
+      "en": "rejected or refused to accept",
+      "pt": "rejeitado ou recusado"
+    },
+    "example": "The author repudiated the claims.",
+    "synonyms": [
+      "rejected",
+      "disavowed",
+      "renounced"
+    ]
+  },
+  {
+    "word": "repudiates",
+    "pos": "verb",
+    "meaning": {
+      "en": "rejects or refuses to accept",
+      "pt": "rejeita ou recusa aceitar"
+    },
+    "example": "The treaty repudiates the old borders.",
+    "synonyms": [
+      "rejects",
+      "disavows",
+      "renounces"
+    ]
+  },
+  {
+    "word": "reservations",
+    "pos": "noun",
+    "meaning": {
+      "en": "doubts or objections about something",
+      "pt": "dúvidas ou objeções sobre algo"
+    },
+    "example": "Several members expressed reservations about the proposal.",
+    "synonyms": [
+      "doubts",
+      "qualms"
+    ]
+  },
+  {
+    "word": "resolute",
+    "pos": "adjective",
+    "meaning": {
+      "en": "determined and firm in purpose",
+      "pt": "determinado e firme no propósito"
+    },
+    "example": "She was resolute in her decision to finish the marathon.",
+    "synonyms": [
+      "determined",
+      "steadfast"
+    ]
+  },
+  {
+    "word": "responsiveness",
+    "pos": "noun",
+    "meaning": {
+      "en": "the quality of reacting quickly or readily",
+      "pt": "a qualidade de reagir rápida ou prontamente"
+    },
+    "example": "The sensor's responsiveness declined over time.",
+    "synonyms": [
+      "sensitivity",
+      "reactivity"
+    ]
+  },
+  {
+    "word": "revealing",
+    "pos": "adjective",
+    "meaning": {
+      "en": "making something previously unknown known",
+      "pt": "que revela algo antes desconhecido"
+    },
+    "example": "The interview was revealing.",
+    "synonyms": [
+      "informative",
+      "illuminating",
+      "telling"
+    ]
+  },
+  {
+    "word": "revival",
+    "pos": "noun",
+    "meaning": {
+      "en": "a return to popularity, activity, strength, or life",
+      "pt": "retorno à popularidade, atividade, força ou vida"
+    },
+    "example": "The old theater enjoyed a revival after its restoration and reopening.",
+    "synonyms": [
+      "renewal",
+      "resurgence"
+    ]
+  },
+  {
+    "word": "ridiculed",
+    "pos": "verb",
+    "meaning": {
+      "en": "mocked or made fun of",
+      "pt": "ridicularizado ou zombado"
+    },
+    "example": "His idea was ridiculed at first.",
+    "synonyms": [
+      "mocked",
+      "derided",
+      "scorned"
+    ]
+  },
+  {
+    "word": "sanguine",
+    "pos": "adjective",
+    "meaning": {
+      "en": "optimistic and confident, especially about the future",
+      "pt": "otimista e confiante, especialmente quanto ao futuro"
+    },
+    "example": "Despite the poor early results, the team remained sanguine about its chances.",
+    "synonyms": [
+      "optimistic",
+      "hopeful"
+    ]
+  },
+  {
+    "word": "scholarship",
+    "pos": "noun",
+    "meaning": {
+      "en": "academic study or learning; also a grant for education",
+      "pt": "estudo ou conhecimento acadêmico; também bolsa de estudos"
+    },
+    "example": "Recent scholarship has revised that view.",
+    "synonyms": [
+      "learning",
+      "research",
+      "erudition"
+    ]
+  },
+  {
+    "word": "sensational",
+    "pos": "adjective",
+    "meaning": {
+      "en": "causing great public excitement or interest, often through exaggeration",
+      "pt": "que causa grande comoção ou interesse público, muitas vezes por exagero"
+    },
+    "example": "The tabloid ran a sensational story about the actor's private life.",
+    "synonyms": [
+      "shocking",
+      "lurid"
+    ]
+  },
+  {
+    "word": "settled",
+    "pos": "adjective",
+    "meaning": {
+      "en": "fixed, decided, or established",
+      "pt": "fixo, decidido ou estabelecido"
+    },
+    "example": "It is a settled question among experts.",
+    "synonyms": [
+      "established",
+      "decided",
+      "fixed"
+    ]
+  },
+  {
+    "word": "showcase",
+    "pos": "verb",
+    "meaning": {
+      "en": "to display or present something in a way that attracts attention",
+      "pt": "exibir ou apresentar algo de modo a atrair atenção"
+    },
+    "example": "The festival showcases films made by students from across the country.",
+    "synonyms": [
+      "display",
+      "exhibit"
+    ]
+  },
+  {
+    "word": "showcased",
+    "pos": "verb",
+    "meaning": {
+      "en": "displayed in a way that attracts attention",
+      "pt": "exibido de modo a atrair atenção"
+    },
+    "example": "The festival showcased local artists.",
+    "synonyms": [
+      "displayed",
+      "exhibited",
+      "featured"
+    ]
+  },
+  {
+    "word": "shrewdness",
+    "pos": "noun",
+    "meaning": {
+      "en": "the quality of being clever and good at judging situations to one's advantage",
+      "pt": "qualidade de ser esperto e bom em julgar situações em benefício próprio"
+    },
+    "example": "His shrewdness as a trader made him wealthy within a decade.",
+    "synonyms": [
+      "acumen",
+      "astuteness"
+    ]
+  },
+  {
+    "word": "significant",
+    "pos": "adjective",
+    "meaning": {
+      "en": "important or meaningful",
+      "pt": "importante ou significativo"
+    },
+    "example": "There was a significant increase in sales.",
+    "synonyms": [
+      "important",
+      "meaningful",
+      "notable"
+    ]
+  },
+  {
+    "word": "similarly equivocal",
+    "pos": "phrase",
+    "meaning": {
+      "en": "equally unclear or ambiguous",
+      "pt": "igualmente pouco claro ou ambíguo"
+    },
+    "example": "Her second answer was similarly equivocal.",
+    "synonyms": [
+      "equally ambiguous",
+      "just as vague"
+    ]
+  },
+  {
+    "word": "simultaneity",
+    "pos": "noun",
+    "meaning": {
+      "en": "the fact of happening or existing at the same time",
+      "pt": "fato de acontecer ou existir ao mesmo tempo"
+    },
+    "example": "The simultaneity of the two announcements made it hard to cover both stories.",
+    "synonyms": [
+      "concurrence",
+      "coincidence"
+    ]
+  },
+  {
+    "word": "skeptical",
+    "pos": "adjective",
+    "meaning": {
+      "en": "doubtful; not easily convinced",
+      "pt": "cético; que não se convence facilmente"
+    },
+    "example": "Many experts were skeptical of the claim until more evidence appeared.",
+    "synonyms": [
+      "doubtful",
+      "dubious"
+    ]
+  },
+  {
+    "word": "slight",
+    "pos": "verb",
+    "meaning": {
+      "en": "to treat someone or something as unimportant; to neglect or insult",
+      "pt": "tratar alguém ou algo como sem importância; menosprezar ou ofender"
+    },
+    "example": "She felt slighted when her contribution was left out of the report.",
+    "synonyms": [
+      "neglect",
+      "disregard"
+    ]
+  },
+  {
+    "word": "slighted",
+    "pos": "verb",
+    "meaning": {
+      "en": "treated as unimportant; neglected or insulted",
+      "pt": "tratado como sem importância; menosprezado ou ofendido"
+    },
+    "example": "Rural issues are often slighted by the press.",
+    "synonyms": [
+      "neglected",
+      "snubbed",
+      "disregarded"
+    ]
+  },
+  {
+    "word": "solidarity",
+    "pos": "noun",
+    "meaning": {
+      "en": "unity or agreement among people with shared interests or goals",
+      "pt": "união ou concordância entre pessoas com interesses ou objetivos comuns"
+    },
+    "example": "Workers showed solidarity by joining the strike.",
+    "synonyms": [
+      "unity",
+      "cohesion"
+    ]
+  },
+  {
+    "word": "sophisticated",
+    "pos": "adjective",
+    "meaning": {
+      "en": "complex and refined; worldly",
+      "pt": "complexo e refinado; experiente"
+    },
+    "example": "The lab uses sophisticated equipment.",
+    "synonyms": [
+      "refined",
+      "advanced",
+      "complex"
+    ]
+  },
+  {
+    "word": "sparseness",
+    "pos": "noun",
+    "meaning": {
+      "en": "the quality of being thinly scattered or in short supply",
+      "pt": "qualidade de ser esparso ou escasso"
+    },
+    "example": "The sparseness of the vegetation reflects the dryness of the desert.",
+    "synonyms": [
+      "scarcity",
+      "meagerness"
+    ]
+  },
+  {
+    "word": "spectrum",
+    "pos": "noun",
+    "meaning": {
+      "en": "a broad range of related things",
+      "pt": "uma ampla gama de coisas relacionadas"
+    },
+    "example": "The policy affects a wide spectrum of industries.",
+    "synonyms": [
+      "range",
+      "array",
+      "gamut"
+    ]
+  },
+  {
+    "word": "spurious",
+    "pos": "adjective",
+    "meaning": {
+      "en": "false or fake, though appearing genuine",
+      "pt": "falso ou forjado, embora pareça genuíno"
+    },
+    "example": "The article relied on spurious statistics that no study had produced.",
+    "synonyms": [
+      "false",
+      "bogus"
+    ]
+  },
+  {
+    "word": "stance",
+    "pos": "noun",
+    "meaning": {
+      "en": "the attitude or position a person takes on an issue",
+      "pt": "atitude ou posição que alguém assume sobre um assunto"
+    },
+    "example": "The senator clarified her stance on the proposed tax.",
+    "synonyms": [
+      "position",
+      "standpoint"
+    ]
+  },
+  {
+    "word": "statuary",
+    "pos": "noun",
+    "meaning": {
+      "en": "statues considered as a group",
+      "pt": "estátuas consideradas em conjunto"
+    },
+    "example": "The garden is filled with marble statuary.",
+    "synonyms": [
+      "sculpture",
+      "statues"
+    ]
+  },
+  {
+    "word": "steeped",
+    "pos": "adjective",
+    "meaning": {
+      "en": "filled with or deeply immersed in something, such as a tradition",
+      "pt": "cheio de ou profundamente imerso em algo, como uma tradição"
+    },
+    "example": "The old town is steeped in history.",
+    "synonyms": [
+      "imbued",
+      "saturated"
+    ]
+  },
+  {
+    "word": "stimulus",
+    "pos": "noun",
+    "meaning": {
+      "en": "something that causes a response or reaction",
+      "pt": "algo que provoca uma resposta ou reação"
+    },
+    "example": "Light is a stimulus for the eye.",
+    "synonyms": [
+      "trigger",
+      "incentive",
+      "spur"
+    ]
+  },
+  {
+    "word": "straightforward makeup",
+    "pos": "phrase",
+    "meaning": {
+      "en": "a simple and uncomplicated composition",
+      "pt": "uma composição simples e descomplicada"
+    },
+    "example": "The straightforward makeup of the sample made testing easy.",
+    "synonyms": [
+      "simple composition"
+    ]
+  },
+  {
+    "word": "subjective",
+    "pos": "adjective",
+    "meaning": {
+      "en": "based on personal feelings, tastes, or opinions rather than external facts",
+      "pt": "baseado em sentimentos, gostos ou opiniões pessoais e não em fatos externos"
+    },
+    "example": "Judgments of beauty are largely subjective.",
+    "synonyms": [
+      "personal"
+    ]
+  },
+  {
+    "word": "submissive",
+    "pos": "adjective",
+    "meaning": {
+      "en": "ready to obey or yield to the authority of others",
+      "pt": "pronto para obedecer ou ceder à autoridade de outros"
+    },
+    "example": "The submissive employee never questioned his supervisor's decisions.",
+    "synonyms": [
+      "compliant",
+      "obedient"
+    ]
+  },
+  {
+    "word": "substantial",
+    "pos": "adjective",
+    "meaning": {
+      "en": "large in amount, size, or importance",
+      "pt": "grande em quantidade, tamanho ou importância"
+    },
+    "example": "The project received substantial funding from the government.",
+    "synonyms": [
+      "considerable",
+      "significant"
+    ]
+  },
+  {
+    "word": "subtly",
+    "pos": "adverb",
+    "meaning": {
+      "en": "in a delicate or understated way that is not obvious",
+      "pt": "de maneira delicada ou discreta, que não é óbvia"
+    },
+    "example": "The lighting subtly changed the mood of the room.",
+    "synonyms": [
+      "delicately"
+    ]
+  },
+  {
+    "word": "successful",
+    "pos": "adjective",
+    "meaning": {
+      "en": "achieving the desired result",
+      "pt": "que alcança o resultado desejado"
+    },
+    "example": "The launch was successful.",
+    "synonyms": [
+      "effective",
+      "triumphant",
+      "prosperous"
+    ]
+  },
+  {
+    "word": "superficial",
+    "pos": "adjective",
+    "meaning": {
+      "en": "existing only on the surface; lacking depth or thoroughness",
+      "pt": "que existe só na superfície; sem profundidade ou rigor"
+    },
+    "example": "His knowledge of the subject was superficial, limited to a few headlines.",
+    "synonyms": [
+      "shallow",
+      "cursory"
+    ]
+  },
+  {
+    "word": "superficiality of our theories",
+    "pos": "phrase",
+    "meaning": {
+      "en": "the shallowness or lack of depth of our theories",
+      "pt": "a superficialidade ou falta de profundidade de nossas teorias"
+    },
+    "example": "The data exposed the superficiality of our theories.",
+    "synonyms": [
+      "shallowness of our theories"
+    ]
+  },
+  {
+    "word": "supersede",
+    "pos": "verb",
+    "meaning": {
+      "en": "to take the place of something older or less effective",
+      "pt": "tomar o lugar de algo mais antigo ou menos eficaz"
+    },
+    "example": "Digital records have largely superseded paper files in most offices.",
+    "synonyms": [
+      "supplant",
+      "replace"
+    ]
+  },
+  {
+    "word": "supine",
+    "pos": "adjective",
+    "meaning": {
+      "en": "lying face upward; also, failing to act or resist, passive",
+      "pt": "deitado de barriga para cima; também, que não age nem resiste, passivo"
+    },
+    "example": "He lay supine on the grass, watching the clouds.",
+    "synonyms": [
+      "passive"
+    ]
+  },
+  {
+    "word": "supplant",
+    "pos": "verb",
+    "meaning": {
+      "en": "to take the place of someone or something, often by force or by being better",
+      "pt": "tomar o lugar de alguém ou algo, muitas vezes à força ou por ser superior"
+    },
+    "example": "Streaming services have largely supplanted video rental stores.",
+    "synonyms": [
+      "supersede",
+      "replace"
+    ]
+  },
+  {
+    "word": "surmount",
+    "pos": "verb",
+    "meaning": {
+      "en": "to overcome a difficulty or obstacle",
+      "pt": "superar uma dificuldade ou obstáculo"
+    },
+    "example": "With patience, the team surmounted every obstacle in its path.",
+    "synonyms": [
+      "overcome",
+      "conquer"
+    ]
+  },
+  {
+    "word": "susceptible",
+    "pos": "adjective",
+    "meaning": {
+      "en": "likely to be influenced or harmed by something",
+      "pt": "propenso a ser influenciado ou prejudicado por algo"
+    },
+    "example": "Young children are especially susceptible to the claims made in advertisements.",
+    "synonyms": [
+      "vulnerable",
+      "prone"
+    ]
+  },
+  {
+    "word": "susceptible to",
+    "pos": "phrase",
+    "meaning": {
+      "en": "likely to be influenced or harmed by",
+      "pt": "propenso a ser influenciado ou prejudicado por"
+    },
+    "example": "Young plants are susceptible to frost.",
+    "synonyms": [
+      "vulnerable to",
+      "prone to"
+    ]
+  },
+  {
+    "word": "sustain",
+    "pos": "verb",
+    "meaning": {
+      "en": "to keep something going over time; to support",
+      "pt": "manter algo funcionando ao longo do tempo; sustentar"
+    },
+    "example": "The small farm could not sustain a family of six.",
+    "synonyms": [
+      "maintain",
+      "support"
+    ]
+  },
+  {
+    "word": "synthesize",
+    "pos": "verb",
+    "meaning": {
+      "en": "to combine different elements into a coherent whole",
+      "pt": "combinar elementos diferentes num todo coerente"
+    },
+    "example": "The author synthesizes research from biology, history, and economics.",
+    "synonyms": [
+      "integrate",
+      "combine"
+    ]
+  },
+  {
+    "word": "systematically",
+    "pos": "adverb",
+    "meaning": {
+      "en": "according to a fixed plan or method",
+      "pt": "de acordo com um plano ou método fixo"
+    },
+    "example": "She systematically reviewed every file.",
+    "synonyms": [
+      "methodically",
+      "thoroughly"
+    ]
+  },
+  {
+    "word": "take issue with",
+    "pos": "phrase",
+    "meaning": {
+      "en": "to disagree with or challenge",
+      "pt": "discordar de ou contestar"
+    },
+    "example": "Several historians take issue with that claim.",
+    "synonyms": [
+      "dispute",
+      "challenge",
+      "disagree with"
+    ]
+  },
+  {
+    "word": "tawdry",
+    "pos": "adjective",
+    "meaning": {
+      "en": "showy but cheap and of poor quality",
+      "pt": "chamativo mas barato e de má qualidade"
+    },
+    "example": "The lobby was decorated with tawdry gold trim that peeled within a year.",
+    "synonyms": [
+      "gaudy",
+      "cheap"
+    ]
+  },
+  {
+    "word": "tedious",
+    "pos": "adjective",
+    "meaning": {
+      "en": "too long, slow, or dull; tiresome",
+      "pt": "longo, lento ou monótono demais; cansativo"
+    },
+    "example": "Entering the data by hand was a tedious task.",
+    "synonyms": [
+      "boring",
+      "monotonous"
+    ]
+  },
+  {
+    "word": "tensile",
+    "pos": "adjective",
+    "meaning": {
+      "en": "relating to tension or the ability to be stretched",
+      "pt": "relativo à tensão ou à capacidade de ser esticado"
+    },
+    "example": "Steel has high tensile strength.",
+    "synonyms": [
+      "stretchable",
+      "ductile"
+    ]
+  },
+  {
+    "word": "thematic",
+    "pos": "adjective",
+    "meaning": {
+      "en": "relating to a theme or subject",
+      "pt": "relativo a um tema ou assunto"
+    },
+    "example": "The museum arranged the paintings in thematic groups.",
+    "synonyms": [
+      "topical"
+    ]
+  },
+  {
+    "word": "threatened",
+    "pos": "adjective",
+    "meaning": {
+      "en": "in danger of harm",
+      "pt": "em perigo de sofrer dano"
+    },
+    "example": "The species is threatened by habitat loss.",
+    "synonyms": [
+      "endangered",
+      "imperiled",
+      "at risk"
+    ]
+  },
+  {
+    "word": "thwart",
+    "pos": "verb",
+    "meaning": {
+      "en": "to prevent someone from accomplishing something",
+      "pt": "impedir alguém de realizar algo; frustrar"
+    },
+    "example": "Heavy snow thwarted the rescue team's attempt to reach the climbers.",
+    "synonyms": [
+      "foil",
+      "frustrate"
+    ]
+  },
+  {
+    "word": "thwarted",
+    "pos": "verb",
+    "meaning": {
+      "en": "prevented from succeeding",
+      "pt": "impedido de ter sucesso; frustrado"
+    },
+    "example": "Bad weather thwarted their plans.",
+    "synonyms": [
+      "foiled",
+      "frustrated",
+      "blocked"
+    ]
+  },
+  {
+    "word": "tolerance",
+    "pos": "noun",
+    "meaning": {
+      "en": "willingness to accept beliefs or behavior different from one's own; also, the ability to endure something",
+      "pt": "disposição para aceitar crenças ou comportamentos diferentes dos seus; também, capacidade de suportar algo"
+    },
+    "example": "The city is known for its tolerance of different cultures.",
+    "synonyms": [
+      "acceptance",
+      "forbearance"
+    ]
+  },
+  {
+    "word": "tortuous",
+    "pos": "adjective",
+    "meaning": {
+      "en": "full of twists and turns; excessively complex and hard to follow",
+      "pt": "cheio de curvas e voltas; excessivamente complexo e difícil de acompanhar"
+    },
+    "example": "The tortuous legal argument took fifty pages to reach a simple conclusion.",
+    "synonyms": [
+      "convoluted",
+      "winding"
+    ]
+  },
+  {
+    "word": "traditional",
+    "pos": "adjective",
+    "meaning": {
+      "en": "following long-established customs",
+      "pt": "que segue costumes estabelecidos há muito tempo"
+    },
+    "example": "They served a traditional meal.",
+    "synonyms": [
+      "conventional",
+      "customary",
+      "orthodox"
+    ]
+  },
+  {
+    "word": "transient",
+    "pos": "adjective",
+    "meaning": {
+      "en": "lasting only a short time; temporary",
+      "pt": "que dura pouco tempo; temporário"
+    },
+    "example": "The storm caused only transient flooding, which cleared by evening.",
+    "synonyms": [
+      "temporary",
+      "fleeting"
+    ]
+  },
+  {
+    "word": "transmitted to",
+    "pos": "phrase",
+    "meaning": {
+      "en": "passed or sent to",
+      "pt": "passado ou enviado a"
+    },
+    "example": "The signal is transmitted to the receiver.",
+    "synonyms": [
+      "sent to",
+      "conveyed to"
+    ]
+  },
+  {
+    "word": "trifling",
+    "pos": "adjective",
+    "meaning": {
+      "en": "unimportant or trivial",
+      "pt": "sem importância ou trivial"
+    },
+    "example": "The difference in price was trifling compared with the cost of repairs.",
+    "synonyms": [
+      "trivial",
+      "negligible"
+    ]
+  },
+  {
+    "word": "ubiquitous",
+    "pos": "adjective",
+    "meaning": {
+      "en": "present or found everywhere",
+      "pt": "presente ou encontrado em toda parte"
+    },
+    "example": "Smartphones have become ubiquitous in modern cities.",
+    "synonyms": [
+      "universal",
+      "omnipresent",
+      "pervasive"
+    ]
+  },
+  {
+    "word": "unadorned",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not decorated; plain and simple",
+      "pt": "sem decoração; simples e sóbrio"
+    },
+    "example": "The unadorned walls of the chapel held only a single wooden cross.",
+    "synonyms": [
+      "plain",
+      "simple"
+    ]
+  },
+  {
+    "word": "unaware of",
+    "pos": "phrase",
+    "meaning": {
+      "en": "not knowing about",
+      "pt": "sem saber de"
+    },
+    "example": "She was unaware of the change.",
+    "synonyms": [
+      "ignorant of",
+      "oblivious to"
+    ]
+  },
+  {
+    "word": "undermine",
+    "pos": "verb",
+    "meaning": {
+      "en": "to weaken or damage something gradually, often secretly",
+      "pt": "enfraquecer ou prejudicar algo gradualmente, muitas vezes em segredo"
+    },
+    "example": "Constant criticism from his colleagues undermined the manager's authority.",
+    "synonyms": [
+      "weaken",
+      "erode"
+    ]
+  },
+  {
+    "word": "underscore",
+    "pos": "verb",
+    "meaning": {
+      "en": "to emphasize or draw attention to something",
+      "pt": "enfatizar ou chamar atenção para algo"
+    },
+    "example": "The report underscores the need for better safety training.",
+    "synonyms": [
+      "emphasize",
+      "highlight"
+    ]
+  },
+  {
+    "word": "unfamiliar",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not known or recognized",
+      "pt": "desconhecido ou não reconhecido"
+    },
+    "example": "The city was unfamiliar to him.",
+    "synonyms": [
+      "unknown",
+      "strange",
+      "foreign"
+    ]
+  },
+  {
+    "word": "unformed",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not yet fully developed or shaped",
+      "pt": "ainda não totalmente desenvolvido ou formado"
+    },
+    "example": "His ideas were still unformed.",
+    "synonyms": [
+      "undeveloped",
+      "shapeless",
+      "nascent"
+    ]
+  },
+  {
+    "word": "unfounded",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not based on fact or evidence",
+      "pt": "sem base em fatos ou evidências"
+    },
+    "example": "The rumor that the school would close proved unfounded.",
+    "synonyms": [
+      "baseless",
+      "groundless"
+    ]
+  },
+  {
+    "word": "uninformative",
+    "pos": "adjective",
+    "meaning": {
+      "en": "providing little or no useful information",
+      "pt": "que fornece pouca ou nenhuma informação útil"
+    },
+    "example": "The summary was so uninformative that we still had no idea what the report concluded.",
+    "synonyms": [
+      "inscrutable",
+      "unrevealing",
+      "unilluminating"
+    ]
+  },
+  {
+    "word": "unintentional",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not done on purpose",
+      "pt": "não feito de propósito"
+    },
+    "example": "It was an unintentional mistake.",
+    "synonyms": [
+      "inadvertent",
+      "accidental"
+    ]
+  },
+  {
+    "word": "universal",
+    "pos": "adjective",
+    "meaning": {
+      "en": "applying to or found everywhere",
+      "pt": "que se aplica ou é encontrado em toda parte"
+    },
+    "example": "The need for water is universal.",
+    "synonyms": [
+      "ubiquitous",
+      "widespread",
+      "global"
+    ]
+  },
+  {
+    "word": "unpretentious",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not trying to appear more important or impressive than one is; modest and simple",
+      "pt": "que não tenta parecer mais importante ou impressionante do que é; modesto"
+    },
+    "example": "Despite his fame, the chef ran an unpretentious restaurant with paper napkins.",
+    "synonyms": [
+      "modest",
+      "unassuming"
+    ]
+  },
+  {
+    "word": "unpretentiousness about",
+    "pos": "phrase",
+    "meaning": {
+      "en": "modesty regarding something",
+      "pt": "modéstia em relação a algo"
+    },
+    "example": "Her unpretentiousness about her fame impressed visitors.",
+    "synonyms": [
+      "modesty about",
+      "humility about"
+    ]
+  },
+  {
+    "word": "unreceptive",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not willing to listen to or accept new ideas or suggestions",
+      "pt": "que não está disposto a ouvir ou aceitar novas ideias ou sugestões"
+    },
+    "example": "The board was unreceptive to proposals that would change its long-standing practices.",
+    "synonyms": [
+      "unresponsive",
+      "closed-minded"
+    ]
+  },
+  {
+    "word": "untenable",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not able to be defended or maintained against criticism or attack",
+      "pt": "que não pode ser defendido ou mantido diante de críticas ou ataques"
+    },
+    "example": "Once the errors were exposed, his position became untenable.",
+    "synonyms": [
+      "indefensible",
+      "unsustainable"
+    ]
+  },
+  {
+    "word": "unusual",
+    "pos": "adjective",
+    "meaning": {
+      "en": "not common or ordinary",
+      "pt": "incomum ou fora do comum"
+    },
+    "example": "It was an unusual choice.",
+    "synonyms": [
+      "uncommon",
+      "rare",
+      "atypical"
+    ]
+  },
+  {
+    "word": "uproot",
+    "pos": "verb",
+    "meaning": {
+      "en": "to pull something out by its roots; to force people to leave their home",
+      "pt": "arrancar algo pela raiz; forçar pessoas a deixar seu lar"
+    },
+    "example": "The war uprooted thousands of families who fled to neighboring countries.",
+    "synonyms": [
+      "displace",
+      "eradicate"
+    ]
+  },
+  {
+    "word": "uprooting",
+    "pos": "verb",
+    "meaning": {
+      "en": "pulling out by the roots; displacing",
+      "pt": "arrancando pela raiz; deslocando"
+    },
+    "example": "The storm was uprooting trees.",
+    "synonyms": [
+      "displacing",
+      "eradicating",
+      "dislodging"
+    ]
+  },
+  {
+    "word": "validate",
+    "pos": "verb",
+    "meaning": {
+      "en": "to confirm or prove that something is true, valid, or correct",
+      "pt": "confirmar ou provar que algo é verdadeiro, válido ou correto"
+    },
+    "example": "Further experiments are needed to validate the hypothesis.",
+    "synonyms": [
+      "confirm",
+      "verify"
+    ]
+  },
+  {
+    "word": "valued in",
+    "pos": "phrase",
+    "meaning": {
+      "en": "considered important or worthwhile in",
+      "pt": "considerado importante ou valioso em"
+    },
+    "example": "Patience is valued in this profession.",
+    "synonyms": [
+      "prized in",
+      "esteemed in"
+    ]
+  },
+  {
+    "word": "vanquish",
+    "pos": "verb",
+    "meaning": {
+      "en": "to defeat thoroughly, especially in battle or competition",
+      "pt": "derrotar completamente, sobretudo em batalha ou competição"
+    },
+    "example": "The army vanquished its rivals and took control of the region.",
+    "synonyms": [
+      "conquer",
+      "defeat"
+    ]
+  },
+  {
+    "word": "vestigial",
+    "pos": "adjective",
+    "meaning": {
+      "en": "remaining as a small, usually functionless trace of something that once existed or was larger",
+      "pt": "que resta como um pequeno vestígio, geralmente sem função, de algo que já existiu"
+    },
+    "example": "The small bones are vestigial remains of limbs the animal's ancestors once had.",
+    "synonyms": [
+      "residual",
+      "rudimentary"
+    ]
+  },
+  {
+    "word": "vexation",
+    "pos": "noun",
+    "meaning": {
+      "en": "the state of being annoyed, frustrated, or worried",
+      "pt": "estado de irritação, frustração ou preocupação"
+    },
+    "example": "To the driver's vexation, the road was closed again for repairs.",
+    "synonyms": [
+      "annoyance",
+      "irritation"
+    ]
+  },
+  {
+    "word": "vigorous",
+    "pos": "adjective",
+    "meaning": {
+      "en": "strong, energetic, and forceful",
+      "pt": "forte, enérgico e vigoroso"
+    },
+    "example": "The proposal met with vigorous opposition from local residents.",
+    "synonyms": [
+      "energetic",
+      "forceful"
+    ]
+  },
+  {
+    "word": "whet",
+    "pos": "verb",
+    "meaning": {
+      "en": "to sharpen or stimulate interest, appetite, or desire",
+      "pt": "aguçar ou estimular o interesse, o apetite ou o desejo"
+    },
+    "example": "The trailer's brief glimpses of the film whetted the audience's curiosity.",
+    "synonyms": [
+      "stimulate",
+      "sharpen"
+    ]
+  },
+  {
+    "word": "widespread",
+    "pos": "adjective",
+    "meaning": {
+      "en": "found or distributed over a large area or among many people",
+      "pt": "encontrado ou distribuído por uma grande área ou entre muitas pessoas"
+    },
+    "example": "There is widespread support for the reform.",
+    "synonyms": [
+      "prevalent",
+      "extensive",
+      "pervasive"
+    ]
+  },
+  {
+    "word": "worsened",
+    "pos": "verb",
+    "meaning": {
+      "en": "made or became worse",
+      "pt": "piorado"
+    },
+    "example": "The delay worsened the situation.",
+    "synonyms": [
+      "exacerbated",
+      "aggravated",
+      "deteriorated"
+    ]
+  },
+  {
+    "word": "wrought",
+    "pos": "adjective",
+    "meaning": {
+      "en": "made or fashioned in a specified way (often \"wrought iron\"); brought about",
+      "pt": "feito ou trabalhado de certa forma (como em \"wrought iron\", ferro forjado); provocado ou causado"
+    },
+    "example": "The changes wrought by the new law were felt across the industry.",
+    "synonyms": [
+      "made",
+      "fashioned"
+    ]
+  }
+]

@@ -412,6 +412,85 @@ func TestPackGreLessonsV2ByID(t *testing.T) {
 	}
 }
 
+func TestPackGreDictionary(t *testing.T) {
+	t.Setenv("APPDATA", t.TempDir())
+	greJSON := `{
+  "verbal":[{"id":"v-panned","type":"SE","stem":"The critics ____ the film.","options":["Panned","Praised"],"answers":["Panned"]}],
+  "dictionary":[
+    {"word":"panned","pos":"verb","meaning":{"en":"pack meaning","pt":"significado do pacote"},"example":"Pack example.","synonyms":["slammed"],"seenIn":["v-panned"]},
+    {"word":"CustomPackWord","pos":"adj.","meaning":{"en":"only in pack","pt":"só no pacote"},"example":"A custom pack word.","synonyms":["unique"]},
+    {"word":"","pos":"n.","meaning":{"en":"blank"}},
+    {"meaning":{"en":"no word field"}}
+  ]
+}`
+	zp := mkZip(t, map[string]string{
+		"manifest.json":  manifest("gre-dict-a", "gre", "1"),
+		"gre_tests.json": greJSON,
+	})
+	if _, err := previewPack(zp); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := importPack(zp, nil); err != nil {
+		t.Fatal(err)
+	}
+	d := greData()
+	if d == "" || !strings.Contains(d, `"dictionary"`) || !strings.Contains(d, `"panned"`) || !strings.Contains(d, `"CustomPackWord"`) {
+		t.Fatalf("greData dictionary missing: %q", d)
+	}
+	if !strings.Contains(d, `"v-panned"`) {
+		t.Fatalf("greData should still include verbal: %q", d)
+	}
+	var o struct {
+		Dictionary []struct {
+			Word string `json:"word"`
+		} `json:"dictionary"`
+		Verbal []struct {
+			ID string `json:"id"`
+		} `json:"verbal"`
+	}
+	if err := json.Unmarshal([]byte(d), &o); err != nil {
+		t.Fatal(err)
+	}
+	if len(o.Dictionary) != 2 {
+		t.Fatalf("want 2 dictionary entries (blank word skipped), got %d in %q", len(o.Dictionary), d)
+	}
+	if len(o.Verbal) != 1 || o.Verbal[0].ID != "v-panned" {
+		t.Fatalf("verbal merge: %+v", o.Verbal)
+	}
+	// Later pack id sorts after gre-dict-a; same word must not duplicate (first id wins).
+	zp2 := mkZip(t, map[string]string{
+		"manifest.json":  manifest("gre-dict-b", "gre", "1"),
+		"gre_tests.json": `{"vocab":[{"id":"keep-valid","word":"zeal","definition":"enthusiasm"}],"dictionary":[{"word":"PANNED","pos":"v.","meaning":{"en":"later pack"}}]}`,
+	})
+	if _, err := importPack(zp2, nil); err != nil {
+		t.Fatal(err)
+	}
+	d2 := greData()
+	var o2 struct {
+		Dictionary []struct {
+			Word    string `json:"word"`
+			Meaning struct {
+				En string `json:"en"`
+			} `json:"meaning"`
+		} `json:"dictionary"`
+	}
+	if err := json.Unmarshal([]byte(d2), &o2); err != nil {
+		t.Fatal(err)
+	}
+	nPanned := 0
+	for _, e := range o2.Dictionary {
+		if strings.EqualFold(e.Word, "panned") {
+			nPanned++
+			if e.Meaning.En != "pack meaning" {
+				t.Fatalf("first pack should win for dictionary word, got %+v in %q", e, d2)
+			}
+		}
+	}
+	if nPanned != 1 {
+		t.Fatalf("want exactly one panned entry, got %d in %q", nPanned, d2)
+	}
+}
+
 func TestPackGreVocab(t *testing.T) {
 	t.Setenv("APPDATA", t.TempDir())
 	greJSON := `{

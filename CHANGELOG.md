@@ -2,6 +2,17 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.3] - 2026-12-28
+
+### Added
+- Built-in Dictionary library (`builtin_dictionary.json`, 498 entries) embedded in the app and loaded first in the Dictionary drawer (EN/PT meanings, examples, synonyms) even with no pack.
+
+### Fixed
+- Pack `dictionary` arrays in `gre_tests.json` are merged by the Go pack API instead of being silently dropped.
+
+### Changed
+- App version **2.1.3**. Schema remains **10**.
+
 ## [2.1.2] - 2026-12-28
 
 ### Added

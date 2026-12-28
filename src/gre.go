@@ -21,13 +21,14 @@ func greSources() []fs.FS {
 	return out
 }
 
-// greData junta gre_tests.json dos pacotes num único JSON {verbal, quant, forms, issuePrompts, lessons, vocab, lessonsSchema}.
-// Bancos embutidos no data.json ficam no HTML; isto só acrescenta pacotes importados.
+// greData junta gre_tests.json dos pacotes num único JSON {verbal, quant, forms, issuePrompts, lessons, vocab, dictionary, lessonsSchema}.
+// Bancos embutidos no data.json / BUILTIN_* ficam no HTML; isto só acrescenta pacotes importados.
 // lessons v2: mescladas por id (fallback topic para packs antigos); primeiro pacote ganha.
 // vocab (flashcards da Sessão de hoje) é mesclado por id; só vem de pacotes (não do banco embutido).
+// dictionary (aba Dicionário) é mesclado por word (case-insensitive); primeiro pacote ganha.
 func greData() string {
-	var verbal, quant, forms, issues, lessons, vocab []json.RawMessage
-	seenV, seenQ, seenF, seenI, seenL, seenVoc := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}
+	var verbal, quant, forms, issues, lessons, vocab, dictionary []json.RawMessage
+	seenV, seenQ, seenF, seenI, seenL, seenVoc, seenDict := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}
 	lessonsSchema := 0
 	for _, src := range greSources() {
 		b, err := fs.ReadFile(src, "gre_tests.json")
@@ -41,6 +42,7 @@ func greData() string {
 			IssuePrompts  []json.RawMessage `json:"issuePrompts"`
 			Lessons       []json.RawMessage `json:"lessons"`
 			Vocab         []json.RawMessage `json:"vocab"`
+			Dictionary    []json.RawMessage `json:"dictionary"`
 			LessonsSchema int               `json:"lessonsSchema"`
 		}
 		if json.Unmarshal(b, &o) != nil {
@@ -118,8 +120,22 @@ func greData() string {
 			seenVoc[id.ID] = true
 			vocab = append(vocab, raw)
 		}
+		for _, raw := range o.Dictionary {
+			var w struct {
+				Word string `json:"word"`
+			}
+			if json.Unmarshal(raw, &w) != nil {
+				continue
+			}
+			key := strings.ToLower(strings.TrimSpace(w.Word))
+			if key == "" || seenDict[key] {
+				continue
+			}
+			seenDict[key] = true
+			dictionary = append(dictionary, raw)
+		}
 	}
-	if len(verbal) == 0 && len(quant) == 0 && len(forms) == 0 && len(issues) == 0 && len(lessons) == 0 && len(vocab) == 0 {
+	if len(verbal) == 0 && len(quant) == 0 && len(forms) == 0 && len(issues) == 0 && len(lessons) == 0 && len(vocab) == 0 && len(dictionary) == 0 {
 		return ""
 	}
 	payload := map[string]any{
@@ -129,6 +145,7 @@ func greData() string {
 		"issuePrompts": issues,
 		"lessons":      lessons,
 		"vocab":        vocab,
+		"dictionary":   dictionary,
 	}
 	if lessonsSchema > 0 {
 		payload["lessonsSchema"] = lessonsSchema
