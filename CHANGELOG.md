@@ -2,6 +2,27 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.0] - 2026-12-28
+
+### Fixed
+- Quant multi-select grading no longer fails when pack answers are numbers and options are strings (or the reverse); selected sets compare as normalized strings.
+- Numeric multi-select options sort ascending (2 before 19), not lexicographically.
+- After multi-select answers, options show picked-and-correct, picked-and-wrong, and missed-correct states.
+- Detectable false multi-select misses in today's session (`your` equals `answers` under normalization) are scrubbed from `progresso.json`.
+- Option meanings glossary renders KaTeX and skips Quant items that already show Why correct/incorrect notes.
+- GFM pipe tables render in lessons and explanations (with KaTeX in cells); KaTeX copy no longer duplicates MathML+HTML text.
+- Drill honors `requiredSubtopics` (all must be truly taught with `n > 0`); topic-only items still wait until every subject in that topic is taught.
+- Vocab flashcard header no longer shows a misleading whole-day today x/y counter.
+
+### Added
+- Right-edge Formulas and Dictionary side tabs (localized) with slide-over drawer across GRE views.
+- Formulas: subject picker + `formulaSnippets` (fallback `keyFormulas`) with KaTeX.
+- Dictionary: pack `dictionary` plus vocab/Verbal fallbacks; search, A–Z, missed/unseen filters; add to vocab review (`vocabDeckExtra` in `progresso.json`).
+- Settings: GRE exam date; review-pass subjects/day scales to fit the date (~8–9 near the exam).
+
+### Changed
+- App version **2.1.0**. Schema remains **10**.
+
 ## [2.0.1] - 2026-12-27
 
 ### Fixed

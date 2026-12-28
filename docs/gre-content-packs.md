@@ -32,7 +32,7 @@ The importer extracts the **whole** zip under `%APPDATA%\TreinoTalTech\conteudo\
 
 ## `gre_tests.json`
 
-Any combination of `verbal`, `quant`, `forms`, `issuePrompts`, `lessons`, and `vocab` is accepted (at least one must be non-empty).
+Any combination of `verbal`, `quant`, `forms`, `issuePrompts`, `lessons`, `vocab`, and `dictionary` is accepted (at least one of verbal/quant/forms/issuePrompts/lessons/vocab must be non-empty).
 
 ### `vocab` (optional — Sessão de hoje flashcards)
 
@@ -110,6 +110,7 @@ The renderer is **pack-agnostic**: the same rules apply to every gre pack and to
 | `\n` in the JSON string | Line break |
 | Line starting with `- ` / `* ` or `1. ` | Unordered / ordered list item |
 | `#` / `##` / `###` at line start | Lesson headings (rendered as styled h3–h5) |
+| GFM pipe table (`\| a \| b \|` + separator) | Rendered `<table>` in lessons and explanations; cells support `$...$` |
 
 **Dollar safety (do not break prices):** a lone `$` is never math (`US$249`, `$5`). Properly paired `$...$` (closing `$` on the same string, **no space** after the opening `$`) is always math — including numeric `$16$` / `$5$`. Use `\$` for a literal dollar in any field (prompts, options, table cells, solutions, lessons). On any KaTeX parse error the app shows the raw text (never blanks the card).
 
@@ -195,14 +196,15 @@ Used by **GRE → Lessons / Quant Learn** (Lessons library + legacy Learn). The 
 |-------|--------|
 | `topic` | Broad topic id (see list below). Unknown ids are tolerated. Items without `topic` and without `subtopic` are **never** used in Sessão de hoje learn/drill (they remain under Learn → Outros and Drill by type). |
 | `subtopic` | Lesson id (v1.9+). Tags the question to a curriculum subject. |
-| `pplus` | Optional number (ETS % correct). Bands: easy ≥70, medium 50–69 (also if missing), hard <50. Practice/drill start with easy+medium; **hard unlocks** for a subject when mastery of the last 5 answers is ≥80%, and locks again if mastery drops below 60%. Within a band, higher `pplus` comes first. |
+| `requiredSubtopics` | Optional string array of lesson ids. When present and non-empty, Drill only serves the item after **every** listed subject is truly taught (`learnedSubjects[id]` with `date` and `n > 0`). Otherwise Drill uses `subtopic`, or (topic-only) waits until all subjects of that topic are taught. |
+| `pplus` | Optional number (% correct band). Bands: easy ≥70, medium 50–69 (also if missing), hard <50. Practice/drill start with easy+medium; **hard unlocks** for a subject when mastery of the last 5 answers is ≥80%, and locks again if mastery drops below 60%. Within a band, higher `pplus` comes first. |
 | `method` | `{ "pt": ["…"], "en": ["…"] }` — strategy steps (fallback when the subject has no `keyFormulas`). |
 | `optionNotes` | Array aligned with `options`; each `{ "pt", "en" }`. Shown after submit. |
 | `solution` / `solutionEn` | Full explanation after submit (pt / en). |
 
 Suggested `topic` ids: `number-properties`, `fractions-percents-ratios`, `exponents-roots`, `algebra-equations`, `inequalities-absolute-value`, `functions-sequences`, `word-problems-rates-work`, `coordinate-geometry`, `lines-angles-triangles`, `polygons-quadrilaterals`, `circles`, `solids-3d`, `statistics-distributions`, `sets-counting-probability`, `data-interpretation`, `quantitative-comparison-strategy`.
 
-**Sessão de hoje** (app v2.0.0-rc.2+): curriculum of subjects (lessons) in `order`. **Mon–Sat** take 4 untaught Quant subjects (+ 1 Verbal); **Sunday** takes 6 Quant (+ Verbal). Legacy Saturday review sessions (`kind: "sat"`) still load; starting a new session on that day rebuilds the normal plan. Each subject: lesson → practice (3–6 questions, or fewer if that is all the pack has) → next. Drill only from taught subjects. After every subject is taught, sessions enter a **review pass** (~5 subjects/day: short recap + 3 questions favoring harder/unseen), tracked via `learnedSubjects[id].passes`.
+**Sessão de hoje** (app v2.0.0-rc.2+): curriculum of subjects (lessons) in `order`. **Mon–Sat** take 4 untaught Quant subjects (+ 1 Verbal); **Sunday** takes 6 Quant (+ Verbal). Legacy Saturday review sessions (`kind: "sat"`) still load; starting a new session on that day rebuilds the normal plan. Each subject: lesson → practice (3–6 questions, or fewer if that is all the pack has) → next. Drill only from taught subjects (see `requiredSubtopics`). After every subject is taught, sessions enter a **review pass** (subjects/day sized from the configured GRE exam date in Settings — ~5 far out, ~8–9 near the date: short recap + 3 questions favoring harder/unseen), tracked via `learnedSubjects[id].passes`.
 
 ### `lessons` (v2 curriculum + Quant Learn)
 
@@ -215,9 +217,23 @@ Set `"lessonsSchema": 2` on `gre_tests.json` when using v2 fields. Lessons merge
 | `topic` | Broad topic id (same as item `topic`). |
 | `order` | Global curriculum sort key (number). |
 | `title` / `body` | `{ "pt", "en" }`. Body is markdown (`#`/`##`/`###`, lists `- ` / `* ` / `1. `, `` `code` ``, `**bold**`, `$...$` / `$$...$$`). No raw HTML. |
-| `keyFormulas` | Optional array of strings **or** `{ "pt", "en" }` (often with `$...$`). Localized like other fields. Used as hints in Sessão de hoje / Lessons library instead of per-item `method` when present. |
+| `keyFormulas` | Optional array of strings **or** `{ "pt", "en" }` (often with `$...$`). Localized like other fields. Used as hints in Sessão de hoje / Lessons library instead of per-item `method` when present. Also feeds the Formulas side tab when `formulaSnippets` is absent. |
+| `formulaSnippets` | Optional array for the Formulas drawer: `{ "title": { "pt", "en" } \| string, "formula": "…$math$…", "note"?: { "pt", "en" } \| string }`. |
 | `requires` | Optional lesson ids that must be taught first. |
 | `examples` | Optional worked examples (Learn manual mode): `problem`, `steps`, `answer`. |
+
+### `dictionary` (optional — Dictionary side tab)
+
+Top-level array merged across gre packs. When absent, the Dictionary tab still indexes pack `vocab` and Verbal option words/meanings.
+
+| Field | Notes |
+|-------|--------|
+| `word` | Headword (merge key, case-insensitive). |
+| `pos` | Part of speech (optional). |
+| `meaning` | String or `{ "pt", "en" }`. |
+| `example` | Example sentence (optional). |
+| `synonyms` | String array (optional). |
+| `seenIn` | Optional question ids shown as links. |
 
 **Fallbacks:** questions with `topic` but no `subtopic` are mixed practice at the end of the **last** subject of that topic (and enter drill once all subjects of that topic are taught). Old topic-only lessons remain one subject each.
 
