@@ -25,6 +25,11 @@ var indexHTML string
 //go:embed data.json
 var dataJSON string
 
+// Built-in Formulas drawer snippets (subject id → formulaSnippets). Prefer over pack lessons.
+//
+//go:embed builtin_formulas.json
+var builtinFormulasJSON string
+
 // KaTeX (local, offline): CSS has fonts inlined as data-URIs; injected into the page at startup.
 //
 //go:embed katex/katex.bundle.css
@@ -305,6 +310,8 @@ func main() {
 	// </script> nunca aparece no data.json, mas por segurança:
 	safe := strings.ReplaceAll(dataJSON, "</", "<\\/")
 	html := strings.Replace(indexHTML, "/*__DATA__*/null", safe, 1)
+	safeFormulas := strings.ReplaceAll(builtinFormulasJSON, "</", "<\\/")
+	html = strings.Replace(html, "/*__FORMULAS__*/{}", safeFormulas, 1)
 	html = strings.Replace(html, `/*__VER__*/"dev"`, `"`+appVersion+`"`, 1)
 	// KaTeX offline: inject CSS+JS (escape </script> inside the JS payload).
 	katexTag := "<style>" + katexCSS + "</style><script>" + strings.ReplaceAll(katexJS, "</", "<\\/") + "</script>"

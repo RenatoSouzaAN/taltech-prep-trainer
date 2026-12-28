@@ -218,7 +218,7 @@ Set `"lessonsSchema": 2` on `gre_tests.json` when using v2 fields. Lessons merge
 | `order` | Global curriculum sort key (number). |
 | `title` / `body` | `{ "pt", "en" }`. Body is markdown (`#`/`##`/`###`, lists `- ` / `* ` / `1. `, `` `code` ``, `**bold**`, `$...$` / `$$...$$`). No raw HTML. |
 | `keyFormulas` | Optional array of strings **or** `{ "pt", "en" }` (often with `$...$`). Localized like other fields. Used as hints in Sessão de hoje / Lessons library instead of per-item `method` when present. Also feeds the Formulas side tab when `formulaSnippets` is absent. |
-| `formulaSnippets` | Optional array for the Formulas drawer: `{ "title": { "pt", "en" } \| string, "formula": "…$math$…", "note"?: { "pt", "en" } \| string }`. |
+| `formulaSnippets` | Optional array for the Formulas drawer: `{ "title": { "pt", "en" } \| string, "formula": "…$math$…", "note"?: { "pt", "en" } \| string }`. Newlines in `formula` show as separate lines. For the built-in curriculum subject IDs, the app prefers its embedded formula library over pack snippets (pack still used for unknown/custom subject IDs). |
 | `requires` | Optional lesson ids that must be taught first. |
 | `examples` | Optional worked examples (Learn manual mode): `problem`, `steps`, `answer`. |
 

@@ -260,6 +260,9 @@ table.mdtable .katex{font-size:1em}
 .side-drawer .side-body{flex:1;overflow:auto;padding:12px 14px;font-size:14px;line-height:1.45}
 .side-drawer .side-body .formula-block{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .side-drawer .side-body .formula-block .ft{font-weight:650;margin:0 0 4px}
+.side-drawer .side-body .formula-block .ff{margin:0}
+.side-drawer .side-body .formula-block .ff .fmt-line{display:block;margin:0.2em 0;line-height:1.45}
+.side-drawer .side-body .formula-block .ff .fmt-line:first-child{margin-top:0}
 .side-drawer .side-body .formula-block .fn{font-size:12.5px;color:var(--mut);margin-top:4px}
 .dict-az{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
 .dict-az button{min-width:1.6em;padding:3px 5px;font-size:12px}
@@ -283,10 +286,21 @@ table.mdtable .katex{font-size:1em}
 <script>
 "use strict";
 const DATA = /*__DATA__*/null;
+const BUILTIN_FORMULAS = /*__FORMULAS__*/{};
 const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "2027-01-04" };
 const NOVIDADES = {
+  "2.1.2": {
+    pt: [
+      "Versão <b>2.1.2</b>.",
+      "Biblioteca embutida de fórmulas por matéria na aba Fórmulas (atualiza com o app; pacotes customizados continuam como fallback)."
+    ],
+    en: [
+      "Version <b>2.1.2</b>.",
+      "Built-in per-subject formula library in the Formulas tab (ships with the app update; custom pack formulas remain as fallback)."
+    ]
+  },
   "2.1.1": {
     pt: [
       "Versão <b>2.1.1</b>.",
@@ -6095,22 +6109,34 @@ function sideActiveSubjectId() {
   if (R && R.cur && R.cur.item) return greSubjectForQuestion(R.cur.item) || greQSubtopic(R.cur.item) || "";
   return (greSubjects("quant")[0] || greSubjects("verbal")[0] || {}).id || "";
 }
+function normalizeFormulaSnippets(list) {
+  if (!Array.isArray(list) || !list.length) return [];
+  return list.map(s => {
+    if (!s || typeof s !== "object") return null;
+    return {
+      title: locField(s.title) || "",
+      formula: String(s.formula || ""),
+      note: locField(s.note) || ""
+    };
+  }).filter(x => x && x.formula);
+}
 function lessonFormulaSnippets(lesson) {
   if (!lesson) return [];
   if (Array.isArray(lesson.formulaSnippets) && lesson.formulaSnippets.length) {
-    return lesson.formulaSnippets.map(s => {
-      if (!s || typeof s !== "object") return null;
-      return {
-        title: locField(s.title) || "",
-        formula: String(s.formula || ""),
-        note: locField(s.note) || ""
-      };
-    }).filter(x => x && x.formula);
+    return normalizeFormulaSnippets(lesson.formulaSnippets);
   }
   return (lesson.keyFormulas || []).map(f => {
     const t = locKeyFormula(f);
     return t ? { title: "", formula: t, note: "" } : null;
   }).filter(Boolean);
+}
+/** Prefer built-in formulaSnippets for known subject ids; else pack lesson snippets / keyFormulas. */
+function subjectFormulaSnippets(sid) {
+  const id = String(sid || "");
+  const builtin = (typeof BUILTIN_FORMULAS === "object" && BUILTIN_FORMULAS) ? BUILTIN_FORMULAS[id] : null;
+  const fromBuiltin = normalizeFormulaSnippets(builtin);
+  if (fromBuiltin.length) return fromBuiltin;
+  return lessonFormulaSnippets(greLessonById(id));
 }
 function sideFormulasBody() {
   const sid = sideActiveSubjectId();
@@ -6122,13 +6148,12 @@ function sideFormulasBody() {
     if (a !== area) { area = a; opts += `<optgroup label="${esc(a)}">`; }
     opts += `<option value="${esc(l.id)}"${l.id === sid ? " selected" : ""}>${esc(locField(l.title) || l.id)}</option>`;
   });
-  const lesson = greLessonById(sid);
-  const snips = lessonFormulaSnippets(lesson);
+  const snips = subjectFormulaSnippets(sid);
   // No data-act on <select>: a click would hit the global [data-act] handler and paintSidePanel() would replace the DOM mid-open.
   let body = `<label class="mut" for="side-fsubj">${L("Matéria", "Subject")}</label>
     <select id="side-fsubj" style="width:100%;margin:6px 0 12px">${opts}</select>`;
   if (!snips.length) body += `<p class="mut">${L("Sem fórmulas nesta matéria.", "No formulas for this subject.")}</p>`;
-  else body += snips.map(s => `<div class="formula-block">${s.title ? `<div class="ft">${esc(s.title)}</div>` : ""}<div>${fmtText(s.formula)}</div>${s.note ? `<div class="fn">${fmtText(s.note)}</div>` : ""}</div>`).join("");
+  else body += snips.map(s => `<div class="formula-block">${s.title ? `<div class="ft">${esc(s.title)}</div>` : ""}<div class="ff">${fmtText(s.formula)}</div>${s.note ? `<div class="fn">${fmtText(s.note)}</div>` : ""}</div>`).join("");
   return body;
 }
 function dictNormalizeEntry(e, src) {

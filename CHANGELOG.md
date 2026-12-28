@@ -2,6 +2,15 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.2] - 2026-12-28
+
+### Added
+- Built-in Formulas library (`builtin_formulas.json`, 67 subjects / 241 snippets) embedded in the app and preferred in the Formulas drawer for known subject IDs; pack `formulaSnippets` / `keyFormulas` remain the fallback for other subjects.
+- Multi-line `formula` strings render each case on its own line in the Formulas cards.
+
+### Changed
+- App version **2.1.2**. Schema remains **10**.
+
 ## [2.1.1] - 2026-12-28
 
 ### Fixed
