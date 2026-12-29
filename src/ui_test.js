@@ -12,12 +12,12 @@ const html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')
   .replace('/*__FORMULAS__*/{}', () => fs.readFileSync(path.join(SRC, 'builtin_formulas.json'), 'utf8').replace(/<\//g, '<\\/'))
   .replace('/*__DICTIONARY__*/[]', () => fs.readFileSync(path.join(SRC, 'builtin_dictionary.json'), 'utf8').replace(/<\//g, '<\\/'))
   .replace('/*__LESSONS__*/[]', () => fs.readFileSync(path.join(SRC, 'builtin_lessons.json'), 'utf8').replace(/<\//g, '<\\/'))
-  .replace('/*__VER__*/"dev"', '"2.1.7"')
+  .replace('/*__VER__*/"dev"', '"2.1.8"')
   .split('<!--__KATEX__-->').join(katexTag);
 const D = JSON.parse(fs.readFileSync(path.join(SRC, 'data.json')));
 const ETSJ = JSON.parse(fs.readFileSync(path.join(SRC, 'ets', 'ets_tests.json'), 'utf8')); let etsMode = 'ok', opened = [], audioFail = () => false;
 const RECDIR = '/tmp/uirec'; fs.rmSync(RECDIR, { recursive: true, force: true }); let recFetched = [], recSaved = [], recDeleted = [], evalCalls = [], aiKeys = {}, aiCalls = [], sttOk = true, jobs = {}, jobN = 0;
-let packs = [], packPick = null, packCalls = [], packFolderErr = '', updMock = false, updLatest = '2.1.7', updErr = '', updInstallErr = '', updCalls = [], mdlCalls = 0;
+let packs = [], packPick = null, packCalls = [], packFolderErr = '', updMock = false, updLatest = '2.1.8', updErr = '', updInstallErr = '', updCalls = [], mdlCalls = 0;
 let grePackJSON = '', greImages = {}; // fakes de pacote gre (figuras + issuePrompts)
 let nativeDialogs = [], store = '', backups = [], named = [], exported = null, importFile = null, darkTitle = [], winTitles = [], savedAt = null, errors = [], pass = 0, fail = 0;
 const ok = (cond, msg) => { if (cond) pass++; else { fail++; console.log('  FALHOU:', msg); } };
@@ -80,7 +80,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     await p.exposeFunction('goPackOpenFolder', id => { packCalls.push('folder:' + id); if (packFolderErr) throw new Error(packFolderErr); return null; });
     // v1.6.0: atualizações (só expostas quando updMock, para não disparar a procura automática nos outros testes)
     if (updMock) {
-      await p.exposeFunction('goUpdateCheckStart', () => { updCalls.push('check'); return mkJob(() => { if (updErr) throw new Error(updErr); return { current: '2.1.7', latest: updLatest, tag: 'v' + updLatest, newer: updLatest !== '2.1.7', name: 'v' + updLatest, notes: '## Novidades\n- Melhorias nos Simulados\n- Correções', page: 'https://github.com/RenatoSouzaAN/taltech-prep-trainer/releases/tag/v' + updLatest, published: '2026-11-20T10:00:00Z', asset: { name: 'TreinoTalTech-v' + updLatest + '.zip', size: 10485760, url: 'https://github.com/x' }, sha256: 'ab'.repeat(32), shaFrom: 'arquivo' }; }); });
+      await p.exposeFunction('goUpdateCheckStart', () => { updCalls.push('check'); return mkJob(() => { if (updErr) throw new Error(updErr); return { current: '2.1.8', latest: updLatest, tag: 'v' + updLatest, newer: updLatest !== '2.1.8', name: 'v' + updLatest, notes: '## Novidades\n- Melhorias nos Simulados\n- Correções', page: 'https://github.com/RenatoSouzaAN/taltech-prep-trainer/releases/tag/v' + updLatest, published: '2026-11-20T10:00:00Z', asset: { name: 'TreinoTalTech-v' + updLatest + '.zip', size: 10485760, url: 'https://github.com/x' }, sha256: 'ab'.repeat(32), shaFrom: 'arquivo' }; }); });
       await p.exposeFunction('goUpdateInstallStart', () => { updCalls.push('install'); return mkJob(() => { if (updInstallErr) throw new Error(updInstallErr); return { version: updLatest, files: 12, verified: true }; }, 3, { bytes: 6 << 20, total: 10 << 20 }); });
       await p.exposeFunction('goUpdateRestart', () => { updCalls.push('restart:' + (store ? JSON.parse(store).settings.atualizacoes ? 'saved' : 'nocfg' : 'nostore')); return null; });
     }
@@ -122,8 +122,8 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   console.log('1) Instalação nova');
   let p = await open();
-  ok(await p.$eval('#ver', e => e.textContent.includes('2.1.7')), 'versão v2.1.7 no cabeçalho');
-  ok(await p.evaluate(() => { const n = JSON.stringify(NOVIDADES), d = JSON.stringify(DATA.milestones || []) + JSON.stringify(DATA); return !!NOVIDADES['2.1.7'] && NOVIDADES['2.1.7'].pt.length >= 1 && !!NOVIDADES['2.0.0'] && NOVIDADES['2.0.0'].pt.length >= 1 && !!NOVIDADES['1.9.0'] && NOVIDADES['1.9.0'].pt.length >= 1 && !!NOVIDADES['1.8.1'] && NOVIDADES['1.8.1'].pt.length >= 1 && !!NOVIDADES['1.8.0'] && NOVIDADES['1.8.0'].pt.length >= 2 && !!NOVIDADES['1.7.0'] && NOVIDADES['1.7.0'].pt.length >= 2 && !/Teacher|TPT|FLPT|Full-Length|PDF da ETS|ETS PDF|\\bPDF\\b/.test(n) && !/Teacher Practice|Full-Length Practice/.test(d); }), 'v2.0.0: novidades + entradas 1.9.0/1.8.1/1.8.0/1.7.0; plano sem nomes de testes oficiais nem PDF');
+  ok(await p.$eval('#ver', e => e.textContent.includes('2.1.8')), 'versão v2.1.8 no cabeçalho');
+  ok(await p.evaluate(() => { const n = JSON.stringify(NOVIDADES), d = JSON.stringify(DATA.milestones || []) + JSON.stringify(DATA); return !!NOVIDADES['2.1.8'] && NOVIDADES['2.1.8'].pt.length >= 1 && !!NOVIDADES['2.0.0'] && NOVIDADES['2.0.0'].pt.length >= 1 && !!NOVIDADES['1.9.0'] && NOVIDADES['1.9.0'].pt.length >= 1 && !!NOVIDADES['1.8.1'] && NOVIDADES['1.8.1'].pt.length >= 1 && !!NOVIDADES['1.8.0'] && NOVIDADES['1.8.0'].pt.length >= 2 && !!NOVIDADES['1.7.0'] && NOVIDADES['1.7.0'].pt.length >= 2 && !/Teacher|TPT|FLPT|Full-Length|PDF da ETS|ETS PDF|\\bPDF\\b/.test(n) && !/Teacher Practice|Full-Length Practice/.test(d); }), 'v2.0.0: novidades + entradas 1.9.0/1.8.1/1.8.0/1.7.0; plano sem nomes de testes oficiais nem PDF');
   ok(!(await p.modal()), 'sem painel de novidades em instalação nova');
   ok(backups.length === 0, 'sem backup em instalação nova');
 
@@ -218,7 +218,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   }
   await sleep(900);
   const fresh = JSON.parse(store);
-  ok(fresh.schemaVersion === 10 && fresh.appVersion === '2.1.7' && fresh.ultimaVersaoVista === '2.1.7' && fresh.settings.theme === 'system' && fresh.settings.language === 'pt', 'instalação nova salva schemaVersion 10 / appVersion 2.0.0 / settings padrão');
+  ok(fresh.schemaVersion === 10 && fresh.appVersion === '2.1.8' && fresh.ultimaVersaoVista === '2.1.8' && fresh.settings.theme === 'system' && fresh.settings.language === 'pt', 'instalação nova salva schemaVersion 10 / appVersion 2.0.0 / settings padrão');
   console.log('   respostas registradas:', fresh.historico.length);
   await p.close();
 
@@ -231,12 +231,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(backups.length === 1 && backups[0].old === 1 && backups[0].content === original, 'backup chamado (v1) com o arquivo original, antes de salvar');
   await sleep(300);
   let s = JSON.parse(store);
-  ok(s.schemaVersion === 10 && s.appVersion === '2.1.7' && s.settings && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.0 migrado direto para schemaVersion 10 com settings');
+  ok(s.schemaVersion === 10 && s.appVersion === '2.1.8' && s.settings && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.0 migrado direto para schemaVersion 10 com settings');
   ok(JSON.stringify(s.campoFuturo) === JSON.stringify(v10.campoFuturo) && s.historico[0].extraX === 42, 'campos desconhecidos preservados');
   ok(['historico', 'rodadas', 'redacoes', 'falas', 'rascunhos', 'erros', 'marcos', 'criado'].every(k => JSON.stringify(s[k]) === JSON.stringify(v10[k])), 'todo o progresso v1.0 intacto (histórico, rodadas, redações, falas, rascunhos, erros, marcos)');
   ok(await p.modal() && await p.$eval('#modalc', e => /O que há de novo/.test(e.innerText) && /v1\.2/.test(e.innerText) && /v1\.1/.test(e.innerText) && /progresso-v1\.bak/.test(e.innerText)), 'painel "O que há de novo" aparece, cita o backup');
     await p.enter(); await sleep(300);
-  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.1.7', 'Enter fecha o painel e grava ultimaVersaoVista=1.8.1');
+  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.1.8', 'Enter fecha o painel e grava ultimaVersaoVista=1.8.1');
   await p.close();
   backups = []; p = await open();
   ok(!(await p.modal()) && backups.length === 0, 'reabrindo: painel não reaparece, sem novo backup');
@@ -300,17 +300,17 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   console.log('10) Idioma da interface');
   p = await open('light'); await p.click_('#gear');
-  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && await p.evaluate('document.title') === 'Treino TalTech v2.1.7 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.1.7 | GRE + TOEFL', 'v1.3.2: em PT o nome é Treino TalTech (topo, document.title, janela)');
+  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && await p.evaluate('document.title') === 'Treino TalTech v2.1.8 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.1.8 | GRE + TOEFL', 'v1.3.2: em PT o nome é Treino TalTech (topo, document.title, janela)');
   ok(await p.$eval('#s-about', e => /Treino TalTech/.test(e.innerText)), 'v1.3.2: Sobre mostra Treino TalTech em PT');
   winTitles = [];
   await p.click_('[data-act=lang][data-v=en]'); await sleep(300);
   ok(JSON.parse(store).settings.language === 'en' && await p.evaluate('document.documentElement.lang') === 'en', 'English salvo; <html lang=en>');
   ok(await p.$eval('#nav', e => /Progress\b/.test(e.innerText) && !/Progresso/.test(e.innerText)) && await p.$eval('#gear', e => e.title === 'Settings'), 'menu e engrenagem em inglês');
-  ok(await p.$eval('#brand', e => e.textContent) === 'TalTech Prep Trainer' && await p.evaluate('document.title') === 'TalTech Prep Trainer v2.1.7 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'TalTech Prep Trainer v2.1.7 | GRE + TOEFL', 'v1.3.2: trocar para EN muda o nome na hora (topo, document.title, goSetTitle)');
+  ok(await p.$eval('#brand', e => e.textContent) === 'TalTech Prep Trainer' && await p.evaluate('document.title') === 'TalTech Prep Trainer v2.1.8 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'TalTech Prep Trainer v2.1.8 | GRE + TOEFL', 'v1.3.2: trocar para EN muda o nome na hora (topo, document.title, goSetTitle)');
   ok(await p.$eval('#s-about', e => /TalTech Prep Trainer/.test(e.innerText) && !/Treino TalTech/.test(e.innerText)), 'v1.3.2: Sobre mostra TalTech Prep Trainer em EN');
   ok(await p.$eval('header', e => !/Treino TalTech/.test(e.innerText)), 'v1.3.2: nenhum "Treino TalTech" no topo em EN');
   await p.click_('[data-act=lang][data-v=pt]'); await sleep(200);
-  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.1.7 | GRE + TOEFL', 'v1.3.2: voltar para PT restaura o nome na hora');
+  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.1.8 | GRE + TOEFL', 'v1.3.2: voltar para PT restaura o nome na hora');
   await p.click_('[data-act=lang][data-v=en]'); await sleep(200);
   ok(await p.$eval('#app', e => /Saved data/.test(e.innerText) && /Interface language/.test(e.innerText) && !/Dados salvos/.test(e.innerText)), 'tela de configurações em inglês');
   await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]'); await p.click_('[data-act=vset][data-v="1"]');
@@ -330,8 +330,10 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.evaluate((x) => {
     const fb = document.querySelector('#qitem .fb, .fb');
     if (!fb || !x) return false;
-    const want = x.solutionEn || x.solution || '';
-    if (!want) return true;
+    // Feedback shows prepareExplainText(solution) — leading "Correct answer:" line is stripped.
+    const wantRaw = x.solutionEn || x.solution || '';
+    if (!wantRaw) return true;
+    const want = stripDuplicateAnswerLine(wantRaw);
     const norm = t => String(t).replace(/\s+/g, ' ').replace(/[\u00a0\u200b]/g, ' ').replace(/[$$$$]/g, '').trim();
     const fbn = norm(fb.innerText), wn = norm(want);
     const head = wn.slice(0, Math.min(18, wn.length));
@@ -449,7 +451,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   s = JSON.parse(store);
   ok(named.length === 1 && named[0].tag === 'antes-de-zerar' && JSON.parse(named[0].content).historico.length === pre.historico.length, '.bak com o progresso completo feito ANTES de zerar');
   ok(s.historico.length === 0 && s.redacoes.length === 0 && s.falas.length === 0 && Object.keys(s.erros).length === 0 && Object.keys(s.marcos).length === 0 && s.rodadas.length === 0, 'progresso zerado');
-  ok(s.settings.theme === 'system' && s.settings.language === 'pt' && s.schemaVersion === 10 && s.ultimaVersaoVista === '2.1.7' && Object.keys(s.sessoes).length === 0, 'tema/idioma mantidos, sessões limpas; sem painel de novidades depois');
+  ok(s.settings.theme === 'system' && s.settings.language === 'pt' && s.schemaVersion === 10 && s.ultimaVersaoVista === '2.1.8' && Object.keys(s.sessoes).length === 0, 'tema/idioma mantidos, sessões limpas; sem painel de novidades depois');
   await p.close(); p = await open('light'); ok(!(await p.modal()) && await p.evaluate('P.historico.length') === 0, 'reabrindo após zerar: vazio, sem novidades');
   await p.close();
 
@@ -673,7 +675,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   store = JSON.stringify(v12); const orig12 = store; backups = [];
   p = await open('light'); await sleep(300); s = JSON.parse(store);
   ok(backups.length === 1 && backups[0].old === 3 && backups[0].content === orig12, 'v1.2: backup progresso-v3.bak do arquivo original antes de converter');
-  ok(s.schemaVersion === 10 && s.appVersion === '2.1.7' && s.sessoes && typeof s.sessoes === 'object' && !Array.isArray(s.sessoes), 'v1.2 → schema 10 com sessoes');
+  ok(s.schemaVersion === 10 && s.appVersion === '2.1.8' && s.sessoes && typeof s.sessoes === 'object' && !Array.isArray(s.sessoes), 'v1.2 → schema 10 com sessoes');
   ok(['historico', 'rodadas', 'redacoes', 'falas', 'erros', 'marcos', 'rascunhos', 'settings', 'campoDaV12', 'criado'].every(k => k === 'settings' ? JSON.stringify({ ...s[k], gravar: undefined, ia: undefined }) === JSON.stringify({ ...v12[k], gravar: undefined, ia: undefined }) : JSON.stringify(s[k]) === JSON.stringify(v12[k])) || console.log('   difere: ' + ['historico', 'rodadas', 'redacoes', 'falas', 'erros', 'marcos', 'rascunhos', 'settings', 'campoDaV12', 'criado'].filter(k => JSON.stringify(s[k]) !== JSON.stringify(v12[k])).join(',')), 'v1.2: todo o progresso e campos desconhecidos intactos');
   ok(await p.modal() && await p.$eval('#modalc', e => /v1\.3\.1\n/.test(e.innerText) && /v1\.3\n/.test(e.innerText) && /v1\.2\.1/.test(e.innerText) && !/v1\.2\n/.test(e.innerText) && /não zera mais a sessão/.test(e.innerText) && /Visual novo nas questões/.test(e.innerText) && /progresso-v3\.bak/.test(e.innerText)), 'novidades da v1.3 e v1.2.1 (sem v1.2, em PT), cita progresso-v3.bak');
   await p.enter(); await sleep(200);
@@ -699,7 +701,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.modal() && await p.$eval('#modalc', e => /v1\.4\.0\n/.test(e.innerText) && /Practice tests tab/.test(e.innerText) && /v1\.3\.2\n/.test(e.innerText) && /v1\.3\.1\n/.test(e.innerText) && /v1\.3\n/.test(e.innerText) && !/v1\.2\.1/.test(e.innerText) && /TalTech Prep Trainer/.test(e.innerText) && /New question look/.test(e.innerText) && /Redesigned performance by set/.test(e.innerText)), 'v1.2.1 → v1.4.0: novidades da v1.4.0, v1.3.2, v1.3.1 e v1.3 (em EN)');
   ok(backups.length === 1 && backups[0].old === 4 && JSON.parse(store).schemaVersion === 10 && Array.isArray(JSON.parse(store).simulados) && JSON.parse(store).simuladoAtual === null, 'v1.2.1 → schema 10 com backup e simulados vazios');
   await p.enter(); await sleep(200);
-  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.1.7', 'Enter fecha e grava ultimaVersaoVista=1.8.1');
+  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.1.8', 'Enter fecha e grava ultimaVersaoVista=1.8.1');
   await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]');
   ok(await p.has('#resume') && await p.$eval('#resume', e => /Definitions · set 3/.test(e.innerText) && !/Definições|conjunto/.test(e.innerText)), 'aviso "Session in progress" com o nome da sessão em inglês');
   ok(await p.evaluate("roundLabel({key:'quant:MC'}) === 'Quant · Multiple choice' && roundLabel({key:'revisao'}) === 'Mistake review' && roundLabel({key:'frase:0'}) === 'TC/SE sentences · all'"), 'roundLabel traduz todas as chaves');
@@ -1089,12 +1091,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   // 18g) simulado completo: retomar após reabrir o app, descartar
   await p.click_('[data-act=tab][data-v=sim]'); ok(await p.has('#simdetail'), 'voltar à aba mantém o teste aberto'); await p.click_('#simdetail [data-act=simlist]'); await p.click_('tr[data-test=flpt2] .btn'); await p.click_('[data-act=simgo][data-v=full]'); await sleep(80); ok(!(await p.modal()), 'sem tentativa em andamento: começa direto, sem confirmação');
   A = await simA(p); ok(A.mode === 'full' && A.steps.join() === 'R1,R2,L1,L2,WB,WE,WD,SR,SI', 'simulado completo: 9 etapas na ordem oficial');
-  await p.enter(); await sleep(5800); await p.close(); // fecha sem beforeunload (como um fechamento abrupto)
+  await p.enter(); await sleep(7000); await p.close(); // fecha sem beforeunload (como um fechamento abrupto)
   p = await open('light'); await sleep(100); await p.click_('[data-act=tab][data-v=sim]'); await sleep(80);
   ok(await p.has('#simresume') && await p.$eval('#simresume', (e, t) => e.innerText.includes(t) && /Reading · Módulo 1/.test(e.innerText), await p.evaluate(() => simName('flpt2'))), 'reabrir o app: aviso de simulado em andamento');
   await onePri(p, 'lista com simulado em andamento'); await p.screenshot({ path: SH('retomar') });
-  await p.click_('[data-act=simresume]'); await sleep(100);
-  ok(await p.has('input.ctw') && await p.$eval('#tmr', e => e.textContent < '12:00'), 'continuar: volta ao Reading com o tempo que restava');
+  await p.click_('[data-act=simresume]'); await sleep(150);
+  ok(await p.has('input.ctw') && await p.$eval('#tmr', e => { const t = e.textContent || ''; return /^\d{1,2}:\d{2}$/.test(t) && t < '12:00'; }), 'continuar: volta ao Reading com o tempo que restava');
   await p.click_('[data-act=simexit]'); await p.click_('[data-act=simdiscard]'); await p.cf(); await sleep(100);
   ok(JSON.parse(store).simuladoAtual === null && !(await p.has('#simresume')), 'descartar apaga a tentativa');
   // inglês
@@ -1234,7 +1236,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   const ETS_PV = { id: 'ets-toefl', name: 'Simulados TOEFL (local)', version: '2026.11', type: 'ets', description: 'Pacote local de simulados', files: 412, bytes: 10321000, tests: ETSJ.tests.map(t => t.id), file: 'simulados-toefl.zip', existing: '' };
   const ARQ_PV = { id: 'meus-arquivos', name: 'Meus materiais', version: '1', type: 'arquivos', files: 4, bytes: 3456789, file: 'meus-arquivos.zip', existing: '',
     list: [{ path: 'Gramática/conectivos.pdf', size: 1200000, ext: 'pdf', open: true }, { path: 'Speaking/modelo-resposta.mp3', size: 2200000, ext: 'mp3', open: true }, { path: 'notas.txt', size: 789, ext: 'txt', open: true }, { path: 'ferramentas/script.bat', size: 56000, ext: 'bat', open: false }] };
-  etsMode = 'none'; packs = []; packCalls = []; store = JSON.stringify(Object.assign(JSON.parse(store), { ultimaVersaoVista: '2.1.7' }));
+  etsMode = 'none'; packs = []; packCalls = []; store = JSON.stringify(Object.assign(JSON.parse(store), { ultimaVersaoVista: '2.1.8' }));
   p = await open('light'); await sleep(100);
   await p.click_('[data-act=tab][data-v=settings]'); await sleep(250);
   ok(await p.has('#s-content') && await p.has('#s-upd'), 'Configurações com Conteúdo (pacotes) e Atualizações');
@@ -1360,7 +1362,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.$eval('#upderr', e => /Sem conexão com o GitHub/.test(e.innerText)), 'offline: mensagem no app');
   updErr = 'upd:limite'; await p.click_('[data-act=updcheck]'); await sleep(900);
   ok(await p.$eval('#upderr', e => /limitou/.test(e.innerText)), 'limite do GitHub: mensagem no app');
-  updErr = ''; updLatest = '2.1.7'; await p.click_('[data-act=updcheck]'); await sleep(900);
+  updErr = ''; updLatest = '2.1.8'; await p.click_('[data-act=updcheck]'); await sleep(900);
   ok(await p.has('#updnone') && await p.$eval('#updbar', e => e.hidden), 'mesma versão: "Você está na versão mais recente"');
   await p.click_('[data-act=updauto][data-v=off]'); await sleep(100);
   ok(JSON.parse(store).settings.atualizacoes.auto === false, 'desligar a procura automática');
@@ -1491,7 +1493,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   };
   const GRE_PV = { id: 'gre-live', name: 'GRE live pack', version: '1', type: 'gre', files: 2, bytes: 12000, tests: ['live-form'], file: 'gre-live.zip', existing: '', greData: JSON.stringify(GRE_LIVE) };
   packs = packs.filter(x => x.type !== 'gre'); packCalls = []; packPick = null;
-  store = JSON.stringify(Object.assign(JSON.parse(store || '{}'), { ultimaVersaoVista: '2.1.7', settings: Object.assign({ theme: 'system', language: 'pt', autoSpeak: false, gravar: true, preferPackIssue: true }, JSON.parse(store || '{}').settings || {}) }));
+  store = JSON.stringify(Object.assign(JSON.parse(store || '{}'), { ultimaVersaoVista: '2.1.8', settings: Object.assign({ theme: 'system', language: 'pt', autoSpeak: false, gravar: true, preferPackIssue: true }, JSON.parse(store || '{}').settings || {}) }));
   p = await open('light'); await sleep(150);
   const base = await p.evaluate(() => ({
     v: (DATA.greVerbal || []).length, q: (DATA.quant || []).length, f: ((DATA.grePractice && DATA.grePractice.forms) || []).length,
@@ -2775,9 +2777,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   console.log('51) v2.0.0: semver prerelease + bump sem migração de schema');
   p = await open('light');
   ok(await p.evaluate(() => {
-    const lt = cmpVer('2.0.0-rc.1', '2.1.7'), gt = cmpVer('2.0.0-rc.1', '1.9.0'), eq = cmpVer('2.0.0-rc.1', '2.0.0-rc.1');
+    const lt = cmpVer('2.0.0-rc.1', '2.1.8'), gt = cmpVer('2.0.0-rc.1', '1.9.0'), eq = cmpVer('2.0.0-rc.1', '2.0.0-rc.1');
     const err = errText('pac:app_antiga:1.9.0');
-    return APP_VERSION === '2.1.7' && lt < 0 && gt > 0 && eq === 0
+    return APP_VERSION === '2.1.8' && lt < 0 && gt > 0 && eq === 0
       && /1\.9\.0/.test(err) && /ou superior|or newer/i.test(err);
   }), 'cmpVer: rc.1 < 2.0.0 e > 1.9.0; pac:app_antiga traduzido');
   await p.close();
@@ -2797,7 +2799,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     && await p.evaluate(() => P.schemaVersion === 10 && P.campoDaV19 === true && P.historico.length === 1 && P.historico[0].palavra === 'abate'),
     'progresso schema 10 / app 1.9.0: sem backup nem migração; dados intactos');
   await p.evaluate(() => persist(true)); await sleep(80);
-  ok(JSON.parse(store).schemaVersion === 10 && JSON.parse(store).appVersion === '2.1.7' && JSON.parse(store).campoDaV19 === true,
+  ok(JSON.parse(store).schemaVersion === 10 && JSON.parse(store).appVersion === '2.1.8' && JSON.parse(store).campoDaV19 === true,
     'ao salvar, appVersion vira 2.0.0 sem mudar schema');
   await p.close();
 
@@ -2952,7 +2954,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       type: 'SE',
       options: ['mendacity', 'candor', 'prevarication', 'verity', 'guile', 'candour'],
       answers: ['mendacity', 'prevarication'],
-      explanation: 'Correct answer: (B) mendacity and (C) prevarication. (B) mendacity (lying) and (C) prevarication (evasiveness). (P+ = 40%)'
+      explanation: 'Correct answer: (B) mendacity and (C) prevarication.\n(B) mendacity (lying) and (C) prevarication (evasiveness). (P+ = 40%)'
     };
     const cur = { options: ['candor', 'verity', 'guile', 'mendacity', 'prevarication', 'candour'], kind: 'verbal', item: it };
     // orig: A candor? Wait — stored options order: A=mendacity B=candor C=prevarication...
@@ -2972,10 +2974,10 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     return noP && noDup && mapOk && glossOk && !/\(P\+/.test(stripOnly) && remapped;
   }), 'G–J: glossary + letter remap + strip P+ + no duplicate Correct answer');
   // cmpVer rc.2
-  ok(await p.evaluate(() => cmpVer('2.0.0', '2.1.7') < 0 && cmpVer('2.1.7', '2.0.0-rc.1') > 0),
-    '2.0.0 < 2.1.7 e > rc.1');
+  ok(await p.evaluate(() => cmpVer('2.0.0', '2.1.8') < 0 && cmpVer('2.1.8', '2.0.0-rc.1') > 0),
+    '2.0.0 < 2.1.8 e > rc.1');
 
-  console.log('60) v2.1.7: multi-select grading + numeric sort + feedback classes');
+  console.log('60) v2.1.8: multi-select grading + numeric sort + feedback classes');
   ok(await p.evaluate(() => {
     // Number answers vs string options (pack JSON drift) + non-ascending pick order
     const q = {
@@ -3009,9 +3011,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const scrubbed = scrubFalseMAMissStats();
     return sortedOk && gradeOk && g.ok && scrubbed && !(P.quantHoje.misses || []).length
       && P.quantQStats['ma-primes'].lastOk === true && hit && missedWrong && showsMissed;
-  }), 'v2.1.7: MA number/string grade + numeric sort + scrub false miss');
+  }), 'v2.1.8: MA number/string grade + numeric sort + scrub false miss');
 
-  console.log('61) v2.1.7: glossary KaTeX + Quant dedupe; GFM tables; KaTeX htmlAndMathml');
+  console.log('61) v2.1.8: glossary KaTeX + Quant dedupe; GFM tables; KaTeX htmlAndMathml');
   ok(await p.evaluate(() => {
     const quant = {
       type: 'MC', options: ['$45=3^{2}\\times5$', 'B'], answer: 'B',
@@ -3032,9 +3034,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const kh = katexHTML('x^2', false) || '';
     const mathmlOk = kh.includes('katex') && kh.includes('katex-mathml') && kh.includes('annotation');
     return glossSkip && glossKatex && tableOk && expTable && mathmlOk;
-  }), 'v2.1.7: glossary dedupe/KaTeX + GFM tables + katex htmlAndMathml');
+  }), 'v2.1.8: glossary dedupe/KaTeX + GFM tables + katex htmlAndMathml');
 
-  console.log('62) v2.1.7: requiredSubtopics drill guard');
+  console.log('62) v2.1.8: requiredSubtopics drill guard');
   ok(await p.evaluate(() => {
     DATA.greQuantLessons = [
       { id: 'np-basics', section: 'quant', topic: 'number-properties', order: 1, title: { pt: 'B', en: 'B' }, body: { pt: 'x', en: 'x' }, keyFormulas: [], requires: [] },
@@ -3052,9 +3054,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     P.learnedSubjects['exp-roots'] = { date: '2026-12-02', n: 2, ok: 2 };
     const after = quantTaughtQuestionPool().map(q => q.id);
     return blocked && after.includes('need-exp') && greTrulyTaught('exp-roots');
-  }), 'v2.1.7: Drill excludes untaught requiredSubtopics then includes when taught');
+  }), 'v2.1.8: Drill excludes untaught requiredSubtopics then includes when taught');
 
-  console.log('63) v2.1.7: Formulas + Dictionary side tabs');
+  console.log('63) v2.1.8: Formulas + Dictionary side tabs');
   ok(await p.evaluate(() => {
     DATA.greQuantLessons = [
       { id: 'circ', section: 'quant', topic: 'circles', order: 1, title: { pt: 'Círculos', en: 'Circles' },
@@ -3077,9 +3079,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     SIDE.tab = null; paintSidePanel();
     const closed = !document.querySelector('#sidedrawer');
     return rail && formulas && dict && added && closed;
-  }), 'v2.1.7: side tabs Formulas/Dictionary open/close + add vocab');
+  }), 'v2.1.8: side tabs Formulas/Dictionary open/close + add vocab');
 
-  console.log('64) v2.1.7: review pass pacing near exam date');
+  console.log('64) v2.1.8: review pass pacing near exam date');
   ok(await p.evaluate(() => {
     window.__quantToday = '2026-12-28';
     P.settings.greExamDate = '2027-01-04';
@@ -3093,9 +3095,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     // pass target 3, near exam → ~8–9 / day
     const n = grePassSubjectsPerDay();
     return greReviewPassTarget() === 3 && n >= 8 && n <= 9;
-  }), 'v2.1.7: third pass near exam uses ~8–9 subjects/day');
+  }), 'v2.1.8: third pass near exam uses ~8–9 subjects/day');
 
-  console.log('65) v2.1.7: side-tab radius flip + Formulas subject select stays mounted on click');
+  console.log('65) v2.1.8: side-tab radius flip + Formulas subject select stays mounted on click');
   ok(await p.evaluate(() => {
     DATA.greQuantLessons = [
       { id: 'circ', section: 'quant', topic: 'circles', order: 1, title: { pt: 'Círculos', en: 'Circles' },
@@ -3135,11 +3137,11 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       && document.getElementById('side-fsubj').value === other
       && /katex/.test((document.querySelector('#sidedrawer') || {}).innerHTML || '');
     return radiusOk && noDataAct && stillSame && changed;
-  }), 'v2.1.7: side-tab border-radius flipped + subject select click does not remount');
+  }), 'v2.1.8: side-tab border-radius flipped + subject select click does not remount');
 
-  ok(await p.evaluate(() => !!NOVIDADES['2.1.7'] && !!NOVIDADES['2.1.6'] && !!NOVIDADES['2.1.5'] && !!NOVIDADES['2.1.4'] && !!NOVIDADES['2.1.3'] && !!NOVIDADES['2.1.2'] && !!NOVIDADES['2.1.1'] && !!NOVIDADES['2.1.0'] && APP_VERSION === '2.1.7'), 'v2.1.7: NOVIDADES + APP_VERSION');
+  ok(await p.evaluate(() => !!NOVIDADES['2.1.8'] && !!NOVIDADES['2.1.7'] && !!NOVIDADES['2.1.6'] && !!NOVIDADES['2.1.5'] && !!NOVIDADES['2.1.4'] && !!NOVIDADES['2.1.3'] && !!NOVIDADES['2.1.2'] && !!NOVIDADES['2.1.1'] && !!NOVIDADES['2.1.0'] && APP_VERSION === '2.1.8'), 'v2.1.8: NOVIDADES + APP_VERSION');
 
-  console.log('66) v2.1.7: built-in formulas prefer over pack / missing snippets');
+  console.log('66) v2.1.8: built-in formulas prefer over pack / missing snippets');
   ok(await p.evaluate(() => {
     // Pack has stale/wrong snippets for known ids + a custom subject only in the pack.
     DATA.greQuantLessons = [
@@ -3187,9 +3189,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const customOk = /katex/.test(htmlCustom) && !BUILTIN_FORMULAS['custom-subj'];
 
     return !!(evenOk && sumsLines && gcfOk && customOk);
-  }), 'v2.1.7: builtin formulas for ar-even-odd (3 sum lines) + np-gcf-lcm (no prod); pack fallback for custom');
+  }), 'v2.1.8: builtin formulas for ar-even-odd (3 sum lines) + np-gcf-lcm (no prod); pack fallback for custom');
 
-  console.log('67) v2.1.7: built-in dictionary + Verbal seenIn merge');
+  console.log('67) v2.1.8: built-in dictionary + Verbal seenIn merge');
   ok(await p.evaluate(() => {
     if (!Array.isArray(BUILTIN_DICTIONARY) || BUILTIN_DICTIONARY.length < 400) return false;
     const raw = BUILTIN_DICTIONARY.find(x => x && String(x.word).toLowerCase() === 'panned');
@@ -3219,9 +3221,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       && entry.meaning.pt === 'criticado severamente'
       && (entry.seenIn || []).includes('se-panned-1')
       && /se-panned-1/.test(html);
-  }), 'v2.1.7: builtin dictionary panned meaning/example/synonyms + Verbal seenIn');
+  }), 'v2.1.8: builtin dictionary panned meaning/example/synonyms + Verbal seenIn');
 
-  console.log('68) v2.1.7: built-in lessons prefer over pack + available with no pack');
+  console.log('68) v2.1.8: built-in lessons prefer over pack + available with no pack');
   ok(await p.evaluate(() => {
     if (!Array.isArray(BUILTIN_LESSONS) || BUILTIN_LESSONS.length < 60) return false;
     const raw = BUILTIN_LESSONS.find(x => x && x.id === 'er-exponent-rules');
@@ -3258,9 +3260,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       && /One more/.test(locField(greLessonById('er-exponent-rules').body));
 
     return !!(staleBeaten && customOk && noPackOk);
-  }), 'v2.1.7: builtin er-exponent-rules One more wins over pack; lessons work with no pack');
+  }), 'v2.1.8: builtin er-exponent-rules One more wins over pack; lessons work with no pack');
 
-  console.log('69) v2.1.7: er-roots Difference of cube roots step-by-step');
+  console.log('69) v2.1.8: er-roots Difference of cube roots step-by-step');
   ok(await p.evaluate(() => {
     const raw = (BUILTIN_LESSONS || []).find(x => x && x.id === 'er-roots');
     const en = (raw && raw.body && raw.body.en) || '';
@@ -3282,9 +3284,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     return !!card && !/stale roots body|STALE ROOTS/.test(text)
       && /Difference of cube roots/i.test(text)
       && (/\\sqrt\[3\]\{27\\cdot2\}/.test(body) || /27\\cdot2|27\s*[·⋅]\s*2/.test(html + text) || /∛/.test(text));
-  }), 'v2.1.7: er-roots shows Difference of cube roots with cube-root of 27·2');
+  }), 'v2.1.8: er-roots shows Difference of cube roots with cube-root of 27·2');
 
-  console.log('70) v2.1.7: al-expressions Check yourself Distribute the 3');
+  console.log('70) v2.1.8: al-expressions Check yourself Distribute the 3');
   ok(await p.evaluate(() => {
     const raw = (BUILTIN_LESSONS || []).find(x => x && x.id === 'al-expressions');
     const en = (raw && raw.body && raw.body.en) || '';
@@ -3305,9 +3307,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     return !!card && !/stale algebra body|STALE AL/.test(text)
       && /Distribute the 3/i.test(text)
       && /3\(2x-4\)|3\(2x\s*-\s*4\)/.test(body + text);
-  }), 'v2.1.7: al-expressions shows Distribute the 3 for 3(2x-4)-(x-5)');
+  }), 'v2.1.8: al-expressions shows Distribute the 3 for 3(2x-4)-(x-5)');
 
-  console.log('71) v2.1.7: update panel release notes render Markdown headings');
+  console.log('71) v2.1.8: update panel release notes render Markdown headings');
   ok(await p.evaluate(() => {
     UPD.info = {
       current: APP_VERSION, latest: '9.9.9', newer: true, name: 'v9.9.9',
@@ -3327,9 +3329,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const noLiteral = !/###\s*What/.test(text) && !html.includes('###');
     const hasList = !!box.querySelector('ul li') || /Feature one/.test(text);
     return hasH && noLiteral && hasList && /What.?s new/i.test(text);
-  }), 'v2.1.7: release notes ### What\'s new renders as heading, not literal ###');
+  }), 'v2.1.8: release notes ### What\'s new renders as heading, not literal ###');
 
-  console.log('72) v2.1.7: KaTeX copy-tex pastes $x=(z-1)^2$ from selection');
+  console.log('72) v2.1.8: KaTeX copy-tex pastes $x=(z-1)^2$ from selection');
   ok(await p.evaluate(() => {
     const host = document.createElement('div');
     host.id = 'copytex-probe';
@@ -3349,7 +3351,26 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     document.removeEventListener('copy', onCopy);
     host.remove();
     return plain === 'See $x=(z-1)^2$ here';
-  }), 'v2.1.7: copy selection with inline math yields $x=(z-1)^2$ text');
+  }), 'v2.1.8: copy selection with inline math yields $x=(z-1)^2$ text');
+
+  console.log('73) v2.1.8: stripDuplicateAnswerLine keeps decimals, math, and non-answer text');
+  ok(await p.evaluate(() => {
+    const dec = stripDuplicateAnswerLine('Correct answer: 126.25.\nAverage is sum over count.');
+    const decOk = dec === 'Average is sum over count.' && !/^25\.?/.test(dec) && !/126/.test(dec);
+    const math = stripDuplicateAnswerLine('Correct answer: $\\frac{505}{4}$, which is 126.25.\nGiven: the table.');
+    const mathOk = math === 'Given: the table.' && !/Correct answer/i.test(math);
+    const plural = stripDuplicateAnswerLine('Correct answers: 12, 24 and 36.\nPick multiples of 4.');
+    const pluralOk = plural === 'Pick multiples of 4.';
+    const pt = stripDuplicateAnswerLine('Resposta correta: 8.\nDado: $2^x = 32$.');
+    const ptOk = pt === 'Dado: $2^x = 32$.';
+    const pts = stripDuplicateAnswerLine('Respostas corretas: 2, 11 e 17.\nPrimos.');
+    const ptsOk = pts === 'Primos.';
+    const plain = 'Because the quantities are equal.';
+    const plainOk = stripDuplicateAnswerLine(plain) === plain;
+    const mid = 'See Correct answer: 3. in the middle.';
+    const midOk = stripDuplicateAnswerLine(mid) === mid; // only first-line labels are stripped
+    return decOk && mathOk && pluralOk && ptOk && ptsOk && plainOk && midOk;
+  }), 'v2.1.8: stripDuplicateAnswerLine decimal/math/plural/PT + unchanged without label');
 
   await p.close();
 

@@ -295,6 +295,18 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "2027-01-04" };
 const NOVIDADES = {
+  "2.1.8": {
+    pt: [
+      "Versão <b>2.1.8</b>.",
+      "Explicações Quant embutidas reescritas passo a passo.",
+      "Correção ao aparar a linha de resposta: decimais (ex. 126.25) e fórmulas não deixam restos na tela."
+    ],
+    en: [
+      "Version <b>2.1.8</b>.",
+      "Built-in Quant explanations rewritten step by step.",
+      "Fixed answer-line trimming with decimal answers."
+    ]
+  },
   "2.1.7": {
     pt: [
       "Versão <b>2.1.7</b>.",
@@ -3928,13 +3940,12 @@ function stripPplusMeta(text) {
     .replace(/\s+([.,;:])/g, "$1")
     .trim();
 }
-/** Drop a leading/inline "Correct answer: …" / "Resposta correta: …" sentence (keeps the rest of the explanation). */
+/** Drop a leading "Correct answer(s): …" / "Resposta(s) correta(s): …" line (keeps the rest). Whole first line only — not cut at the first ".". */
 function stripDuplicateAnswerLine(text) {
-  return String(text == null ? "" : text)
-    .replace(/\b(Correct answer|Resposta correta)\s*:\s*[^.!\n]*[.!?]?/gi, "")
-    .replace(/[ \t]{2,}/g, " ")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  let t = String(text == null ? "" : text).replace(/\r\n/g, "\n");
+  const m = t.match(/^(Correct answers?|Resposta correta|Respostas corretas)\s*:.*(?:\n|$)/i);
+  if (m) t = t.slice(m[0].length);
+  return t.replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
 }
 /** Map original option letters (A)=index0 to displayed 1-based numbers after shuffle. */
 function letterRemapMap(origList, dispList) {
