@@ -177,7 +177,9 @@ textarea.rvnote{min-height:0;height:54px;font-size:14px}
 #updbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--pri2);color:var(--ink);border-bottom:1px solid var(--line);padding:8px 18px;font-size:14px}#updbar[hidden]{display:none}#updbar svg{width:16px;height:16px;vertical-align:middle;color:var(--acc)}
 .pk{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}.pkh{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.pkh .row{margin:0;flex:none}
 .pkfiles{list-style:none;padding:0;margin:8px 0 0;max-height:320px;overflow:auto;border-top:1px solid var(--line)}.pkfiles li{display:flex;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}.pkfiles .pkf{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pkprog{margin-top:10px}.pkprog .bar{margin-top:6px}.updnotes{white-space:pre-wrap;max-height:220px;overflow:auto;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.pkprog{margin-top:10px}.pkprog .bar{margin-top:6px}.updnotes{max-height:220px;overflow:auto;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.updnotes.mdbody .mdh:first-child{margin-top:0}
+.mdbody a{color:var(--acc);text-decoration:underline}
 
 /* GRE practice: calculator, mark/review, select-in-passage, fraction NE */
 .calc{position:fixed;right:16px;bottom:16px;z-index:15;width:220px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px;display:none}.calc.on{display:block}.calc .crow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.calc .disp{font:600 18px/1.2 Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--field);text-align:right;min-height:36px;word-break:break-all}.calc .btn{padding:8px 0;margin:0}
@@ -293,6 +295,18 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "2027-01-04" };
 const NOVIDADES = {
+  "2.1.6": {
+    pt: [
+      "Versão <b>2.1.6</b>.",
+      "Respostas de Check yourself / Teste você explicadas passo a passo em todas as lições.",
+      "Notas de versão na caixa de atualização agora mostram formatação (títulos, listas, negrito)."
+    ],
+    en: [
+      "Version <b>2.1.6</b>.",
+      "Check yourself answers explained step by step in every lesson.",
+      "Release notes in the update panel now render formatting."
+    ]
+  },
   "2.1.5": {
     pt: [
       "Versão <b>2.1.5</b>.",
@@ -2848,6 +2862,9 @@ function fmtInlineDecor(escaped) {
   return String(escaped)
     .replace(/`([^`\n]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/\*([^*\n]+)\*/g, "<i>$1</i>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, t, u) =>
+      `<a href="${u}" data-act="simurl" data-v="${u}">${t}</a>`)
     .replace(new RegExp(_PH_SUP_O + "([\\s\\S]*?)" + _PH_SUP_C, "g"), (_, exp) => `<sup>${exp}</sup>`);
 }
 function fmtLinesHTML(lines) {
@@ -6113,7 +6130,7 @@ function updBoxHTML() {
   const err = UPD.error ? `<p class="warnline" id="upderr">${esc(errText(UPD.error))}</p>` : "";
   if (!i.newer) return `<p id="updnone"><span class="okm">✓</span> ${L(`Você está na versão mais recente (v${esc(APP_VERSION)}).`, `You have the latest version (v${esc(APP_VERSION)}).`)}</p>` + err;
   return `<div id="updnew"><p><b>${L(`Nova versão disponível: v${esc(i.latest)}`, `New version available: v${esc(i.latest)}`)}</b>${i.published ? ` <span class="mut">(${esc(fmtD(i.published))})</span>` : ""}</p>
-    ${i.notes ? `<details open><summary>${L("Notas da versão", "Release notes")}</summary><div class="updnotes">${esc(i.notes)}</div></details>` : ""}
+    ${i.notes ? `<details open><summary>${L("Notas da versão", "Release notes")}</summary><div class="updnotes mdbody">${mdLite(i.notes)}</div></details>` : ""}
     ${!i.asset ? `<p class="warnline">${esc(errText("upd:sem_arquivo"))}</p>` : !i.shaFrom ? `<p class="mut">${L("Esta versão não publica um SHA-256; o download só é conferido pelo tamanho.", "This release publishes no SHA-256; the download is only checked by size.")}</p>` : `<p class="mut">${L("O arquivo baixado é conferido pelo SHA-256 publicado na versão.", "The download is checked against the SHA-256 published with the release.")}</p>`}
     ${err}<div class="row"><button class="btn pri" data-act="updinstall" ${i.asset ? "" : "disabled"}>${L("Baixar e instalar", "Download and install")}${i.asset ? ` (${fmtSize(i.asset.size || 0)})` : ""}</button>${i.page ? `<button class="btn" data-act="simurl" data-v="${esc(i.page)}">${L("Ver no GitHub ↗", "View on GitHub ↗")}</button>` : ""}</div></div>`;
 }

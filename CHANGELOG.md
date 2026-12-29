@@ -2,6 +2,13 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.6] - 2026-12-29
+
+### Changed
+- Check yourself answers explained step by step in every lesson.
+- Release notes now render formatting.
+- App version **2.1.6**. Schema remains **10**.
+
 ## [2.1.5] - 2026-12-29
 
 ### Changed
