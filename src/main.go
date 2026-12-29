@@ -48,6 +48,9 @@ var katexCSS string
 //go:embed katex/katex.min.js
 var katexJS string
 
+//go:embed katex/copy-tex.min.js
+var katexCopyTexJS string
+
 var (
 	user32           = windows.NewLazySystemDLL("user32.dll")
 	kernel32         = windows.NewLazySystemDLL("kernel32.dll")
@@ -327,8 +330,9 @@ func main() {
 	safeLessons := strings.ReplaceAll(builtinLessonsJSON, "</", "<\\/")
 	html = strings.Replace(html, "/*__LESSONS__*/[]", safeLessons, 1)
 	html = strings.Replace(html, `/*__VER__*/"dev"`, `"`+appVersion+`"`, 1)
-	// KaTeX offline: inject CSS+JS (escape </script> inside the JS payload).
-	katexTag := "<style>" + katexCSS + "</style><script>" + strings.ReplaceAll(katexJS, "</", "<\\/") + "</script>"
+	// KaTeX offline: inject CSS+JS + copy-tex (escape </script> inside the JS payloads).
+	katexTag := "<style>" + katexCSS + "</style><script>" + strings.ReplaceAll(katexJS, "</", "<\\/") + "</script>" +
+		"<script>" + strings.ReplaceAll(katexCopyTexJS, "</", "<\\/") + "</script>"
 	html = strings.Replace(html, "<!--__KATEX__-->", katexTag, 1)
 	startAudioSessionNamer(appName)
 	// v1.5.0: a página é servida de https://app.treinotaltech.example (host virtual mapeado para uma pasta

@@ -2,6 +2,14 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.7] - 2026-12-29
+
+### Fixed
+- Copying math now pastes the formula as text, e.g. `$x=(z-1)^2$`.
+
+### Changed
+- App version **2.1.7**. Schema remains **10**.
+
 ## [2.1.6] - 2026-12-29
 
 ### Changed

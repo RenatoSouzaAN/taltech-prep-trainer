@@ -295,6 +295,16 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "2027-01-04" };
 const NOVIDADES = {
+  "2.1.7": {
+    pt: [
+      "Versão <b>2.1.7</b>.",
+      "Copiar matemática agora cola a fórmula como texto, por exemplo <code>$x=(z-1)^2$</code>."
+    ],
+    en: [
+      "Version <b>2.1.7</b>.",
+      "Copying math now pastes the formula as text, e.g. <code>$x=(z-1)^2$</code>."
+    ]
+  },
   "2.1.6": {
     pt: [
       "Versão <b>2.1.6</b>.",
@@ -2837,7 +2847,8 @@ function katexHTML(tex, display) {
   try {
     if (typeof katex === "undefined" || !katex.renderToString) return null;
     // $...$ → inline span (displayMode false); $$...$$ → block (.katex-display)
-    return katex.renderToString(String(tex), { throwOnError: true, displayMode: !!display, strict: "ignore", output: "html" });
+    // htmlAndMathml: MathML <annotation> holds the TeX source so copy-tex can paste $...$ / $$...$$.
+    return katex.renderToString(String(tex), { throwOnError: true, displayMode: !!display, strict: "ignore", output: "htmlAndMathml" });
   } catch (e) { return null; }
 }
 /** True when $...$ is a closed pair with non-empty inner and no whitespace right after the opening $. */

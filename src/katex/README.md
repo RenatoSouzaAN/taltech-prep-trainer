@@ -3,6 +3,7 @@
 Vendored [KaTeX](https://github.com/KaTeX/KaTeX) **v0.16.11** (MIT) for typesetting `$...$` / `$$...$$` in GRE stems, choices, and explanations.
 
 - `katex.min.js` — runtime
+- `copy-tex.min.js` — official contrib: copy selection pastes LaTeX (`$...$` / `$$...$$`) instead of broken visual text
 - `katex.bundle.css` — min CSS with **woff2 fonts inlined as data-URIs** (no CDN, no extra font requests)
 - `fonts/` + `katex.min.css` — source for regenerating the bundle
 
