@@ -2,6 +2,12 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.9] - 2026-12-29
+
+### Changed
+- Removed the built-in exam date; set your own in Settings.
+- App version **2.1.9**. Schema remains **10**.
+
 ## [2.1.8] - 2026-12-29
 
 ### Changed

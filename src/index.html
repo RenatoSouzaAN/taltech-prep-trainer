@@ -293,8 +293,18 @@ const BUILTIN_DICTIONARY = /*__DICTIONARY__*/[];
 const BUILTIN_LESSONS = /*__LESSONS__*/[];
 const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
-const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "2027-01-04" };
+const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "" };
 const NOVIDADES = {
+  "2.1.9": {
+    pt: [
+      "Versão <b>2.1.9</b>.",
+      "Removida a data de prova embutida; defina a sua em Configurações."
+    ],
+    en: [
+      "Version <b>2.1.9</b>.",
+      "Removed the built-in exam date; set your own in Settings."
+    ]
+  },
   "2.1.8": {
     pt: [
       "Versão <b>2.1.8</b>.",
@@ -800,11 +810,18 @@ const MIGRATIONS = {
     // Do NOT mark subjects taught from old quantStudiedTopics; keep stats/history.
     if (!o.learnedSubjects || typeof o.learnedSubjects !== "object" || Array.isArray(o.learnedSubjects)) o.learnedSubjects = {};
     if (!Array.isArray(o.vocabDeckExtra)) o.vocabDeckExtra = [];
-    if (o.settings && typeof o.settings === "object" && !o.settings.greExamDate) o.settings.greExamDate = DEFAULT_SETTINGS.greExamDate;
+    if (o.settings && typeof o.settings === "object" && o.settings.greExamDate == null) o.settings.greExamDate = "";
     return o;
   }
 };
-const LOADINFO = { migrated: null, backup: null, newer: false };
+const LOADINFO = { migrated: null, backup: null, newer: false, greExamMigrated: false };
+/** One-time: old built-in default 2027-01-04 → empty (never a real user choice). Other dates unchanged. */
+function normalizeGreExamDate(settings) {
+  if (!settings || typeof settings !== "object" || Array.isArray(settings)) return false;
+  if (settings.greExamDate === "2027-01-04") { settings.greExamDate = ""; return true; }
+  if (settings.greExamDate == null) settings.greExamDate = "";
+  return false;
+}
 function schemaOf(o) { const n = parseInt(o && o.schemaVersion, 10); return n > 0 ? n : 1; }
 function upgrade(o) { // aplica as migrações; devolve o schema original
   const old = schemaOf(o);
@@ -829,7 +846,7 @@ function adopt(o) { // objeto carregado/importado -> P (mantém campos desconhec
   if (!np.learnedSubjects || typeof np.learnedSubjects !== "object" || Array.isArray(np.learnedSubjects)) np.learnedSubjects = {};
   else np.learnedSubjects = greScrubLearnedSubjects(np.learnedSubjects);
   if (!Array.isArray(np.vocabDeckExtra)) np.vocabDeckExtra = [];
-  if (!np.settings.greExamDate) np.settings.greExamDate = DEFAULT_SETTINGS.greExamDate;
+  if (normalizeGreExamDate(np.settings)) LOADINFO.greExamMigrated = true;
   return np;
 }
 async function loadP() {
@@ -862,7 +879,7 @@ function finishProgressLoad() {
     });
   } catch (e) {}
   try { if (scrubFalseMAMissStats()) persist(true); } catch (e) {}
-  if (LOADINFO.migrated) persist(true);
+  if (LOADINFO.migrated || LOADINFO.greExamMigrated) persist(true);
 }
 function logAnswer(mod, id, set, ok, extra) { P.historico.push(Object.assign({ t: now(), mod, id, set, ok }, extra || {})); persist(); }
 function markWrong(word) { const e = P.erros[word] || { n: 0, pendente: true }; e.n++; e.ultima = now(); e.pendente = true; P.erros[word] = e; }
@@ -1642,10 +1659,11 @@ const grePackVocab = () => {
 function greExamDateYMD() {
   const s = P && P.settings && P.settings.greExamDate;
   if (s && /^\d{4}-\d{2}-\d{2}$/.test(String(s))) return String(s);
-  return QUANT_DAILY_PLAN.weakFrom || "2027-01-04";
+  return "";
 }
 function greDaysUntilExam(fromYmd) {
   const exam = greExamDateYMD();
+  if (!exam) return null;
   const a = Date.parse(String(fromYmd || quantTodayYMD()) + "T12:00:00");
   const b = Date.parse(exam + "T12:00:00");
   if (isNaN(a) || isNaN(b)) return null;
@@ -6469,9 +6487,9 @@ function rSettings() {
     <p class="mut" style="margin-bottom:0">${L("Afeta a aba Writing → Issue e a seção AWA das práticas GRE cronometradas. Com “Não”, os temas embutidos vêm primeiro.", "Affects Writing → Issue and the AWA section of timed GRE practice. With “No”, built-in prompts come first.")}</p></div>
   <div class="card" id="s-exam"><h3 style="margin-top:0">${L("GRE · data da prova", "GRE · exam date")}</h3>
     <p style="margin:0 0 8px">${L("Usada para dimensionar os passes de revisão (mais matérias/dia perto da data).", "Used to size review passes (more subjects/day near the date).")}</p>
-    <div class="row"><input type="text" id="greexamdate" placeholder="YYYY-MM-DD" value="${esc(greExamDateYMD())}" style="max-width:11em">
+    <div class="row"><input type="text" id="greexamdate" placeholder="${esc(L("Defina a data da prova", "Set your exam date"))}" value="${esc(greExamDateYMD())}" style="max-width:14em" inputmode="numeric" autocomplete="off">
     <button class="btn pri" data-act="greexamdate">${L("Salvar", "Save")}</button></div>
-    <p class="mut" style="margin-bottom:0">${L("Passe de revisão hoje", "Review pass today")}: ~${grePassSubjectsPerDay()} ${L("matérias/dia", "subjects/day")} · ${L("faltam", "days left")} ${greDaysUntilExam(quantTodayYMD()) ?? "—"}</p></div>
+    <p class="mut" style="margin-bottom:0">${L("Passe de revisão hoje", "Review pass today")}: ~${grePassSubjectsPerDay()} ${L("matérias/dia", "subjects/day")}${(() => { const d = greDaysUntilExam(quantTodayYMD()); return d == null ? "" : ` · ${L("faltam", "days left")} ${d}`; })()}</p></div>
   <div class="card" id="s-data"><h3 style="margin-top:0">${L("Dados salvos", "Saved data")}</h3><div id="dinfo">${dataInfoHTML(null)}</div>
     <div class="row" style="margin-top:12px"><button class="btn pri ic" data-act="bexport">${ICON.down}${L("Exportar backup", "Export backup")}</button><button class="btn ic" data-act="bimport">${ICON.up}${L("Importar backup", "Import backup")}</button><button class="btn ic" data-act="folder">${ICON.folder}${L("Abrir pasta", "Open folder")}</button></div>
     <p class="mut">${L("Exportar gera um arquivo .json com todo o seu progresso. Antes de importar ou zerar, o app sempre guarda uma cópia do arquivo atual (.bak) na pasta de dados.", "Export creates a .json file with all your progress. Before importing or resetting, the app always keeps a copy of the current file (.bak) in the data folder.")}</p>
