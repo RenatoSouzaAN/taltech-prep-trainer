@@ -208,7 +208,7 @@ Suggested `topic` ids: `number-properties`, `fractions-percents-ratios`, `expone
 
 ### `lessons` (v2 curriculum + Quant Learn)
 
-Set `"lessonsSchema": 2` on `gre_tests.json` when using v2 fields. Lessons merge by **`id`** (fallback: `topic` for legacy packs). First pack wins on conflict. Curriculum order follows `order` ascending.
+Set `"lessonsSchema": 2` on `gre_tests.json` when using v2 fields. Lessons merge by **`id`** (fallback: `topic` for legacy packs). The app ships a built-in curriculum; for those subject ids the embedded `title` / `body` / `keyFormulas` / `requires` / `section` / `topic` / `order` win over pack text (so app updates refresh lesson content). Pack lessons with other ids are still added. Curriculum order follows `order` ascending.
 
 | Field | Notes |
 |-------|--------|
@@ -241,6 +241,6 @@ Top-level array merged across gre packs (by `word`, case-insensitive; first pack
 
 Section ids commonly used by the app: `AWA`, `V1`, `Q1`, `V2`, `Q2`. For section-level adaptivity on section 2, provide `itemsEasy`, `itemsHard`, and `adaptiveFrom` (e.g. `"V1"`).
 
-Imported verbal/quant items are merged into the in-app banks by `id` (pack wins on conflict). Forms, `issuePrompts`, and `lessons` are merged the same way (lessons by `id` / `topic`). Forms appear under Simulados → GRE General.
+Imported verbal/quant items are merged into the in-app banks by `id` (pack wins on conflict). Forms and `issuePrompts` merge the same way. Lessons: built-in curriculum ids keep the embedded lesson; other pack lesson ids are appended. Forms appear under Simulados → GRE General.
 
 Older packs without `image`, `issuePrompts`, `lessons`, `topic`, `subtopic`, `method`, or `optionNotes` keep working unchanged.

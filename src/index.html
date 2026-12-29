@@ -288,10 +288,21 @@ table.mdtable .katex{font-size:1em}
 const DATA = /*__DATA__*/null;
 const BUILTIN_FORMULAS = /*__FORMULAS__*/{};
 const BUILTIN_DICTIONARY = /*__DICTIONARY__*/[];
+const BUILTIN_LESSONS = /*__LESSONS__*/[];
 const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "2027-01-04" };
 const NOVIDADES = {
+  "2.1.4": {
+    pt: [
+      "Versão <b>2.1.4</b>.",
+      "Lições embutidas (currículo) com exemplos passo a passo — atualizam com o app; pacotes antigos não sobrescrevem o texto das matérias conhecidas."
+    ],
+    en: [
+      "Version <b>2.1.4</b>.",
+      "Built-in curriculum lessons with step-by-step examples — ship with the app update; older packs no longer overwrite known subject text."
+    ]
+  },
   "2.1.3": {
     pt: [
       "Versão <b>2.1.3</b>.",
@@ -1264,6 +1275,14 @@ function normalizeLesson(raw) {
 function greHasLessonsV2() {
   return +DATA.greLessonsSchema >= 2 || greLessons().some(l => l.id && !l._legacy && (l.section === "quant" || l.section === "verbal"));
 }
+function builtinLessonById() {
+  const m = {};
+  (Array.isArray(BUILTIN_LESSONS) ? BUILTIN_LESSONS : []).forEach(r => {
+    const n = normalizeLesson(r);
+    if (n) m[n.id] = n;
+  });
+  return m;
+}
 function greLessons() {
   const raw = Array.isArray(DATA.greQuantLessons) ? DATA.greQuantLessons : [];
   const byId = {};
@@ -1271,6 +1290,15 @@ function greLessons() {
     const n = normalizeLesson(r);
     if (n) byId[n.id] = n;
   });
+  const builtins = builtinLessonById();
+  // Prefer built-in title/body/keyFormulas/requires/section/topic/order for known ids.
+  Object.keys(builtins).forEach(id => {
+    if (byId[id]) byId[id] = builtins[id];
+  });
+  // No pack / empty bank: still expose the full built-in curriculum.
+  if (!Object.keys(byId).length) {
+    Object.keys(builtins).forEach(id => { byId[id] = builtins[id]; });
+  }
   return Object.values(byId).sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 }
 function greSubjects(section) {
@@ -3603,6 +3631,18 @@ const GRE_BANK_V = () => (DATA.greVerbal || []);
 const GRE_BANK_Q = () => (DATA.quant || []);
 const GRE_FORMS = () => ((DATA.grePractice && DATA.grePractice.forms) || []);
 const GRE_FMT = () => DATA.grePractice || {};
+if (!Array.isArray(DATA.greQuantLessons)) DATA.greQuantLessons = [];
+// Seed / prefer built-in curriculum lessons (ids stay stable so learnedSubjects progress is preserved).
+(function seedBuiltinLessons() {
+  const builtins = Array.isArray(BUILTIN_LESSONS) ? BUILTIN_LESSONS : [];
+  if (!builtins.length) return;
+  const m = {};
+  const keyOf = x => String((x && (x.id || x.topic)) || "").trim();
+  (DATA.greQuantLessons || []).forEach(x => { const k = keyOf(x); if (k) m[k] = x; });
+  builtins.forEach(x => { const k = keyOf(x); if (k) m[k] = x; }); // builtin wins
+  DATA.greQuantLessons = Object.values(m);
+  if (!DATA.greLessonsSchema || +DATA.greLessonsSchema < 2) DATA.greLessonsSchema = 2;
+})();
 // Snapshot of built-in GRE banks (before any pack merge) so loadGrePack can reset on re-import/remove.
 const GRE_BASELINE = {
   verbal: JSON.parse(JSON.stringify(DATA.greVerbal || [])),
@@ -3610,7 +3650,6 @@ const GRE_BASELINE = {
   forms: JSON.parse(JSON.stringify((DATA.grePractice && DATA.grePractice.forms) || [])),
   lessons: JSON.parse(JSON.stringify(DATA.greQuantLessons || []))
 };
-if (!Array.isArray(DATA.greQuantLessons)) DATA.greQuantLessons = [];
 if (!Array.isArray(DATA.grePackVocab)) DATA.grePackVocab = [];
 if (!Array.isArray(DATA.greDictionary)) DATA.greDictionary = [];
 let GREP = null; // installed gre packs' tests (merged), null = not loaded
@@ -4792,8 +4831,15 @@ async function loadGrePack() {
     if (Array.isArray(o.lessons) && o.lessons.length) {
       const m = {};
       const keyOf = x => String((x && (x.id || x.topic)) || "").trim();
+      const builtinIds = new Set((Array.isArray(BUILTIN_LESSONS) ? BUILTIN_LESSONS : []).map(x => keyOf(x)).filter(Boolean));
       (DATA.greQuantLessons || []).forEach(x => { const k = keyOf(x); if (k) m[k] = x; });
-      o.lessons.forEach(x => { const k = keyOf(x); if (k) m[k] = x; });
+      o.lessons.forEach(x => {
+        const k = keyOf(x);
+        if (!k) return;
+        // Known curriculum ids keep the embedded lesson text; pack may only add new ids.
+        if (builtinIds.has(k)) return;
+        m[k] = x;
+      });
       DATA.greQuantLessons = Object.values(m);
     }
     if (Array.isArray(o.vocab) && o.vocab.length) {

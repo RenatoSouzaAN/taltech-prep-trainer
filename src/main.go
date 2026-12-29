@@ -35,6 +35,11 @@ var builtinFormulasJSON string
 //go:embed builtin_dictionary.json
 var builtinDictionaryJSON string
 
+// Built-in GRE lessons (array). Prefer over pack lessons with the same id.
+//
+//go:embed builtin_lessons.json
+var builtinLessonsJSON string
+
 // KaTeX (local, offline): CSS has fonts inlined as data-URIs; injected into the page at startup.
 //
 //go:embed katex/katex.bundle.css
@@ -319,6 +324,8 @@ func main() {
 	html = strings.Replace(html, "/*__FORMULAS__*/{}", safeFormulas, 1)
 	safeDict := strings.ReplaceAll(builtinDictionaryJSON, "</", "<\\/")
 	html = strings.Replace(html, "/*__DICTIONARY__*/[]", safeDict, 1)
+	safeLessons := strings.ReplaceAll(builtinLessonsJSON, "</", "<\\/")
+	html = strings.Replace(html, "/*__LESSONS__*/[]", safeLessons, 1)
 	html = strings.Replace(html, `/*__VER__*/"dev"`, `"`+appVersion+`"`, 1)
 	// KaTeX offline: inject CSS+JS (escape </script> inside the JS payload).
 	katexTag := "<style>" + katexCSS + "</style><script>" + strings.ReplaceAll(katexJS, "</", "<\\/") + "</script>"

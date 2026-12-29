@@ -2,6 +2,14 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.4] - 2026-12-29
+
+### Added
+- Built-in curriculum lessons (`builtin_lessons.json`, 67 subjects) embedded in the app with step-by-step worked examples; shown with no pack and preferred over pack lessons that share the same `id` (progress still keyed by id).
+
+### Changed
+- App version **2.1.4**. Schema remains **10**.
+
 ## [2.1.3] - 2026-12-28
 
 ### Added
