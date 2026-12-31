@@ -2,6 +2,15 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.14] - 2026-12-31
+
+### Fixed
+- Vocab flashcards: daily pick reserves ≥60% slots for unseen words (due fills the rest, most overdue first); Knew it on first sighting jumps to box 3 (7 days) so it differs from Didn't know (tomorrow); toast shows when the word returns; meaning stays visible after grading.
+- Multi-select items (Quant MA, RC select-all, SE): GRE-style instruction line above the stem; square checkbox vs round radio markers; type pill “Select all that apply” (EN/PT) in drills, sessions, practice tests, and review.
+
+### Changed
+- App version **2.1.14**. Schema remains **10** (existing vocabSRS progress kept).
+
 ## [2.1.13] - 2026-12-31
 
 ### Fixed

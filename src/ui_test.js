@@ -12,12 +12,12 @@ const html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')
   .replace('/*__FORMULAS__*/{}', () => fs.readFileSync(path.join(SRC, 'builtin_formulas.json'), 'utf8').replace(/<\//g, '<\\/'))
   .replace('/*__DICTIONARY__*/[]', () => fs.readFileSync(path.join(SRC, 'builtin_dictionary.json'), 'utf8').replace(/<\//g, '<\\/'))
   .replace('/*__LESSONS__*/[]', () => fs.readFileSync(path.join(SRC, 'builtin_lessons.json'), 'utf8').replace(/<\//g, '<\\/'))
-  .replace('/*__VER__*/"dev"', '"2.1.13"')
+  .replace('/*__VER__*/"dev"', '"2.1.14"')
   .split('<!--__KATEX__-->').join(katexTag);
 const D = JSON.parse(fs.readFileSync(path.join(SRC, 'data.json')));
 const ETSJ = JSON.parse(fs.readFileSync(path.join(SRC, 'ets', 'ets_tests.json'), 'utf8')); let etsMode = 'ok', opened = [], audioFail = () => false;
 const RECDIR = '/tmp/uirec'; fs.rmSync(RECDIR, { recursive: true, force: true }); let recFetched = [], recSaved = [], recDeleted = [], evalCalls = [], aiKeys = {}, aiCalls = [], sttOk = true, jobs = {}, jobN = 0;
-let packs = [], packPick = null, packCalls = [], packFolderErr = '', updMock = false, updLatest = '2.1.13', updErr = '', updInstallErr = '', updCalls = [], mdlCalls = 0;
+let packs = [], packPick = null, packCalls = [], packFolderErr = '', updMock = false, updLatest = '2.1.14', updErr = '', updInstallErr = '', updCalls = [], mdlCalls = 0;
 let grePackJSON = '', greImages = {}; // fakes de pacote gre (figuras + issuePrompts)
 let nativeDialogs = [], store = '', backups = [], named = [], exported = null, importFile = null, darkTitle = [], winTitles = [], savedAt = null, errors = [], pass = 0, fail = 0;
 const ok = (cond, msg) => { if (cond) pass++; else { fail++; console.log('  FALHOU:', msg); } };
@@ -80,7 +80,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     await p.exposeFunction('goPackOpenFolder', id => { packCalls.push('folder:' + id); if (packFolderErr) throw new Error(packFolderErr); return null; });
     // v1.6.0: atualizações (só expostas quando updMock, para não disparar a procura automática nos outros testes)
     if (updMock) {
-      await p.exposeFunction('goUpdateCheckStart', () => { updCalls.push('check'); return mkJob(() => { if (updErr) throw new Error(updErr); return { current: '2.1.13', latest: updLatest, tag: 'v' + updLatest, newer: updLatest !== '2.1.13', name: 'v' + updLatest, notes: '## Novidades\n- Melhorias nos Simulados\n- Correções', page: 'https://github.com/RenatoSouzaAN/taltech-prep-trainer/releases/tag/v' + updLatest, published: '2026-11-20T10:00:00Z', asset: { name: 'TreinoTalTech-v' + updLatest + '.zip', size: 10485760, url: 'https://github.com/x' }, sha256: 'ab'.repeat(32), shaFrom: 'arquivo' }; }); });
+      await p.exposeFunction('goUpdateCheckStart', () => { updCalls.push('check'); return mkJob(() => { if (updErr) throw new Error(updErr); return { current: '2.1.14', latest: updLatest, tag: 'v' + updLatest, newer: updLatest !== '2.1.14', name: 'v' + updLatest, notes: '## Novidades\n- Melhorias nos Simulados\n- Correções', page: 'https://github.com/RenatoSouzaAN/taltech-prep-trainer/releases/tag/v' + updLatest, published: '2026-11-20T10:00:00Z', asset: { name: 'TreinoTalTech-v' + updLatest + '.zip', size: 10485760, url: 'https://github.com/x' }, sha256: 'ab'.repeat(32), shaFrom: 'arquivo' }; }); });
       await p.exposeFunction('goUpdateInstallStart', () => { updCalls.push('install'); return mkJob(() => { if (updInstallErr) throw new Error(updInstallErr); return { version: updLatest, files: 12, verified: true }; }, 3, { bytes: 6 << 20, total: 10 << 20 }); });
       await p.exposeFunction('goUpdateRestart', () => { updCalls.push('restart:' + (store ? JSON.parse(store).settings.atualizacoes ? 'saved' : 'nocfg' : 'nostore')); return null; });
     }
@@ -122,8 +122,8 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   console.log('1) Instalação nova');
   let p = await open();
-  ok(await p.$eval('#ver', e => e.textContent.includes('2.1.13')), 'versão v2.1.13 no cabeçalho');
-  ok(await p.evaluate(() => { const n = JSON.stringify(NOVIDADES), d = JSON.stringify(DATA.milestones || []) + JSON.stringify(DATA); return !!NOVIDADES['2.1.13'] && NOVIDADES['2.1.13'].pt.length >= 1 && !!NOVIDADES['2.0.0'] && NOVIDADES['2.0.0'].pt.length >= 1 && !!NOVIDADES['1.9.0'] && NOVIDADES['1.9.0'].pt.length >= 1 && !!NOVIDADES['1.8.1'] && NOVIDADES['1.8.1'].pt.length >= 1 && !!NOVIDADES['1.8.0'] && NOVIDADES['1.8.0'].pt.length >= 2 && !!NOVIDADES['1.7.0'] && NOVIDADES['1.7.0'].pt.length >= 2 && !/Teacher|TPT|FLPT|Full-Length|PDF da ETS|ETS PDF|\\bPDF\\b/.test(n) && !/Teacher Practice|Full-Length Practice/.test(d); }), 'v2.0.0: novidades + entradas 1.9.0/1.8.1/1.8.0/1.7.0; plano sem nomes de testes oficiais nem PDF');
+  ok(await p.$eval('#ver', e => e.textContent.includes('2.1.14')), 'versão v2.1.14 no cabeçalho');
+  ok(await p.evaluate(() => { const n = JSON.stringify(NOVIDADES), d = JSON.stringify(DATA.milestones || []) + JSON.stringify(DATA); return !!NOVIDADES['2.1.14'] && NOVIDADES['2.1.14'].pt.length >= 1 && !!NOVIDADES['2.0.0'] && NOVIDADES['2.0.0'].pt.length >= 1 && !!NOVIDADES['1.9.0'] && NOVIDADES['1.9.0'].pt.length >= 1 && !!NOVIDADES['1.8.1'] && NOVIDADES['1.8.1'].pt.length >= 1 && !!NOVIDADES['1.8.0'] && NOVIDADES['1.8.0'].pt.length >= 2 && !!NOVIDADES['1.7.0'] && NOVIDADES['1.7.0'].pt.length >= 2 && !/Teacher|TPT|FLPT|Full-Length|PDF da ETS|ETS PDF|\\bPDF\\b/.test(n) && !/Teacher Practice|Full-Length Practice/.test(d); }), 'v2.0.0: novidades + entradas 1.9.0/1.8.1/1.8.0/1.7.0; plano sem nomes de testes oficiais nem PDF');
   ok(!(await p.modal()), 'sem painel de novidades em instalação nova');
   ok(backups.length === 0, 'sem backup em instalação nova');
 
@@ -218,7 +218,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   }
   await sleep(900);
   const fresh = JSON.parse(store);
-  ok(fresh.schemaVersion === 10 && fresh.appVersion === '2.1.13' && fresh.ultimaVersaoVista === '2.1.13' && fresh.settings.theme === 'system' && fresh.settings.language === 'pt', 'instalação nova salva schemaVersion 10 / appVersion 2.0.0 / settings padrão');
+  ok(fresh.schemaVersion === 10 && fresh.appVersion === '2.1.14' && fresh.ultimaVersaoVista === '2.1.14' && fresh.settings.theme === 'system' && fresh.settings.language === 'pt', 'instalação nova salva schemaVersion 10 / appVersion 2.0.0 / settings padrão');
   console.log('   respostas registradas:', fresh.historico.length);
   await p.close();
 
@@ -231,12 +231,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(backups.length === 1 && backups[0].old === 1 && backups[0].content === original, 'backup chamado (v1) com o arquivo original, antes de salvar');
   await sleep(300);
   let s = JSON.parse(store);
-  ok(s.schemaVersion === 10 && s.appVersion === '2.1.13' && s.settings && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.0 migrado direto para schemaVersion 10 com settings');
+  ok(s.schemaVersion === 10 && s.appVersion === '2.1.14' && s.settings && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.0 migrado direto para schemaVersion 10 com settings');
   ok(JSON.stringify(s.campoFuturo) === JSON.stringify(v10.campoFuturo) && s.historico[0].extraX === 42, 'campos desconhecidos preservados');
   ok(['historico', 'rodadas', 'redacoes', 'falas', 'rascunhos', 'erros', 'marcos', 'criado'].every(k => JSON.stringify(s[k]) === JSON.stringify(v10[k])), 'todo o progresso v1.0 intacto (histórico, rodadas, redações, falas, rascunhos, erros, marcos)');
   ok(await p.modal() && await p.$eval('#modalc', e => /O que há de novo/.test(e.innerText) && /v1\.2/.test(e.innerText) && /v1\.1/.test(e.innerText) && /progresso-v1\.bak/.test(e.innerText)), 'painel "O que há de novo" aparece, cita o backup');
     await p.enter(); await sleep(300);
-  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.1.13', 'Enter fecha o painel e grava ultimaVersaoVista=1.8.1');
+  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.1.14', 'Enter fecha o painel e grava ultimaVersaoVista=1.8.1');
   await p.close();
   backups = []; p = await open();
   ok(!(await p.modal()) && backups.length === 0, 'reabrindo: painel não reaparece, sem novo backup');
@@ -300,17 +300,17 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   console.log('10) Idioma da interface');
   p = await open('light'); await p.click_('#gear');
-  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && await p.evaluate('document.title') === 'Treino TalTech v2.1.13 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.1.13 | GRE + TOEFL', 'v1.3.2: em PT o nome é Treino TalTech (topo, document.title, janela)');
+  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && await p.evaluate('document.title') === 'Treino TalTech v2.1.14 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.1.14 | GRE + TOEFL', 'v1.3.2: em PT o nome é Treino TalTech (topo, document.title, janela)');
   ok(await p.$eval('#s-about', e => /Treino TalTech/.test(e.innerText)), 'v1.3.2: Sobre mostra Treino TalTech em PT');
   winTitles = [];
   await p.click_('[data-act=lang][data-v=en]'); await sleep(300);
   ok(JSON.parse(store).settings.language === 'en' && await p.evaluate('document.documentElement.lang') === 'en', 'English salvo; <html lang=en>');
   ok(await p.$eval('#nav', e => /Progress\b/.test(e.innerText) && !/Progresso/.test(e.innerText)) && await p.$eval('#gear', e => e.title === 'Settings'), 'menu e engrenagem em inglês');
-  ok(await p.$eval('#brand', e => e.textContent) === 'TalTech Prep Trainer' && await p.evaluate('document.title') === 'TalTech Prep Trainer v2.1.13 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'TalTech Prep Trainer v2.1.13 | GRE + TOEFL', 'v1.3.2: trocar para EN muda o nome na hora (topo, document.title, goSetTitle)');
+  ok(await p.$eval('#brand', e => e.textContent) === 'TalTech Prep Trainer' && await p.evaluate('document.title') === 'TalTech Prep Trainer v2.1.14 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'TalTech Prep Trainer v2.1.14 | GRE + TOEFL', 'v1.3.2: trocar para EN muda o nome na hora (topo, document.title, goSetTitle)');
   ok(await p.$eval('#s-about', e => /TalTech Prep Trainer/.test(e.innerText) && !/Treino TalTech/.test(e.innerText)), 'v1.3.2: Sobre mostra TalTech Prep Trainer em EN');
   ok(await p.$eval('header', e => !/Treino TalTech/.test(e.innerText)), 'v1.3.2: nenhum "Treino TalTech" no topo em EN');
   await p.click_('[data-act=lang][data-v=pt]'); await sleep(200);
-  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.1.13 | GRE + TOEFL', 'v1.3.2: voltar para PT restaura o nome na hora');
+  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.1.14 | GRE + TOEFL', 'v1.3.2: voltar para PT restaura o nome na hora');
   await p.click_('[data-act=lang][data-v=en]'); await sleep(200);
   ok(await p.$eval('#app', e => /Saved data/.test(e.innerText) && /Interface language/.test(e.innerText) && !/Dados salvos/.test(e.innerText)), 'tela de configurações em inglês');
   await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]'); await p.click_('[data-act=vset][data-v="1"]');
@@ -459,7 +459,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   s = JSON.parse(store);
   ok(named.length === 1 && named[0].tag === 'antes-de-zerar' && JSON.parse(named[0].content).historico.length === pre.historico.length, '.bak com o progresso completo feito ANTES de zerar');
   ok(s.historico.length === 0 && s.redacoes.length === 0 && s.falas.length === 0 && Object.keys(s.erros).length === 0 && Object.keys(s.marcos).length === 0 && s.rodadas.length === 0, 'progresso zerado');
-  ok(s.settings.theme === 'system' && s.settings.language === 'pt' && s.schemaVersion === 10 && s.ultimaVersaoVista === '2.1.13' && Object.keys(s.sessoes).length === 0, 'tema/idioma mantidos, sessões limpas; sem painel de novidades depois');
+  ok(s.settings.theme === 'system' && s.settings.language === 'pt' && s.schemaVersion === 10 && s.ultimaVersaoVista === '2.1.14' && Object.keys(s.sessoes).length === 0, 'tema/idioma mantidos, sessões limpas; sem painel de novidades depois');
   await p.close(); p = await open('light'); ok(!(await p.modal()) && await p.evaluate('P.historico.length') === 0, 'reabrindo após zerar: vazio, sem novidades');
   await p.close();
 
@@ -683,7 +683,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   store = JSON.stringify(v12); const orig12 = store; backups = [];
   p = await open('light'); await sleep(300); s = JSON.parse(store);
   ok(backups.length === 1 && backups[0].old === 3 && backups[0].content === orig12, 'v1.2: backup progresso-v3.bak do arquivo original antes de converter');
-  ok(s.schemaVersion === 10 && s.appVersion === '2.1.13' && s.sessoes && typeof s.sessoes === 'object' && !Array.isArray(s.sessoes), 'v1.2 → schema 10 com sessoes');
+  ok(s.schemaVersion === 10 && s.appVersion === '2.1.14' && s.sessoes && typeof s.sessoes === 'object' && !Array.isArray(s.sessoes), 'v1.2 → schema 10 com sessoes');
   ok(['historico', 'rodadas', 'redacoes', 'falas', 'erros', 'marcos', 'rascunhos', 'settings', 'campoDaV12', 'criado'].every(k => k === 'settings' ? JSON.stringify({ ...s[k], gravar: undefined, ia: undefined }) === JSON.stringify({ ...v12[k], gravar: undefined, ia: undefined }) : JSON.stringify(s[k]) === JSON.stringify(v12[k])) || console.log('   difere: ' + ['historico', 'rodadas', 'redacoes', 'falas', 'erros', 'marcos', 'rascunhos', 'settings', 'campoDaV12', 'criado'].filter(k => JSON.stringify(s[k]) !== JSON.stringify(v12[k])).join(',')), 'v1.2: todo o progresso e campos desconhecidos intactos');
   ok(await p.modal() && await p.$eval('#modalc', e => /v1\.3\.1\n/.test(e.innerText) && /v1\.3\n/.test(e.innerText) && /v1\.2\.1/.test(e.innerText) && !/v1\.2\n/.test(e.innerText) && /não zera mais a sessão/.test(e.innerText) && /Visual novo nas questões/.test(e.innerText) && /progresso-v3\.bak/.test(e.innerText)), 'novidades da v1.3 e v1.2.1 (sem v1.2, em PT), cita progresso-v3.bak');
   await p.enter(); await sleep(200);
@@ -709,7 +709,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.modal() && await p.$eval('#modalc', e => /v1\.4\.0\n/.test(e.innerText) && /Practice tests tab/.test(e.innerText) && /v1\.3\.2\n/.test(e.innerText) && /v1\.3\.1\n/.test(e.innerText) && /v1\.3\n/.test(e.innerText) && !/v1\.2\.1/.test(e.innerText) && /TalTech Prep Trainer/.test(e.innerText) && /New question look/.test(e.innerText) && /Redesigned performance by set/.test(e.innerText)), 'v1.2.1 → v1.4.0: novidades da v1.4.0, v1.3.2, v1.3.1 e v1.3 (em EN)');
   ok(backups.length === 1 && backups[0].old === 4 && JSON.parse(store).schemaVersion === 10 && Array.isArray(JSON.parse(store).simulados) && JSON.parse(store).simuladoAtual === null, 'v1.2.1 → schema 10 com backup e simulados vazios');
   await p.enter(); await sleep(200);
-  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.1.13', 'Enter fecha e grava ultimaVersaoVista=1.8.1');
+  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.1.14', 'Enter fecha e grava ultimaVersaoVista=1.8.1');
   await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]');
   ok(await p.has('#resume') && await p.$eval('#resume', e => /Definitions · set 3/.test(e.innerText) && !/Definições|conjunto/.test(e.innerText)), 'aviso "Session in progress" com o nome da sessão em inglês');
   ok(await p.evaluate("roundLabel({key:'quant:MC'}) === 'Quant · Multiple choice' && roundLabel({key:'revisao'}) === 'Mistake review' && roundLabel({key:'frase:0'}) === 'TC/SE sentences · all'"), 'roundLabel traduz todas as chaves');
@@ -1244,7 +1244,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   const ETS_PV = { id: 'ets-toefl', name: 'Simulados TOEFL (local)', version: '2026.11', type: 'ets', description: 'Pacote local de simulados', files: 412, bytes: 10321000, tests: ETSJ.tests.map(t => t.id), file: 'simulados-toefl.zip', existing: '' };
   const ARQ_PV = { id: 'meus-arquivos', name: 'Meus materiais', version: '1', type: 'arquivos', files: 4, bytes: 3456789, file: 'meus-arquivos.zip', existing: '',
     list: [{ path: 'Gramática/conectivos.pdf', size: 1200000, ext: 'pdf', open: true }, { path: 'Speaking/modelo-resposta.mp3', size: 2200000, ext: 'mp3', open: true }, { path: 'notas.txt', size: 789, ext: 'txt', open: true }, { path: 'ferramentas/script.bat', size: 56000, ext: 'bat', open: false }] };
-  etsMode = 'none'; packs = []; packCalls = []; store = JSON.stringify(Object.assign(JSON.parse(store), { ultimaVersaoVista: '2.1.13' }));
+  etsMode = 'none'; packs = []; packCalls = []; store = JSON.stringify(Object.assign(JSON.parse(store), { ultimaVersaoVista: '2.1.14' }));
   p = await open('light'); await sleep(100);
   await p.click_('[data-act=tab][data-v=settings]'); await sleep(250);
   ok(await p.has('#s-content') && await p.has('#s-upd'), 'Configurações com Conteúdo (pacotes) e Atualizações');
@@ -1370,7 +1370,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.$eval('#upderr', e => /Sem conexão com o GitHub/.test(e.innerText)), 'offline: mensagem no app');
   updErr = 'upd:limite'; await p.click_('[data-act=updcheck]'); await sleep(900);
   ok(await p.$eval('#upderr', e => /limitou/.test(e.innerText)), 'limite do GitHub: mensagem no app');
-  updErr = ''; updLatest = '2.1.13'; await p.click_('[data-act=updcheck]'); await sleep(900);
+  updErr = ''; updLatest = '2.1.14'; await p.click_('[data-act=updcheck]'); await sleep(900);
   ok(await p.has('#updnone') && await p.$eval('#updbar', e => e.hidden), 'mesma versão: "Você está na versão mais recente"');
   await p.click_('[data-act=updauto][data-v=off]'); await sleep(100);
   ok(JSON.parse(store).settings.atualizacoes.auto === false, 'desligar a procura automática');
@@ -1501,7 +1501,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   };
   const GRE_PV = { id: 'gre-live', name: 'GRE live pack', version: '1', type: 'gre', files: 2, bytes: 12000, tests: ['live-form'], file: 'gre-live.zip', existing: '', greData: JSON.stringify(GRE_LIVE) };
   packs = packs.filter(x => x.type !== 'gre'); packCalls = []; packPick = null;
-  store = JSON.stringify(Object.assign(JSON.parse(store || '{}'), { ultimaVersaoVista: '2.1.13', settings: Object.assign({ theme: 'system', language: 'pt', autoSpeak: false, gravar: true, preferPackIssue: true }, JSON.parse(store || '{}').settings || {}) }));
+  store = JSON.stringify(Object.assign(JSON.parse(store || '{}'), { ultimaVersaoVista: '2.1.14', settings: Object.assign({ theme: 'system', language: 'pt', autoSpeak: false, gravar: true, preferPackIssue: true }, JSON.parse(store || '{}').settings || {}) }));
   p = await open('light'); await sleep(150);
   const base = await p.evaluate(() => ({
     v: (DATA.greVerbal || []).length, q: (DATA.quant || []).length, f: ((DATA.grePractice && DATA.grePractice.forms) || []).length,
@@ -2785,9 +2785,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   console.log('51) v2.0.0: semver prerelease + bump sem migração de schema');
   p = await open('light');
   ok(await p.evaluate(() => {
-    const lt = cmpVer('2.0.0-rc.1', '2.1.13'), gt = cmpVer('2.0.0-rc.1', '1.9.0'), eq = cmpVer('2.0.0-rc.1', '2.0.0-rc.1');
+    const lt = cmpVer('2.0.0-rc.1', '2.1.14'), gt = cmpVer('2.0.0-rc.1', '1.9.0'), eq = cmpVer('2.0.0-rc.1', '2.0.0-rc.1');
     const err = errText('pac:app_antiga:1.9.0');
-    return APP_VERSION === '2.1.13' && lt < 0 && gt > 0 && eq === 0
+    return APP_VERSION === '2.1.14' && lt < 0 && gt > 0 && eq === 0
       && /1\.9\.0/.test(err) && /ou superior|or newer/i.test(err);
   }), 'cmpVer: rc.1 < 2.0.0 e > 1.9.0; pac:app_antiga traduzido');
   await p.close();
@@ -2807,7 +2807,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     && await p.evaluate(() => P.schemaVersion === 10 && P.campoDaV19 === true && P.historico.length === 1 && P.historico[0].palavra === 'abate'),
     'progresso schema 10 / app 1.9.0: sem backup nem migração; dados intactos');
   await p.evaluate(() => persist(true)); await sleep(80);
-  ok(JSON.parse(store).schemaVersion === 10 && JSON.parse(store).appVersion === '2.1.13' && JSON.parse(store).campoDaV19 === true,
+  ok(JSON.parse(store).schemaVersion === 10 && JSON.parse(store).appVersion === '2.1.14' && JSON.parse(store).campoDaV19 === true,
     'ao salvar, appVersion vira 2.0.0 sem mudar schema');
   await p.close();
 
@@ -2982,10 +2982,10 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     return noP && noDup && mapOk && glossOk && !/\(P\+/.test(stripOnly) && remapped;
   }), 'G–J: glossary + letter remap + strip P+ + no duplicate Correct answer');
   // cmpVer rc.2
-  ok(await p.evaluate(() => cmpVer('2.0.0', '2.1.13') < 0 && cmpVer('2.1.13', '2.0.0-rc.1') > 0),
-    '2.0.0 < 2.1.13 e > rc.1');
+  ok(await p.evaluate(() => cmpVer('2.0.0', '2.1.14') < 0 && cmpVer('2.1.14', '2.0.0-rc.1') > 0),
+    '2.0.0 < 2.1.14 e > rc.1');
 
-  console.log('60) v2.1.13: multi-select grading + numeric sort + feedback classes');
+  console.log('60) v2.1.14: multi-select grading + numeric sort + feedback classes');
   ok(await p.evaluate(() => {
     // Number answers vs string options (pack JSON drift) + non-ascending pick order
     const q = {
@@ -3019,9 +3019,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const scrubbed = scrubFalseMAMissStats();
     return sortedOk && gradeOk && g.ok && scrubbed && !(P.quantHoje.misses || []).length
       && P.quantQStats['ma-primes'].lastOk === true && hit && missedWrong && showsMissed;
-  }), 'v2.1.13: MA number/string grade + numeric sort + scrub false miss');
+  }), 'v2.1.14: MA number/string grade + numeric sort + scrub false miss');
 
-  console.log('61) v2.1.13: glossary KaTeX + Quant dedupe; GFM tables; KaTeX htmlAndMathml');
+  console.log('61) v2.1.14: glossary KaTeX + Quant dedupe; GFM tables; KaTeX htmlAndMathml');
   ok(await p.evaluate(() => {
     const quant = {
       type: 'MC', options: ['$45=3^{2}\\times5$', 'B'], answer: 'B',
@@ -3042,9 +3042,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const kh = katexHTML('x^2', false) || '';
     const mathmlOk = kh.includes('katex') && kh.includes('katex-mathml') && kh.includes('annotation');
     return glossSkip && glossKatex && tableOk && expTable && mathmlOk;
-  }), 'v2.1.13: glossary dedupe/KaTeX + GFM tables + katex htmlAndMathml');
+  }), 'v2.1.14: glossary dedupe/KaTeX + GFM tables + katex htmlAndMathml');
 
-  console.log('62) v2.1.13: requiredSubtopics drill guard');
+  console.log('62) v2.1.14: requiredSubtopics drill guard');
   ok(await p.evaluate(() => {
     DATA.greQuantLessons = [
       { id: 'np-basics', section: 'quant', topic: 'number-properties', order: 1, title: { pt: 'B', en: 'B' }, body: { pt: 'x', en: 'x' }, keyFormulas: [], requires: [] },
@@ -3062,9 +3062,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     P.learnedSubjects['exp-roots'] = { date: '2026-12-02', n: 2, ok: 2 };
     const after = quantTaughtQuestionPool().map(q => q.id);
     return blocked && after.includes('need-exp') && greTrulyTaught('exp-roots');
-  }), 'v2.1.13: Drill excludes untaught requiredSubtopics then includes when taught');
+  }), 'v2.1.14: Drill excludes untaught requiredSubtopics then includes when taught');
 
-  console.log('63) v2.1.13: Formulas + Dictionary side tabs');
+  console.log('63) v2.1.14: Formulas + Dictionary side tabs');
   ok(await p.evaluate(() => {
     DATA.greQuantLessons = [
       { id: 'circ', section: 'quant', topic: 'circles', order: 1, title: { pt: 'Círculos', en: 'Circles' },
@@ -3087,9 +3087,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     SIDE.tab = null; paintSidePanel();
     const closed = !document.querySelector('#sidedrawer');
     return rail && formulas && dict && added && closed;
-  }), 'v2.1.13: side tabs Formulas/Dictionary open/close + add vocab');
+  }), 'v2.1.14: side tabs Formulas/Dictionary open/close + add vocab');
 
-  console.log('64) v2.1.13: review pass pacing near exam date');
+  console.log('64) v2.1.14: review pass pacing near exam date');
   ok(await p.evaluate(() => {
     window.__quantToday = '2026-12-28';
     P.settings.greExamDate = '2027-01-10';  // near __quantToday 2026-12-28; not the old default
@@ -3103,9 +3103,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     // pass target 3, near exam → ~8–9 / day
     const n = grePassSubjectsPerDay();
     return greReviewPassTarget() === 3 && n >= 8 && n <= 9;
-  }), 'v2.1.13: third pass near exam uses ~8–9 subjects/day');
+  }), 'v2.1.14: third pass near exam uses ~8–9 subjects/day');
 
-  console.log('65) v2.1.13: side-tab radius flip + Formulas subject select stays mounted on click');
+  console.log('65) v2.1.14: side-tab radius flip + Formulas subject select stays mounted on click');
   ok(await p.evaluate(() => {
     DATA.greQuantLessons = [
       { id: 'circ', section: 'quant', topic: 'circles', order: 1, title: { pt: 'Círculos', en: 'Circles' },
@@ -3145,11 +3145,11 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       && document.getElementById('side-fsubj').value === other
       && /katex/.test((document.querySelector('#sidedrawer') || {}).innerHTML || '');
     return radiusOk && noDataAct && stillSame && changed;
-  }), 'v2.1.13: side-tab border-radius flipped + subject select click does not remount');
+  }), 'v2.1.14: side-tab border-radius flipped + subject select click does not remount');
 
-  ok(await p.evaluate(() => !!NOVIDADES['2.1.13'] && !!NOVIDADES['2.1.12'] && !!NOVIDADES['2.1.11'] && !!NOVIDADES['2.1.10'] && !!NOVIDADES['2.1.9'] && !!NOVIDADES['2.1.8'] && !!NOVIDADES['2.1.7'] && !!NOVIDADES['2.1.6'] && !!NOVIDADES['2.1.5'] && !!NOVIDADES['2.1.4'] && !!NOVIDADES['2.1.3'] && !!NOVIDADES['2.1.2'] && !!NOVIDADES['2.1.1'] && !!NOVIDADES['2.1.0'] && APP_VERSION === '2.1.13'), 'v2.1.13: NOVIDADES + APP_VERSION');
+  ok(await p.evaluate(() => !!NOVIDADES['2.1.14'] && !!NOVIDADES['2.1.13'] && !!NOVIDADES['2.1.12'] && !!NOVIDADES['2.1.11'] && !!NOVIDADES['2.1.10'] && !!NOVIDADES['2.1.9'] && !!NOVIDADES['2.1.8'] && !!NOVIDADES['2.1.7'] && !!NOVIDADES['2.1.6'] && !!NOVIDADES['2.1.5'] && !!NOVIDADES['2.1.4'] && !!NOVIDADES['2.1.3'] && !!NOVIDADES['2.1.2'] && !!NOVIDADES['2.1.1'] && !!NOVIDADES['2.1.0'] && APP_VERSION === '2.1.14'), 'v2.1.14: NOVIDADES + APP_VERSION');
 
-  console.log('66) v2.1.13: built-in formulas prefer over pack / missing snippets');
+  console.log('66) v2.1.14: built-in formulas prefer over pack / missing snippets');
   ok(await p.evaluate(() => {
     // Pack has stale/wrong snippets for known ids + a custom subject only in the pack.
     DATA.greQuantLessons = [
@@ -3197,9 +3197,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const customOk = /katex/.test(htmlCustom) && !BUILTIN_FORMULAS['custom-subj'];
 
     return !!(evenOk && sumsLines && gcfOk && customOk);
-  }), 'v2.1.13: builtin formulas for ar-even-odd (3 sum lines) + np-gcf-lcm (no prod); pack fallback for custom');
+  }), 'v2.1.14: builtin formulas for ar-even-odd (3 sum lines) + np-gcf-lcm (no prod); pack fallback for custom');
 
-  console.log('67) v2.1.13: built-in dictionary + Verbal seenIn merge');
+  console.log('67) v2.1.14: built-in dictionary + Verbal seenIn merge');
   ok(await p.evaluate(() => {
     if (!Array.isArray(BUILTIN_DICTIONARY) || BUILTIN_DICTIONARY.length < 400) return false;
     const raw = BUILTIN_DICTIONARY.find(x => x && String(x.word).toLowerCase() === 'panned');
@@ -3229,9 +3229,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       && entry.meaning.pt === 'criticado severamente'
       && (entry.seenIn || []).includes('se-panned-1')
       && /se-panned-1/.test(html);
-  }), 'v2.1.13: builtin dictionary panned meaning/example/synonyms + Verbal seenIn');
+  }), 'v2.1.14: builtin dictionary panned meaning/example/synonyms + Verbal seenIn');
 
-  console.log('68) v2.1.13: built-in lessons prefer over pack + available with no pack');
+  console.log('68) v2.1.14: built-in lessons prefer over pack + available with no pack');
   ok(await p.evaluate(() => {
     if (!Array.isArray(BUILTIN_LESSONS) || BUILTIN_LESSONS.length < 60) return false;
     const raw = BUILTIN_LESSONS.find(x => x && x.id === 'er-exponent-rules');
@@ -3268,9 +3268,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       && /One more/.test(locField(greLessonById('er-exponent-rules').body));
 
     return !!(staleBeaten && customOk && noPackOk);
-  }), 'v2.1.13: builtin er-exponent-rules One more wins over pack; lessons work with no pack');
+  }), 'v2.1.14: builtin er-exponent-rules One more wins over pack; lessons work with no pack');
 
-  console.log('69) v2.1.13: er-roots Difference of cube roots step-by-step');
+  console.log('69) v2.1.14: er-roots Difference of cube roots step-by-step');
   ok(await p.evaluate(() => {
     const raw = (BUILTIN_LESSONS || []).find(x => x && x.id === 'er-roots');
     const en = (raw && raw.body && raw.body.en) || '';
@@ -3292,9 +3292,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     return !!card && !/stale roots body|STALE ROOTS/.test(text)
       && /Difference of cube roots/i.test(text)
       && (/\\sqrt\[3\]\{27\\cdot2\}/.test(body) || /27\\cdot2|27\s*[·⋅]\s*2/.test(html + text) || /∛/.test(text));
-  }), 'v2.1.13: er-roots shows Difference of cube roots with cube-root of 27·2');
+  }), 'v2.1.14: er-roots shows Difference of cube roots with cube-root of 27·2');
 
-  console.log('70) v2.1.13: al-expressions Check yourself Distribute the 3');
+  console.log('70) v2.1.14: al-expressions Check yourself Distribute the 3');
   ok(await p.evaluate(() => {
     const raw = (BUILTIN_LESSONS || []).find(x => x && x.id === 'al-expressions');
     const en = (raw && raw.body && raw.body.en) || '';
@@ -3315,9 +3315,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     return !!card && !/stale algebra body|STALE AL/.test(text)
       && /Distribute the 3/i.test(text)
       && /3\(2x-4\)|3\(2x\s*-\s*4\)/.test(body + text);
-  }), 'v2.1.13: al-expressions shows Distribute the 3 for 3(2x-4)-(x-5)');
+  }), 'v2.1.14: al-expressions shows Distribute the 3 for 3(2x-4)-(x-5)');
 
-  console.log('71) v2.1.13: update panel release notes render Markdown headings');
+  console.log('71) v2.1.14: update panel release notes render Markdown headings');
   ok(await p.evaluate(() => {
     UPD.info = {
       current: APP_VERSION, latest: '9.9.9', newer: true, name: 'v9.9.9',
@@ -3337,9 +3337,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const noLiteral = !/###\s*What/.test(text) && !html.includes('###');
     const hasList = !!box.querySelector('ul li') || /Feature one/.test(text);
     return hasH && noLiteral && hasList && /What.?s new/i.test(text);
-  }), 'v2.1.13: release notes ### What\'s new renders as heading, not literal ###');
+  }), 'v2.1.14: release notes ### What\'s new renders as heading, not literal ###');
 
-  console.log('72) v2.1.13: KaTeX copy pastes $x=(z-1)^2$ from selection (no triple)');
+  console.log('72) v2.1.14: KaTeX copy pastes $x=(z-1)^2$ from selection (no triple)');
   ok(await p.evaluate(() => {
     const host = document.createElement('div');
     host.id = 'copytex-probe';
@@ -3362,9 +3362,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     document.removeEventListener('copy', onCopy);
     host.remove();
     return triple && plain === 'See $x=(z-1)^2$ here' && (plain.match(/\$x=\(z-1\)\^2\$/g) || []).length === 1;
-  }), 'v2.1.13: copy selection with inline math yields single $x=(z-1)^2$');
+  }), 'v2.1.14: copy selection with inline math yields single $x=(z-1)^2$');
 
-  console.log('73) v2.1.13: stripDuplicateAnswerLine keeps decimals, math, and non-answer text');
+  console.log('73) v2.1.14: stripDuplicateAnswerLine keeps decimals, math, and non-answer text');
   ok(await p.evaluate(() => {
     const dec = stripDuplicateAnswerLine('Correct answer: 126.25.\nAverage is sum over count.');
     const decOk = dec === 'Average is sum over count.' && !/^25\.?/.test(dec) && !/126/.test(dec);
@@ -3381,9 +3381,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const mid = 'See Correct answer: 3. in the middle.';
     const midOk = stripDuplicateAnswerLine(mid) === mid; // only first-line labels are stripped
     return decOk && mathOk && pluralOk && ptOk && ptsOk && plainOk && midOk;
-  }), 'v2.1.13: stripDuplicateAnswerLine decimal/math/plural/PT + unchanged without label');
+  }), 'v2.1.14: stripDuplicateAnswerLine decimal/math/plural/PT + unchanged without label');
 
-  console.log('74) v2.1.13: greExamDate empty default; migrate old default; custom stays; empty UI');
+  console.log('74) v2.1.14: greExamDate empty default; migrate old default; custom stays; empty UI');
   ok(await p.evaluate(() => {
     if (DEFAULT_SETTINGS.greExamDate !== '') return 'default';
     // old default migrates to empty
@@ -3421,9 +3421,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     if (/NaN/.test(text + html)) return 'nan';
     // restore a date for later tests if any
     return true;
-  }), 'v2.1.13: exam date empty default + migrate 2027-01-04 + custom stays + empty UI');
+  }), 'v2.1.14: exam date empty default + migrate 2027-01-04 + custom stays + empty UI');
 
-  console.log('75) v2.1.13: al-systems multiply-first ask + product quadratic formula');
+  console.log('75) v2.1.14: al-systems multiply-first ask + product quadratic formula');
   ok(await p.evaluate(() => {
     const raw = (BUILTIN_LESSONS || []).find(x => x && x.id === 'al-systems');
     if (!raw) return 'no-lesson';
@@ -3439,9 +3439,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     if (!/Por que multiplicar a segunda equação por 3/.test(pt)) return 'pt-why';
     if (!/Bhaskara/.test(pt) || !/b\^2-4ac/.test(pt)) return 'pt-qf';
     return true;
-  }), 'v2.1.13: al-systems multiply-first + product QF (EN/PT)');
+  }), 'v2.1.14: al-systems multiply-first + product QF (EN/PT)');
 
-  console.log('76) v2.1.13: lesson-style KaTeX copy → single $...$ / $$...$$ (no MathML+TeX+HTML triple)');
+  console.log('76) v2.1.14: lesson-style KaTeX copy → single $...$ / $$...$$ (no MathML+TeX+HTML triple)');
   ok(await p.evaluate(() => {
     const copyPlain = (el) => {
       const sel = window.getSelection();
@@ -3490,9 +3490,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     if (!dplain || (dplain.match(/\$\$\\frac\{a\}\{b\}\$\$/g) || []).length !== 1) return 'display:' + dplain;
     if (typeof katexSelectionPlain !== 'function') return 'no-helper';
     return true;
-  }), 'v2.1.13: lesson/display KaTeX copy yields each formula once as $...$ / $$...$$');
+  }), 'v2.1.14: lesson/display KaTeX copy yields each formula once as $...$ / $$...$$');
 
-  console.log('77) v2.1.13: Formulas optgroups + Lessons library — each area label once');
+  console.log('77) v2.1.14: Formulas optgroups + Lessons library — each area label once');
   ok(await p.evaluate(() => {
     // Interleaved teaching order (Algebra → Reading → Algebra again) must not repeat area headers.
     DATA.greQuantLessons = [
@@ -3529,9 +3529,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const algLabel = greTopicTitle('algebra-equations');
     if ((ac[algLabel] || 0) !== 1) return 'lib-alg:' + JSON.stringify(ac);
     return true;
-  }), 'v2.1.13: each Formulas/Lessons area label appears exactly once');
+  }), 'v2.1.14: each Formulas/Lessons area label appears exactly once');
 
-  console.log('78) v2.1.13: al-quadratics Picture it renders three discriminant SVGs');
+  console.log('78) v2.1.14: al-quadratics Picture it renders three discriminant SVGs');
   ok(await p.evaluate(() => {
     const raw = (BUILTIN_LESSONS || []).find(x => x && x.id === 'al-quadratics');
     if (!raw) return 'no-lesson';
@@ -3564,9 +3564,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const direct = quadraticDeltaGraphsHTML();
     if ((direct.match(/<svg\b/g) || []).length !== 3) return 'direct';
     return true;
-  }), 'v2.1.13: al-quadratics :::quadgraphs yields 3 SVGs (2/1/0 root markers)');
+  }), 'v2.1.14: al-quadratics :::quadgraphs yields 3 SVGs (2/1/0 root markers)');
 
-  console.log('79) v2.1.13: built-in derivations show both-sides ops + LCM multipliers');
+  console.log('79) v2.1.14: built-in derivations show both-sides ops + LCM multipliers');
   ok(await p.evaluate(() => {
     const q = (DATA.quant || []).find(x => x && x.id === 'q12');
     const q13 = (DATA.quant || []).find(x => x && x.id === 'q13');
@@ -3596,7 +3596,159 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       }
     }
     return true;
-  }), 'v2.1.13: q12/q13 + named lessons show both-sides / LCM multipliers (EN+PT)');
+  }), 'v2.1.14: q12/q13 + named lessons show both-sides / LCM multipliers (EN+PT)');
+
+  console.log('80) v2.1.14: vocabPickDue ≥60% fresh + first-sight knew≠miss');
+  ok(await p.evaluate(() => {
+    window.__quantToday = '2026-12-31';
+    const bank = [];
+    for (let i = 1; i <= 20; i++) bank.push({ id: 'f' + i, word: 'fresh' + i, definition: 'd' });
+    for (let i = 1; i <= 15; i++) bank.push({ id: 'd' + i, word: 'due' + i, definition: 'd' });
+    DATA.grePackVocab = bank;
+    P.vocabSRS = {};
+    // 15 due words (seen, due today or earlier); 20 fresh (unseen)
+    for (let i = 1; i <= 15; i++) {
+      P.vocabSRS['d' + i] = { box: 1, due: i <= 5 ? '2026-12-28' : '2026-12-31', seen: 2, wrong: 0 };
+    }
+    const pick = vocabPickDue(10, '2026-12-31');
+    if (pick.length !== 10) return 'len:' + pick.length;
+    const freshN = pick.filter(v => String(v.id).charAt(0) === 'f').length;
+    const dueN = pick.filter(v => String(v.id).charAt(0) === 'd').length;
+    if (freshN < 6) return 'fresh<' + freshN;
+    if (dueN !== 10 - freshN) return 'due-mix:' + dueN + '/' + freshN;
+    // Leftover due stay due: not all 15 due were consumed when fresh is plentiful
+    if (dueN > 4) return 'too-many-due:' + dueN;
+    // Most overdue first among due slots: any due from 12-28 should appear before 12-31 when both present
+    const duePick = pick.filter(v => String(v.id).charAt(0) === 'd');
+    const dues = duePick.map(v => P.vocabSRS[v.id].due);
+    for (let i = 1; i < dues.length; i++) {
+      if (String(dues[i - 1]).localeCompare(String(dues[i])) > 0) return 'due-order:' + dues.join(',');
+    }
+    // If fresh runs out, fill with due
+    DATA.grePackVocab = bank.slice(0, 3).concat(bank.filter(v => String(v.id).charAt(0) === 'd')); // 3 fresh + 15 due
+    const pick2 = vocabPickDue(10, '2026-12-31');
+    if (pick2.length !== 10) return 'len2:' + pick2.length;
+    if (pick2.filter(v => String(v.id).charAt(0) === 'f').length !== 3) return 'fresh-short';
+    if (pick2.filter(v => String(v.id).charAt(0) === 'd').length !== 7) return 'due-fill';
+
+    // First sighting: Knew → box 3 / 7 days; Miss → box 0 / tomorrow
+    P.vocabSRS = {};
+    const gKnew = vocabGrade('new-a', true);
+    const stK = vocabSRSGet('new-a');
+    if (gKnew !== 7 || stK.box !== 3 || stK.due !== '2027-01-07' || stK.seen !== 1) return 'knew1:' + JSON.stringify(stK) + '/gap=' + gKnew;
+    // Later knew still increments by 1 (box 3 → 4 → 14 days)
+    const g2 = vocabGrade('new-a', true);
+    const st2 = vocabSRSGet('new-a');
+    if (st2.box !== 4 || g2 !== 14 || st2.seen !== 2) return 'knew2:' + JSON.stringify(st2) + '/gap=' + g2;
+    const gMiss = vocabGrade('new-b', false);
+    const stM = vocabSRSGet('new-b');
+    if (gMiss !== 1 || stM.box !== 0 || stM.due !== '2027-01-01' || stM.seen !== 1 || stM.wrong !== 1) return 'miss1:' + JSON.stringify(stM) + '/gap=' + gMiss;
+    // Toast copy EN/PT
+    P.settings.language = 'en';
+    if (vocabBackToast(7) !== 'Back in 7 days' || vocabBackToast(1) !== 'Back tomorrow') return 'toast-en';
+    P.settings.language = 'pt';
+    if (vocabBackToast(7) !== 'Volta em 7 dias' || vocabBackToast(1) !== 'Volta amanhã') return 'toast-pt';
+    // Existing SRS rows keep working (no wipe): rehydrate old progress
+    P.vocabSRS = { 'legacy': { box: 2, due: '2026-12-20', seen: 5, wrong: 1 } };
+    const leg = vocabSRSGet('legacy');
+    if (leg.box !== 2 || leg.seen !== 5 || leg.wrong !== 1 || leg.due !== '2026-12-20') return 'legacy';
+    // UI: meaning stays after Knew it; toast fires; Next advances
+    P.settings.language = 'en';
+    P.vocabSRS = {};
+    DATA.grePackVocab = [
+      { id: 'ui1', word: 'abate', definition: 'to lessen', example: 'storm' },
+      { id: 'ui2', word: 'bolster', definition: 'to support', example: 'x' }
+    ];
+    P.quantHoje = {
+      date: '2026-12-31', kind: 'weekday', part: 'vocab', vocabIds: ['ui1', 'ui2'], vocabI: 0,
+      vocabReveal: true, vocabGraded: false, subjectIds: [], drillIds: [], verbalIds: [],
+      misses: [], verbalMisses: [], verbalSkipped: false, showLesson: false
+    };
+    TAB = 'quant'; GRE.sec = 'today'; render();
+    if (!document.querySelector('#qdailyvocab') || !/to lessen/.test(document.body.innerText)) return 'ui-def';
+    document.querySelector('[data-act=qvocab-knew]').click();
+    if (!P.quantHoje.vocabGraded) return 'ui-graded';
+    if (!/to lessen/.test(document.body.innerText)) return 'ui-keep-meaning';
+    if (!document.querySelector('[data-act=qvocab-next]')) return 'ui-next';
+    const toastEl = document.querySelector('.toast');
+    if (!toastEl || !/Back in 7 days/.test(toastEl.textContent || '')) return 'ui-toast:' + (toastEl && toastEl.textContent);
+    if ((P.vocabSRS.ui1 || {}).box !== 3) return 'ui-box';
+    document.querySelector('[data-act=qvocab-next]').click();
+    if (P.quantHoje.vocabI !== 1 || P.quantHoje.vocabGraded || P.quantHoje.vocabReveal) return 'ui-advance';
+    delete window.__quantToday;
+    return true;
+  }), 'v2.1.14: vocab pick ≥60% fresh; first-sight knew=7d vs miss=tomorrow; toast + meaning stays');
+
+  console.log('81) v2.1.14: multi-select GRE cues (instruct + checkbox/radio + type pill)');
+  ok(await p.evaluate(() => {
+    P.settings.language = 'en';
+    if (!greIsMultiSelect({ type: 'MA' }) || !greIsMultiSelect({ type: 'RC', subtype: 'multi' }) || !greIsMultiSelect({ type: 'SE' })) return 'detect';
+    if (greIsMultiSelect({ type: 'MC' }) || greIsMultiSelect({ type: 'RC', subtype: 'single' })) return 'detect-false';
+    const instMA = multiSelectInstructHTML({ type: 'MA' });
+    if (!/data-multi-instruct/.test(instMA) || !/Consider each of the answer choices separately and select all that apply/.test(instMA)) return 'inst-ma:' + instMA;
+    const instSE = multiSelectInstructHTML({ type: 'SE' });
+    if (!/Select exactly 2 answer choices/.test(instSE)) return 'inst-se:' + instSE;
+    if (multiSelectTypeLabel({ type: 'MA' }) !== 'Select all that apply') return 'pill-en';
+    P.settings.language = 'pt';
+    if (!/Considere cada alternativa separadamente/.test(multiSelectInstructHTML({ type: 'MA' }))) return 'inst-pt';
+    if (multiSelectTypeLabel({ type: 'MA' }) !== 'Selecione todas as que se aplicam') return 'pill-pt';
+    if (!/Selecione exatamente 2 alternativas/.test(multiSelectInstructHTML({ type: 'SE' }))) return 'inst-se-pt';
+    if (!/chmark box/.test(choiceMarkHTML(true, false)) || !/chmark radio/.test(choiceMarkHTML(false, true)) || !/ on/.test(choiceMarkHTML(false, true))) return 'marks';
+    P.settings.language = 'en';
+    R = {
+      key: 'quant:MA', i: 0, n: 0, ok: 0, done: false, picked: ['B'], neVal: '',
+      queue: [{}], cur: {
+        kind: 'quant', item: { id: 'ma1', type: 'MA', prompt: 'Which are even?', options: ['A', 'B', 'C'], answers: ['A', 'B'] },
+        options: ['A', 'B', 'C'], answers: ['A', 'B'], need: 2, picked: ['B']
+      }
+    };
+    TAB = 'quant'; Q.mode = 'drill'; Q.type = 'MA';
+    const maHtml = quantItemCardHTML(false);
+    if (!/data-multi-instruct/.test(maHtml)) return 'ma-inst';
+    if (!/Select all that apply/.test(maHtml)) return 'ma-pill';
+    if ((maHtml.match(/chmark box/g) || []).length !== 3) return 'ma-box:' + (maHtml.match(/chmark box/g) || []).length;
+    if (/\(select all that apply\)|\(indique todas\)/.test(maHtml)) return 'ma-inline-old';
+    R.cur = {
+      kind: 'quant', item: { id: 'mc1', type: 'MC', prompt: 'Pick one', options: ['1', '2'], answer: '1' },
+      options: ['1', '2'], answers: ['1'], need: 1, picked: ['1']
+    };
+    R.picked = ['1'];
+    const mcHtml = quantItemCardHTML(false);
+    if (/data-multi-instruct/.test(mcHtml)) return 'mc-inst';
+    if ((mcHtml.match(/chmark radio/g) || []).length !== 2) return 'mc-radio';
+    if ((mcHtml.match(/chmark box/g) || []).length) return 'mc-box';
+    R = {
+      key: 'verbal:RC', i: 0, n: 0, ok: 0, done: false, ask: false,
+      queue: [{}],
+      cur: {
+        kind: 'verbal', item: {
+          id: 'rcm', type: 'RC', subtype: 'multi', passage: 'Hello world.',
+          question: 'Which apply?', options: ['x', 'y', 'z'], answers: [0, 2]
+        },
+        options: ['x', 'y', 'z'], answers: [0, 2], need: 2, picked: [0], sents: ['Hello world.'], sip: null
+      }
+    };
+    const rcHtml = verbalRenderQ();
+    if (!/Consider each of the answer choices separately/.test(rcHtml)) return 'rc-inst';
+    if (!/Select all that apply/.test(rcHtml)) return 'rc-pill';
+    if ((rcHtml.match(/chmark box/g) || []).length !== 3) return 'rc-box';
+    R.cur.item.subtype = 'single'; R.cur.need = 1; R.cur.answers = [1]; R.cur.picked = [1];
+    const rc1 = verbalRenderQ();
+    if (/data-multi-instruct/.test(rc1)) return 'rc1-inst';
+    if ((rc1.match(/chmark radio/g) || []).length !== 3) return 'rc1-radio';
+    const it = { id: 'gma', type: 'MA', prompt: 'Pick evens', options: ['2', '3', '4'], answers: ['2', '4'] };
+    const a = { picked: ['2'] };
+    const rv = greRvChoicesHTML(it, a);
+    if ((rv.match(/chmark box/g) || []).length !== 3) return 'rv-box';
+    const card = greItemCardHTML('Q1', Object.assign({ ok: false, answered: true, i: 0, a }, it));
+    if (!/data-multi-instruct/.test(card)) return 'rv-inst';
+    if (!/Select all that apply/.test(card)) return 'rv-pill';
+    P.settings.language = 'pt';
+    if (QT().MA !== 'Selecione todas as que se aplicam') return 'qt-pt';
+    P.settings.language = 'en';
+    if (QT().MA !== 'Select all that apply') return 'qt-en';
+    return true;
+  }), 'v2.1.14: multi-select instruct + square/radio marks + type pill (drill/verbal/review)');
 
   await p.close();
 

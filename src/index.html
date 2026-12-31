@@ -48,13 +48,22 @@ h2{font-size:19px;line-height:1.3;margin:0 0 12px}h3{font-size:16px;line-height:
 .btn.ghost{background:transparent;border-color:transparent;color:var(--mut)}.btn.ghost:hover{border-color:var(--line);color:var(--ink)}
 .btn.acc{border-color:var(--acc);color:var(--acc);font-weight:600}
 .btn.ic{display:inline-flex;align-items:center;gap:7px}.btn.ic svg{width:16px;height:16px;flex:none}
-.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 12px;line-height:1.4}
+.opt{display:flex;align-items:flex-start;gap:2px;width:100%;text-align:left;margin:8px 0;padding:10px 12px;line-height:1.4}
+.opt.bl{display:inline-flex;width:auto;margin:4px 6px 4px 0}
 .opt.sel{background:var(--pri2);border-color:var(--acc)}
 .opt.ok{background:var(--okb);border-color:var(--ok)}
 .opt.bad{background:var(--badb);border-color:var(--bad)}
 .opt.hit{background:var(--okb);border-color:var(--ok);box-shadow:inset 3px 0 0 var(--ok)}
 .opt.missed{background:transparent;border-color:var(--ok);border-style:dashed}
-.opt.missed::after{content:attr(data-miss);float:right;font-size:11px;color:var(--ok-ink);opacity:.85}
+.opt.missed::after{content:attr(data-miss);margin-left:auto;font-size:11px;color:var(--ok-ink);opacity:.85;white-space:nowrap}
+.chmark{display:inline-block;width:15px;height:15px;min-width:15px;margin:2px 10px 0 0;border:2px solid var(--mut, #888);box-sizing:border-box;vertical-align:top}
+.chmark.box{border-radius:2px}
+.chmark.radio{border-radius:50%}
+.opt.sel .chmark,.chmark.on{background:var(--acc);border-color:var(--acc)}
+.opt.ok .chmark,.opt.hit .chmark{background:var(--ok);border-color:var(--ok)}
+.opt.bad .chmark{background:var(--bad);border-color:var(--bad)}
+.qinstruct{font-size:13.5px;font-weight:650;color:var(--ink);margin:0 0 10px;padding:8px 10px;background:var(--pri2);border-left:3px solid var(--acc);line-height:1.35}
+.rvo .chmark{margin-top:1px}
 .q{font-size:17px;line-height:1.45;margin:0 0 14px}
 .qkind{font-size:13px;font-weight:600;color:var(--acc);margin-bottom:4px}
 .qtext{margin:0}.qtext b.w{font-weight:700}
@@ -303,6 +312,18 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "" };
 const NOVIDADES = {
+  "2.1.14": {
+    pt: [
+      "Versão <b>2.1.14</b>.",
+      "Flashcards de vocab: ~60% das cartas do dia são palavras novas; Sabia na 1ª vista volta em 7 dias (Não sabia, amanhã); toast mostra quando a palavra volta.",
+      "Questões de múltipla seleção (MA / RC select-all): instrução no estilo GRE acima do enunciado, caixas quadradas vs. rádio redondo, e selo “Selecione todas as que se aplicam”."
+    ],
+    en: [
+      "Version <b>2.1.14</b>.",
+      "Vocab flashcards: ~60% of each day’s cards are new words; Knew it on first sight returns in 7 days (Didn’t know → tomorrow); a toast shows when the word comes back.",
+      "Multi-select items (MA / RC select-all): GRE-style instruction above the stem, square checkboxes vs round radios, and a “Select all that apply” type pill."
+    ]
+  },
   "2.1.13": {
     pt: [
       "Versão <b>2.1.13</b>.",
@@ -1302,7 +1323,40 @@ function vocabCheck() {
 
 /* ---------- GRE QUANT (aprender + treino) ---------- */
 const Q = { type: "", mode: "learn", topic: "", learnView: "home", lessonId: "", lessonView: "home", exI: 0, stepI: 0, methodOpen: false, methodI: 0, retryIds: null, qTimerAt: 0, qTimerOver: false, _qTmr: null, dailyPicking: false, dailyShowHub: false, dailyReviewLesson: false };
-const QT = () => ({ QC: "Quantitative Comparison", MC: L("Múltipla escolha", "Multiple choice"), MA: L("Múltiplas respostas", "Multiple answers"), NE: "Numeric Entry", DI: "Data Interpretation" });
+const QT = () => ({ QC: "Quantitative Comparison", MC: L("Múltipla escolha", "Multiple choice"), MA: L("Selecione todas as que se aplicam", "Select all that apply"), NE: "Numeric Entry", DI: "Data Interpretation" });
+/** True for Quant MA, DI-MA, RC multi, SE (exactly 2), or any item with >1 correct choice. */
+function greIsMultiSelect(it) {
+  if (!it) return false;
+  if (it.type === "MA" || (it.type === "DI" && it.qtype === "MA")) return true;
+  if (it.type === "RC" && it.subtype === "multi") return true;
+  if (it.type === "SE") return true;
+  if (Array.isArray(it.answers) && it.answers.length > 1 && (it.type === "MA" || it.subtype === "multi" || it.type === "SE")) return true;
+  return false;
+}
+/** Exact choice count when the question tells the examinee (e.g. SE = 2); else 0 → "select all that apply". */
+function greMultiSelectCount(it) {
+  if (!it) return 0;
+  if (it.type === "SE") return 2;
+  const n = +it.selectCount || +it.selectN || 0;
+  return n > 0 ? n : 0;
+}
+function multiSelectTypeLabel(it) {
+  if (!greIsMultiSelect(it)) return "";
+  const n = greMultiSelectCount(it);
+  if (n > 0) return L("Selecione exatamente " + n, "Select exactly " + n);
+  return L("Selecione todas as que se aplicam", "Select all that apply");
+}
+function multiSelectInstructHTML(it) {
+  if (!greIsMultiSelect(it)) return "";
+  const n = greMultiSelectCount(it);
+  const text = n > 0
+    ? L("Selecione exatamente " + n + " alternativas.", "Select exactly " + n + " answer choices.")
+    : L("Considere cada alternativa separadamente e selecione todas as que se aplicam.", "Consider each of the answer choices separately and select all that apply.");
+  return `<p class="qinstruct" data-multi-instruct="1">${text}</p>`;
+}
+function choiceMarkHTML(multi, on) {
+  return `<span class="chmark ${multi ? "box" : "radio"}${on ? " on" : ""}" aria-hidden="true"></span>`;
+}
 const GRE_TOPIC_OTHER = "outros";
 const GRE_TOPIC_LABELS = {
   "number-properties": { pt: "Propriedades dos números", en: "Number properties" },
@@ -2130,6 +2184,7 @@ function quantEnsureToday() {
     verbalMode: null,
     vocabI: 0,
     vocabReveal: false,
+    vocabGraded: false,
     showLesson: true,
     misses: [],
     verbalMisses: [],
@@ -2153,6 +2208,8 @@ function vocabAddDays(ymd, days) {
 function vocabPickDue(n, ymd) {
   const bank = grePackVocab();
   if (!bank.length) return [];
+  n = Math.max(0, Math.floor(+n || 0));
+  if (!n) return [];
   const due = [], fresh = [], later = [];
   bank.forEach(v => {
     const st = vocabSRSGet(v.id);
@@ -2160,22 +2217,49 @@ function vocabPickDue(n, ymd) {
     else if (!st.due || st.due <= ymd) due.push(v);
     else later.push(v);
   });
+  // Most overdue first (due ascending); shuffle ties so the same due-date cluster is not fixed-order.
+  const dueByDay = {};
+  due.forEach(v => {
+    const d = String(vocabSRSGet(v.id).due || "");
+    (dueByDay[d] || (dueByDay[d] = [])).push(v);
+  });
+  const dueQ = [];
+  Object.keys(dueByDay).sort().forEach(d => { shuffle(dueByDay[d]).forEach(v => dueQ.push(v)); });
+  const freshQ = shuffle(fresh);
   later.sort((a, b) => String(vocabSRSGet(a.id).due).localeCompare(String(vocabSRSGet(b.id).due)));
   const out = [];
-  const take = (arr) => { while (arr.length && out.length < n) out.push(arr.shift()); };
-  take(shuffle(due)); take(shuffle(fresh)); take(later);
+  const take = (arr, k) => {
+    let c = 0;
+    const lim = k == null ? n : k;
+    while (arr.length && out.length < n && c < lim) { out.push(arr.shift()); c++; }
+  };
+  // Reserve ≥60% of the daily slots for unseen words when available; due fills the rest.
+  // Leftover due stay due for later days. If fresh runs out, fill with due, then later.
+  take(freshQ, Math.ceil(n * 0.6));
+  take(dueQ, n - out.length);
+  take(freshQ, n - out.length);
+  take(later, n - out.length);
   return out.slice(0, n);
+}
+function vocabBackToast(gap) {
+  const g = Math.max(1, +gap || 1);
+  if (g <= 1) return L("Volta amanhã", "Back tomorrow");
+  return L("Volta em " + g + " dias", "Back in " + g + " days");
 }
 function vocabGrade(id, knew) {
   if (!P.vocabSRS || typeof P.vocabSRS !== "object") P.vocabSRS = {};
   const prev = vocabSRSGet(id);
   const ymd = quantTodayYMD();
-  let box = prev.box;
-  if (knew) box = Math.min((QUANT_DAILY_PLAN.vocabIntervals || []).length, box + 1);
-  else box = 0;
   const intervals = QUANT_DAILY_PLAN.vocabIntervals || [1, 3, 7, 14, 30];
+  let box = prev.box;
+  if (knew) {
+    // First sighting: jump to box 3 (7-day interval) so Knew ≠ Didn't know on day one.
+    if (prev.seen === 0) box = Math.min(3, intervals.length || 3);
+    else box = Math.min(intervals.length, box + 1);
+  } else box = 0;
   const gap = knew ? (intervals[Math.max(0, box - 1)] || intervals[intervals.length - 1] || 1) : 1;
   P.vocabSRS[id] = { box, due: vocabAddDays(ymd, gap), seen: prev.seen + 1, wrong: prev.wrong + (knew ? 0 : 1) };
+  return gap;
 }
 function verbalQStat(id) {
   const s = (P.verbalQStats && P.verbalQStats[id]) || {};
@@ -2420,7 +2504,7 @@ function dailyAdvanceAfterQuant(h) {
   quantDailyBuildLists(h);
   if (h.verbalSkipped) { h.part = "review"; return; }
   if (grePackVocab().length && (h.vocabIds || []).length) {
-    h.part = "vocab"; h.vocabI = h.vocabI || 0; h.vocabReveal = false; return;
+    h.part = "vocab"; h.vocabI = h.vocabI || 0; h.vocabReveal = false; h.vocabGraded = false; return;
   }
   if ((h.verbalIds || []).length) {
     if (h.verbalSubjectId && greLessonById(h.verbalSubjectId)) {
@@ -2592,14 +2676,14 @@ function quantDailyStart(forceNew) {
       h.subjectIds = null; h.subjectQs = null; h.subjectI = 0;
       h.learnIds = null; h.drillIds = null; h.satIds = null; h.vocabIds = null; h.verbalIds = null;
       h.verbalSubjectId = null; h.verbalMode = null;
-      h.misses = []; h.verbalMisses = []; h.vocabI = 0; h.vocabReveal = false; h.verbalSkipped = false;
+      h.misses = []; h.verbalMisses = []; h.vocabI = 0; h.vocabReveal = false; h.vocabGraded = false; h.verbalSkipped = false;
       h.showLesson = true;
     }
     if (h.kind === "sat" && !forceNew) {
       // Continue an in-progress legacy Saturday review session.
       quantDailyBuildLists(h);
       if (h.part === "hub" || h.part === "done") {
-        if (grePackVocab().length && (h.vocabIds || []).length) { h.part = "vocab"; h.vocabI = 0; h.vocabReveal = false; }
+        if (grePackVocab().length && (h.vocabIds || []).length) { h.part = "vocab"; h.vocabI = 0; h.vocabReveal = false; h.vocabGraded = false; }
         else if ((h.verbalIds || []).length) { h.part = "verbal"; useQuantDaily("verbal"); }
         else if ((h.drillIds || []).length) { h.part = "drill"; useQuantDaily("drill"); }
         else { h.part = "review"; }
@@ -2827,11 +2911,16 @@ function rQuantDailyVocab() {
   if (!h.vocabReveal) {
     html += `<div class="row"><button class="btn pri" data-act="qvocab-reveal">${L("Mostrar definição", "Show definition")}</button></div>`;
   } else {
+    // Meaning stays visible after both Knew it and Didn't know (until Next).
     html += `<p>${esc(card.definition || "")}</p>
       ${card.example ? `<p class="mut" lang="en">${esc(card.example)}</p>` : ""}
-      ${Array.isArray(card.synonyms) && card.synonyms.length ? `<p class="mut">${L("Sinônimos", "Synonyms")}: ${esc(card.synonyms.join(", "))}</p>` : ""}
-      <div class="row" style="margin-top:12px"><button class="btn pri" data-act="qvocab-knew">${L("Sabia", "Knew it")}</button>
+      ${Array.isArray(card.synonyms) && card.synonyms.length ? `<p class="mut">${L("Sinônimos", "Synonyms")}: ${esc(card.synonyms.join(", "))}</p>` : ""}`;
+    if (h.vocabGraded) {
+      html += `<div class="row" style="margin-top:12px"><button class="btn pri" data-act="qvocab-next">${L("Próxima →", "Next →")}</button></div>`;
+    } else {
+      html += `<div class="row" style="margin-top:12px"><button class="btn pri" data-act="qvocab-knew">${L("Sabia", "Knew it")}</button>
       <button class="btn" data-act="qvocab-miss">${L("Não sabia", "Didn't know")}</button></div>`;
+    }
   }
   return html + `</div>`;
 }
@@ -3704,8 +3793,10 @@ function rQuantLearnPractice() {
 function quantItemCardHTML(guided) {
   const q = R.cur.item, qt = q.type === "DI" ? (q.qtype || "MC") : q.type;
   const useDISplit = greHasDIStimulus(q);
-  let h = `<div class="card" id="qitem">${roundHeader(QT()[q.type] || q.type)}`;
-  let qBody = `<div class="q"><p class="qtext">${fmtText(q.prompt)}${qt === "MA" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
+  const multi = qt === "MA";
+  const typePill = multi ? multiSelectTypeLabel(Object.assign({}, q, { type: "MA" })) : (QT()[q.type] || q.type);
+  let h = `<div class="card" id="qitem">${roundHeader(typePill)}`;
+  let qBody = multiSelectInstructHTML(multi ? Object.assign({}, q, { type: "MA" }) : null) + `<div class="q"><p class="qtext">${fmtText(q.prompt)}</p></div>`;
   if (guided && !R.done) {
     const steps = (Q.mode === "daily" && typeof quantDailyHintSteps === "function") ? quantDailyHintSteps(q) : locSteps(q.method);
     if (steps.length) {
@@ -3746,7 +3837,7 @@ function quantItemCardHTML(guided) {
       } else if (isPick) cls = "sel";
       const oi = orig.findIndex(x => ansKey(x) === ansKey(o));
       const noteI = oi >= 0 ? oi : k;
-      qBody += `<button class="btn opt ${cls}" data-act="qmapick" data-v="${k}" data-miss="${isWant && !isPick && R.done ? missLbl : ""}" ${R.done ? "disabled" : ""}>${fmtText(o)}</button>`;
+      qBody += `<button class="btn opt ${cls}" data-act="qmapick" data-v="${k}" data-miss="${isWant && !isPick && R.done ? missLbl : ""}" ${R.done ? "disabled" : ""}>${choiceMarkHTML(true, isPick)}${fmtText(o)}</button>`;
       if (R.done && guided) qBody += quantOptionNoteHTML(q, noteI, isWant);
     });
     if (!R.done) qBody += quantConfirmBar("qmaconfirm", (R.picked || []).length >= 1);
@@ -3762,7 +3853,7 @@ function quantItemCardHTML(guided) {
         else if (isWant && !isPick) cls = "missed";
       } else if (isPick) cls = "sel";
       const oi = orig.findIndex(x => ansKey(x) === ansKey(o));
-      qBody += `<button class="btn opt ${cls}" data-act="qpick" data-v="${k}" ${R.done ? "disabled" : ""}><span class="mut">${k + 1}.</span> ${fmtText(o)}</button>`;
+      qBody += `<button class="btn opt ${cls}" data-act="qpick" data-v="${k}" ${R.done ? "disabled" : ""}>${choiceMarkHTML(false, isPick)}<span class="mut">${k + 1}.</span> ${fmtText(o)}</button>`;
       if (R.done && guided) qBody += quantOptionNoteHTML(q, oi >= 0 ? oi : k, isWant);
     });
     if (!R.done) qBody += quantConfirmBar("qconfirm", (R.picked || []).length === 1);
@@ -4359,7 +4450,13 @@ function verbalFbHTML(it) {
 }
 function verbalRenderQ() {
   const c = R.cur, it = c.item;
-  let h = resumeBanner() + `<div class="card">${roundHeader(it.type === "RC" ? "Reading Comprehension · " + (it.subtype || "single") : it.type === "TC" ? "Text Completion · " + (it.blanks || 1) + " " + L("lacuna(s)", "blank(s)") : "Sentence Equivalence")}`;
+  const rcMulti = it.type === "RC" && it.subtype === "multi";
+  const typeBadge = it.type === "RC"
+    ? (rcMulti ? multiSelectTypeLabel(it) : ("Reading Comprehension · " + (it.subtype || "single")))
+    : it.type === "TC" ? "Text Completion · " + (it.blanks || 1) + " " + L("lacuna(s)", "blank(s)")
+    : it.type === "SE" ? multiSelectTypeLabel(it)
+    : it.type;
+  let h = resumeBanner() + `<div class="card">${roundHeader(typeBadge)}`;
   if (it.type === "RC") {
     const sents = c.sents || greSentenceList(it.passage);
     let left = greImgHTML(it), right = "";
@@ -4373,13 +4470,14 @@ function verbalRenderQ() {
       right = `<div class="q"><p class="qtext">${fmtText(it.question)}</p></div>`;
     } else {
       left += `<div class="passage" lang="en">${parasHTML(it.passage)}</div>`;
-      right = `<div class="q"><p class="qtext">${fmtText(it.question)}${it.subtype === "multi" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
+      right = multiSelectInstructHTML(it) + `<div class="q"><p class="qtext">${fmtText(it.question)}</p></div>`;
       (it.options || []).forEach((o, k) => {
         let cls = "";
         const want = [].concat(it.answers == null ? [] : it.answers);
-        if (R.done) { if (want.includes(k)) cls = "ok"; else if ((c.picked || []).includes(k)) cls = "bad"; }
-        else if ((c.picked || []).includes(k)) cls = "sel";
-        right += `<button class="btn opt ${cls}" data-act="vpicki" data-v="${k}" ${R.done ? "disabled" : ""}>${LET(k)} ${fmtText(o)}</button>`;
+        const isPick = (c.picked || []).includes(k);
+        if (R.done) { if (want.includes(k)) cls = "ok"; else if (isPick) cls = "bad"; }
+        else if (isPick) cls = "sel";
+        right += `<button class="btn opt ${cls}" data-act="vpicki" data-v="${k}" ${R.done ? "disabled" : ""}>${choiceMarkHTML(rcMulti, isPick)}${LET(k)} ${fmtText(o)}</button>`;
       });
     }
     let foot = "";
@@ -4408,12 +4506,13 @@ function verbalRenderQ() {
     });
   } else { // SE
     h += greImgHTML(it);
-    h += `<div class="q" lang="en"><div class="qkind">${L("escolha 2 de 6", "choose 2 of 6")}</div><p class="qtext">${fmtText(it.sentence)}</p></div>`;
+    h += multiSelectInstructHTML(it) + `<div class="q" lang="en"><p class="qtext">${fmtText(it.sentence)}</p></div>`;
     (c.options || []).forEach((o, k) => {
       let cls = "";
-      if (R.done) { if ((it.answers || []).includes(o)) cls = "ok"; else if ((c.picked || []).includes(o)) cls = "bad"; }
-      else if ((c.picked || []).includes(o)) cls = "sel";
-      h += `<button class="btn opt ${cls}" data-act="vpick" data-v="${k}" ${R.done ? "disabled" : ""}><span class="mut">${k + 1}.</span> ${fmtText(o)}</button>`;
+      const isPick = (c.picked || []).includes(o);
+      if (R.done) { if ((it.answers || []).includes(o)) cls = "ok"; else if (isPick) cls = "bad"; }
+      else if (isPick) cls = "sel";
+      h += `<button class="btn opt ${cls}" data-act="vpick" data-v="${k}" ${R.done ? "disabled" : ""}>${choiceMarkHTML(true, isPick)}<span class="mut">${k + 1}.</span> ${fmtText(o)}</button>`;
     });
   }
   if (!R.done) {
@@ -4594,7 +4693,9 @@ function greRenderItem() {
   const G = greA(), sec = greCurSec(), it = (G.items || [])[G.qi];
   if (!it) return `<div class="card mut">${L("Item ausente neste formulário.", "Missing item in this form.")}</div>`;
   const a = (G.ans[sec.id] || {})[G.qi] || {};
-  let h = `<div class="card"><div class="qmeta"><span class="pill">${esc(sec.id)} · ${esc(it.type)}${it.subtype ? "/" + it.subtype : ""}${it.qtype ? "/" + it.qtype : ""}</span>
+  const typePill = greIsMultiSelect(it) ? multiSelectTypeLabel(it)
+    : `${it.type}${it.subtype ? "/" + it.subtype : ""}${it.qtype ? "/" + it.qtype : ""}`;
+  let h = `<div class="card"><div class="qmeta"><span class="pill">${esc(sec.id)} · ${esc(typePill)}</span>
     <span class="qn">${L("Questão", "Question")} ${G.qi + 1} ${L("de", "of")} ${G.items.length}</span>
     <button class="btn sm" data-act="calctog">${L("Calculadora", "Calculator")}</button></div>`;
   const navRow = `<div class="row" style="margin-top:12px"><button class="btn" data-act="greprev" ${G.qi ? "" : "disabled"}>${L("← Anterior", "← Previous")}</button>
@@ -4602,16 +4703,17 @@ function greRenderItem() {
   // Verbal RC (and any item with a passage): left passage · right question
   if (it.type === "RC" || greHasPassage(it)) {
     const sents = greSentenceList(it.passage);
+    const rcMulti = it.subtype === "multi";
     let left = greImgHTML(it), right = "";
     if (it.subtype === "select") {
       left += `<div class="passage sip" lang="en">${sents.map((s, i) => `<p data-act="gresip" data-v="${i}" class="${a.sip === i ? "sel" : ""}">${rich(s)}</p>`).join("")}</div>`;
       right = `<div class="q"><p class="qtext">${fmtText(it.question)}</p></div>`;
     } else {
       left += `<div class="passage" lang="en">${parasHTML(it.passage)}</div>`;
-      right = `<div class="q"><p class="qtext">${fmtText(it.question)}${it.subtype === "multi" ? ` <span class="mut">(${L("indique todas", "select all that apply")})</span>` : ""}</p></div>`;
+      right = multiSelectInstructHTML(it) + `<div class="q"><p class="qtext">${fmtText(it.question)}</p></div>`;
       (it.options || []).forEach((o, k) => {
         const sel = (a.picked || []).includes(k);
-        right += `<button class="btn opt ${sel ? "sel" : ""}" data-act="greopt" data-v="${k}">${LET(k)} ${fmtText(o)}</button>`;
+        right += `<button class="btn opt ${sel ? "sel" : ""}" data-act="greopt" data-v="${k}">${choiceMarkHTML(rcMulti, sel)}${LET(k)} ${fmtText(o)}</button>`;
       });
     }
     h += greSplitHTML(L("Passage", "Passage"), left, right + navRow) + `</div>`;
@@ -4626,8 +4728,11 @@ function greRenderItem() {
     h += navRow + `</div>`;
   } else if (it.type === "SE") {
     h += greImgHTML(it);
-    h += `<div class="q" lang="en"><div class="qkind">${L("escolha 2 de 6", "choose 2 of 6")}</div><p class="qtext">${fmtText(it.sentence)}</p></div>`;
-    (it.options || []).forEach((o, k) => h += `<button class="btn opt ${(a.picked || []).includes(o) ? "sel" : ""}" data-act="grese" data-v="${k}"><span class="mut">${k + 1}.</span> ${fmtText(o)}</button>`);
+    h += multiSelectInstructHTML(it) + `<div class="q" lang="en"><p class="qtext">${fmtText(it.sentence)}</p></div>`;
+    (it.options || []).forEach((o, k) => {
+      const sel = (a.picked || []).includes(o);
+      h += `<button class="btn opt ${sel ? "sel" : ""}" data-act="grese" data-v="${k}">${choiceMarkHTML(true, sel)}<span class="mut">${k + 1}.</span> ${fmtText(o)}</button>`;
+    });
     h += navRow + `</div>`;
   } else {
     // Quant (incl. DI): split when DI has chart/table/image
@@ -4638,11 +4743,17 @@ function greRenderItem() {
       if (frac) qBody += `<div class="row"><div class="frac"><input type="text" id="grennum" value="${esc(parts[0] || "")}"><i class="fline"></i><input type="text" id="grenden" value="${esc(parts[1] || "")}"></div><input type="text" id="grene" placeholder="decimal" value="${esc((a.ne || "").includes("/") ? "" : (a.ne || ""))}"></div>`;
       else qBody += `<div class="row"><input type="text" id="grene" value="${esc(a.ne || "")}" placeholder="${L("Sua resposta", "Your answer")}"></div>`;
     } else if (it.type === "MA" || (it.type === "DI" && it.qtype === "MA")) {
-      qBody += `<div class="q"><p class="qtext">${fmtText(it.prompt)} <span class="mut">(${L("indique todas", "select all that apply")})</span></p></div>`;
-      (it.options || []).forEach((o, k) => qBody += `<button class="btn opt ${(a.picked || []).includes(o) ? "sel" : ""}" data-act="grema" data-v="${k}">${fmtText(o)}</button>`);
+      qBody += multiSelectInstructHTML(it) + `<div class="q"><p class="qtext">${fmtText(it.prompt)}</p></div>`;
+      (it.options || []).forEach((o, k) => {
+        const sel = (a.picked || []).includes(o);
+        qBody += `<button class="btn opt ${sel ? "sel" : ""}" data-act="grema" data-v="${k}">${choiceMarkHTML(true, sel)}${fmtText(o)}</button>`;
+      });
     } else {
       qBody += `<div class="q"><p class="qtext">${fmtText(it.prompt)}</p></div>`;
-      (it.options || []).forEach((o, k) => qBody += `<button class="btn opt ${(a.picked || [])[0] === o ? "sel" : ""}" data-act="gresql" data-v="${k}"><span class="mut">${k + 1}.</span> ${fmtText(o)}</button>`);
+      (it.options || []).forEach((o, k) => {
+        const sel = (a.picked || [])[0] === o;
+        qBody += `<button class="btn opt ${sel ? "sel" : ""}" data-act="gresql" data-v="${k}">${choiceMarkHTML(false, sel)}<span class="mut">${k + 1}.</span> ${fmtText(o)}</button>`;
+      });
     }
     qBody += navRow;
     if (greHasDIStimulus(it)) h += greSplitHTML(L("Dados", "Data"), greImgHTML(it) + dataTableHTML(it), qBody) + `</div>`;
@@ -4807,6 +4918,7 @@ function greUserLabel(it, a) {
 }
 function greRvChoicesHTML(it, a) {
   a = a || {};
+  const multi = greIsMultiSelect(it);
   // Index-based RC options
   if (it.type === "RC" && it.subtype !== "select" && Array.isArray(it.options)) {
     const want = it.subtype === "multi"
@@ -4816,7 +4928,7 @@ function greRvChoicesHTML(it, a) {
     return it.options.map((o, i) => {
       const isAns = want.includes(i), isGot = got.includes(i);
       const c = isAns ? "ok" : isGot ? "bad" : "";
-      return `<div class="rvo ${c}"><span>${LET(i)} ${fmtText(o)}</span>${isGot ? `<span class="rvtag ${isAns ? "ok" : "bad"}">${L("sua resposta", "your answer")}</span>` : ""}${isAns ? `<span class="rvtag ok">${L("correta", "correct")}</span>` : ""}</div>`;
+      return `<div class="rvo ${c}"><span>${choiceMarkHTML(multi, isGot || isAns)}${LET(i)} ${fmtText(o)}</span>${isGot ? `<span class="rvtag ${isAns ? "ok" : "bad"}">${L("sua resposta", "your answer")}</span>` : ""}${isAns ? `<span class="rvtag ok">${L("correta", "correct")}</span>` : ""}</div>`;
     }).join("") + (!got.length ? `<p class="rvnone">${L("Sem resposta (conta como erro).", "No answer (counts as wrong).")}</p>` : "");
   }
   // Text-based options (QC/MC/MA/SE/DI-MC)
@@ -4828,7 +4940,7 @@ function greRvChoicesHTML(it, a) {
     return it.options.map((o, i) => {
       const isAns = want.includes(o), isGot = got.includes(o);
       const c = isAns ? "ok" : isGot ? "bad" : "";
-      return `<div class="rvo ${c}"><span><span class="mut">${i + 1}.</span> ${fmtText(o)}</span>${isGot ? `<span class="rvtag ${isAns ? "ok" : "bad"}">${L("sua resposta", "your answer")}</span>` : ""}${isAns ? `<span class="rvtag ok">${L("correta", "correct")}</span>` : ""}</div>`;
+      return `<div class="rvo ${c}"><span>${choiceMarkHTML(multi, isGot || isAns)}<span class="mut">${i + 1}.</span> ${fmtText(o)}</span>${isGot ? `<span class="rvtag ${isAns ? "ok" : "bad"}">${L("sua resposta", "your answer")}</span>` : ""}${isAns ? `<span class="rvtag ok">${L("correta", "correct")}</span>` : ""}</div>`;
     }).join("") + (!got.length ? `<p class="rvnone">${L("Sem resposta (conta como erro).", "No answer (counts as wrong).")}</p>` : "");
   }
   if (it.type === "TC" && Array.isArray(it.choices)) {
@@ -4859,6 +4971,7 @@ function greStatusBadge(it) {
   return it.ok ? `<span class="grervbadge ok">${L("Correta", "Correct")}</span>` : `<span class="grervbadge bad">${L("Incorreta", "Incorrect")}</span>`;
 }
 function greTypeBadge(it) {
+  if (greIsMultiSelect(it)) return `<span class="pill">${esc(multiSelectTypeLabel(it))}</span>`;
   let t = it.type || "";
   if (it.subtype) t += "/" + it.subtype;
   else if (it.qtype) t += "/" + it.qtype;
@@ -4879,6 +4992,7 @@ function greItemCardHTML(secId, it) {
     } else body += `<div class="grervpass" lang="en">${parasHTML(it.passage)}</div>`;
   }
   if (it.image || it.table) body += greImgHTML(it) + dataTableHTML(it);
+  if (greIsMultiSelect(it)) body += multiSelectInstructHTML(it);
   if (stem) body += `<div class="q"><p class="qtext" lang="en">${it.type === "TC" ? fmtTC(stem) : fmtText(stem)}</p></div>`;
   body += greRvChoicesHTML(it, it.a || {});
   const sol = greSolText(it);
@@ -7090,7 +7204,7 @@ document.addEventListener("click", async ev => {
       h.kind = "sat";
       h.verbalOptIn = true;
       h.verbalSkipped = false;
-      h.vocabIds = null; h.verbalIds = null; h.drillIds = null; h.vocabI = 0; h.vocabReveal = false;
+      h.vocabIds = null; h.verbalIds = null; h.drillIds = null; h.vocabI = 0; h.vocabReveal = false; h.vocabGraded = false;
       h.misses = h.misses || []; h.verbalMisses = h.verbalMisses || [];
       Q.mode = "daily"; Q.dailyShowHub = false; Q.dailyPicking = false; Q.dailyReviewLesson = false;
       quantDailyBuildLists(h);
@@ -7125,10 +7239,18 @@ document.addEventListener("click", async ev => {
     }
     case "qvocab-knew": case "qvocab-miss": {
       const h = P.quantHoje; if (!h || h.part !== "vocab" || !(h.vocabIds || []).length) break;
+      if (!h.vocabReveal) { h.vocabReveal = true; persist(true); render(); break; }
+      if (h.vocabGraded) break;
       const id = h.vocabIds[h.vocabI];
-      if (id) vocabGrade(id, a === "qvocab-knew");
+      if (id) toast(vocabBackToast(vocabGrade(id, a === "qvocab-knew")));
+      h.vocabGraded = true; // keep meaning on screen after Knew / Didn't know
+      persist(true); render(); break;
+    }
+    case "qvocab-next": {
+      const h = P.quantHoje; if (!h || h.part !== "vocab" || !(h.vocabIds || []).length) break;
       h.vocabI = (h.vocabI || 0) + 1;
       h.vocabReveal = false;
+      h.vocabGraded = false;
       persist(true); render(); break;
     }
     case "qtype": Q.mode = "drill"; Q.type = v; useQuant(); persist(true); render(); break;
