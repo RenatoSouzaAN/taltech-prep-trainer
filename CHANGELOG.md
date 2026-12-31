@@ -2,6 +2,17 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.12] - 2026-12-31
+
+### Fixed
+- Formulas subject `<select>` groups lessons by area once (first-appearance area order, teaching order inside) and closes `<optgroup>` tags; Lessons library uses the same grouping helper.
+
+### Added
+- `al-quadratics` Picture it / Visualize: three offline SVG parabola panels (Δ>0, Δ=0, Δ<0) via `:::quadgraphs` in lesson markdown.
+
+### Changed
+- App version **2.1.12**. Schema remains **10**.
+
 ## [2.1.11] - 2026-12-31
 
 ### Fixed

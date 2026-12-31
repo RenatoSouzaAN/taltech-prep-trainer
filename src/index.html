@@ -232,6 +232,13 @@ table.mdtable{border-collapse:collapse;width:auto;min-width:100%;font-size:13.5p
 table.mdtable th,table.mdtable td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
 table.mdtable th{background:var(--pri2);color:var(--ink);font-weight:650;white-space:nowrap}
 table.mdtable .katex{font-size:1em}
+.mdgraphs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 16px}
+@media(max-width:860px){.mdgraphs{grid-template-columns:1fr}}
+.mdgraph{margin:0;padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--prompt);display:flex;flex-direction:column;gap:6px;min-width:0}
+.mdgraph-h{font-weight:650;font-size:13.5px;line-height:1.3;color:var(--ink)}
+.mdgraph-eq{font-size:13px;color:var(--mut);line-height:1.35}
+.mdgraph svg{width:100%;height:auto;display:block;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+.mdgraph figcaption{font-size:12.5px;color:var(--mut);line-height:1.35;margin:0}
 /* Visually hide MathML; keep it selectable so copy can read <annotation> TeX (do not user-select:none). */
 .katex-mathml{position:absolute!important;clip:rect(1px,1px,1px,1px)!important;padding:0!important;border:0!important;height:1px!important;width:1px!important;overflow:hidden!important;white-space:nowrap!important}
 .qlib-sec{margin:16px 0 8px;font-size:1.05em}.qlib-area{margin:12px 0 4px;font-weight:650;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.03em}.qlib-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
@@ -296,6 +303,18 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "" };
 const NOVIDADES = {
+  "2.1.12": {
+    pt: [
+      "Versão <b>2.1.12</b>.",
+      "Fórmulas: cada área aparece uma vez no seletor de matéria (sem repetir Álgebra / Leitura / etc. por causa da ordem intercalada das lições).",
+      "Lição de quadráticas: três gráficos SVG (Δ>0, Δ=0, Δ<0) em Visualize / Picture it."
+    ],
+    en: [
+      "Version <b>2.1.12</b>.",
+      "Formulas: each area appears once in the subject picker (no repeated Algebra / Reading / etc. from interleaved lesson order).",
+      "Quadratics lesson: three offline SVG graphs (Δ>0, Δ=0, Δ<0) in Picture it."
+    ]
+  },
   "2.1.11": {
     pt: [
       "Versão <b>2.1.11</b>.",
@@ -1390,6 +1409,22 @@ function greLessons() {
 function greSubjects(section) {
   const sec = section || "quant";
   return greLessons().filter(l => l.section === sec);
+}
+/**
+ * Group lessons by area (topic id). Areas keep first-appearance order;
+ * lessons inside each area keep teaching order. Avoids repeating a header
+ * when the curriculum interleaves topics.
+ */
+function groupLessonsByArea(lessons) {
+  const order = [];
+  const by = {};
+  (lessons || []).forEach(l => {
+    if (!l) return;
+    const key = String(l.topic || l.id || "").trim() || GRE_TOPIC_OTHER;
+    if (!by[key]) { by[key] = []; order.push(key); }
+    by[key].push(l);
+  });
+  return order.map(topic => ({ topic, title: greTopicTitle(topic) || topic, lessons: by[topic] }));
 }
 function greLessonById(id) {
   const k = String(id || "").trim();
@@ -3233,6 +3268,112 @@ function tryConsumeMdTable(lines, i) {
   }
   return { html: mdTableHTML(header, rows), next: j };
 }
+/** Accurate offline SVG for y = ax²+bx+c (theme colors via CSS variables). */
+function quadraticParabolaSVG(spec) {
+  const a = +spec.a, b = +spec.b, c = +spec.c;
+  const roots = Array.isArray(spec.roots) ? spec.roots : [];
+  const W = 300, H = 210;
+  const pad = { l: 30, r: 14, t: 18, b: 32 };
+  const xMin = spec.xMin != null ? +spec.xMin : -4, xMax = spec.xMax != null ? +spec.xMax : 7;
+  const yMin = spec.yMin != null ? +spec.yMin : -14, yMax = spec.yMax != null ? +spec.yMax : 10;
+  const sx = (x) => pad.l + (x - xMin) / (xMax - xMin) * (W - pad.l - pad.r);
+  const sy = (y) => pad.t + (yMax - y) / (yMax - yMin) * (H - pad.t - pad.b);
+  const f = (x) => a * x * x + b * x + c;
+  const pts = [];
+  const steps = 120;
+  for (let i = 0; i <= steps; i++) {
+    const x = xMin + (xMax - xMin) * (i / steps);
+    const y = f(x);
+    if (y < yMin - 2 || y > yMax + 2) {
+      if (pts.length && pts[pts.length - 1] !== null) pts.push(null);
+      continue;
+    }
+    pts.push([sx(x), sy(Math.max(yMin, Math.min(yMax, y)))]);
+  }
+  let d = "";
+  pts.forEach(p => {
+    if (!p) { d += " "; return; }
+    d += (d && !d.endsWith(" ") ? " L " : "M ") + p[0].toFixed(1) + " " + p[1].toFixed(1);
+  });
+  d = d.trim();
+  const grid = [];
+  for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+    grid.push(`<line x1="${sx(x).toFixed(1)}" y1="${pad.t}" x2="${sx(x).toFixed(1)}" y2="${(H - pad.b).toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`);
+  }
+  const yStep = yMax - yMin > 20 ? 5 : (yMax - yMin > 10 ? 2 : 1);
+  for (let y = Math.ceil(yMin / yStep) * yStep; y <= Math.floor(yMax); y += yStep) {
+    grid.push(`<line x1="${pad.l}" y1="${sy(y).toFixed(1)}" x2="${(W - pad.r).toFixed(1)}" y2="${sy(y).toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`);
+  }
+  const axisY0 = (yMin <= 0 && yMax >= 0)
+    ? `<line x1="${pad.l}" y1="${sy(0).toFixed(1)}" x2="${(W - pad.r).toFixed(1)}" y2="${sy(0).toFixed(1)}" stroke="var(--ink)" stroke-width="2"/>
+       <polygon points="${(W - pad.r).toFixed(1)},${sy(0).toFixed(1)} ${(W - pad.r - 7).toFixed(1)},${(sy(0) - 4).toFixed(1)} ${(W - pad.r - 7).toFixed(1)},${(sy(0) + 4).toFixed(1)}" fill="var(--ink)"/>`
+    : "";
+  const axisX0 = (xMin <= 0 && xMax >= 0)
+    ? `<line x1="${sx(0).toFixed(1)}" y1="${(H - pad.b).toFixed(1)}" x2="${sx(0).toFixed(1)}" y2="${pad.t}" stroke="var(--ink)" stroke-width="1.5"/>
+       <polygon points="${sx(0).toFixed(1)},${pad.t} ${(sx(0) - 4).toFixed(1)},${(pad.t + 7).toFixed(1)} ${(sx(0) + 4).toFixed(1)},${(pad.t + 7).toFixed(1)}" fill="var(--ink)"/>`
+    : "";
+  const dots = roots.map(r => {
+    const x = +r.x, y = f(x);
+    const label = r.label != null ? String(r.label) : ("x=" + x);
+    const lx = sx(x), ly = sy(y);
+    const ty = ly + (y >= 0 ? 16 : -10);
+    return `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="4.5" fill="var(--bad)" stroke="var(--card)" stroke-width="1.5"/>
+      <text x="${lx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="11" font-family="Segoe UI,system-ui,sans-serif" fill="var(--bad-ink)">${esc(label)}</text>`;
+  }).join("");
+  const note = spec.note
+    ? `<text x="${((pad.l + W - pad.r) / 2).toFixed(1)}" y="${(H - 8).toFixed(1)}" text-anchor="middle" font-size="11" font-family="Segoe UI,system-ui,sans-serif" fill="var(--mut)">${esc(spec.note)}</text>`
+    : "";
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(spec.aria || "quadratic graph")}" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="0" width="${W}" height="${H}" fill="var(--card)"/>
+    ${grid.join("")}
+    ${axisY0}${axisX0}
+    <path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}${note}
+  </svg>`;
+}
+/** Three discriminant cases for al-quadratics “Picture it” (EN/PT via L). */
+function quadraticDeltaGraphsHTML() {
+  const panels = [
+    {
+      title: L("Duas soluções ($\\Delta > 0$)", "Two solutions ($\\Delta > 0$)"),
+      eq: "$y = x^2 - 3x - 10$",
+      cap: L("Cruza o eixo duas vezes: $x = -2$ e $x = 5$.", "Crosses the axis twice: $x = -2$ and $x = 5$."),
+      svg: quadraticParabolaSVG({
+        a: 1, b: -3, c: -10, xMin: -4, xMax: 7, yMin: -14, yMax: 8,
+        roots: [{ x: -2, label: "x=−2" }, { x: 5, label: "x=5" }],
+        aria: L("parábola com duas raízes", "parabola with two roots")
+      })
+    },
+    {
+      title: L("Uma solução ($\\Delta = 0$)", "One solution ($\\Delta = 0$)"),
+      eq: "$y = x^2 - 6x + 9$",
+      cap: L("Encosta no eixo uma vez: $x = 3$.", "Touches the axis once: $x = 3$."),
+      svg: quadraticParabolaSVG({
+        a: 1, b: -6, c: 9, xMin: -1, xMax: 7, yMin: -2, yMax: 12,
+        roots: [{ x: 3, label: "x=3" }],
+        aria: L("parábola com uma raiz (vértice no eixo)", "parabola with one root (vertex on axis)")
+      })
+    },
+    {
+      title: L("Nenhuma solução ($\\Delta < 0$)", "No solution ($\\Delta < 0$)"),
+      eq: "$y = x^2 + 2x + 5$",
+      cap: L("Nunca alcança o eixo.", "Never reaches the axis."),
+      svg: quadraticParabolaSVG({
+        a: 1, b: 2, c: 5, xMin: -5, xMax: 3, yMin: -2, yMax: 14,
+        roots: [],
+        note: L("nunca alcança o eixo", "never reaches the axis"),
+        aria: L("parábola acima do eixo, sem raiz real", "parabola above the axis, no real root")
+      })
+    }
+  ];
+  return `<div class="mdgraphs">${panels.map(p =>
+    `<figure class="mdgraph" data-quadgraph>
+      <div class="mdgraph-h">${fmtText(p.title)}</div>
+      <div class="mdgraph-eq">${fmtText(p.eq)}</div>
+      ${p.svg}
+      <figcaption>${fmtText(p.cap)}</figcaption>
+    </figure>`).join("")}</div>`;
+}
 function mdLite(s) {
   const lines = String(s == null ? "" : s).replace(/\r\n/g, "\n").trim().split("\n");
   if (!lines.length || (lines.length === 1 && !lines[0])) return "";
@@ -3241,6 +3382,10 @@ function mdLite(s) {
   while (i < lines.length) {
     const line = lines[i];
     if (!String(line).trim()) { i++; continue; }
+    if (/^:::quadgraphs\s*$/.test(String(line).trim())) {
+      out.push(quadraticDeltaGraphsHTML());
+      i++; continue;
+    }
     const tab = tryConsumeMdTable(lines, i);
     if (tab) { out.push(tab.html); i = tab.next; continue; }
     const hm = line.match(/^(#{1,3})\s+(.*)$/);
@@ -3269,6 +3414,7 @@ function mdLite(s) {
     }
     const para = [];
     while (i < lines.length && String(lines[i]).trim()
+      && !/^:::quadgraphs\s*$/.test(String(lines[i]).trim())
       && !/^(#{1,3})\s+/.test(lines[i])
       && !/^[-*]\s+/.test(lines[i])
       && !/^\d+\.\s+/.test(lines[i])
@@ -3386,11 +3532,9 @@ function rLessonsLibHome() {
   const groupHTML = (list, label) => {
     if (!list.length) return "";
     let html = `<h3 class="qlib-sec">${esc(label)} · ${list.filter(s => greIsTaught(s.id)).length}/${list.length}</h3>`;
-    const byTopic = {};
-    list.forEach(s => { (byTopic[s.topic] = byTopic[s.topic] || []).push(s); });
-    Object.keys(byTopic).forEach(topic => {
-      html += `<div class="qlib-area">${esc(greTopicTitle(topic) || topic)}</div><div class="qtopicgrid">`;
-      byTopic[topic].forEach(sub => {
+    groupLessonsByArea(list).forEach(g => {
+      html += `<div class="qlib-area">${esc(g.title)}</div><div class="qtopicgrid">`;
+      g.lessons.forEach(sub => {
         const nQ = greQuestionsForSubject(sub).length;
         const taught = greIsTaught(sub.id);
         const mastery = quantSubjectMasteryLabel(sub.id);
@@ -6369,13 +6513,14 @@ function subjectFormulaSnippets(sid) {
 }
 function sideFormulasBody() {
   const sid = sideActiveSubjectId();
-  const lessons = greLessons();
   let opts = `<option value="">${L("Escolha a matéria", "Choose a subject")}</option>`;
-  let area = "";
-  lessons.forEach(l => {
-    const a = greTopicTitle(l.topic);
-    if (a !== area) { area = a; opts += `<optgroup label="${esc(a)}">`; }
-    opts += `<option value="${esc(l.id)}"${l.id === sid ? " selected" : ""}>${esc(locField(l.title) || l.id)}</option>`;
+  // Group by area once (curriculum order interleaves topics; do not open a new optgroup on every change).
+  groupLessonsByArea(greLessons()).forEach(g => {
+    opts += `<optgroup label="${esc(g.title)}">`;
+    g.lessons.forEach(l => {
+      opts += `<option value="${esc(l.id)}"${l.id === sid ? " selected" : ""}>${esc(locField(l.title) || l.id)}</option>`;
+    });
+    opts += `</optgroup>`;
   });
   const snips = subjectFormulaSnippets(sid);
   // No data-act on <select>: a click would hit the global [data-act] handler and paintSidePanel() would replace the DOM mid-open.
