@@ -2,6 +2,14 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.13] - 2026-12-31
+
+### Fixed
+- Built-in explanations (EN/PT): skipped derivations filled in — multiply/subtract both sides when rearranging equations; fraction conversions show LCM, multiplier (LCM/bottom), and converted fraction; whole-to-fraction via n=n/1.
+
+### Changed
+- App version **2.1.13**. Schema remains **10**.
+
 ## [2.1.12] - 2026-12-31
 
 ### Fixed
