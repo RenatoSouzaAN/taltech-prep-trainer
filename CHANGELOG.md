@@ -2,6 +2,13 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.10] - 2026-12-31
+
+### Changed
+- Built-in lessons: every worked example states what is asked; quadratic factoring shows the quadratic formula (and derives the pair rule when factoring); remainder checks show how quotient and remainder are found.
+- Systems of equations: clearer “multiply first” motivation; product-system example solved with the quadratic formula.
+- App version **2.1.10**. Schema remains **10**.
+
 ## [2.1.9] - 2026-12-29
 
 ### Changed
