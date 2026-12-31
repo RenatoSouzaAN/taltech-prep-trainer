@@ -2,6 +2,14 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.11] - 2026-12-31
+
+### Fixed
+- Copying rendered KaTeX on Windows WebView2 no longer pastes MathML + TeX annotation + HTML three times glued together; each formula pastes once as `$TeX$` / `$$TeX$$` (capture-phase copy handler + Ctrl+C host-clipboard fallback).
+
+### Changed
+- App version **2.1.11**. Schema remains **10**.
+
 ## [2.1.10] - 2026-12-31
 
 ### Changed

@@ -232,7 +232,8 @@ table.mdtable{border-collapse:collapse;width:auto;min-width:100%;font-size:13.5p
 table.mdtable th,table.mdtable td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
 table.mdtable th{background:var(--pri2);color:var(--ink);font-weight:650;white-space:nowrap}
 table.mdtable .katex{font-size:1em}
-.katex-mathml{position:absolute!important;clip:rect(1px,1px,1px,1px)!important;padding:0!important;border:0!important;height:1px!important;width:1px!important;overflow:hidden!important;white-space:nowrap!important;user-select:none!-webkit-user-select:none}
+/* Visually hide MathML; keep it selectable so copy can read <annotation> TeX (do not user-select:none). */
+.katex-mathml{position:absolute!important;clip:rect(1px,1px,1px,1px)!important;padding:0!important;border:0!important;height:1px!important;width:1px!important;overflow:hidden!important;white-space:nowrap!important}
 .qlib-sec{margin:16px 0 8px;font-size:1.05em}.qlib-area{margin:12px 0 4px;font-weight:650;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.03em}.qlib-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .qex{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.qexsteps{margin:8px 0;padding-left:1.3em;line-height:1.5}.qexsteps li{margin:4px 0}
 .qmethod{margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;background:var(--bg)}
@@ -295,6 +296,16 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "" };
 const NOVIDADES = {
+  "2.1.11": {
+    pt: [
+      "Versão <b>2.1.11</b>.",
+      "Copiar matemática no Windows cola cada fórmula uma vez como <code>$...$</code> / <code>$$...$$</code> (sem triplicar MathML + TeX + HTML)."
+    ],
+    en: [
+      "Version <b>2.1.11</b>.",
+      "Copying math on Windows pastes each formula once as <code>$...$</code> / <code>$$...$$</code> (no MathML + TeX + HTML triple)."
+    ]
+  },
   "2.1.10": {
     pt: [
       "Versão <b>2.1.10</b>.",
@@ -2889,10 +2900,92 @@ function katexHTML(tex, display) {
   try {
     if (typeof katex === "undefined" || !katex.renderToString) return null;
     // $...$ → inline span (displayMode false); $$...$$ → block (.katex-display)
-    // htmlAndMathml: MathML <annotation> holds the TeX source so copy-tex can paste $...$ / $$...$$.
+    // htmlAndMathml: MathML <annotation> holds the TeX source for clipboard ($...$ / $$...$$).
     return katex.renderToString(String(tex), { throwOnError: true, displayMode: !!display, strict: "ignore", output: "htmlAndMathml" });
   } catch (e) { return null; }
 }
+/** Closest .katex element for a selection boundary node. */
+function katexClosest(node) {
+  const el = node && (node.nodeType === 1 ? node : node.parentElement);
+  return el && el.closest ? el.closest(".katex") : null;
+}
+/** TeX from a rendered .katex node, wrapped once as $...$ or $$...$$. */
+function katexTexWrapped(katexEl) {
+  if (!katexEl || !katexEl.querySelector) return null;
+  const ann = katexEl.querySelector(".katex-mathml annotation, annotation");
+  if (!ann) return null;
+  const tex = String(ann.textContent || "").trim();
+  if (!tex) return null;
+  const display = !!(katexEl.closest && katexEl.closest(".katex-display")) ||
+    (katexEl.parentElement && katexEl.parentElement.classList && katexEl.parentElement.classList.contains("katex-display"));
+  return display ? ("$$" + tex + "$$") : ("$" + tex + "$");
+}
+/**
+ * Plain text for a Range: each .katex appears exactly once as $TeX$ / $$TeX$$.
+ * Returns null when the range has no KaTeX (caller should keep the browser default).
+ */
+function katexPlainFromRange(range) {
+  if (!range) return null;
+  const frag = range.cloneContents();
+  if (!frag.querySelector || !frag.querySelector(".katex, .katex-mathml, .katex-html")) return null;
+  let out = "";
+  const walk = (node) => {
+    if (!node) return;
+    if (node.nodeType === 3) { out += node.nodeValue; return; }
+    if (node.nodeType !== 1) return;
+    const el = node;
+    if (el.classList && el.classList.contains("katex")) {
+      const w = katexTexWrapped(el);
+      out += w != null ? w : "";
+      return; // skip MathML + HTML children (avoids triple paste)
+    }
+    if (el.classList && (el.classList.contains("katex-mathml") || el.classList.contains("katex-html"))) return;
+    for (let c = el.firstChild; c; c = c.nextSibling) walk(c);
+  };
+  for (let c = frag.firstChild; c; c = c.nextSibling) walk(c);
+  return out;
+}
+/** Expand range so partial selections inside a formula include the whole .katex node. */
+function katexExpandRange(range) {
+  const r = range.cloneRange();
+  const sk = katexClosest(r.startContainer);
+  if (sk) r.setStartBefore(sk);
+  const ek = katexClosest(r.endContainer);
+  if (ek) r.setEndAfter(ek);
+  return r;
+}
+function katexSelectionPlain() {
+  const sel = window.getSelection && window.getSelection();
+  if (!sel || sel.isCollapsed || sel.rangeCount < 1) return null;
+  return katexPlainFromRange(katexExpandRange(sel.getRangeAt(0)));
+}
+/** Capture-phase copy: rewrite clipboard when the selection contains KaTeX (WebView2-safe). */
+document.addEventListener("copy", function (e) {
+  try {
+    if (!e.clipboardData) return;
+    const plain = katexSelectionPlain();
+    if (plain == null) return;
+    e.clipboardData.setData("text/plain", plain);
+    e.preventDefault();
+  } catch (err) {}
+}, true);
+/** Ctrl/Cmd+C fallback when the host skips clipboardData on the copy event (some WebView2 paths). */
+document.addEventListener("keydown", function (e) {
+  try {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+    if (String(e.key || "").toLowerCase() !== "c") return;
+    const plain = katexSelectionPlain();
+    if (plain == null) return;
+    e.preventDefault();
+    // Prefer host clipboard (goCopyText); fall back to async Clipboard API.
+    Promise.resolve().then(async () => {
+      try {
+        if (typeof API !== "undefined" && API.copy) await API.copy(plain);
+        else if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(plain);
+      } catch (err) {}
+    });
+  } catch (err) {}
+}, true);
 /** True when $...$ is a closed pair with non-empty inner and no whitespace right after the opening $. */
 function isPairedInlineMath(inner) {
   return !!(inner && inner.length && !/^\s/.test(inner));
