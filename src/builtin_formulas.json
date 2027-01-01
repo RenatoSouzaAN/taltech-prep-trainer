@@ -7,8 +7,8 @@
       },
       "formula": "$(+)\\cdot(+)=(+)$\n$(-)\\cdot(-)=(+)$\n$(+)\\cdot(-)=(-)$\n$(-)\\cdot(+)=(-)$",
       "note": {
-        "en": "Same signs give positive; different signs give negative. Example: $(-4)(-5)=20$. $(-4)(5)=-20$",
-        "pt": "Sinais iguais dão positivo; sinais diferentes dão negativo. Exemplo: $(-4)(-5)=20$. $(-4)(5)=-20$"
+        "en": "Same signs give positive; different signs give negative. Example: $(-4)(-5)$ is $20$, $(-4)(5)=-20$",
+        "pt": "Sinais iguais dão positivo; sinais diferentes dão negativo. Exemplo: $(-4)(-5)$ é $20$, $(-4)(5)=-20$"
       }
     },
     {
@@ -18,8 +18,8 @@
       },
       "formula": "$(+)\\div(+)=(+)$\n$(-)\\div(-)=(+)$\n$(+)\\div(-)=(-)$\n$(-)\\div(+)=(-)$",
       "note": {
-        "en": "Same rules as multiplication. Example: $\\frac{-20}{-4}=5$. $\\frac{-20}{4}=-5$",
-        "pt": "Mesmas regras da multiplicação. Exemplo: $\\frac{-20}{-4}=5$. $\\frac{-20}{4}=-5$"
+        "en": "Same rules as multiplication. Example: $\\frac{-20}{-4}$ is $5$, $\\frac{-20}{4}=-5$",
+        "pt": "Mesmas regras da multiplicação. Exemplo: $\\frac{-20}{-4}$ é $5$, $\\frac{-20}{4}=-5$"
       }
     },
     {
@@ -29,8 +29,8 @@
       },
       "formula": "$a+(-b)=a-b$\n$a-(-b)=a+b$",
       "note": {
-        "en": "Example: $8+(-3) = 8-3$. which is $5$. $8-(-3) = 8+3$, which is $11$",
-        "pt": "Exemplo: $8+(-3) = 8-3$. que é $5$. $8-(-3) = 8+3$, que é $11$"
+        "en": "Example: $8+(-3)$ is $8-3$, which is $5$; $8-(-3)=8+3$, which is $11$",
+        "pt": "Exemplo: $8+(-3)$ é $8-3$, que é $5$; $8-(-3)=8+3$, que é $11$"
       }
     },
     {
@@ -51,8 +51,8 @@
       },
       "formula": "1. $(\\ )$ parentheses\n2. $a^n$ and roots\n3. $\\times$ and $\\div$, left to right\n4. $+$ and $-$, left to right",
       "note": {
-        "en": "Example: $3+2\\cdot5^2= 3+2\\cdot25$, which is $3+50$, which is $53$",
-        "pt": "Exemplo: $3+2\\cdot5^2= 3+2\\cdot25$, que é $3+50$, que é $53$"
+        "en": "Example: $3+2\\cdot5^2=3+2\\cdot25$, which is $3+50$, which is $53$",
+        "pt": "Exemplo: $3+2\\cdot5^2=3+2\\cdot25$, que é $3+50$, que é $53$"
       }
     },
     {
@@ -99,8 +99,8 @@
       },
       "formula": "$\\text{even}=2k$\n$\\text{odd}=2k+1$",
       "note": {
-        "en": "$k$ is any integer. 0 is even. Example: $8=2\\cdot4$. $7=2\\cdot3+1$",
-        "pt": "$k$ é qualquer inteiro. 0 é par. Exemplo: $8=2\\cdot4$. $7=2\\cdot3+1$"
+        "en": "$k$ is any integer. 0 is even. Example: $8$ is $2\\cdot4$, $7=2\\cdot3+1$",
+        "pt": "$k$ é qualquer inteiro. 0 é par. Exemplo: $8$ é $2\\cdot4$, $7=2\\cdot3+1$"
       }
     },
     {
@@ -110,8 +110,8 @@
       },
       "formula": "$\\text{even}\\pm\\text{even}=\\text{even}$\n$\\text{odd}\\pm\\text{odd}=\\text{even}$\n$\\text{even}\\pm\\text{odd}=\\text{odd}$",
       "note": {
-        "en": "Example: $4+6 =10$ (even). $3+5 = 8$ (even). $4+3 = 7$ (odd)",
-        "pt": "Exemplo: $4+6 =10$ (par). $3+5 = 8$ (par). $4+3 = 7$ (ímpar)"
+        "en": "Example: $4+6$ is $10$ (even), $3+5$ is $8$ (even), $4+3=7$ (odd)",
+        "pt": "Exemplo: $4+6$ é $10$ (par), $3+5$ é $8$ (par), $4+3=7$ (ímpar)"
       }
     },
     {
@@ -121,8 +121,8 @@
       },
       "formula": "$\\text{even}\\cdot\\text{even}=\\text{even}$\n$\\text{even}\\cdot\\text{odd}=\\text{even}$\n$\\text{odd}\\cdot\\text{odd}=\\text{odd}$",
       "note": {
-        "en": "A product is odd only if every factor is odd; one even factor makes it even. Example: $4\\cdot6=24$. $4\\cdot3=12$. $3\\cdot5=15$",
-        "pt": "Um produto só é ímpar se todos os fatores forem ímpares; um fator par já o torna par. Exemplo: $4\\cdot6=24$. $4\\cdot3=12$. $3\\cdot5=15$"
+        "en": "A product is odd only if every factor is odd; one even factor makes it even. Example: $4\\cdot6$ is $24$, $4\\cdot3$ is $12$, $3\\cdot5=15$",
+        "pt": "Um produto só é ímpar se todos os fatores forem ímpares; um fator par já o torna par. Exemplo: $4\\cdot6$ é $24$, $4\\cdot3$ é $12$, $3\\cdot5=15$"
       }
     }
   ],
@@ -191,8 +191,8 @@
       },
       "formula": "$\\div3$: digit sum divisible by 3\n$\\div9$: digit sum divisible by 9",
       "note": {
-        "en": "Example: 231: $2+3+1 = 6$. divisible by 3. 729: $7+2+9 = 18$, divisible by 9",
-        "pt": "Exemplo: 231: $2+3+1 = 6$. divisível por 3. 729: $7+2+9 = 18$, divisível por 9"
+        "en": "Example: 231: $2+3+1$ is $6$, divisible by 3; 729: $7+2+9=18$, divisible by 9",
+        "pt": "Exemplo: 231: $2+3+1$ é $6$, divisível por 3; 729: $7+2+9=18$, divisível por 9"
       }
     },
     {
@@ -353,8 +353,8 @@
       },
       "formula": "$ad>bc\\Rightarrow\\frac{a}{b}>\\frac{c}{d}$\n$ad<bc\\Rightarrow\\frac{a}{b}<\\frac{c}{d}$\n$ad=bc$\n$\\Rightarrow$ $\\frac{a}{b}=\\frac{c}{d}$",
       "note": {
-        "en": "Cross-multiply; valid when $b,d>0$. Example: $\\frac{3}{5}$ vs $\\frac{4}{7}$: $3\\cdot7=21$ > $5\\cdot4 is 20$, so $\\frac{3}{5}$ is larger",
-        "pt": "Multiplique em cruz; vale quando $b,d>0$. Exemplo: $\\frac{3}{5}$ e $\\frac{4}{7}$: $3\\cdot7=21$ > $5\\cdot4 é 20$, então $\\frac{3}{5}$ é maior"
+        "en": "Cross-multiply; valid when $b,d>0$. Example: $\\frac{3}{5}$ vs $\\frac{4}{7}$: $3\\cdot7$ is $21$ > $5\\cdot4=20$, so $\\frac{3}{5}$ is larger",
+        "pt": "Multiplique em cruz; vale quando $b,d>0$. Exemplo: $\\frac{3}{5}$ e $\\frac{4}{7}$: $3\\cdot7$ é $21$ > $5\\cdot4=20$, então $\\frac{3}{5}$ é maior"
       }
     },
     {
@@ -491,8 +491,8 @@
       },
       "formula": "decimal places in product = decimal places of first factor + decimal places of second",
       "note": {
-        "en": "Multiply as integers, then place the decimal point. Example: $0.3\\cdot0.04=0.012$ (1 + 2  is  3 places)",
-        "pt": "Multiplique como inteiros e depois coloque a vírgula. Exemplo: $0{,}3\\cdot0{,}04 = 0{. }012$ (1 + 2 = 3 casas)"
+        "en": "Multiply as integers, then place the decimal point. Example: $0.3\\cdot0.04$ is $0.012$ (1 + 2 = 3 places)",
+        "pt": "Multiplique como inteiros e depois coloque a vírgula. Exemplo: $0{,}3\\cdot0{,}04$ é $0{,}012$ (1 + 2 = 3 casas)"
       }
     },
     {
@@ -572,8 +572,8 @@
       },
       "formula": "increase by $r$: $\\text{new}=\\text{old}\\cdot(1+r)$\ndecrease by $r$: $\\text{new}=\\text{old}\\cdot(1-r)$",
       "note": {
-        "en": "$r$ is the rate as a decimal. Example: 80 increased by 25%: $80\\cdot1.25=100$. decreased by 25%: $80\\cdot0.75=60$",
-        "pt": "$r$ é a taxa em decimal. Exemplo: 80 com aumento de 25%: $80\\cdot1{,}25 = 100$. com desconto de 25%: $80\\cdot0{. }75 = 60$"
+        "en": "$r$ is the rate as a decimal. Example: 80 increased by 25%: $80\\cdot1.25$ is $100$; decreased by 25%: $80\\cdot0.75=60$",
+        "pt": "$r$ é a taxa em decimal. Exemplo: 80 com aumento de 25%: $80\\cdot1{,}25$ é $100$; com desconto de 25%: $80\\cdot0{,}75=60$"
       }
     },
     {
@@ -594,8 +594,8 @@
       },
       "formula": "$I=P\\cdot r\\cdot t$\ntotal $=P+I$\n$P+I=P(1+rt)$",
       "note": {
-        "en": "Principal times rate times time. Example: $P=200$. $r=0.05$. $t$ is 3: $I=30$",
-        "pt": "Capital vezes taxa vezes tempo. Exemplo: $P=200$. $r=0{,}05$. $t$ is 3: $I=30$"
+        "en": "Principal times rate times time. Example: $P$ is $200$, $r$ is $0.05$, $t$ is $3$: $I=30$",
+        "pt": "Capital vezes taxa vezes tempo. Exemplo: $P$ é $200$, $r$ é $0{,}05$, $t$ é $3$: $I=30$"
       }
     }
   ],
@@ -618,8 +618,8 @@
       },
       "formula": "ratio $a:b$, total $T$\nfirst share $=\\frac{a}{a+b}\\cdot T$\nsecond share $=\\frac{b}{a+b}\\cdot T$",
       "note": {
-        "en": "Example: $2:3$ of 40: $\\frac{2}{5}\\cdot40=16$. Also $\\frac{3}{5}\\cdot40=24$",
-        "pt": "Exemplo: $2:3$ de 40: $\\frac{2}{5}\\cdot40=16$. Também $\\frac{3}{5}\\cdot40=24$"
+        "en": "Example: $2:3$ of 40: $\\frac{2}{5}\\cdot40$ is $16$ and $\\frac{3}{5}\\cdot40=24$",
+        "pt": "Exemplo: $2:3$ de 40: $\\frac{2}{5}\\cdot40$ é $16$ e $\\frac{3}{5}\\cdot40=24$"
       }
     },
     {
@@ -721,8 +721,8 @@
       },
       "formula": "$(ab)^n=a^nb^n$\n$\\left(\\frac{a}{b}\\right)^n=\\frac{a^n}{b^n}$",
       "note": {
-        "en": "Distribute the exponent to each factor. Example: $(2\\cdot5)^3= 2^3\\cdot5^3$, which is $1000$",
-        "pt": "Distribua o expoente para cada fator. Exemplo: $(2\\cdot5)^3= 2^3\\cdot5^3$, que é $1000$"
+        "en": "Distribute the exponent to each factor. Example: $(2\\cdot5)^3=2^3\\cdot5^3$, which is $1000$",
+        "pt": "Distribua o expoente para cada fator. Exemplo: $(2\\cdot5)^3=2^3\\cdot5^3$, que é $1000$"
       }
     },
     {
@@ -743,7 +743,7 @@
         "en": "Zero exponent",
         "pt": "Expoente zero"
       },
-      "formula": "$a^0=1$ for $a\\neq0$\nExample: $7^0=1$. $(-3)^0=1$",
+      "formula": "$a^0=1$ for $a\\neq0$\nExample: $7^0$ is $1$, $(-3)^0=1$",
       "note": {
         "en": "$0^0$ is not defined",
         "pt": "$0^0$ não é definido"
@@ -778,8 +778,8 @@
       },
       "formula": "$a>1$: bigger exponent $\\Rightarrow$ bigger power\n$0<a<1$: bigger exponent $\\Rightarrow$ smaller power\n$a<-1$: even exponent $\\Rightarrow(+)$, odd exponent $\\Rightarrow(-)$",
       "note": {
-        "en": "Example: $\\left(\\frac{1}{2}\\right)^2=\\frac{1}{4}$ > $\\left(\\frac{1}{2}\\right)^3 is \\frac{1}{8}$. $(-2)^2=4$. $(-2)^3=-8$",
-        "pt": "Exemplo: $\\left(\\frac{1}{2}\\right)^2=\\frac{1}{4}$ > $\\left(\\frac{1}{2}\\right)^3 is \\frac{1}{8}$. $(-2)^2=4$. $(-2)^3=-8$"
+        "en": "Example: $\\left(\\frac{1}{2}\\right)^2$ is $\\frac{1}{4}$ > $\\left(\\frac{1}{2}\\right)^3$ is $\\frac{1}{8}$; $(-2)^2$ is $4$, $(-2)^3=-8$",
+        "pt": "Exemplo: $\\left(\\frac{1}{2}\\right)^2$ é $\\frac{1}{4}$ > $\\left(\\frac{1}{2}\\right)^3$ é $\\frac{1}{8}$; $(-2)^2$ é $4$, $(-2)^3=-8$"
       }
     }
   ],
@@ -824,8 +824,8 @@
       },
       "formula": "$\\sqrt{a+b}\\neq\\sqrt a+\\sqrt b$\n$\\sqrt{a-b}\\neq\\sqrt a-\\sqrt b$",
       "note": {
-        "en": "Roots do not distribute over addition or subtraction. Example: $\\sqrt{9+16}=5$. But $3+4=7$",
-        "pt": "Raízes não se distribuem sobre soma ou subtração. Exemplo: $\\sqrt{9+16}=5$. Mas $3+4=7$"
+        "en": "Roots do not distribute over addition or subtraction. Example: $\\sqrt{9+16}$ is $5$, but $3+4=7$",
+        "pt": "Raízes não se distribuem sobre soma ou subtração. Exemplo: $\\sqrt{9+16}$ é $5$, mas $3+4=7$"
       }
     },
     {
@@ -962,7 +962,7 @@
         "en": "Substitution",
         "pt": "Substituição"
       },
-      "formula": "$y=kx+m$. Also $ax+by=c$\n$\\Rightarrow ax+b(kx+m)=c$",
+      "formula": "$y$ is $kx+m$ and $ax+by=c$\n$\\Rightarrow ax+b(kx+m)=c$",
       "note": {
         "en": "Isolate one variable and plug it into the other equation",
         "pt": "Isole uma variável e substitua na outra equação"
@@ -984,7 +984,7 @@
         "en": "Sum and difference",
         "pt": "Soma e diferença"
       },
-      "formula": "$x+y=s$. Also $x-y=d$\n$x=\\frac{s+d}{2}$\n$y=\\frac{s-d}{2}$",
+      "formula": "$x+y$ is $s$ and $x-y=d$\n$x=\\frac{s+d}{2}$\n$y=\\frac{s-d}{2}$",
       "note": {
         "en": "Add the two equations to get $2x$; subtract to get $2y$",
         "pt": "Some as duas equações para obter $2x$; subtraia para obter $2y$"
@@ -1056,8 +1056,8 @@
       },
       "formula": "$\\frac{1}{T}=\\frac{1}{a}+\\frac{1}{b}+\\cdots$",
       "note": {
-        "en": "Add the rates of each worker. Example: $a=3$. $b$ is 6: $\\frac{1}{T}= \\frac{1}{3}+\\frac{1}{6}$, which is $\\frac{1}{2}$, so $T is 2$",
-        "pt": "Some as taxas de cada trabalhador. Exemplo: $a=3$. $b$ is 6: $\\frac{1}{T}= \\frac{1}{3}+\\frac{1}{6}$, que é $\\frac{1}{2}$, então $T é 2$"
+        "en": "Add the rates of each worker. Example: $a$ is $3$, $b$ is $6$: $\\frac{1}{T}$ is $\\frac{1}{3}+\\frac{1}{6}$, which is $\\frac{1}{2}$, so $T=2$",
+        "pt": "Some as taxas de cada trabalhador. Exemplo: $a$ é $3$, $b$ é $6$: $\\frac{1}{T}$ é $\\frac{1}{3}+\\frac{1}{6}$, que é $\\frac{1}{2}$, então $T=2$"
       }
     },
     {
@@ -1089,7 +1089,7 @@
         "en": "Zero product",
         "pt": "Produto nulo"
       },
-      "formula": "$AB=0$\n$. So $ $A=0$ or $B is 0$",
+      "formula": "$AB=0$\n$\\Rightarrow$ $A$ is $0$ or $B=0$",
       "note": {
         "en": "Set each factor equal to zero",
         "pt": "Iguale cada fator a zero"
@@ -1262,7 +1262,7 @@
         "en": "Equation",
         "pt": "Equação"
       },
-      "formula": "$|x|=k$. $k>0. So x=k$ or $x is -k$\n$|x|=0$\n$\\Rightarrow$ $x=0$\n$|x|=k$, $k<0\\Rightarrow$ no solution",
+      "formula": "$|x|$ is $k$, $k>0\\Rightarrow x$ is $k$ or $x=-k$\n$|x|=0$\n$\\Rightarrow$ $x=0$\n$|x|=k$, $k<0\\Rightarrow$ no solution",
       "note": {
         "en": "Two solutions when $k>0$",
         "pt": "Duas soluções quando $k>0$"
@@ -2536,7 +2536,7 @@
         "en": "Evaluating a function",
         "pt": "Avaliar uma função"
       },
-      "formula": "$f(a)$: replace every $x$ with $a$\nExample: $f(x)=2x+1$. $f(3)=2\\cdot3+1$\n$2\\cdot3+1=7$",
+      "formula": "$f(a)$: replace every $x$ with $a$\nExample: $f(x)$ is $2x+1$, $f(3)=2\\cdot3+1$\n$2\\cdot3+1=7$",
       "note": {
         "en": "Replace every $x$ with $a$",
         "pt": "Troque todo $x$ por $a$"
