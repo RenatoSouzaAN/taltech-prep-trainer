@@ -241,13 +241,17 @@ table.mdtable{border-collapse:collapse;width:auto;min-width:100%;font-size:13.5p
 table.mdtable th,table.mdtable td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
 table.mdtable th{background:var(--pri2);color:var(--ink);font-weight:650;white-space:nowrap}
 table.mdtable .katex{font-size:1em}
-.mdgraphs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 16px}
-@media(max-width:860px){.mdgraphs{grid-template-columns:1fr}}
-.mdgraph{margin:0;padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--prompt);display:flex;flex-direction:column;gap:6px;min-width:0}
+.mdgraphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0 16px}
+.mdgraphs.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mdgraphs.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:860px){.mdgraphs,.mdgraphs.cols-2,.mdgraphs.cols-3{grid-template-columns:1fr}}
+.mdgraph{margin:0;padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--prompt);display:flex;flex-direction:column;gap:6px;min-width:0;overflow:hidden}
 .mdgraph-h{font-weight:650;font-size:13.5px;line-height:1.3;color:var(--ink)}
 .mdgraph-eq{font-size:13px;color:var(--mut);line-height:1.35}
-.mdgraph svg{width:100%;height:auto;display:block;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+.mdgraph svg{width:100%;height:auto;display:block;border-radius:6px;background:var(--card);border:1px solid var(--line);max-width:100%}
 .mdgraph figcaption{font-size:12.5px;color:var(--mut);line-height:1.35;margin:0}
+.side-body .mdgraphs{margin-top:0;margin-bottom:14px}
+.side-body .mdgraph{padding:8px}
 /* Visually hide MathML; keep it selectable so copy can read <annotation> TeX (do not user-select:none). */
 .katex-mathml{position:absolute!important;clip:rect(1px,1px,1px,1px)!important;padding:0!important;border:0!important;height:1px!important;width:1px!important;overflow:hidden!important;white-space:nowrap!important}
 .qlib-sec{margin:16px 0 8px;font-size:1.05em}.qlib-area{margin:12px 0 4px;font-weight:650;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.03em}.qlib-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
@@ -312,6 +316,18 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "" };
 const NOVIDADES = {
+  "2.1.15": {
+    pt: [
+      "Versão <b>2.1.15</b>.",
+      "Lições com figuras SVG offline (mesmo estilo das parábolas): Linhas e ângulos (6 painéis, incl. transversal), triângulos, Pitágoras, polígonos, círculos, sólidos, plano cartesiano, inequações/valor absoluto, Venn, boxplot/quartis/normal/DP, razão em barra.",
+      "Gaveta Fórmulas: quando a matéria tem figura, ela aparece acima das fórmulas."
+    ],
+    en: [
+      "Version <b>2.1.15</b>.",
+      "Lessons with offline SVG figures (same approach as the quadratic parabolas): Lines and angles (6 panels, including transversal), triangles, Pythagoras, polygons, circles, solids, coordinate plane, inequalities/absolute value, Venn, boxplot/quartiles/normal/SD, ratio bar model.",
+      "Formulas drawer: when a subject has a figure, it appears above the formulas."
+    ]
+  },
   "2.1.14": {
     pt: [
       "Versão <b>2.1.14</b>.",
@@ -3465,13 +3481,21 @@ function quadraticDeltaGraphsHTML() {
       })
     }
   ];
-  return `<div class="mdgraphs">${panels.map(p =>
+  return `<div class="mdgraphs cols-3">${panels.map(p =>
     `<figure class="mdgraph" data-quadgraph>
       <div class="mdgraph-h">${fmtText(p.title)}</div>
       <div class="mdgraph-eq">${fmtText(p.eq)}</div>
       ${p.svg}
       <figcaption>${fmtText(p.cap)}</figcaption>
     </figure>`).join("")}</div>`;
+}
+/*__LESSON_FIGS__*/
+function mdFenceHTML(line) {
+  const t = String(line || "").trim();
+  if (/^:::quadgraphs\s*$/.test(t)) return quadraticDeltaGraphsHTML();
+  const m = t.match(/^:::figs\s+([a-z0-9-]+)\s*$/i);
+  if (m) return lessonFigsHTML(m[1]) || "";
+  return null;
 }
 function mdLite(s) {
   const lines = String(s == null ? "" : s).replace(/\r\n/g, "\n").trim().split("\n");
@@ -3481,10 +3505,8 @@ function mdLite(s) {
   while (i < lines.length) {
     const line = lines[i];
     if (!String(line).trim()) { i++; continue; }
-    if (/^:::quadgraphs\s*$/.test(String(line).trim())) {
-      out.push(quadraticDeltaGraphsHTML());
-      i++; continue;
-    }
+    const fence = mdFenceHTML(line);
+    if (fence != null) { if (fence) out.push(fence); i++; continue; }
     const tab = tryConsumeMdTable(lines, i);
     if (tab) { out.push(tab.html); i = tab.next; continue; }
     const hm = line.match(/^(#{1,3})\s+(.*)$/);
@@ -3513,7 +3535,7 @@ function mdLite(s) {
     }
     const para = [];
     while (i < lines.length && String(lines[i]).trim()
-      && !/^:::quadgraphs\s*$/.test(String(lines[i]).trim())
+      && mdFenceHTML(lines[i]) == null
       && !/^(#{1,3})\s+/.test(lines[i])
       && !/^[-*]\s+/.test(lines[i])
       && !/^\d+\.\s+/.test(lines[i])
@@ -6650,6 +6672,8 @@ function sideFormulasBody() {
   // No data-act on <select>: a click would hit the global [data-act] handler and paintSidePanel() would replace the DOM mid-open.
   let body = `<label class="mut" for="side-fsubj">${L("Matéria", "Subject")}</label>
     <select id="side-fsubj" style="width:100%;margin:6px 0 12px">${opts}</select>`;
+  const figs = sid ? lessonFigsHTML(sid) : "";
+  if (figs) body += `<div class="side-figs"><div class="mut" style="margin-bottom:6px">${L("Figura", "Picture")}</div>${figs}</div>`;
   if (!snips.length) body += `<p class="mut">${L("Sem fórmulas nesta matéria.", "No formulas for this subject.")}</p>`;
   else body += snips.map(s => `<div class="formula-block">${s.title ? `<div class="ft">${esc(s.title)}</div>` : ""}<div class="ff">${fmtText(s.formula)}</div>${s.note ? `<div class="fn">${fmtText(s.note)}</div>` : ""}</div>`).join("");
   return body;

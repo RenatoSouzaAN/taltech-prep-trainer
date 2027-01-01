@@ -51,6 +51,11 @@ var katexJS string
 //go:embed katex/copy-tex.min.js
 var katexCopyTexJS string
 
+// Inline SVG lesson figures (:::figs <id>); injected into index.html at startup.
+//
+//go:embed lesson_figs.js
+var lessonFigsJS string
+
 var (
 	user32           = windows.NewLazySystemDLL("user32.dll")
 	kernel32         = windows.NewLazySystemDLL("kernel32.dll")
@@ -330,6 +335,7 @@ func main() {
 	safeLessons := strings.ReplaceAll(builtinLessonsJSON, "</", "<\\/")
 	html = strings.Replace(html, "/*__LESSONS__*/[]", safeLessons, 1)
 	html = strings.Replace(html, `/*__VER__*/"dev"`, `"`+appVersion+`"`, 1)
+	html = strings.Replace(html, "/*__LESSON_FIGS__*/", strings.ReplaceAll(lessonFigsJS, "</", "<\\/"), 1)
 	// KaTeX offline: inject CSS+JS + copy-tex (escape </script> inside the JS payloads).
 	katexTag := "<style>" + katexCSS + "</style><script>" + strings.ReplaceAll(katexJS, "</", "<\\/") + "</script>" +
 		"<script>" + strings.ReplaceAll(katexCopyTexJS, "</", "<\\/") + "</script>"

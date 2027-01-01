@@ -2,6 +2,16 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.15] - 2027-01-01
+
+### Added
+- Inline offline SVG lesson figures via `:::figs <id>` (same pipeline as `:::quadgraphs`): Lines and angles (6 panels including transversal), triangle angles/types, Pythagoras, triangle area, similar triangles, quadrilaterals, polygon angle sum, circles, solids, coordinate distance, slope, inequalities and absolute value on a number line, Venn sets, boxplot, quartiles, normal curve / SD, ratio bar model.
+- Formulas drawer shows the matching figure strip when the selected subject has one.
+- EN/PT labels on every figure; theme-aware via CSS variables (light/dark).
+
+### Changed
+- App version **2.1.15**. Schema remains **10**.
+
 ## [2.1.14] - 2026-12-31
 
 ### Fixed
