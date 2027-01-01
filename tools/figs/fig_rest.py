@@ -258,8 +258,8 @@ def fig_ge_circles():
     ax.plot([0, r], [0, 0], color=A, lw=2.8, zorder=3)
     lab(ax, r * 0.62, -0.48, "r", A, fontsize=14, ha="center")
 
-    # Center label in the NE pocket between radius (0°) and diameter (~110°)
-    lab(ax, 0.55, 0.72, "center", FG, fontsize=12, ha="center")
+    # Center label in the open NE pocket (between radius at 0° and diameter ~110°)
+    lab(ax, 1.15, 0.55, "center", FG, fontsize=12, ha="left")
 
     # Chord + short top arc; arc label sits beside the arc on the right
     ch_y = 1.65
