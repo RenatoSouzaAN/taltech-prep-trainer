@@ -165,3 +165,4 @@ def f_triangle_golden():
     return F
 import figs_tri
 import figs_coord, figs_geo1, figs_geo2, figs_data
+import figs_lesson220

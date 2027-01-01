@@ -9,7 +9,7 @@ const path = require('path');
 const fs = require('fs');
 const SRC = path.join(__dirname, '..', 'src');
 const puppeteer = require(path.join(SRC, 'node_modules', 'puppeteer-core'));
-const OUT = process.argv[2] || path.join('/opt/cursor/artifacts', 'lesson-figs-2.1.19');
+const OUT = process.argv[2] || path.join('/opt/cursor/artifacts', 'lesson-figs-2.1.20');
 fs.mkdirSync(OUT, { recursive: true });
 
 const katexCSS = fs.readFileSync(path.join(SRC, 'katex', 'katex.bundle.css'), 'utf8');
@@ -28,7 +28,7 @@ let html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')
   .replace('/*__DICTIONARY__*/[]', () => fs.readFileSync(path.join(SRC, 'builtin_dictionary.json'), 'utf8').replace(/<\//g, '<\\/'))
   .replace('/*__LESSONS__*/[]', () => fs.readFileSync(path.join(SRC, 'builtin_lessons.json'), 'utf8').replace(/<\//g, '<\\/'))
   .replace('/*__LESSON_FIGS__*/', () => figsJS.replace(/<\//g, '<\\/'))
-  .replace('/*__VER__*/"dev"', '"2.1.19"')
+  .replace('/*__VER__*/"dev"', '"2.1.20"')
   .split('<!--__KATEX__-->').join(katexTag);
 
 const LIGHT_SAMPLES = ['ge-circles', 'ge-triangle-golden', 'st-normal', 'ge-pythagorean', 'ge-angles-lines'];
@@ -46,15 +46,15 @@ const LIGHT_SAMPLES = ['ge-circles', 'ge-triangle-golden', 'st-normal', 'ge-pyth
   await page.evaluateOnNewDocument(() => {
     window.goReady = true;
     window.goGetProgress = async () => JSON.stringify({
-      app: 'TreinoTalTech', schemaVersion: 10, appVersion: '2.1.19',
-      ultimaVersaoVista: '2.1.19', settings: { theme: 'dark', language: 'en', autoSpeak: false, gravar: false, preferPackIssue: true, greExamDate: '', formulaSubjectSort: 'az' },
+      app: 'TreinoTalTech', schemaVersion: 10, appVersion: '2.1.20',
+      ultimaVersaoVista: '2.1.20', settings: { theme: 'dark', language: 'en', autoSpeak: false, gravar: false, preferPackIssue: true, greExamDate: '', formulaSubjectSort: 'az' },
       sessoes: {}, learnedSubjects: {}, quantQStats: {}, verbalQStats: {}, vocabSRS: {}
     });
     window.goSaveProgress = async () => true;
     window.goSetTitle = () => {};
     window.goListPacks = async () => [];
     window.goUpdateCheckStart = async () => ({ id: 'noop' });
-    window.goUpdateCheckPoll = async () => ({ done: true, result: { current: '2.1.19', latest: '2.1.19', newer: false } });
+    window.goUpdateCheckPoll = async () => ({ done: true, result: { current: '2.1.20', latest: '2.1.20', newer: false } });
     window.goClipboardWrite = async () => true;
     window.goOpenFolder = async () => {};
     window.goPickFile = async () => null;

@@ -391,8 +391,8 @@ def f_sd():
         squares = " + ".join(fmt(float(d * d)) for d in dev)
         F.text(0.40, axis - 0.72, f"Squared deviations: {squares}", FG, ha="left")
         F.text(7.05, axis - 0.72, f"Total: {fmt(sq)}", FG, ha="left")
-        F.text(9.60, axis - 0.72,
-               "SD = " + rf"$\sqrt{{{fmt(sq)} \div {len(data)}}}$", c, ha="right")
+        # Unicode radical at HEAD size — mathtext \sqrt ships ~7px and reads tiny in-app.
+        F.text(9.60, axis - 0.72, f"SD = √({fmt(sq)} ÷ {len(data)})", c, ha="right", size=HEAD, weight="bold")
         if idx == 0:
             divider(F, top - 2.20)
 

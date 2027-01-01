@@ -192,166 +192,136 @@ L 673.2 315.36
 " clip-path="url(#pb150b4412a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round"/>
    </g>
    <g id="text_1">
-    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="360" y="22.917656" transform="rotate(-0 360 22.917656)">Same mean, different standard deviations</text>
+    <text style="fill: currentColor; font: 700 15px 'DejaVu Sans'; text-anchor: middle" x="360" y="22.917656" transform="rotate(-0 360 22.917656)">Same mean, different standard deviations</text>
    </g>
    <g id="text_2">
-    <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #ffb454" x="28.8" y="51.747363" transform="rotate(-0 28.8 51.747363)">Spread out: 0, 1, 5, 9, 10</text>
+    <text style="fill: #ffb454; font: 700 13.5px 'DejaVu Sans'; text-anchor: start" x="28.8" y="51.965156" transform="rotate(-0 28.8 51.965156)">Spread out: 0, 1, 5, 9, 10</text>
    </g>
    <g id="text_3">
-    <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #ffb454" x="691.2" y="51.746836" transform="rotate(-0 691.2 51.746836)">SD ≈ 4.05</text>
+    <text style="fill: #ffb454; font: 700 13.5px 'DejaVu Sans'; text-anchor: end" x="691.2" y="51.965156" transform="rotate(-0 691.2 51.965156)">SD ≈ 4.05</text>
    </g>
    <g id="text_4">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffb454" x="46.8" y="87.48707" transform="rotate(-0 46.8 87.48707)">−5</text>
+    <text style="fill: #ffb454; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="46.8" y="87.689219" transform="rotate(-0 46.8 87.689219)">−5</text>
    </g>
    <g id="text_5">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffb454" x="109.44" y="87.48707" transform="rotate(-0 109.44 87.48707)">−4</text>
+    <text style="fill: #ffb454; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="109.44" y="87.689219" transform="rotate(-0 109.44 87.689219)">−4</text>
    </g>
    <g id="text_6">
-    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #7ee081" x="360" y="87.48707" transform="rotate(-0 360 87.48707)">Mean: 5</text>
+    <text style="fill: #7ee081; font: 700 12.5px 'DejaVu Sans'; text-anchor: middle" x="360" y="87.689219" transform="rotate(-0 360 87.689219)">Mean: 5</text>
    </g>
    <g id="text_7">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffb454" x="610.56" y="87.48707" transform="rotate(-0 610.56 87.48707)">+4</text>
+    <text style="fill: #ffb454; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="610.56" y="87.689219" transform="rotate(-0 610.56 87.689219)">+4</text>
    </g>
    <g id="text_8">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffb454" x="673.2" y="87.48707" transform="rotate(-0 673.2 87.48707)">+5</text>
+    <text style="fill: #ffb454; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="673.2" y="87.689219" transform="rotate(-0 673.2 87.689219)">+5</text>
    </g>
    <g id="text_9">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="46.8" y="156.60707" transform="rotate(-0 46.8 156.60707)">0</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="46.8" y="156.809219" transform="rotate(-0 46.8 156.809219)">0</text>
    </g>
    <g id="text_10">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="109.44" y="156.60707" transform="rotate(-0 109.44 156.60707)">1</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="109.44" y="156.809219" transform="rotate(-0 109.44 156.809219)">1</text>
    </g>
    <g id="text_11">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="172.08" y="156.60707" transform="rotate(-0 172.08 156.60707)">2</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="172.08" y="156.809219" transform="rotate(-0 172.08 156.809219)">2</text>
    </g>
    <g id="text_12">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="234.72" y="156.60707" transform="rotate(-0 234.72 156.60707)">3</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="234.72" y="156.809219" transform="rotate(-0 234.72 156.809219)">3</text>
    </g>
    <g id="text_13">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="297.36" y="156.60707" transform="rotate(-0 297.36 156.60707)">4</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="297.36" y="156.809219" transform="rotate(-0 297.36 156.809219)">4</text>
    </g>
    <g id="text_14">
-    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #7ee081" x="360" y="156.60707" transform="rotate(-0 360 156.60707)">5</text>
+    <text style="fill: #7ee081; font: 700 12.5px 'DejaVu Sans'; text-anchor: middle" x="360" y="156.809219" transform="rotate(-0 360 156.809219)">5</text>
    </g>
    <g id="text_15">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="422.64" y="156.60707" transform="rotate(-0 422.64 156.60707)">6</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="422.64" y="156.809219" transform="rotate(-0 422.64 156.809219)">6</text>
    </g>
    <g id="text_16">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="485.28" y="156.60707" transform="rotate(-0 485.28 156.60707)">7</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="485.28" y="156.809219" transform="rotate(-0 485.28 156.809219)">7</text>
    </g>
    <g id="text_17">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="547.92" y="156.60707" transform="rotate(-0 547.92 156.60707)">8</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="547.92" y="156.809219" transform="rotate(-0 547.92 156.809219)">8</text>
    </g>
    <g id="text_18">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="610.56" y="156.60707" transform="rotate(-0 610.56 156.60707)">9</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="610.56" y="156.809219" transform="rotate(-0 610.56 156.809219)">9</text>
    </g>
    <g id="text_19">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="673.2" y="156.60707" transform="rotate(-0 673.2 156.60707)">10</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="673.2" y="156.809219" transform="rotate(-0 673.2 156.809219)">10</text>
    </g>
    <g id="text_20">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="28.8" y="187.567559" transform="rotate(-0 28.8 187.567559)">Squared deviations: 25 + 16 + 0 + 16 + 25</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: start" x="28.8" y="187.769219" transform="rotate(-0 28.8 187.769219)">Squared deviations: 25 + 16 + 0 + 16 + 25</text>
    </g>
    <g id="text_21">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="507.6" y="187.567559" transform="rotate(-0 507.6 187.567559)">Total: 82</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: start" x="507.6" y="187.769219" transform="rotate(-0 507.6 187.769219)">Total: 82</text>
    </g>
    <g id="text_22">
-    <!-- SD = $\sqrt{82 \div 5}$ -->
-    <g style="fill: #ffb454" transform="translate(605.2 189.818535)">
-     <text>
-      <tspan x="0" y="-0.09375" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #ffb454">S</tspan>
-      <tspan x="7.93457" y="-0.09375" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #ffb454">D</tspan>
-      <tspan x="17.559814" y="-0.09375" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #ffb454"> </tspan>
-      <tspan x="21.533203" y="-0.09375" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #ffb454">=</tspan>
-      <tspan x="32.006836" y="-0.09375" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #ffb454"> </tspan>
-      <tspan x="45.173035" y="0.0625" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #ffb454">8</tspan>
-      <tspan x="53.125916" y="0.0625" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #ffb454">2</tspan>
-      <tspan x="63.514099" y="0.0625" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #ffb454">÷</tspan>
-      <tspan x="76.423035" y="0.0625" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #ffb454">5</tspan>
-      <tspan x="35.980225" y="-2.046875" style="font-size: 7.231055px; font-family: 'STIXSizeOneSym'; fill: #ffb454">√</tspan>
-     </text>
-     <rect x="43.610535" y="-14.21875" width="42.327881" height="0.78125"/>
-    </g>
+    <text style="fill: #ffb454; font: 700 13.5px 'DejaVu Sans'; text-anchor: end" x="691.2" y="188.051484" transform="rotate(-0 691.2 188.051484)">SD = √(82 ÷ 5)</text>
    </g>
    <g id="text_23">
-    <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5aa9ff" x="28.8" y="228.147363" transform="rotate(-0 28.8 228.147363)">Bunched together: 3, 4, 5, 6, 7</text>
+    <text style="fill: #5aa9ff; font: 700 13.5px 'DejaVu Sans'; text-anchor: start" x="28.8" y="228.312422" transform="rotate(-0 28.8 228.312422)">Bunched together: 3, 4, 5, 6, 7</text>
    </g>
    <g id="text_24">
-    <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #5aa9ff" x="691.2" y="228.146836" transform="rotate(-0 691.2 228.146836)">SD ≈ 1.41</text>
+    <text style="fill: #5aa9ff; font: 700 13.5px 'DejaVu Sans'; text-anchor: end" x="691.2" y="228.365156" transform="rotate(-0 691.2 228.365156)">SD ≈ 1.41</text>
    </g>
    <g id="text_25">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5aa9ff" x="234.72" y="263.88707" transform="rotate(-0 234.72 263.88707)">−2</text>
+    <text style="fill: #5aa9ff; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="234.72" y="264.089219" transform="rotate(-0 234.72 264.089219)">−2</text>
    </g>
    <g id="text_26">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5aa9ff" x="297.36" y="263.88707" transform="rotate(-0 297.36 263.88707)">−1</text>
+    <text style="fill: #5aa9ff; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="297.36" y="264.089219" transform="rotate(-0 297.36 264.089219)">−1</text>
    </g>
    <g id="text_27">
-    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #7ee081" x="360" y="263.88707" transform="rotate(-0 360 263.88707)">Mean: 5</text>
+    <text style="fill: #7ee081; font: 700 12.5px 'DejaVu Sans'; text-anchor: middle" x="360" y="264.089219" transform="rotate(-0 360 264.089219)">Mean: 5</text>
    </g>
    <g id="text_28">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5aa9ff" x="422.64" y="263.88707" transform="rotate(-0 422.64 263.88707)">+1</text>
+    <text style="fill: #5aa9ff; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="422.64" y="264.089219" transform="rotate(-0 422.64 264.089219)">+1</text>
    </g>
    <g id="text_29">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5aa9ff" x="485.28" y="263.88707" transform="rotate(-0 485.28 263.88707)">+2</text>
+    <text style="fill: #5aa9ff; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="485.28" y="264.089219" transform="rotate(-0 485.28 264.089219)">+2</text>
    </g>
    <g id="text_30">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="46.8" y="333.00707" transform="rotate(-0 46.8 333.00707)">0</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="46.8" y="333.209219" transform="rotate(-0 46.8 333.209219)">0</text>
    </g>
    <g id="text_31">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="109.44" y="333.00707" transform="rotate(-0 109.44 333.00707)">1</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="109.44" y="333.209219" transform="rotate(-0 109.44 333.209219)">1</text>
    </g>
    <g id="text_32">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="172.08" y="333.00707" transform="rotate(-0 172.08 333.00707)">2</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="172.08" y="333.209219" transform="rotate(-0 172.08 333.209219)">2</text>
    </g>
    <g id="text_33">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="234.72" y="333.00707" transform="rotate(-0 234.72 333.00707)">3</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="234.72" y="333.209219" transform="rotate(-0 234.72 333.209219)">3</text>
    </g>
    <g id="text_34">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="297.36" y="333.00707" transform="rotate(-0 297.36 333.00707)">4</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="297.36" y="333.209219" transform="rotate(-0 297.36 333.209219)">4</text>
    </g>
    <g id="text_35">
-    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #7ee081" x="360" y="333.00707" transform="rotate(-0 360 333.00707)">5</text>
+    <text style="fill: #7ee081; font: 700 12.5px 'DejaVu Sans'; text-anchor: middle" x="360" y="333.209219" transform="rotate(-0 360 333.209219)">5</text>
    </g>
    <g id="text_36">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="422.64" y="333.00707" transform="rotate(-0 422.64 333.00707)">6</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="422.64" y="333.209219" transform="rotate(-0 422.64 333.209219)">6</text>
    </g>
    <g id="text_37">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="485.28" y="333.00707" transform="rotate(-0 485.28 333.00707)">7</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="485.28" y="333.209219" transform="rotate(-0 485.28 333.209219)">7</text>
    </g>
    <g id="text_38">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="547.92" y="333.00707" transform="rotate(-0 547.92 333.00707)">8</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="547.92" y="333.209219" transform="rotate(-0 547.92 333.209219)">8</text>
    </g>
    <g id="text_39">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="610.56" y="333.00707" transform="rotate(-0 610.56 333.00707)">9</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="610.56" y="333.209219" transform="rotate(-0 610.56 333.209219)">9</text>
    </g>
    <g id="text_40">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="673.2" y="333.00707" transform="rotate(-0 673.2 333.00707)">10</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="673.2" y="333.209219" transform="rotate(-0 673.2 333.209219)">10</text>
    </g>
    <g id="text_41">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="28.8" y="363.967559" transform="rotate(-0 28.8 363.967559)">Squared deviations: 4 + 1 + 0 + 1 + 4</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: start" x="28.8" y="364.169219" transform="rotate(-0 28.8 364.169219)">Squared deviations: 4 + 1 + 0 + 1 + 4</text>
    </g>
    <g id="text_42">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="507.6" y="363.967559" transform="rotate(-0 507.6 363.967559)">Total: 10</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: start" x="507.6" y="364.169219" transform="rotate(-0 507.6 364.169219)">Total: 10</text>
    </g>
    <g id="text_43">
-    <!-- SD = $\sqrt{10 \div 5}$ -->
-    <g style="fill: #5aa9ff" transform="translate(605.2 366.218535)">
-     <text>
-      <tspan x="0" y="-0.09375" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #5aa9ff">S</tspan>
-      <tspan x="7.93457" y="-0.09375" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #5aa9ff">D</tspan>
-      <tspan x="17.559814" y="-0.09375" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #5aa9ff"> </tspan>
-      <tspan x="21.533203" y="-0.09375" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #5aa9ff">=</tspan>
-      <tspan x="32.006836" y="-0.09375" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #5aa9ff"> </tspan>
-      <tspan x="45.173035" y="0.0625" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #5aa9ff">1</tspan>
-      <tspan x="53.125916" y="0.0625" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #5aa9ff">0</tspan>
-      <tspan x="63.514099" y="0.0625" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #5aa9ff">÷</tspan>
-      <tspan x="76.423035" y="0.0625" style="font-size: 12.5px; font-family: 'DejaVu Sans'; fill: #5aa9ff">5</tspan>
-      <tspan x="35.980225" y="-2.046875" style="font-size: 7.231055px; font-family: 'STIXSizeOneSym'; fill: #5aa9ff">√</tspan>
-     </text>
-     <rect x="43.610535" y="-14.21875" width="42.327881" height="0.78125"/>
-    </g>
+    <text style="fill: #5aa9ff; font: 700 13.5px 'DejaVu Sans'; text-anchor: end" x="691.2" y="364.451484" transform="rotate(-0 691.2 364.451484)">SD = √(10 ÷ 5)</text>
    </g>
    <g id="text_44">
-    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="360" y="402.847559" transform="rotate(-0 360 402.847559)">Both means are 5. Values above the dots are deviations from the mean.</text>
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="360" y="403.049219" transform="rotate(-0 360 403.049219)">Both means are 5. Values above the dots are deviations from the mean.</text>
    </g>
    <g id="line2d_36">
     <defs>

@@ -334,6 +334,20 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "", formulaSubjectSort: "az" };
 const NOVIDADES = {
+  "2.1.20": {
+    pt: [
+      "Versão <b>2.1.20</b>.",
+      "Igualdades encadeadas nas lições/fórmulas/banco embutido reescritas em um passo por linha; teste unitário impede regressão.",
+      "Lições: pergunta do passo 5 (área isósceles) + figura triângulo×quadrado; altura compartilhada com figuras <code>sharedh</code>/<code>kne</code>; markup △ em semelhantes; desvio padrão com radical legível.",
+      "Drill: Figura 34 retags para semelhantes; variante Pitágoras adaptada com $OP=10\\sqrt{34}$."
+    ],
+    en: [
+      "Version <b>2.1.20</b>.",
+      "Chained equalities in built-in lessons/formulas/bank rewritten to one equality per step; unit test blocks regressions.",
+      "Lessons: isosceles-area Step 5 question + triangle×square figure; shared-height <code>sharedh</code>/<code>kne</code> figures; △ markup in similar triangles; readable SD radical.",
+      "Drill: Figure 34 retagged to similar triangles; adapted Pythagoras companion with $OP=10\\sqrt{34}$."
+    ]
+  },
   "2.1.19": {
     pt: [
       "Versão <b>2.1.19</b>.",
@@ -5401,6 +5415,26 @@ async function loadEts() {
   ETS = null; ETS_STATE = "none";
 }
 
+/** Retag pack items that need a lesson not yet implied by their current subtopic.
+ *  Geometry Figure 34 (24/40 similar triangles → NO) was often tagged ge-pythagorean. */
+function greFixQuantTags(q) {
+  if (!q || typeof q !== "object") return q;
+  const blob = [q.prompt, q.solution, q.solutionEn, q.note, q.id].map(x => String(x || "")).join("\n");
+  const looksFig34Similar = /Figure\s*34/i.test(blob) &&
+    (/24\s*\/\s*40|24\/ON|\bON\b|\bNO\b/i.test(blob) || /40\s*\/\s*50/.test(blob));
+  const givesHypForPythag = /10\\sqrt\{34\}|10√34|10\s*\\sqrt\s*\{\s*34\s*\}/i.test(blob) &&
+    /NO|ON/.test(blob) && /50/.test(blob);
+  if (looksFig34Similar && !givesHypForPythag) {
+    q.subtopic = "ge-similar-triangles";
+    q.topic = q.topic || "lines-angles-triangles";
+    const req = new Set(Array.isArray(q.requiredSubtopics) ? q.requiredSubtopics : []);
+    req.delete("ge-pythagorean");
+    req.add("ge-similar-triangles");
+    q.requiredSubtopics = Array.from(req);
+  }
+  return q;
+}
+
 async function loadGrePack() {
   // Idempotent: always restore built-in banks, then merge whatever goGreData() returns (empty = pack removed).
   DATA.greVerbal = JSON.parse(JSON.stringify(GRE_BASELINE.verbal));
@@ -5427,8 +5461,8 @@ async function loadGrePack() {
     }
     if (Array.isArray(o.quant) && o.quant.length) {
       const m = byId(DATA.quant || []);
-      o.quant.forEach(x => { if (x && x.id) m[x.id] = x; });
-      DATA.quant = Object.values(m);
+      o.quant.forEach(x => { if (x && x.id) m[x.id] = greFixQuantTags(x); });
+      DATA.quant = Object.values(m).map(greFixQuantTags);
     }
     if (Array.isArray(o.forms) && o.forms.length) {
       if (!DATA.grePractice) DATA.grePractice = { forms: [] };
