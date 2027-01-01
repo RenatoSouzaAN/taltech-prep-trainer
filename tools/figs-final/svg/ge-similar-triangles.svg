@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg class="mpl-lesson-fig" xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="403.2pt" viewBox="0 0 720 403.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 403.2 
+L 720 403.2 
+L 720 0 
+L 0 0 
+L 0 403.2 
+z
+" style="fill: none; opacity: 0"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 264.96 83.52 
+L 190.656 182.592 
+L 345.456 182.592 
+z
+" clip-path="url(#p097817f9bb)" style="fill: #7ee081; opacity: 0.14"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 112.32 331.2 
+C 112.32 326.058517 111.12277 320.986968 108.823429 316.388286 
+C 106.524088 311.789604 103.185186 307.78889 99.072 304.704 
+L 79.2 331.2 
+z
+" clip-path="url(#p097817f9bb)" style="fill: #ffb454; opacity: 0.55; stroke: #ffb454; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 216.576 182.592 
+C 216.576 178.568231 215.639037 174.599192 213.839553 171.000224 
+C 212.040068 167.401255 209.427015 164.270262 206.208 161.856 
+L 190.656 182.592 
+z
+" clip-path="url(#p097817f9bb)" style="fill: #ffb454; opacity: 0.6; stroke: #ffb454; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 445.314772 305.495104 
+C 441.492812 308.600447 438.41111 312.519461 436.294707 316.965962 
+C 434.178303 321.412463 433.08 326.275517 433.08 331.2 
+L 466.2 331.2 
+z
+" clip-path="url(#p097817f9bb)" style="fill: #c792ea; opacity: 0.55; stroke: #c792ea; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 329.111039 162.475125 
+C 326.11994 164.905393 323.708173 167.972448 322.051857 171.452318 
+C 320.395542 174.932189 319.536 178.738057 319.536 182.592 
+L 345.456 182.592 
+z
+" clip-path="url(#p097817f9bb)" style="fill: #c792ea; opacity: 0.6; stroke: #c792ea; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 245.52 109.44 
+C 251.299436 113.774577 258.365836 116.054097 265.588771 115.913898 
+C 272.811706 115.7737 279.784324 113.221681 285.391201 108.666094 
+L 264.96 83.52 
+z
+" clip-path="url(#p097817f9bb)" style="fill: #ff6b6b; opacity: 0.45; stroke: #ff6b6b; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 264.96 83.52 
+L 79.2 331.2 
+" clip-path="url(#p097817f9bb)" style="fill: none; stroke: #5aa9ff; stroke-width: 2.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 79.2 331.2 
+L 466.2 331.2 
+" clip-path="url(#p097817f9bb)" style="fill: none; stroke: #5aa9ff; stroke-width: 2.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 466.2 331.2 
+L 264.96 83.52 
+" clip-path="url(#p097817f9bb)" style="fill: none; stroke: #5aa9ff; stroke-width: 2.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 190.656 182.592 
+L 345.456 182.592 
+" clip-path="url(#p097817f9bb)" style="fill: none; stroke: #7ee081; stroke-width: 3.2; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="360" y="22.917656" transform="rotate(-0 360 22.917656)">A line parallel to one side cuts off a similar triangle</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="264.96" y="66.60707" transform="rotate(-0 264.96 66.60707)">A</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="59.880373" y="344.106884" transform="rotate(-0 59.880373 344.106884)">B</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="466.2" y="358.20707" transform="rotate(-0 466.2 358.20707)">C</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="177.1728" y="175.72667" transform="rotate(-0 177.1728 175.72667)">D</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="358.164568" y="175.513359" transform="rotate(-0 358.164568 175.513359)">E</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="202.344" y="117.20507" transform="rotate(-0 202.344 117.20507)">AD = 4</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="109.464" y="241.04507" transform="rotate(-0 109.464 241.04507)">DB = 6</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #7ee081" x="268.056" y="208.87907" transform="rotate(-0 268.056 208.87907)">DE = 5</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="272.7" y="359.64707" transform="rotate(-0 272.7 359.64707)">BC = 12.5</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="514.8" y="78.916895" transform="rotate(-0 514.8 78.916895)">DE ∥ BC, so ADE ~ ABC.</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="514.8" y="114.84707" transform="rotate(-0 514.8 114.84707)">AB = 4 + 6</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="514.8" y="143.647559" transform="rotate(-0 514.8 143.647559)">So the whole side is 10</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #ffb454" x="514.8" y="184.687559" transform="rotate(-0 514.8 184.687559)">k = 10 ÷ 4</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #ffb454" x="514.8" y="213.487559" transform="rotate(-0 514.8 213.487559)">Scale factor is 2.5</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #7ee081" x="514.8" y="254.52707" transform="rotate(-0 514.8 254.52707)">BC = 5 · 2.5</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #7ee081" x="514.8" y="283.327559" transform="rotate(-0 514.8 283.327559)">So BC is 12.5</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="514.8" y="324.367559" transform="rotate(-0 514.8 324.367559)">Area ratio: k² = 6.25</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="514.8" y="365.277656" transform="rotate(-0 514.8 365.277656)">Same color = equal angles</text>
+   </g>
+   <g id="line2d_5">
+    <path d="M 260.136 174.672 
+L 272.808 182.592 
+L 260.136 190.512 
+" clip-path="url(#p097817f9bb)" style="fill: none; stroke: #7ee081; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 264.78 323.28 
+L 277.452 331.2 
+L 264.78 339.12 
+" clip-path="url(#p097817f9bb)" style="fill: none; stroke: #7ee081; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_7">
+    <defs>
+     <path id="m03d639daf5" d="M 0 2 
+C 0.530406 2 1.03916 1.789267 1.414214 1.414214 
+C 1.789267 1.03916 2 0.530406 2 0 
+C 2 -0.530406 1.789267 -1.03916 1.414214 -1.414214 
+C 1.03916 -1.789267 0.530406 -2 0 -2 
+C -0.530406 -2 -1.03916 -1.789267 -1.414214 -1.414214 
+C -1.789267 -1.03916 -2 -0.530406 -2 0 
+C -2 0.530406 -1.789267 1.03916 -1.414214 1.414214 
+C -1.03916 1.789267 -0.530406 2 0 2 
+z
+" style="stroke: currentColor; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#p097817f9bb)">
+     <use xlink:href="#m03d639daf5" x="190.656" y="182.592" style="fill: currentColor; stroke: currentColor; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_8">
+    <g clip-path="url(#p097817f9bb)">
+     <use xlink:href="#m03d639daf5" x="345.456" y="182.592" style="fill: currentColor; stroke: currentColor; stroke-width: 2"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p097817f9bb">
+   <rect x="0" y="0" width="720" height="403.2"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -2,6 +2,17 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.19] - 2027-01-01
+
+### Changed
+- All 40 lesson/Formulas figures replaced with the reviewed final SVGs from `tools/figs-final/svg/` (embedded verbatim; XML/DOCTYPE stripped only; viewBox kept).
+- Figure generator lives under `tools/figs-final/` (matplotlib); old `tools/figs/` pipeline removed.
+- Foreground strokes/text already use `currentColor` in the shipped SVGs; the app sets `color: var(--ink)` on `.mpl-lesson-fig` so ink tracks light/dark theme. Accent colors (#5aa9ff, #ffb454, …) and muted grid `#3b4663` are unchanged.
+- App version **2.1.19**. Schema remains **10**. Formulas A–Z/Curriculum picker unchanged.
+
+### Added
+- PNG lesson-UI captures under `/opt/cursor/artifacts/lesson-figs-2.1.19/` (dark for every id; light samples).
+
 ## [2.1.18] - 2027-01-01
 
 ### Changed

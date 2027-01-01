@@ -44,6 +44,5 @@ stt/
 stt-modelo/
 
 # matplotlib figure build scratch
-tools/figs/out/
-tools/figs/__pycache__/
+tools/figs-final/__pycache__/
 src/lesson_figs_assets/
