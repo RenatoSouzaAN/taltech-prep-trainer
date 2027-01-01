@@ -12,10 +12,14 @@ All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented i
 - Drill gating: pack Geometry Figure 34 retagged to `ge-similar-triangles`; adapted Pythagoras companion gives $OP=10\sqrt{34}$ and asks for NO.
 - App version **2.1.20**. Schema remains **10**. New figures: `ge-tri-sq`, `ge-sharedh`, `ge-kne`, `ge-fig34`, `ge-rect-corners` (A label unified), `ge-nofixed` redrawn off-centre (46 embedded SVGs).
 
+### Fixed
+- Today's session Correct n / progress bar could drop an already-answered item (e.g. show 0/3 ~60% on question 5 of 5) when `quantDailySyncProgress` rewrote n solely from `quantIdsAnsweredToday` and an id was missing after retag/swap or a stats edge. Rounds now keep `answeredIds` / `answeredOkIds`; sync merges daily gaps but never removes session answers.
+
 ### Added
 - Full-window figure viewer for lesson and Formulas figures: scale-to-fit SVG, wheel/+− zoom, drag-pan when zoomed, Esc/close/backdrop dismiss, hover enlarge hint; theme colors kept.
 - Formulas subject picker: selected row uses accent fill, left bar, and ✓ (distinct from hover); opens scrolled so the current subject is centered (A–Z and Curriculum).
 - PNG lesson-UI captures under `/opt/cursor/artifacts/lesson-fixes-2.1.20/` and `lesson-fixes-2.1.20b/` (viewer + dropdown).
+- UI test walks QC/MC/MA/NE/DI with Don't know, wrong, and right answers and asserts Correct n after each step (including a simulated stats drop).
 
 ## [2.1.19] - 2027-01-01
 

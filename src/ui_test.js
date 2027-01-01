@@ -4021,6 +4021,92 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     return true;
   }), 'v2.1.20: fig viewer + selected subject fill/check (A–Z & Curriculum)');
 
+  console.log('90) v2.1.20: session Correct n walks every Quant type (idk/wrong/right) and survives stats drop');
+  ok(await p.evaluate(() => {
+    const _render = render, _persist = persist;
+    render = () => {}; persist = () => {};
+    try {
+      window.__quantToday = '2027-01-01';
+      const qs = [
+        { id: 'walk-qc', type: 'QC', topic: 'geometry', subtopic: 'ge-pythagorean', prompt: 'QC?', options: ['A', 'B', 'C', 'D'], answer: 'A', solutionEn: 'A', solution: 'A' },
+        { id: 'walk-mc', type: 'MC', topic: 'geometry', subtopic: 'ge-pythagorean', prompt: 'MC?', options: ['1', '2', '3', '4'], answer: '2', solutionEn: '2', solution: '2' },
+        { id: 'walk-ma', type: 'MA', topic: 'geometry', subtopic: 'ge-pythagorean', prompt: 'MA?', options: ['1', '2', '3', '4'], answers: ['1', '3'], solutionEn: '1 3', solution: '1 3' },
+        { id: 'walk-ne', type: 'NE', topic: 'geometry', subtopic: 'ge-pythagorean', prompt: 'NE?', answer: '3/4', accept: ['3/4', '0.75'], solutionEn: '3/4', solution: '3/4' },
+        { id: 'walk-di', type: 'DI', qtype: 'MC', topic: 'geometry', subtopic: 'ge-pythagorean', prompt: 'DI?', options: ['A', 'B'], answer: 'B', solutionEn: 'B', solution: 'B' }
+      ];
+      DATA.quant = (DATA.quant || []).filter(q => !String(q.id || '').startsWith('walk-')).concat(qs);
+      P.quantQStats = {};
+      P.quantHoje = {
+        date: '2027-01-01', kind: 'weekday', subjectCount: 1, subjectIds: ['ge-pythagorean'], subjectI: 0,
+        subjectQs: { 'ge-pythagorean': qs.map(q => q.id) }, topics: ['geometry'],
+        part: 'learn', learnIds: qs.map(q => q.id), drillIds: [], satIds: null, vocabIds: [], verbalIds: [],
+        verbalSkipped: true, vocabI: 0, showLesson: false, misses: [], verbalMisses: [], label: 'Pythag walk'
+      };
+      delete SESS['quantDaily:learn'];
+      Q.mode = 'daily';
+      R = SESS['quantDaily:learn'] = newRound('quantDaily:learn', 'quantLearn', 'Session', 'ge-pythagorean', qs.slice(), makeQuantQ, 'quant');
+      R.queue = qs.slice();
+      R.i = 0; R.n = 0; R.ok = 0; R.done = false; R.answeredIds = []; R.answeredOkIds = [];
+      R.cur = R.makeQ(R.queue[0]);
+
+      const goNext = () => {
+        R.picked = []; R.done = false; R.neVal = ''; R.ask = false; R.lastIdk = false;
+        const answered = roundSkipAnsweredSet(R);
+        let i = R.i + 1;
+        while (i < R.queue.length && answered.has(R.queue[i].id)) i++;
+        R.i = i;
+        if (R.i < R.queue.length) R.cur = R.makeQ(R.queue[R.i]);
+        quantDailySyncProgress(R, 'learn');
+      };
+
+      // Q1 QC — Don't know
+      quantDontKnow();
+      if (R.n !== 1 || R.ok !== 0 || R.answeredIds.join() !== 'walk-qc') return 'qc-idk n/ok=' + R.n + '/' + R.ok;
+      goNext();
+      // Q2 MC — wrong
+      R.picked = ['1']; quantCheck('1');
+      if (R.n !== 2 || R.ok !== 0) return 'mc-wrong n/ok=' + R.n + '/' + R.ok;
+      goNext();
+      // Q3 MA — right
+      R.picked = ['1', '3']; quantCheck(null);
+      if (R.n !== 3 || R.ok !== 1) return 'ma-right n/ok=' + R.n + '/' + R.ok;
+      goNext();
+      // Q4 NE fraction — wrong
+      quantCheck('1/2');
+      if (R.n !== 4 || R.ok !== 1) return 'ne-wrong n/ok=' + R.n + '/' + R.ok;
+      // Simulate the v2.1.19 bug: daily stats lose Q4 after answer (retag / stats edge)
+      delete P.quantQStats['walk-ne'];
+      P.quantHoje.misses = (P.quantHoje.misses || []).filter(m => m && m.id !== 'walk-ne');
+      quantDailySyncProgress(R, 'learn');
+      if (R.n !== 4) return 'sync after stats-drop lost answer: n=' + R.n;
+      goNext();
+      if (R.i !== 4 || (R.cur && R.cur.item.id) !== 'walk-di') return 'expected Q5 di, got i=' + R.i + ' id=' + (R.cur && R.cur.item.id);
+      if (R.n !== 4) return 'on Q5 after stats-drop: n=' + R.n + ' ids=' + (R.answeredIds || []).join(',');
+      const nShow = Math.min(R.n, R.queue.length);
+      if (nShow !== 4 || Math.round(nShow / R.queue.length * 100) !== 80) return 'bar expected 80% with 0/4, got nShow=' + nShow;
+      // Q5 DI — Don't know
+      quantDontKnow();
+      if (R.n !== 5 || R.ok !== 1) return 'di-idk n/ok=' + R.n + '/' + R.ok;
+
+      // Library practice path also keeps answeredIds through types
+      delete SESS['greLesson:ge-pythagorean'];
+      const lib = newRound('greLesson:ge-pythagorean', 'greLesson', 'Practice', 'ge-pythagorean', qs.slice(), makeQuantQ, 'quant');
+      lib.queue = qs.slice(); lib.i = 0; lib.cur = lib.makeQ(lib.queue[0]); lib.answeredIds = []; lib.answeredOkIds = []; lib.n = 0; lib.ok = 0;
+      SESS[lib.key] = lib; R = lib; Q.mode = 'lessons'; Q.lessonId = 'ge-pythagorean';
+      quantDontKnow();
+      if (R.n !== 1 || !(R.answeredIds || []).includes('walk-qc')) return 'lib idk';
+      R.i = 1; R.done = false; R.cur = R.makeQ(R.queue[1]); R.picked = ['2']; quantCheck('2');
+      if (R.n !== 2 || R.ok !== 1) return 'lib mc right n/ok=' + R.n + '/' + R.ok;
+      R.i = 2; R.done = false; R.cur = R.makeQ(R.queue[2]); quantDontKnow();
+      R.i = 3; R.done = false; R.cur = R.makeQ(R.queue[3]); quantCheck('3/4');
+      R.i = 4; R.done = false; R.cur = R.makeQ(R.queue[4]); R.picked = ['A']; quantCheck('A');
+      if (R.n !== 5 || R.ok !== 2) return 'lib final n/ok=' + R.n + '/' + R.ok;
+      return true;
+    } finally {
+      render = _render; persist = _persist;
+    }
+  }), 'v2.1.20: Correct n stable across QC/MC/MA/NE/DI + stats-drop');
+
   await p.close();
 
   await b.close();

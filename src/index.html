@@ -370,14 +370,16 @@ const NOVIDADES = {
       "Igualdades encadeadas reescritas de novo (sem “X = Y. Então Y = Z”); um “=” por frase/linha ou palavras (“que é”); teste unitário reforçado (frase/linha/So-restate).",
       "Lições: pergunta do passo 5 (área isósceles) + figura triângulo×quadrado; altura compartilhada com figuras <code>sharedh</code>/<code>kne</code>; exemplo retângulo−cantos + <code>ge-rect-corners</code>; <code>ge-nofixed</code> (S em PR) com frase QC (D); markup △ em semelhantes; desvio padrão com radical legível.",
       "Drill: Figura 34 retags para semelhantes; variante Pitágoras adaptada com $OP=10\\sqrt{34}$.",
-      "Figuras (lições e gaveta Fórmulas) expandem em visualizador em tela cheia com zoom/pan; matéria selecionada no seletor com fundo/barra/✓ e rola para o centro ao abrir."
+      "Figuras (lições e gaveta Fórmulas) expandem em visualizador em tela cheia com zoom/pan; matéria selecionada no seletor com fundo/barra/✓ e rola para o centro ao abrir.",
+      "Contador Acertos e barra da sessão: cada resposta fica registrada na rodada (não some se a sync do dia / retag perder o id)."
     ],
     en: [
       "Version <b>2.1.20</b>.",
       "Chained equalities rewritten again (no “X = Y. So Y = Z”); one “=” per sentence/line or words (“which is”); unit test strengthened (sentence/line/So-restate).",
       "Lessons: isosceles-area Step 5 question + triangle×square figure; shared-height <code>sharedh</code>/<code>kne</code> figures; rectangle−corners worked example + <code>ge-rect-corners</code>; <code>ge-nofixed</code> (S on PR) with QC (D) sentence; △ markup in similar triangles; readable SD radical.",
       "Drill: Figure 34 retagged to similar triangles; adapted Pythagoras companion with $OP=10\\sqrt{34}$.",
-      "Figures (lessons and Formulas drawer) open in a full-window viewer with zoom/pan; selected subject in the picker uses a filled accent, left bar, and ✓, and scrolls into view on open."
+      "Figures (lessons and Formulas drawer) open in a full-window viewer with zoom/pan; selected subject in the picker uses a filled accent, left bar, and ✓, and scrolls into view on open.",
+      "Session Correct count and progress bar: every answer is kept on the round (no drop if daily sync / a retag loses the id)."
     ]
   },
   "2.1.19": {
@@ -1140,13 +1142,43 @@ let R = null; // sessão ativa: {key, mod, kind, label, set, queue, i, ok, n, cu
 let SESS = {};
 /** Raw session blobs that failed revive (e.g. pack ids not in DATA yet). Kept across persist until they revive. */
 let SESS_RAW = {};
-const SESS_FIELDS = ["mod", "kind", "label", "set", "i", "ok", "n", "done", "picked", "lastOk", "lastIdk", "missed", "missedItems", "neVal", "spokenI", "saved", "t0"];
+const SESS_FIELDS = ["mod", "kind", "label", "set", "i", "ok", "n", "done", "picked", "lastOk", "lastIdk", "missed", "missedItems", "neVal", "spokenI", "saved", "t0", "answeredIds", "answeredOkIds"];
 function sessRawKeepable(key, o) {
   if (!o || typeof o !== "object" || Array.isArray(o) || !Array.isArray(o.ids) || !o.ids.length) return false;
   // Only pack-backed banks: built-in vocab/frase ids are never "pending a pack".
   if (o.kind === "quant" || o.kind === "verbal") return true;
   const k = String(key || "");
   return k.startsWith("quantDaily:") || k.startsWith("quantLearn:") || k.startsWith("greLesson:") || k.startsWith("verbal:");
+}
+/** Record an answer on the round so n/ok never drop when daily sync/stats miss an id (retag, swap, idk edge). */
+function roundNoteAnswered(r, id, ok) {
+  if (!r || id == null || id === "") return;
+  if (!Array.isArray(r.answeredIds)) r.answeredIds = [];
+  if (!Array.isArray(r.answeredOkIds)) r.answeredOkIds = [];
+  const sid = String(id);
+  if (!r.answeredIds.includes(sid)) r.answeredIds.push(sid);
+  if (ok) {
+    if (!r.answeredOkIds.includes(sid)) r.answeredOkIds.push(sid);
+  } else {
+    r.answeredOkIds = r.answeredOkIds.filter(x => x !== sid);
+  }
+  r.n = r.answeredIds.length;
+  r.ok = r.answeredOkIds.length;
+}
+function roundEnsureAnsweredLists(r) {
+  if (!r) return;
+  if (!Array.isArray(r.answeredIds)) r.answeredIds = [];
+  if (!Array.isArray(r.answeredOkIds)) r.answeredOkIds = [];
+}
+/** Ids this round should treat as already answered (session list ∪ today's stats for daily). */
+function roundSkipAnsweredSet(r) {
+  roundEnsureAnsweredLists(r);
+  const set = new Set(r.answeredIds);
+  if (Q.mode === "daily" && r && r.key && String(r.key).startsWith("quantDaily:")) {
+    const daily = String(r.key).endsWith(":verbal") ? verbalIdsAnsweredToday() : quantIdsAnsweredToday();
+    daily.forEach(id => set.add(id));
+  }
+  return set;
 }
 function closeRound(r) {
   r = r || R;
@@ -1156,7 +1188,7 @@ const inProgress = r => !!(r && r.cur && (r.n > 0 || r.i > 0));
 function newRound(key, mod, label, set, items, makeQ, kind) {
   const old = SESS[key];
   if (old && old.cur) closeRound(old); // sessão descartada no meio: guarda o parcial em "Últimas rodadas"
-  R = SESS[key] = { key, mod, kind, label, set, queue: shuffle(items), i: 0, ok: 0, n: 0, makeQ, cur: null, done: false, picked: [], t0: now() };
+  R = SESS[key] = { key, mod, kind, label, set, queue: shuffle(items), i: 0, ok: 0, n: 0, makeQ, cur: null, done: false, picked: [], answeredIds: [], answeredOkIds: [], t0: now() };
   if (R.queue.length) R.cur = makeQ(R.queue[0]);
   return R;
 }
@@ -1169,9 +1201,9 @@ function useRound(key, create) {
 }
 function nextQ() {
   R.picked = []; R.done = false; R.neVal = ""; R.ask = false; R.lastIdk = false;
-  // Daily: jump to next unanswered-today id (gaps from a rebuilt session must not re-serve answered items).
+  // Daily: jump to next unanswered id (session answers ∪ answered-today; gaps must not re-serve done items).
   if (Q.mode === "daily" && R.key && String(R.key).startsWith("quantDaily:")) {
-    const answered = String(R.key).endsWith(":verbal") ? verbalIdsAnsweredToday() : quantIdsAnsweredToday();
+    const answered = roundSkipAnsweredSet(R);
     let i = R.i + 1;
     while (i < R.queue.length && answered.has(R.queue[i].id)) i++;
     R.i = i;
@@ -1188,7 +1220,9 @@ function nextQ() {
 // v1.3: linha de meta — selo (conjunto/tipo) · Questão X de N · barra · acertos · Nova sessão
 function roundHeader(badge) {
   const k = Math.min(R.i + 1, R.queue.length), N = R.queue.length;
-  return `<div class="qmeta">${badge ? `<span class="pill">${badge}</span>` : ""}<span class="qn">${L("Questão", "Question")} ${k} ${L("de", "of")} ${N}</span><div class="qprog" title="${R.n}/${N}"><i style="width:${N ? Math.round(R.n / N * 100) : 0}%"></i></div><span class="qscore" title="${L("Acertos nesta rodada", "Correct this round")}">${L("Acertos", "Correct")} <b>${R.ok}/${R.n}</b></span><button class="btn sm ghost" data-act="rnew" title="${L("Recomeçar este modo/conjunto do zero", "Restart this mode/set from scratch")}">${L("Nova sessão", "New session")}</button></div>`;
+  const nShow = Math.min(Math.max(0, R.n || 0), N || 0);
+  const okShow = Math.min(Math.max(0, R.ok || 0), nShow);
+  return `<div class="qmeta">${badge ? `<span class="pill">${badge}</span>` : ""}<span class="qn">${L("Questão", "Question")} ${k} ${L("de", "of")} ${N}</span><div class="qprog" title="${nShow}/${N}"><i style="width:${N ? Math.round(nShow / N * 100) : 0}%"></i></div><span class="qscore" title="${L("Acertos nesta rodada", "Correct this round")}">${L("Acertos", "Correct")} <b>${okShow}/${nShow}</b></span><button class="btn sm ghost" data-act="rnew" title="${L("Recomeçar este modo/conjunto do zero", "Restart this mode/set from scratch")}">${L("Nova sessão", "New session")}</button></div>`;
 }
 // nome da sessão no idioma atual (o rótulo salvo fica no idioma em que a rodada começou)
 function roundLabel(r) {
@@ -1277,6 +1311,9 @@ function reviveSession(key, o) {
   SESS_FIELDS.forEach(f => { if (o[f] !== undefined) r[f] = o[f]; });
   r.i = i; r.ok = Math.max(0, parseInt(o.ok, 10) || 0); r.n = Math.max(r.ok, parseInt(o.n, 10) || 0); r.done = !!o.done;
   r.picked = Array.isArray(o.picked) ? o.picked.slice() : [];
+  r.answeredIds = Array.isArray(o.answeredIds) ? o.answeredIds.map(String).filter(Boolean) : [];
+  r.answeredOkIds = Array.isArray(o.answeredOkIds) ? o.answeredOkIds.map(String).filter(Boolean) : [];
+  // Old saves: seed session lists from n/ok alone is impossible without ids — daily sync merges from today's stats.
   const item = queue[i], fresh = r.makeQ(item), opts = o.cur && o.cur.id === item.id && Array.isArray(o.cur.options) ? o.cur.options : null;
   let valid = false;
   if (o.kind === "verbal") valid = false; // always rebuild verbal (nested blanks / RC)
@@ -2642,15 +2679,30 @@ function quantDailySyncProgress(r, part) {
   if (!r || !r.queue || !r.queue.length) return r;
   const verbal = part === "verbal";
   const answeredSet = verbal ? verbalIdsAnsweredToday() : quantIdsAnsweredToday();
-  const answeredInQ = r.queue.filter(q => answeredSet.has(q.id));
-  r.n = answeredInQ.length;
-  r.ok = quantDailyAnsweredOkCount(answeredInQ, verbal);
+  roundEnsureAnsweredLists(r);
+  // Merge today's answered queue ids into the session lists (resume/gaps), but never drop
+  // ids already recorded this round (stats miss / retag / swap must not shrink Correct n).
+  r.queue.forEach(q => {
+    if (!q || !q.id || !answeredSet.has(q.id)) return;
+    const sid = String(q.id);
+    if (!r.answeredIds.includes(sid)) r.answeredIds.push(sid);
+    const st = verbal
+      ? ((P.verbalQStats && P.verbalQStats[q.id]) || {})
+      : ((P.quantQStats && P.quantQStats[q.id]) || {});
+    if (st.seen && st.lastOk === true) {
+      if (!r.answeredOkIds.includes(sid)) r.answeredOkIds.push(sid);
+    }
+  });
+  r.n = r.answeredIds.length;
+  r.ok = r.answeredOkIds.filter(id => r.answeredIds.includes(id)).length;
   if (r.done) return r;
+  const skip = new Set(r.answeredIds);
+  answeredSet.forEach(id => skip.add(id));
   const curId = r.cur && r.cur.item && r.cur.item.id;
   let idx = typeof r.i === "number" ? r.i : 0;
-  if (!curId || answeredSet.has(curId) || (r.queue[idx] && answeredSet.has(r.queue[idx].id))) {
+  if (!curId || skip.has(curId) || (r.queue[idx] && skip.has(r.queue[idx].id))) {
     idx = 0;
-    while (idx < r.queue.length && answeredSet.has(r.queue[idx].id)) idx++;
+    while (idx < r.queue.length && skip.has(r.queue[idx].id)) idx++;
     r.picked = []; r.lastIdk = false; r.done = false;
     if (idx >= r.queue.length) { r.cur = null; r.i = r.queue.length; }
     else { r.i = idx; r.cur = r.makeQ(r.queue[idx]); }
@@ -4132,7 +4184,8 @@ function quantCheck(val, opts) {
     R.picked = (R.picked || []).map(ansKey);
     ok = sameAnswerSet(R.picked, q.answers);
   } else { R.picked = [ansKey(val)]; ok = ansKey(val) === ansKey(q.answer); }
-  R.done = true; R.lastOk = ok; R.lastIdk = idk; R.n++; if (ok) R.ok++; R.ask = false;
+  R.done = true; R.lastOk = ok; R.lastIdk = idk; R.ask = false;
+  roundNoteAnswered(R, q.id, ok);
   Q.methodOpen = false; Q.methodI = 0;
   const spent = Q.qTimerAt ? Math.max(0, Date.now() - Q.qTimerAt) : 0;
   quantTouchStat(q.id, ok, spent, idk ? { idk: true } : null);
@@ -4487,7 +4540,8 @@ function verbalCheck(opts) {
       ok = got.length === want.length && got.every((x, i) => x === want[i]);
     } else ok = c.picked[0] === (Array.isArray(it.answers) ? it.answers[0] : it.answers);
   }
-  R.done = true; R.lastOk = ok; R.lastIdk = idk; R.n++; if (ok) R.ok++;
+  R.done = true; R.lastOk = ok; R.lastIdk = idk;
+  roundNoteAnswered(R, it.id, ok);
   try { dictFocusFromVerbal(it); } catch (e) {}
   verbalTouchStat(it.id, ok, idk);
   const daily = Q.mode === "daily" && R.mod === "verbalDaily";
