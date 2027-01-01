@@ -304,6 +304,41 @@ func TestMultiEqSentenceAndLineDetector(t *testing.T) {
 	}
 }
 
+// brokenIsIsHits flags "$X$ is $Y$ is" / "$X$ é $Y$ é" prose that comes from
+// wrongly rewriting a single equation "=" into "is"/"é".
+func brokenIsIsHits(s string) []string {
+	var hits []string
+	// Use (?:\s|$|[^A-Za-z]) after the second is/é: Go \b treats "é" as non-word,
+	// so "é\b" before a letter does not behave like English "is\b".
+	res := []*regexp.Regexp{
+		regexp.MustCompile(`(?i)\$[^$]+\$\s+is\s+\$[^$]+\$\s+is(?:\s|$|[^A-Za-z])`),
+		regexp.MustCompile(`\$[^$]+\$\s+é\s+\$[^$]+\$\s+é(?:\s|$|[^A-Za-z])`),
+		regexp.MustCompile(`(?i)\$[^$]+\$\s+is\s+\$[^$]+\$\s+é(?:\s|$|[^A-Za-z])`),
+		regexp.MustCompile(`(?i)\$[^$]+\$\s+é\s+\$[^$]+\$\s+is(?:\s|$|[^A-Za-z])`),
+	}
+	for _, re := range res {
+		for _, m := range re.FindAllString(s, -1) {
+			hits = append(hits, "is-is: "+trimHit(m))
+		}
+	}
+	return hits
+}
+
+func TestBrokenIsIsDetector(t *testing.T) {
+	if hits := brokenIsIsHits(`Note that $(-4)^2$ is $16$ is not the same`); len(hits) == 0 {
+		t.Fatalf("EN $X$ is $Y$ is not flagged")
+	}
+	if hits := brokenIsIsHits(`Note that $(-4)^2 = 16$ is not the same`); len(hits) != 0 {
+		t.Fatalf("good EN prose flagged: %v", hits)
+	}
+	if hits := brokenIsIsHits(`Observe que $(-4)^2$ é $16$ é diferente`); len(hits) == 0 {
+		t.Fatalf("PT é…é not flagged")
+	}
+	if hits := brokenIsIsHits(`Observe que $(-4)^2 = 16$ não é o mesmo`); len(hits) != 0 {
+		t.Fatalf("good PT prose flagged: %v", hits)
+	}
+}
+
 func TestBuiltinNoChainedEqualities(t *testing.T) {
 	files := []string{
 		"builtin_lessons.json",
@@ -318,10 +353,13 @@ func TestBuiltinNoChainedEqualities(t *testing.T) {
 			for _, inner := range chainedMathIn(s) {
 				failures = append(failures, fmt.Sprintf("%s math chain: $%s$", path, inner))
 			}
-			for _, hit := range multiEqUnits(s) {
+			// multiEqUnits is intentionally not applied to builtins: separate
+			// single equations in one sentence (e.g. $NP = 50$ and $OP = 10$)
+			// are fine. Only true $A=B=C$ math chains and So-restates are banned.
+			for _, hit := range soRestateHits(s) {
 				failures = append(failures, fmt.Sprintf("%s %s", path, hit))
 			}
-			for _, hit := range soRestateHits(s) {
+			for _, hit := range brokenIsIsHits(s) {
 				failures = append(failures, fmt.Sprintf("%s %s", path, hit))
 			}
 		})
