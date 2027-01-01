@@ -324,6 +324,71 @@ func brokenIsIsHits(s string) []string {
 	return hits
 }
 
+var (
+	corruptEqSo      = regexp.MustCompile(`=\s*so\$`)
+	corruptEqSoCap   = regexp.MustCompile(`=\s*So\$`)
+	corruptEqEntao   = regexp.MustCompile(`=\s*Então`)
+	corruptBraceDot  = regexp.MustCompile(`\{\.\s*\}`)
+	corruptZeroBrace = regexp.MustCompile(`0\{\.`)
+	corruptLowerSo   = regexp.MustCompile(`\.\s+(so|then|então)\b`)
+	corruptQueE      = regexp.MustCompile(`que é`)
+	corruptBareE     = regexp.MustCompile(`(?i)(?:^|[^\w$])é(?:[^\w]|$)`)
+	// Clear English-only mix markers that should not appear in PT lesson/solution fields.
+	// (Bare loanwords like "Quantity" / "because" appear intentionally in bilingual PT copy.)
+	corruptENInPT = regexp.MustCompile(`(?i)\b(which is|correct answer:|given:|use pythagoras)\b`)
+)
+
+// contentCorruptionHits flags known rewrite-corruption markers in a string.
+func contentCorruptionHits(s string) []string {
+	var hits []string
+	for _, m := range corruptEqSo.FindAllString(s, -1) {
+		hits = append(hits, "corrupt: "+trimHit(m))
+	}
+	for _, m := range corruptEqSoCap.FindAllString(s, -1) {
+		hits = append(hits, "corrupt: "+trimHit(m))
+	}
+	for _, m := range corruptEqEntao.FindAllString(s, -1) {
+		hits = append(hits, "corrupt: "+trimHit(m))
+	}
+	for _, m := range corruptBraceDot.FindAllString(s, -1) {
+		hits = append(hits, "corrupt: "+trimHit(m))
+	}
+	for _, m := range corruptZeroBrace.FindAllString(s, -1) {
+		hits = append(hits, "corrupt: "+trimHit(m))
+	}
+	for _, m := range corruptLowerSo.FindAllString(s, -1) {
+		hits = append(hits, "corrupt-lower: "+trimHit(m))
+	}
+	return hits
+}
+
+func isEnglishContentPath(path string) bool {
+	p := strings.ToLower(path)
+	if strings.Contains(p, "solutionen") || strings.HasSuffix(p, "/en") || strings.Contains(p, "/en/") {
+		return true
+	}
+	if strings.Contains(p, "prompten") || strings.Contains(p, "note/en") || strings.Contains(p, "name/en") {
+		return true
+	}
+	// body.en leaf: .../body/en
+	if strings.HasSuffix(p, "/body/en") || strings.Contains(p, ".body.en") {
+		return true
+	}
+	return false
+}
+
+func isPortugueseContentPath(path string) bool {
+	p := strings.ToLower(path)
+	if strings.HasSuffix(p, "/pt") || strings.Contains(p, "/pt/") || strings.Contains(p, "note/pt") || strings.Contains(p, "name/pt") {
+		return true
+	}
+	// data.json Portuguese solution field is "solution" (paired with solutionEn)
+	if strings.Contains(p, "data.json") && strings.HasSuffix(p, "/solution") && !strings.Contains(p, "solutionen") {
+		return true
+	}
+	return false
+}
+
 func TestBrokenIsIsDetector(t *testing.T) {
 	if hits := brokenIsIsHits(`Note that $(-4)^2$ is $16$ is not the same`); len(hits) == 0 {
 		t.Fatalf("EN $X$ is $Y$ is not flagged")
@@ -336,6 +401,30 @@ func TestBrokenIsIsDetector(t *testing.T) {
 	}
 	if hits := brokenIsIsHits(`Observe que $(-4)^2 = 16$ não é o mesmo`); len(hits) != 0 {
 		t.Fatalf("good PT prose flagged: %v", hits)
+	}
+}
+
+func TestContentCorruptionDetector(t *testing.T) {
+	if hits := contentCorruptionHits(`$$A= so$, que é $36\pi$`); len(hits) == 0 {
+		t.Fatalf("= so$ not flagged")
+	}
+	if hits := contentCorruptionHits(`$$\text{B}= So$$`); len(hits) == 0 {
+		t.Fatalf("= So$ not flagged")
+	}
+	if hits := contentCorruptionHits(`= Então$$`); len(hits) == 0 {
+		t.Fatalf("= Então not flagged")
+	}
+	if hits := contentCorruptionHits(`$3 \div 4 = 0{. }75$`); len(hits) == 0 {
+		t.Fatalf("{. } not flagged")
+	}
+	if hits := contentCorruptionHits(`0{.5}`); len(hits) == 0 {
+		t.Fatalf("0{. not flagged")
+	}
+	if hits := contentCorruptionHits(`works. so $n = 5$`); len(hits) == 0 {
+		t.Fatalf("lowercase so after period not flagged")
+	}
+	if hits := contentCorruptionHits(`$KM = 2$. KN is longer.`); len(hits) != 0 {
+		t.Fatalf("good prose flagged: %v", hits)
 	}
 }
 
@@ -353,14 +442,31 @@ func TestBuiltinNoChainedEqualities(t *testing.T) {
 			for _, inner := range chainedMathIn(s) {
 				failures = append(failures, fmt.Sprintf("%s math chain: $%s$", path, inner))
 			}
-			// multiEqUnits is intentionally not applied to builtins: separate
-			// single equations in one sentence (e.g. $NP = 50$ and $OP = 10$)
-			// are fine. Only true $A=B=C$ math chains and So-restates are banned.
+			for _, hit := range multiEqUnits(s) {
+				failures = append(failures, fmt.Sprintf("%s %s", path, hit))
+			}
 			for _, hit := range soRestateHits(s) {
 				failures = append(failures, fmt.Sprintf("%s %s", path, hit))
 			}
 			for _, hit := range brokenIsIsHits(s) {
 				failures = append(failures, fmt.Sprintf("%s %s", path, hit))
+			}
+			for _, hit := range contentCorruptionHits(s) {
+				failures = append(failures, fmt.Sprintf("%s %s", path, hit))
+			}
+			if isEnglishContentPath(path) {
+				if corruptQueE.FindString(s) != "" {
+					failures = append(failures, fmt.Sprintf("%s EN has 'que é'", path))
+				}
+				// Standalone Portuguese "é" used as equality glue in EN (not "café" etc.)
+				if strings.Contains(s, " é ") {
+					failures = append(failures, fmt.Sprintf("%s EN has ' é '", path))
+				}
+			}
+			if isPortugueseContentPath(path) {
+				for _, m := range corruptENInPT.FindAllString(s, -1) {
+					failures = append(failures, fmt.Sprintf("%s PT has EN %q", path, m))
+				}
 			}
 		})
 	}

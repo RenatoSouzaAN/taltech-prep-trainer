@@ -5,8 +5,8 @@ All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented i
 ## [2.1.20] - 2027-01-01
 
 ### Changed
-- Built-in chained equalities: keep `=` on single equations; split only true $A=B=C$ chains; restore natural EN/PT sentences after the over-aggressive `=`→is/é pass; adapted Fig 34 EN/PT separated; quant q11 solution rewritten as a clean step list; Windows `rsrc` FileVersion/ProductVersion regenerated to **2.1.20**.
-- `TestBuiltinNoChainedEqualities` now flags `$X$ is $Y$ is` / `é … é` regressions; still bans math chains and So-restates (separate single equations in one sentence are allowed).
+- Built-in content rebased on the clean `18defaa` lessons/formulas/data (no `= so$` / `{. }` corruption); hand-fixed `$X$ is $Y$ is` / `é … é` spots by restoring single-equation `=` and splitting only true multi-`=` sentences; kept adapted Fig 34 EN/PT + `$NP = 50$`, quant q11 step list, and regenerated Windows `rsrc` **2.1.20**.
+- `TestBuiltinNoChainedEqualities` restores `multiEqUnits` and fails on corruption markers (`= so$`, `= So$`, `= Então`, `{. }`, `0{.`, lowercase so/then/então after `. `), EN `que é` / ` é `, detectable EN glue in PT fields, `$X$ is $Y$ is`, math chains, and two `=` in one sentence/span.
 - Isosceles-right-triangle area section: states the comparison question before Step 5, clarifies that a square of side $L$ has area $2R$ (not the compared square), adds `ge-tri-sq` figure.
 - Shared-height lesson: `ge-sharedh` on the rule and `ge-kne` on the GRE-size example; similar-triangles markup uses △; SD figure uses a full-size Unicode radical.
 - Triangle-area lesson: worked rectangle-minus-corners example with `ge-rect-corners`; no-fixed-position three-panel `ge-nofixed` plus QC (D) sentence.
@@ -19,7 +19,7 @@ All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented i
 ### Added
 - Full-window figure viewer for lesson and Formulas figures: scale-to-fit SVG, wheel/+− zoom, drag-pan when zoomed, Esc/close/backdrop dismiss, hover enlarge hint; theme colors kept.
 - Formulas subject picker: selected row uses accent fill, left bar, and ✓ (distinct from hover); opens scrolled so the current subject is centered (A–Z and Curriculum).
-- PNG lesson-UI captures under `/opt/cursor/artifacts/lesson-fixes-2.1.20/`, `lesson-fixes-2.1.20b/` (viewer + dropdown), and `lesson-fixes-2.1.20d/` (rendered GRE-size/KNE, no-fixed, rectangle-corners, factorial, adapted Fig 34).
+- PNG lesson-UI captures under `/opt/cursor/artifacts/lesson-fixes-2.1.20/`, `lesson-fixes-2.1.20b/` (viewer + dropdown), `lesson-fixes-2.1.20d/`, and `lesson-fixes-2.1.20e/` (circles, linear, PT fractions, cited lesson lines, GCF/LCM, distinct kne-steps, adapted Fig 34).
 - UI test §90 walks QC/MC/MA/NE/DI with Don't know/wrong/right, a stats-drop, and a prior-today carry-in case; asserts Correct n is session-only after each step.
 
 ## [2.1.19] - 2027-01-01
