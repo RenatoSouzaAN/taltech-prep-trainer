@@ -65,13 +65,31 @@ function figAngleMeta(vx, vy, deg1, deg2, label) {
 }
 function figPanelsHTML(panels, cols) {
   if (!panels || !panels.length) return "";
-  const colCls = cols === 2 ? " cols-2" : cols === 3 ? " cols-3" : "";
+  // cols=1 (or omitted for a single stacked strip) must not auto-fit into a squeezed row.
+  const n = cols == null ? (panels.length === 1 ? 1 : 0) : cols;
+  const colCls = n === 1 ? " cols-1" : n === 2 ? " cols-2" : n === 3 ? " cols-3" : "";
   return `<div class="mdgraphs${colCls}" data-lessonfigs="1">${panels.map(p =>
     `<figure class="mdgraph">
       <div class="mdgraph-h">${fmtText(p.title)}</div>
       ${p.svg}
       ${p.note ? `<figcaption class="mdgraph-note">${esc(p.note)}</figcaption>` : ""}
     </figure>`).join("")}</div>`;
+}
+/** Short tick marks across a segment (equal-side marks). */
+function figSideTicks(x1, y1, x2, y2, n, color) {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const px = -dy / len, py = dx / len;
+  const t = 7;
+  const parts = [];
+  for (let i = 0; i < n; i++) {
+    const ox = (i - (n - 1) / 2) * 5 * (dx / len);
+    const oy = (i - (n - 1) / 2) * 5 * (dy / len);
+    const cx = mx + ox, cy = my + oy;
+    parts.push(figLine(cx - px * t, cy - py * t, cx + px * t, cy + py * t, color || FIG_C.ink, 1.8));
+  }
+  return parts.join("");
 }
 
 /* ---------- ge-angles-lines ---------- */
@@ -230,45 +248,81 @@ function figsGeTriangleAngles() {
       p1: [Bx, By], p2: [Cx, Cy], label: 70 }
   ] });
 
-  // Types: isosceles (equal marks), equilateral, right 3-4-5 style
+  // Types: tall isosceles 40-70-70 (clearly not equilateral), equilateral 60-60-60, right 30-60-90.
+  // Card title only — no in-SVG heading and no duplicate caption note.
   const iso = (() => {
-    const mid = 78, top = 42, baseY = 118, half = 48;
-    return `<polygon points="${mid},${top} ${mid - half},${baseY} ${mid + half},${baseY}" fill="none" stroke="${FIG_C.a}" stroke-width="2.2"/>
-      ${figTxt(mid, 138, L("2 lados iguais", "2 equal sides"), { anchor: "middle", size: 11, fill: FIG_C.a })}`;
+    // Apex 40° at top; base angles 70°. Legs longer than base → tall non-equilateral.
+    const side = 100;
+    const base = side * Math.sin(figRad(40)) / Math.sin(figRad(70));
+    const B = { x: 36, y: 122 };
+    const C = { x: B.x + base, y: B.y };
+    const A = figPt(B.x, B.y, 70, side);
+    const aA0 = Math.atan2(-(B.y - A.y), B.x - A.x) * 180 / Math.PI;
+    const aA1 = Math.atan2(-(C.y - A.y), C.x - A.x) * 180 / Math.PI;
+    return `<polygon points="${figRound(A.x)},${figRound(A.y)} ${figRound(B.x)},${figRound(B.y)} ${figRound(C.x)},${figRound(C.y)}" fill="none" stroke="${FIG_C.a}" stroke-width="2.2"/>
+      ${figSideTicks(A.x, A.y, B.x, B.y, 2, FIG_C.a)}
+      ${figSideTicks(A.x, A.y, C.x, C.y, 2, FIG_C.a)}
+      ${figArc(B.x, B.y, 0, 70, 16, FIG_C.a, 1.5)}
+      ${figArc(C.x, C.y, 110, 180, 16, FIG_C.a, 1.5)}
+      ${figArc(A.x, A.y, aA0, aA1, 14, FIG_C.a, 1.5)}
+      ${figTxt(B.x - 2, B.y - 14, "70°", { size: 11, fill: FIG_C.a, w: 700 })}
+      ${figTxt(C.x + 2, C.y - 14, "70°", { size: 11, fill: FIG_C.a, w: 700 })}
+      ${figTxt(A.x + 14, A.y + 18, "40°", { size: 11, fill: FIG_C.a, w: 700 })}
+      ${figTxt((B.x + C.x) / 2, B.y + 20, L("isósceles", "isosceles"), { anchor: "middle", size: 11, fill: FIG_C.a })}`;
   })();
   const equ = (() => {
-    const s = 70, cx = 190, by = 118;
+    const s = 72, cx = 196, by = 122;
     const h = s * Math.sqrt(3) / 2;
-    return `<polygon points="${cx},${by - h} ${cx - s / 2},${by} ${cx + s / 2},${by}" fill="none" stroke="${FIG_C.b}" stroke-width="2.2"/>
-      ${figTxt(cx, 138, L("3 lados iguais", "3 equal sides"), { anchor: "middle", size: 11, fill: FIG_C.b })}`;
+    const top = { x: cx, y: by - h }, Lpt = { x: cx - s / 2, y: by }, Rpt = { x: cx + s / 2, y: by };
+    return `<polygon points="${figRound(top.x)},${figRound(top.y)} ${figRound(Lpt.x)},${figRound(Lpt.y)} ${figRound(Rpt.x)},${figRound(Rpt.y)}" fill="none" stroke="${FIG_C.b}" stroke-width="2.2"/>
+      ${figSideTicks(top.x, top.y, Lpt.x, Lpt.y, 3, FIG_C.b)}
+      ${figSideTicks(top.x, top.y, Rpt.x, Rpt.y, 3, FIG_C.b)}
+      ${figSideTicks(Lpt.x, Lpt.y, Rpt.x, Rpt.y, 3, FIG_C.b)}
+      ${figTxt(Lpt.x - 4, Lpt.y - 12, "60°", { size: 11, fill: FIG_C.b, w: 700 })}
+      ${figTxt(Rpt.x + 4, Rpt.y - 12, "60°", { size: 11, fill: FIG_C.b, w: 700 })}
+      ${figTxt(top.x + 12, top.y + 20, "60°", { size: 11, fill: FIG_C.b, w: 700 })}
+      ${figTxt(cx, by + 20, L("equilátero", "equilateral"), { anchor: "middle", size: 11, fill: FIG_C.b })}`;
   })();
   const rt = (() => {
-    const ox = 260, oy = 118, a = 48, b = 64; // visual legs
-    return `${figLine(ox, oy, ox, oy - a, FIG_C.c, 2.2)}${figLine(ox, oy, ox + b, oy, FIG_C.c, 2.2)}${figLine(ox, oy - a, ox + b, oy, FIG_C.c, 2.2)}
+    // 30-60-90: right at (ox,oy); short leg up (opp. 30° at far right); long leg right (opp. 60° at top).
+    const short = 48, long = short * Math.sqrt(3);
+    const ox = 278, oy = 122;
+    const top = { x: ox, y: oy - short }, far = { x: ox + long, y: oy };
+    return `${figLine(ox, oy, top.x, top.y, FIG_C.c, 2.2)}${figLine(ox, oy, far.x, far.y, FIG_C.c, 2.2)}${figLine(top.x, top.y, far.x, far.y, FIG_C.c, 2.2)}
       ${figRightSquare(ox, oy, 0, 90, 10, FIG_C.ink)}
-      ${figTxt(ox + b / 2, 138, L("ângulo reto", "right angle"), { anchor: "middle", size: 11, fill: FIG_C.c })}`;
+      ${figTxt(ox + 16, oy - 8, "90°", { size: 11, fill: FIG_C.c, w: 700 })}
+      ${figTxt(top.x + 14, top.y + 22, "60°", { size: 11, fill: FIG_C.c, w: 700 })}
+      ${figTxt(far.x - 4, far.y - 14, "30°", { anchor: "end", size: 11, fill: FIG_C.c, w: 700 })}
+      ${figTxt((ox + far.x) / 2, oy + 20, L("retângulo", "right"), { anchor: "middle", size: 11, fill: FIG_C.c })}`;
   })();
-  const types = figSvg(360, 160, L("tipos de triângulo", "triangle types"), iso + equ + rt,
-    { angles: [figAngleMeta(260, 118, 0, 90, 90)] });
+  const types = figSvg(420, 168, L("tipos de triângulo", "triangle types"), `
+    ${iso}${equ}${rt}`,
+  { angles: [
+    figAngleMeta(36, 122, 0, 70, 70),
+    figAngleMeta(278, 122, 0, 90, 90),
+    figAngleMeta(278 + 48 * Math.sqrt(3), 122, 150, 180, 30)
+  ] });
 
   return figPanelsHTML([
     { title: L("Todo triângulo", "Every triangle"), svg: sum, note: L("Os três ângulos somam 180°.", "The three angles add to 180°.") },
-    { title: L("Tipos", "Types"), svg: types, note: L("Isósceles, equilátero, retângulo.", "Isosceles, equilateral, right.") }
-  ], 2);
+    { title: L("Tipos", "Types"), svg: types }
+  ], 1);
 }
 
 function figsGePythagorean() {
-  // Exact 3-4-5: vertical a=3*20=60, horizontal b=4*20=80, hyp=5*20=100
-  const u = 20, ox = 90, oy = 140;
+  // Exact 3-4-5 — drawing fills the panel; no chained equalities.
+  const u = 28, ox = 110, oy = 175;
   const a = 3 * u, b = 4 * u;
-  const svg = figSvg(360, 200, L("teorema de Pitágoras", "Pythagorean theorem"), `
-    <polygon points="${ox},${oy} ${ox},${oy - a} ${ox + b},${oy}" fill="none" stroke="${FIG_C.a}" stroke-width="2.6" stroke-linejoin="round"/>
-    ${figRightSquare(ox, oy, 0, 90, 12, FIG_C.ink)}
-    ${figTxt(ox - 36, oy - a / 2 + 5, "a=3", { size: 14, fill: FIG_C.b, w: 700 })}
-    ${figTxt(ox + b / 2, oy + 28, "b=4", { anchor: "middle", size: 14, fill: FIG_C.b, w: 700 })}
-    ${figTxt(ox + b / 2 + 22, oy - a / 2 - 4, "c=5", { size: 14, fill: FIG_C.c, w: 700 })}
-    ${figTxt(16, 28, "a² + b² = c²", { size: 15, w: 700 })}
-    ${figTxt(16, 188, "3² + 4² = 9 + 16 = 25 = 5²", { size: 13, fill: FIG_C.mut })}`,
+  const svg = figSvg(400, 240, L("teorema de Pitágoras", "Pythagorean theorem"), `
+    <polygon points="${ox},${oy} ${ox},${oy - a} ${ox + b},${oy}" fill="none" stroke="${FIG_C.a}" stroke-width="2.8" stroke-linejoin="round"/>
+    ${figRightSquare(ox, oy, 0, 90, 14, FIG_C.ink)}
+    ${figTxt(ox - 40, oy - a / 2 + 5, "a = 3", { size: 13, fill: FIG_C.b, w: 700 })}
+    ${figTxt(ox + b / 2, oy + 26, "b = 4", { anchor: "middle", size: 13, fill: FIG_C.b, w: 700 })}
+    ${figTxt(ox + b / 2 + 26, oy - a / 2 - 4, "c = 5", { size: 13, fill: FIG_C.c, w: 700 })}
+    ${figTxt(16, 28, "a² + b² = c²", { size: 14, w: 700 })}
+    ${figTxt(16, 200, "3² + 4² = 9 + 16", { size: 12, fill: FIG_C.mut })}
+    ${figTxt(16, 218, "9 + 16 = 25", { size: 12, fill: FIG_C.mut })}
+    ${figTxt(16, 236, "25 = 5², so c = 5", { size: 12, fill: FIG_C.c, w: 700 })}`,
   { angles: [figAngleMeta(ox, oy, 0, 90, 90)], lengths: [{ name: "a", value: 3 }, { name: "b", value: 4 }, { name: "c", value: 5 }] });
   return figPanelsHTML([{ title: L("Triângulo retângulo 3-4-5", "Right triangle 3-4-5"), svg, note: L("c é a hipotenusa (oposta ao 90°).", "c is the hypotenuse (opposite the 90°).") }], 1);
 }
@@ -333,30 +387,35 @@ function figsGePolygonAngles() {
   const svg = figSvg(360, 185, L("ângulos de polígono", "polygon angles"), `
     <polygon points="${poly}" fill="none" stroke="${FIG_C.a}" stroke-width="2.4" stroke-linejoin="round"/>
     ${figTxt(cx, cy + 6, "n = 5", { anchor: "middle", size: 14, fill: FIG_C.c, w: 700 })}
-    ${figTxt(16, 28, L("Soma = (n−2)×180° = 540°", "Sum = (n−2)×180° = 540°"), { size: 13, w: 700 })}
-    ${figTxt(16, 170, L("Cada ângulo interior (regular) = 108°", "Each interior angle (regular) = 108°"), { size: 12, fill: FIG_C.mut })}`,
+    ${figTxt(16, 28, L("Soma = (n−2)×180°", "Sum = (n−2)×180°"), { size: 13, w: 700 })}
+    ${figTxt(16, 154, L("Para n = 5: soma = 540°", "For n = 5: sum = 540°"), { size: 12, fill: FIG_C.c, w: 700 })}
+    ${figTxt(16, 174, L("Cada ângulo interior (regular) = 108°", "Each interior angle (regular) = 108°"), { size: 12, fill: FIG_C.mut })}`,
   { lengths: [{ name: "n", value: 5 }, { name: "sum", value: 540 }, { name: "interior", value: 108 }],
     angles: [{ v: [figRound(v.x), figRound(v.y)], p1: [figRound(prev.x), figRound(prev.y)], p2: [figRound(next.x), figRound(next.y)], label: 108 }] });
   return figPanelsHTML([{ title: L("Polígono de n lados", "n-sided polygon"), svg }], 1);
 }
 
 function figsGeCircles() {
-  const cx = 130, cy = 105, r = 70;
-  // Chord at y = cy - 40: half-chord length = sqrt(r^2 - 40^2)
-  const chY = cy - 40;
-  const half = Math.sqrt(r * r - 40 * 40);
-  const svg = figSvg(360, 200, L("círculo", "circle"), `
+  const cx = 150, cy = 115, r = 78;
+  // Full diameter on a different direction from the radius (diameter ~120°, radius along 0°).
+  const d0 = figPt(cx, cy, 120, r), d1 = figPt(cx, cy, 120 + 180, r);
+  const rEnd = figPt(cx, cy, 0, r);
+  // Chord / arc near the top
+  const chY = cy - 42;
+  const half = Math.sqrt(r * r - 42 * 42);
+  const arcMid = figPt(cx, cy, 90, r);
+  const svg = figSvg(400, 230, L("círculo", "circle"), `
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${FIG_C.ink}" stroke-width="2.2"/>
     <circle cx="${cx}" cy="${cy}" r="3.5" fill="${FIG_C.b}"/>
-    ${figLine(cx - r, cy, cx + r, cy, FIG_C.c, 1.8).replace("/>", ` stroke-dasharray="4 3"/>`)}
-    ${figLine(cx, cy, cx + r, cy, FIG_C.a, 2.6)}
+    ${figLine(d0.x, d0.y, d1.x, d1.y, FIG_C.c, 2)}
+    ${figLine(cx, cy, rEnd.x, rEnd.y, FIG_C.a, 2.6)}
     ${figLine(cx - half, chY, cx + half, chY, FIG_C.b, 2.2)}
-    <path d="M ${figRound(cx - half)} ${chY} A ${r} ${r} 0 0 1 ${figRound(cx + half)} ${chY}" fill="none" stroke="${FIG_C.c}" stroke-width="2.5"/>
-    ${figTxt(cx + r / 2, cy - 14, "r", { size: 13, fill: FIG_C.a, w: 700 })}
-    ${figTxt(cx - r / 2, cy + 20, "d = 2r", { anchor: "middle", size: 12, fill: FIG_C.c, w: 700 })}
+    <path d="M ${figRound(cx - half)} ${chY} A ${r} ${r} 0 0 1 ${figRound(cx + half)} ${chY}" fill="none" stroke="${FIG_C.c}" stroke-width="2.6"/>
+    ${figTxt((cx + rEnd.x) / 2, cy - 14, "r", { size: 13, fill: FIG_C.a, w: 700 })}
+    ${figTxt((d0.x + d1.x) / 2 + 16, (d0.y + d1.y) / 2 + 4, "d = 2r", { size: 12, fill: FIG_C.c, w: 700 })}
     ${figTxt(cx, chY - 12, L("corda", "chord"), { anchor: "middle", size: 12, fill: FIG_C.b, w: 700 })}
-    ${figTxt(cx + r + 14, cy - 36, L("arco", "arc"), { size: 12, fill: FIG_C.c, w: 700 })}
-    ${figTxt(cx - 28, cy - 10, L("centro", "center"), { size: 12, fill: FIG_C.mut })}
+    ${figTxt(arcMid.x + 10, arcMid.y - 8, L("arco", "arc"), { size: 12, fill: FIG_C.c, w: 700 })}
+    ${figTxt(cx - 36, cy + 4, L("centro", "center"), { size: 12, fill: FIG_C.mut })}
     ${figTxt(16, 28, L("Raio, diâmetro, corda, arco", "Radius, diameter, chord, arc"), { size: 13, w: 700 })}`,
   { lengths: [{ name: "d_over_r", value: 2 }] });
   return figPanelsHTML([{ title: L("Partes do círculo", "Circle parts"), svg, note: "d = 2r · C = 2πr · A = πr²" }], 1);
@@ -400,7 +459,10 @@ function figsCgPointsDistance() {
     ${figTxt(Bx + 8, By - 6, "B(4,5)", { size: 12, fill: FIG_C.b, w: 700 })}
     ${figTxt((Ax + Bx) / 2, Ay + 16, "Δx = 3", { anchor: "middle", size: 12, fill: FIG_C.c, w: 700 })}
     ${figTxt(Bx + 8, (Ay + By) / 2, "Δy = 4", { size: 12, fill: FIG_C.c, w: 700 })}
-    ${figTxt(16, 28, "d = √(3²+4²) = 5", { size: 14, w: 700 })}`,
+    ${figTxt(16, 28, "d = √(3² + 4²)", { size: 13, w: 700 })}
+    ${figTxt(16, 172, "3² + 4² = 9 + 16", { size: 12, fill: FIG_C.mut })}
+    ${figTxt(16, 188, "9 + 16 = 25", { size: 12, fill: FIG_C.mut })}
+    ${figTxt(200, 188, "d = 5", { size: 12, fill: FIG_C.c, w: 700 })}`,
   { lengths: [{ name: "dx", value: 3 }, { name: "dy", value: 4 }, { name: "d", value: 5 }] });
   return figPanelsHTML([{ title: L("Pontos e distância", "Points and distance"), svg }], 1);
 }
@@ -513,25 +575,51 @@ function figsStQuartiles() {
 }
 
 function figsStNormal() {
-  const W = 360, H = 175, left = 40, right = 320, base = 130, amp = 95;
+  const W = 400, H = 210, left = 40, right = 360, base = 155, amp = 110;
   const pts = [];
-  for (let i = 0; i <= 80; i++) {
-    const z = -3 + 6 * (i / 80);
+  for (let i = 0; i <= 100; i++) {
+    const z = -3.2 + 6.4 * (i / 100);
     const y = Math.exp(-0.5 * z * z);
-    pts.push([left + (i / 80) * (right - left), base - y * amp]);
+    pts.push([left + (i / 100) * (right - left), base - y * amp]);
   }
   const d = pts.map((p, i) => (i ? "L" : "M") + figRound(p[0], 1) + " " + figRound(p[1], 1)).join(" ");
-  const xAt = (z) => left + ((z + 3) / 6) * (right - left);
+  const xAt = (z) => left + ((z + 3.2) / 6.4) * (right - left);
+  const yOn = (z) => base - Math.exp(-0.5 * z * z) * amp;
+  // Shaded μ±σ band under the curve
+  const band1 = [];
+  for (let i = 0; i <= 40; i++) {
+    const z = -1 + 2 * (i / 40);
+    band1.push([xAt(z), yOn(z)]);
+  }
+  const shade1 = `M ${figRound(xAt(-1), 1)} ${figRound(base, 1)} `
+    + band1.map(p => `L ${figRound(p[0], 1)} ${figRound(p[1], 1)}`).join(" ")
+    + ` L ${figRound(xAt(1), 1)} ${figRound(base, 1)} Z`;
+  const band2 = [];
+  for (let i = 0; i <= 50; i++) {
+    const z = -2 + 4 * (i / 50);
+    band2.push([xAt(z), yOn(z)]);
+  }
+  const shade2 = `M ${figRound(xAt(-2), 1)} ${figRound(base, 1)} `
+    + band2.map(p => `L ${figRound(p[0], 1)} ${figRound(p[1], 1)}`).join(" ")
+    + ` L ${figRound(xAt(2), 1)} ${figRound(base, 1)} Z`;
   const svg = figSvg(W, H, L("distribuição normal", "normal distribution"), `
     ${figTxt(16, 24, L("≈ 68% em μ±σ · 95% em μ±2σ", "≈ 68% within μ±σ · 95% within μ±2σ"), { size: 12, w: 700 })}
+    <path d="${shade2}" fill="${FIG_C.b}" opacity=".12"/>
+    <path d="${shade1}" fill="${FIG_C.c}" opacity=".28"/>
     <path d="${d}" fill="none" stroke="${FIG_C.a}" stroke-width="2.2"/>
-    ${figLine(xAt(0), 35, xAt(0), base + 5, FIG_C.b, 1.6).replace("/>", ` stroke-dasharray="3 2"/>`)}
-    ${figLine(xAt(-1), 55, xAt(-1), base + 5, FIG_C.c, 1.2).replace("/>", ` stroke-dasharray="2 2"/>`)}
-    ${figLine(xAt(1), 55, xAt(1), base + 5, FIG_C.c, 1.2).replace("/>", ` stroke-dasharray="2 2"/>`)}
-    ${figTxt(xAt(0), base + 22, "μ", { anchor: "middle", size: 14, fill: FIG_C.b, w: 700 })}
-    ${figTxt(xAt(-1), base + 22, "μ−σ", { anchor: "middle", size: 12, fill: FIG_C.c })}
-    ${figTxt(xAt(1), base + 22, "μ+σ", { anchor: "middle", size: 12, fill: FIG_C.c })}`,
-  { lengths: [{ name: "sigma_band", value: 1 }] });
+    ${figLine(xAt(0), yOn(0), xAt(0), base + 4, FIG_C.b, 1.6)}
+    ${figLine(xAt(-1), yOn(-1), xAt(-1), base + 4, FIG_C.c, 1.2).replace("/>", ` stroke-dasharray="3 2"/>`)}
+    ${figLine(xAt(1), yOn(1), xAt(1), base + 4, FIG_C.c, 1.2).replace("/>", ` stroke-dasharray="3 2"/>`)}
+    ${figLine(xAt(-2), yOn(-2), xAt(-2), base + 4, FIG_C.mut, 1.1).replace("/>", ` stroke-dasharray="2 2"/>`)}
+    ${figLine(xAt(2), yOn(2), xAt(2), base + 4, FIG_C.mut, 1.1).replace("/>", ` stroke-dasharray="2 2"/>`)}
+    ${figTxt(xAt(0), base + 22, "μ", { anchor: "middle", size: 13, fill: FIG_C.b, w: 700 })}
+    ${figTxt(xAt(-1), base + 22, "μ−σ", { anchor: "middle", size: 11, fill: FIG_C.c })}
+    ${figTxt(xAt(1), base + 22, "μ+σ", { anchor: "middle", size: 11, fill: FIG_C.c })}
+    ${figTxt(xAt(-2), base + 38, "μ−2σ", { anchor: "middle", size: 11, fill: FIG_C.mut })}
+    ${figTxt(xAt(2), base + 38, "μ+2σ", { anchor: "middle", size: 11, fill: FIG_C.mut })}
+    ${figTxt(xAt(0), 48, "68%", { anchor: "middle", size: 12, fill: FIG_C.c, w: 700 })}
+    ${figTxt(xAt(-1.6), 70, "95%", { size: 11, fill: FIG_C.mut })}`,
+  { lengths: [{ name: "sigma_band", value: 1 }, { name: "two_sigma", value: 2 }] });
   return figPanelsHTML([{ title: L("Curva normal", "Normal curve"), svg }], 1);
 }
 

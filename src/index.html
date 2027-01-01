@@ -242,11 +242,12 @@ table.mdtable th,table.mdtable td{border:1px solid var(--line);padding:5px 8px;t
 table.mdtable th{background:var(--pri2);color:var(--ink);font-weight:650;white-space:nowrap}
 table.mdtable .katex{font-size:1em}
 .mdgraphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0 16px}
+.mdgraphs.cols-1{grid-template-columns:1fr;max-width:560px}
 .mdgraphs.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mdgraphs.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:860px){.mdgraphs,.mdgraphs.cols-2,.mdgraphs.cols-3{grid-template-columns:1fr}}
+@media(max-width:860px){.mdgraphs,.mdgraphs.cols-1,.mdgraphs.cols-2,.mdgraphs.cols-3{grid-template-columns:1fr;max-width:none}}
 .mdgraph{margin:0;padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--prompt);display:flex;flex-direction:column;gap:6px;min-width:0;overflow:hidden}
-.mdgraph-h{font-weight:650;font-size:13.5px;line-height:1.3;color:var(--ink)}
+.mdgraph-h{font-weight:650;font-size:13px;line-height:1.3;color:var(--ink)}
 .mdgraph-eq{font-size:13px;color:var(--mut);line-height:1.35}
 .mdgraph svg{width:100%;height:auto;display:block;border-radius:6px;background:var(--card);border:1px solid var(--line);max-width:100%}
 .mdgraph figcaption,.mdgraph-note{font-size:12.5px;color:var(--mut);line-height:1.35;margin:0;font-family:Segoe UI,system-ui,sans-serif}
@@ -328,6 +329,18 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "", formulaSubjectSort: "az" };
 const NOVIDADES = {
+  "2.1.17": {
+    pt: [
+      "Versão <b>2.1.17</b>.",
+      "Figuras de geometria corrigidas: painéis legíveis, sem títulos duplicados; isósceles/lado-ângulo/desigualdade conforme referência; Tipos com traços e ângulos; diâmetro completo; Pitágoras sem igualdades encadeadas; normal 68%/95%.",
+      "Gaveta Fórmulas: seletor pesquisável com A–Z / Currículo (já em 2.1.16)."
+    ],
+    en: [
+      "Version <b>2.1.17</b>.",
+      "Geometry figures fixed: readable stacked panels, no duplicate titles; isosceles/side-angle/inequality match references; Types with ticks and angle labels; full diameter; Pythagoras without chained equalities; normal 68%/95% bands.",
+      "Formulas drawer: searchable subject picker with A–Z / Curriculum (from 2.1.16)."
+    ]
+  },
   "2.1.16": {
     pt: [
       "Versão <b>2.1.16</b>.",

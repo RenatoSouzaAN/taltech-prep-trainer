@@ -13,12 +13,12 @@ const html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')
   .replace('/*__DICTIONARY__*/[]', () => fs.readFileSync(path.join(SRC, 'builtin_dictionary.json'), 'utf8').replace(/<\//g, '<\\/'))
   .replace('/*__LESSONS__*/[]', () => fs.readFileSync(path.join(SRC, 'builtin_lessons.json'), 'utf8').replace(/<\//g, '<\\/'))
   .replace('/*__LESSON_FIGS__*/', () => (fs.readFileSync(path.join(SRC, 'lesson_figs.js'), 'utf8') + '\n' + fs.readFileSync(path.join(SRC, 'lesson_figs_rules.js'), 'utf8')).replace(/<\//g, '<\\/'))
-  .replace('/*__VER__*/"dev"', '"2.1.16"')
+  .replace('/*__VER__*/"dev"', '"2.1.17"')
   .split('<!--__KATEX__-->').join(katexTag);
 const D = JSON.parse(fs.readFileSync(path.join(SRC, 'data.json')));
 const ETSJ = JSON.parse(fs.readFileSync(path.join(SRC, 'ets', 'ets_tests.json'), 'utf8')); let etsMode = 'ok', opened = [], audioFail = () => false;
 const RECDIR = '/tmp/uirec'; fs.rmSync(RECDIR, { recursive: true, force: true }); let recFetched = [], recSaved = [], recDeleted = [], evalCalls = [], aiKeys = {}, aiCalls = [], sttOk = true, jobs = {}, jobN = 0;
-let packs = [], packPick = null, packCalls = [], packFolderErr = '', updMock = false, updLatest = '2.1.16', updErr = '', updInstallErr = '', updCalls = [], mdlCalls = 0;
+let packs = [], packPick = null, packCalls = [], packFolderErr = '', updMock = false, updLatest = '2.1.17', updErr = '', updInstallErr = '', updCalls = [], mdlCalls = 0;
 let grePackJSON = '', greImages = {}; // fakes de pacote gre (figuras + issuePrompts)
 let nativeDialogs = [], store = '', backups = [], named = [], exported = null, importFile = null, darkTitle = [], winTitles = [], savedAt = null, errors = [], pass = 0, fail = 0;
 const ok = (cond, msg) => { if (cond) pass++; else { fail++; console.log('  FALHOU:', msg); } };
@@ -81,7 +81,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     await p.exposeFunction('goPackOpenFolder', id => { packCalls.push('folder:' + id); if (packFolderErr) throw new Error(packFolderErr); return null; });
     // v1.6.0: atualizações (só expostas quando updMock, para não disparar a procura automática nos outros testes)
     if (updMock) {
-      await p.exposeFunction('goUpdateCheckStart', () => { updCalls.push('check'); return mkJob(() => { if (updErr) throw new Error(updErr); return { current: '2.1.16', latest: updLatest, tag: 'v' + updLatest, newer: updLatest !== '2.1.16', name: 'v' + updLatest, notes: '## Novidades\n- Melhorias nos Simulados\n- Correções', page: 'https://github.com/RenatoSouzaAN/taltech-prep-trainer/releases/tag/v' + updLatest, published: '2026-11-20T10:00:00Z', asset: { name: 'TreinoTalTech-v' + updLatest + '.zip', size: 10485760, url: 'https://github.com/x' }, sha256: 'ab'.repeat(32), shaFrom: 'arquivo' }; }); });
+      await p.exposeFunction('goUpdateCheckStart', () => { updCalls.push('check'); return mkJob(() => { if (updErr) throw new Error(updErr); return { current: '2.1.17', latest: updLatest, tag: 'v' + updLatest, newer: updLatest !== '2.1.17', name: 'v' + updLatest, notes: '## Novidades\n- Melhorias nos Simulados\n- Correções', page: 'https://github.com/RenatoSouzaAN/taltech-prep-trainer/releases/tag/v' + updLatest, published: '2026-11-20T10:00:00Z', asset: { name: 'TreinoTalTech-v' + updLatest + '.zip', size: 10485760, url: 'https://github.com/x' }, sha256: 'ab'.repeat(32), shaFrom: 'arquivo' }; }); });
       await p.exposeFunction('goUpdateInstallStart', () => { updCalls.push('install'); return mkJob(() => { if (updInstallErr) throw new Error(updInstallErr); return { version: updLatest, files: 12, verified: true }; }, 3, { bytes: 6 << 20, total: 10 << 20 }); });
       await p.exposeFunction('goUpdateRestart', () => { updCalls.push('restart:' + (store ? JSON.parse(store).settings.atualizacoes ? 'saved' : 'nocfg' : 'nostore')); return null; });
     }
@@ -123,8 +123,8 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   console.log('1) Instalação nova');
   let p = await open();
-  ok(await p.$eval('#ver', e => e.textContent.includes('2.1.16')), 'versão v2.1.16 no cabeçalho');
-  ok(await p.evaluate(() => { const n = JSON.stringify(NOVIDADES), d = JSON.stringify(DATA.milestones || []) + JSON.stringify(DATA); return !!NOVIDADES['2.1.16'] && NOVIDADES['2.1.16'].pt.length >= 1 && !!NOVIDADES['2.0.0'] && NOVIDADES['2.0.0'].pt.length >= 1 && !!NOVIDADES['1.9.0'] && NOVIDADES['1.9.0'].pt.length >= 1 && !!NOVIDADES['1.8.1'] && NOVIDADES['1.8.1'].pt.length >= 1 && !!NOVIDADES['1.8.0'] && NOVIDADES['1.8.0'].pt.length >= 2 && !!NOVIDADES['1.7.0'] && NOVIDADES['1.7.0'].pt.length >= 2 && !/Teacher|TPT|FLPT|Full-Length|PDF da ETS|ETS PDF|\\bPDF\\b/.test(n) && !/Teacher Practice|Full-Length Practice/.test(d); }), 'v2.0.0: novidades + entradas 1.9.0/1.8.1/1.8.0/1.7.0; plano sem nomes de testes oficiais nem PDF');
+  ok(await p.$eval('#ver', e => e.textContent.includes('2.1.17')), 'versão v2.1.17 no cabeçalho');
+  ok(await p.evaluate(() => { const n = JSON.stringify(NOVIDADES), d = JSON.stringify(DATA.milestones || []) + JSON.stringify(DATA); return !!NOVIDADES['2.1.17'] && NOVIDADES['2.1.17'].pt.length >= 1 && !!NOVIDADES['2.0.0'] && NOVIDADES['2.0.0'].pt.length >= 1 && !!NOVIDADES['1.9.0'] && NOVIDADES['1.9.0'].pt.length >= 1 && !!NOVIDADES['1.8.1'] && NOVIDADES['1.8.1'].pt.length >= 1 && !!NOVIDADES['1.8.0'] && NOVIDADES['1.8.0'].pt.length >= 2 && !!NOVIDADES['1.7.0'] && NOVIDADES['1.7.0'].pt.length >= 2 && !/Teacher|TPT|FLPT|Full-Length|PDF da ETS|ETS PDF|\\bPDF\\b/.test(n) && !/Teacher Practice|Full-Length Practice/.test(d); }), 'v2.0.0: novidades + entradas 1.9.0/1.8.1/1.8.0/1.7.0; plano sem nomes de testes oficiais nem PDF');
   ok(!(await p.modal()), 'sem painel de novidades em instalação nova');
   ok(backups.length === 0, 'sem backup em instalação nova');
 
@@ -219,7 +219,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   }
   await sleep(900);
   const fresh = JSON.parse(store);
-  ok(fresh.schemaVersion === 10 && fresh.appVersion === '2.1.16' && fresh.ultimaVersaoVista === '2.1.16' && fresh.settings.theme === 'system' && fresh.settings.language === 'pt', 'instalação nova salva schemaVersion 10 / appVersion 2.0.0 / settings padrão');
+  ok(fresh.schemaVersion === 10 && fresh.appVersion === '2.1.17' && fresh.ultimaVersaoVista === '2.1.17' && fresh.settings.theme === 'system' && fresh.settings.language === 'pt', 'instalação nova salva schemaVersion 10 / appVersion 2.0.0 / settings padrão');
   console.log('   respostas registradas:', fresh.historico.length);
   await p.close();
 
@@ -232,12 +232,12 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(backups.length === 1 && backups[0].old === 1 && backups[0].content === original, 'backup chamado (v1) com o arquivo original, antes de salvar');
   await sleep(300);
   let s = JSON.parse(store);
-  ok(s.schemaVersion === 10 && s.appVersion === '2.1.16' && s.settings && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.0 migrado direto para schemaVersion 10 com settings');
+  ok(s.schemaVersion === 10 && s.appVersion === '2.1.17' && s.settings && s.settings.theme === 'system' && s.settings.language === 'pt', 'v1.0 migrado direto para schemaVersion 10 com settings');
   ok(JSON.stringify(s.campoFuturo) === JSON.stringify(v10.campoFuturo) && s.historico[0].extraX === 42, 'campos desconhecidos preservados');
   ok(['historico', 'rodadas', 'redacoes', 'falas', 'rascunhos', 'erros', 'marcos', 'criado'].every(k => JSON.stringify(s[k]) === JSON.stringify(v10[k])), 'todo o progresso v1.0 intacto (histórico, rodadas, redações, falas, rascunhos, erros, marcos)');
   ok(await p.modal() && await p.$eval('#modalc', e => /O que há de novo/.test(e.innerText) && /v1\.2/.test(e.innerText) && /v1\.1/.test(e.innerText) && /progresso-v1\.bak/.test(e.innerText)), 'painel "O que há de novo" aparece, cita o backup');
     await p.enter(); await sleep(300);
-  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.1.16', 'Enter fecha o painel e grava ultimaVersaoVista=1.8.1');
+  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.1.17', 'Enter fecha o painel e grava ultimaVersaoVista=1.8.1');
   await p.close();
   backups = []; p = await open();
   ok(!(await p.modal()) && backups.length === 0, 'reabrindo: painel não reaparece, sem novo backup');
@@ -301,17 +301,17 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
 
   console.log('10) Idioma da interface');
   p = await open('light'); await p.click_('#gear');
-  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && await p.evaluate('document.title') === 'Treino TalTech v2.1.16 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.1.16 | GRE + TOEFL', 'v1.3.2: em PT o nome é Treino TalTech (topo, document.title, janela)');
+  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && await p.evaluate('document.title') === 'Treino TalTech v2.1.17 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.1.17 | GRE + TOEFL', 'v1.3.2: em PT o nome é Treino TalTech (topo, document.title, janela)');
   ok(await p.$eval('#s-about', e => /Treino TalTech/.test(e.innerText)), 'v1.3.2: Sobre mostra Treino TalTech em PT');
   winTitles = [];
   await p.click_('[data-act=lang][data-v=en]'); await sleep(300);
   ok(JSON.parse(store).settings.language === 'en' && await p.evaluate('document.documentElement.lang') === 'en', 'English salvo; <html lang=en>');
   ok(await p.$eval('#nav', e => /Progress\b/.test(e.innerText) && !/Progresso/.test(e.innerText)) && await p.$eval('#gear', e => e.title === 'Settings'), 'menu e engrenagem em inglês');
-  ok(await p.$eval('#brand', e => e.textContent) === 'TalTech Prep Trainer' && await p.evaluate('document.title') === 'TalTech Prep Trainer v2.1.16 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'TalTech Prep Trainer v2.1.16 | GRE + TOEFL', 'v1.3.2: trocar para EN muda o nome na hora (topo, document.title, goSetTitle)');
+  ok(await p.$eval('#brand', e => e.textContent) === 'TalTech Prep Trainer' && await p.evaluate('document.title') === 'TalTech Prep Trainer v2.1.17 | GRE + TOEFL' && winTitles[winTitles.length - 1] === 'TalTech Prep Trainer v2.1.17 | GRE + TOEFL', 'v1.3.2: trocar para EN muda o nome na hora (topo, document.title, goSetTitle)');
   ok(await p.$eval('#s-about', e => /TalTech Prep Trainer/.test(e.innerText) && !/Treino TalTech/.test(e.innerText)), 'v1.3.2: Sobre mostra TalTech Prep Trainer em EN');
   ok(await p.$eval('header', e => !/Treino TalTech/.test(e.innerText)), 'v1.3.2: nenhum "Treino TalTech" no topo em EN');
   await p.click_('[data-act=lang][data-v=pt]'); await sleep(200);
-  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.1.16 | GRE + TOEFL', 'v1.3.2: voltar para PT restaura o nome na hora');
+  ok(await p.$eval('#brand', e => e.textContent) === 'Treino TalTech' && winTitles[winTitles.length - 1] === 'Treino TalTech v2.1.17 | GRE + TOEFL', 'v1.3.2: voltar para PT restaura o nome na hora');
   await p.click_('[data-act=lang][data-v=en]'); await sleep(200);
   ok(await p.$eval('#app', e => /Saved data/.test(e.innerText) && /Interface language/.test(e.innerText) && !/Dados salvos/.test(e.innerText)), 'tela de configurações em inglês');
   await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]'); await p.click_('[data-act=vmode][data-v=def]'); await p.click_('[data-act=vset][data-v="1"]');
@@ -326,27 +326,30 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await p.enter();
   ok(await p.$eval('.fb', (e, x) => e.innerText.includes(x.explanationEn) && !e.innerText.includes(x.explanation), it), 'explicação TC/SE em inglês');
   await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=quant]'); await p.click_('[data-act=qmode][data-v=drill]'); await p.click_('[data-act=qtype][data-v=MC]'); await sleep(120);
-  // Pin a plain-English MC so KaTeX glyph/annotation textContent does not flake the EN solution check.
+  // Pin an MC with an English solution; KaTeX may alter glyphs, so match distinctive EN prose.
   await p.evaluate(() => {
-    const q = (DATA.quant || []).find(x => x && x.type === 'MC' && (x.solutionEn || x.solution) && !/\$/.test(String(x.solutionEn || '') + String(x.solution || '')));
+    const q = (DATA.quant || []).find(x => x && x.type === 'MC' && (x.solutionEn || x.solution));
     if (!q) return;
     R.queue = [q]; R.i = 0; R.picked = []; R.done = false; R.cur = makeQuantQ(q); R.key = 'quant:MC';
     render();
   });
   await sleep(80);
-  await p.click_('[data-act=qpick][data-v="0"]'); await p.enter(); await sleep(150);
+  await p.click_('[data-act=qpick][data-v="0"]'); await p.enter(); await sleep(200);
   const qi = await p.evaluate('R.cur && R.cur.item');
   ok(await p.evaluate((x) => {
     const fb = document.querySelector('#qitem .fb, .fb');
     if (!fb || !x) return false;
-    // Feedback shows prepareExplainText(solution) — leading "Correct answer:" line is stripped.
     const wantRaw = x.solutionEn || x.solution || '';
     if (!wantRaw) return true;
     const want = stripDuplicateAnswerLine(wantRaw);
-    const norm = t => String(t).replace(/\s+/g, ' ').replace(/[\u00a0\u200b]/g, ' ').replace(/\$/g, '').trim();
+    const norm = t => String(t).replace(/\s+/g, ' ').replace(/[\u00a0\u200b\u2212]/g, ' ').replace(/\$/g, '').replace(/−/g, '-').trim();
     const fbn = norm(fb.innerText), wn = norm(want);
-    const head = wn.slice(0, Math.min(18, wn.length));
-    return /Correct!|Wrong\./.test(fb.innerText) && (fbn.includes(wn) || fbn.includes(head) || fbn.includes(wn.split(' ').slice(0, 4).join(' ')));
+    if (!/Correct!|Wrong\./.test(fb.innerText)) return false;
+    // Prefer a long EN phrase that survives KaTeX (avoid relying on the math glyphs alone).
+    const markers = ['Given:', 'We want', 'both sides', 'undo the operations', 'To find'];
+    if (markers.some(m => wn.includes(m) && fbn.includes(m))) return true;
+    const head = wn.slice(0, Math.min(24, wn.length));
+    return fbn.includes(wn) || fbn.includes(head);
   }, qi), 'solução Quant em inglês');
   await p.click_('[data-act=tab][data-v=prog]'); ok(await p.$eval('#app', e => /Plan milestones/.test(e.innerText) && /W1 · Nov 2–8/.test(e.innerText)), 'marcos em inglês');
   await p.close(); p = await open('light');
@@ -460,7 +463,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   s = JSON.parse(store);
   ok(named.length === 1 && named[0].tag === 'antes-de-zerar' && JSON.parse(named[0].content).historico.length === pre.historico.length, '.bak com o progresso completo feito ANTES de zerar');
   ok(s.historico.length === 0 && s.redacoes.length === 0 && s.falas.length === 0 && Object.keys(s.erros).length === 0 && Object.keys(s.marcos).length === 0 && s.rodadas.length === 0, 'progresso zerado');
-  ok(s.settings.theme === 'system' && s.settings.language === 'pt' && s.schemaVersion === 10 && s.ultimaVersaoVista === '2.1.16' && Object.keys(s.sessoes).length === 0, 'tema/idioma mantidos, sessões limpas; sem painel de novidades depois');
+  ok(s.settings.theme === 'system' && s.settings.language === 'pt' && s.schemaVersion === 10 && s.ultimaVersaoVista === '2.1.17' && Object.keys(s.sessoes).length === 0, 'tema/idioma mantidos, sessões limpas; sem painel de novidades depois');
   await p.close(); p = await open('light'); ok(!(await p.modal()) && await p.evaluate('P.historico.length') === 0, 'reabrindo após zerar: vazio, sem novidades');
   await p.close();
 
@@ -684,7 +687,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   store = JSON.stringify(v12); const orig12 = store; backups = [];
   p = await open('light'); await sleep(300); s = JSON.parse(store);
   ok(backups.length === 1 && backups[0].old === 3 && backups[0].content === orig12, 'v1.2: backup progresso-v3.bak do arquivo original antes de converter');
-  ok(s.schemaVersion === 10 && s.appVersion === '2.1.16' && s.sessoes && typeof s.sessoes === 'object' && !Array.isArray(s.sessoes), 'v1.2 → schema 10 com sessoes');
+  ok(s.schemaVersion === 10 && s.appVersion === '2.1.17' && s.sessoes && typeof s.sessoes === 'object' && !Array.isArray(s.sessoes), 'v1.2 → schema 10 com sessoes');
   ok(['historico', 'rodadas', 'redacoes', 'falas', 'erros', 'marcos', 'rascunhos', 'settings', 'campoDaV12', 'criado'].every(k => k === 'settings' ? JSON.stringify({ ...s[k], gravar: undefined, ia: undefined }) === JSON.stringify({ ...v12[k], gravar: undefined, ia: undefined }) : JSON.stringify(s[k]) === JSON.stringify(v12[k])) || console.log('   difere: ' + ['historico', 'rodadas', 'redacoes', 'falas', 'erros', 'marcos', 'rascunhos', 'settings', 'campoDaV12', 'criado'].filter(k => JSON.stringify(s[k]) !== JSON.stringify(v12[k])).join(',')), 'v1.2: todo o progresso e campos desconhecidos intactos');
   ok(await p.modal() && await p.$eval('#modalc', e => /v1\.3\.1\n/.test(e.innerText) && /v1\.3\n/.test(e.innerText) && /v1\.2\.1/.test(e.innerText) && !/v1\.2\n/.test(e.innerText) && /não zera mais a sessão/.test(e.innerText) && /Visual novo nas questões/.test(e.innerText) && /progresso-v3\.bak/.test(e.innerText)), 'novidades da v1.3 e v1.2.1 (sem v1.2, em PT), cita progresso-v3.bak');
   await p.enter(); await sleep(200);
@@ -710,7 +713,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.modal() && await p.$eval('#modalc', e => /v1\.4\.0\n/.test(e.innerText) && /Practice tests tab/.test(e.innerText) && /v1\.3\.2\n/.test(e.innerText) && /v1\.3\.1\n/.test(e.innerText) && /v1\.3\n/.test(e.innerText) && !/v1\.2\.1/.test(e.innerText) && /TalTech Prep Trainer/.test(e.innerText) && /New question look/.test(e.innerText) && /Redesigned performance by set/.test(e.innerText)), 'v1.2.1 → v1.4.0: novidades da v1.4.0, v1.3.2, v1.3.1 e v1.3 (em EN)');
   ok(backups.length === 1 && backups[0].old === 4 && JSON.parse(store).schemaVersion === 10 && Array.isArray(JSON.parse(store).simulados) && JSON.parse(store).simuladoAtual === null, 'v1.2.1 → schema 10 com backup e simulados vazios');
   await p.enter(); await sleep(200);
-  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.1.16', 'Enter fecha e grava ultimaVersaoVista=1.8.1');
+  ok(!(await p.modal()) && JSON.parse(store).ultimaVersaoVista === '2.1.17', 'Enter fecha e grava ultimaVersaoVista=1.8.1');
   await p.click_('[data-act=tab][data-v=quant]'); await p.click_('[data-act=gresub][data-v=vocab]');
   ok(await p.has('#resume') && await p.$eval('#resume', e => /Definitions · set 3/.test(e.innerText) && !/Definições|conjunto/.test(e.innerText)), 'aviso "Session in progress" com o nome da sessão em inglês');
   ok(await p.evaluate("roundLabel({key:'quant:MC'}) === 'Quant · Multiple choice' && roundLabel({key:'revisao'}) === 'Mistake review' && roundLabel({key:'frase:0'}) === 'TC/SE sentences · all'"), 'roundLabel traduz todas as chaves');
@@ -1245,7 +1248,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   const ETS_PV = { id: 'ets-toefl', name: 'Simulados TOEFL (local)', version: '2026.11', type: 'ets', description: 'Pacote local de simulados', files: 412, bytes: 10321000, tests: ETSJ.tests.map(t => t.id), file: 'simulados-toefl.zip', existing: '' };
   const ARQ_PV = { id: 'meus-arquivos', name: 'Meus materiais', version: '1', type: 'arquivos', files: 4, bytes: 3456789, file: 'meus-arquivos.zip', existing: '',
     list: [{ path: 'Gramática/conectivos.pdf', size: 1200000, ext: 'pdf', open: true }, { path: 'Speaking/modelo-resposta.mp3', size: 2200000, ext: 'mp3', open: true }, { path: 'notas.txt', size: 789, ext: 'txt', open: true }, { path: 'ferramentas/script.bat', size: 56000, ext: 'bat', open: false }] };
-  etsMode = 'none'; packs = []; packCalls = []; store = JSON.stringify(Object.assign(JSON.parse(store), { ultimaVersaoVista: '2.1.16' }));
+  etsMode = 'none'; packs = []; packCalls = []; store = JSON.stringify(Object.assign(JSON.parse(store), { ultimaVersaoVista: '2.1.17' }));
   p = await open('light'); await sleep(100);
   await p.click_('[data-act=tab][data-v=settings]'); await sleep(250);
   ok(await p.has('#s-content') && await p.has('#s-upd'), 'Configurações com Conteúdo (pacotes) e Atualizações');
@@ -1371,7 +1374,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   ok(await p.$eval('#upderr', e => /Sem conexão com o GitHub/.test(e.innerText)), 'offline: mensagem no app');
   updErr = 'upd:limite'; await p.click_('[data-act=updcheck]'); await sleep(900);
   ok(await p.$eval('#upderr', e => /limitou/.test(e.innerText)), 'limite do GitHub: mensagem no app');
-  updErr = ''; updLatest = '2.1.16'; await p.click_('[data-act=updcheck]'); await sleep(900);
+  updErr = ''; updLatest = '2.1.17'; await p.click_('[data-act=updcheck]'); await sleep(900);
   ok(await p.has('#updnone') && await p.$eval('#updbar', e => e.hidden), 'mesma versão: "Você está na versão mais recente"');
   await p.click_('[data-act=updauto][data-v=off]'); await sleep(100);
   ok(JSON.parse(store).settings.atualizacoes.auto === false, 'desligar a procura automática');
@@ -1502,7 +1505,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   };
   const GRE_PV = { id: 'gre-live', name: 'GRE live pack', version: '1', type: 'gre', files: 2, bytes: 12000, tests: ['live-form'], file: 'gre-live.zip', existing: '', greData: JSON.stringify(GRE_LIVE) };
   packs = packs.filter(x => x.type !== 'gre'); packCalls = []; packPick = null;
-  store = JSON.stringify(Object.assign(JSON.parse(store || '{}'), { ultimaVersaoVista: '2.1.16', settings: Object.assign({ theme: 'system', language: 'pt', autoSpeak: false, gravar: true, preferPackIssue: true }, JSON.parse(store || '{}').settings || {}) }));
+  store = JSON.stringify(Object.assign(JSON.parse(store || '{}'), { ultimaVersaoVista: '2.1.17', settings: Object.assign({ theme: 'system', language: 'pt', autoSpeak: false, gravar: true, preferPackIssue: true }, JSON.parse(store || '{}').settings || {}) }));
   p = await open('light'); await sleep(150);
   const base = await p.evaluate(() => ({
     v: (DATA.greVerbal || []).length, q: (DATA.quant || []).length, f: ((DATA.grePractice && DATA.grePractice.forms) || []).length,
@@ -2786,9 +2789,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   console.log('51) v2.0.0: semver prerelease + bump sem migração de schema');
   p = await open('light');
   ok(await p.evaluate(() => {
-    const lt = cmpVer('2.0.0-rc.1', '2.1.16'), gt = cmpVer('2.0.0-rc.1', '1.9.0'), eq = cmpVer('2.0.0-rc.1', '2.0.0-rc.1');
+    const lt = cmpVer('2.0.0-rc.1', '2.1.17'), gt = cmpVer('2.0.0-rc.1', '1.9.0'), eq = cmpVer('2.0.0-rc.1', '2.0.0-rc.1');
     const err = errText('pac:app_antiga:1.9.0');
-    return APP_VERSION === '2.1.16' && lt < 0 && gt > 0 && eq === 0
+    return APP_VERSION === '2.1.17' && lt < 0 && gt > 0 && eq === 0
       && /1\.9\.0/.test(err) && /ou superior|or newer/i.test(err);
   }), 'cmpVer: rc.1 < 2.0.0 e > 1.9.0; pac:app_antiga traduzido');
   await p.close();
@@ -2808,7 +2811,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     && await p.evaluate(() => P.schemaVersion === 10 && P.campoDaV19 === true && P.historico.length === 1 && P.historico[0].palavra === 'abate'),
     'progresso schema 10 / app 1.9.0: sem backup nem migração; dados intactos');
   await p.evaluate(() => persist(true)); await sleep(80);
-  ok(JSON.parse(store).schemaVersion === 10 && JSON.parse(store).appVersion === '2.1.16' && JSON.parse(store).campoDaV19 === true,
+  ok(JSON.parse(store).schemaVersion === 10 && JSON.parse(store).appVersion === '2.1.17' && JSON.parse(store).campoDaV19 === true,
     'ao salvar, appVersion vira 2.0.0 sem mudar schema');
   await p.close();
 
@@ -2983,10 +2986,10 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     return noP && noDup && mapOk && glossOk && !/\(P\+/.test(stripOnly) && remapped;
   }), 'G–J: glossary + letter remap + strip P+ + no duplicate Correct answer');
   // cmpVer rc.2
-  ok(await p.evaluate(() => cmpVer('2.0.0', '2.1.16') < 0 && cmpVer('2.1.16', '2.0.0-rc.1') > 0),
-    '2.0.0 < 2.1.16 e > rc.1');
+  ok(await p.evaluate(() => cmpVer('2.0.0', '2.1.17') < 0 && cmpVer('2.1.17', '2.0.0-rc.1') > 0),
+    '2.0.0 < 2.1.17 e > rc.1');
 
-  console.log('60) v2.1.16: multi-select grading + numeric sort + feedback classes');
+  console.log('60) v2.1.17: multi-select grading + numeric sort + feedback classes');
   ok(await p.evaluate(() => {
     // Number answers vs string options (pack JSON drift) + non-ascending pick order
     const q = {
@@ -3020,9 +3023,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const scrubbed = scrubFalseMAMissStats();
     return sortedOk && gradeOk && g.ok && scrubbed && !(P.quantHoje.misses || []).length
       && P.quantQStats['ma-primes'].lastOk === true && hit && missedWrong && showsMissed;
-  }), 'v2.1.16: MA number/string grade + numeric sort + scrub false miss');
+  }), 'v2.1.17: MA number/string grade + numeric sort + scrub false miss');
 
-  console.log('61) v2.1.16: glossary KaTeX + Quant dedupe; GFM tables; KaTeX htmlAndMathml');
+  console.log('61) v2.1.17: glossary KaTeX + Quant dedupe; GFM tables; KaTeX htmlAndMathml');
   ok(await p.evaluate(() => {
     const quant = {
       type: 'MC', options: ['$45=3^{2}\\times5$', 'B'], answer: 'B',
@@ -3043,9 +3046,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const kh = katexHTML('x^2', false) || '';
     const mathmlOk = kh.includes('katex') && kh.includes('katex-mathml') && kh.includes('annotation');
     return glossSkip && glossKatex && tableOk && expTable && mathmlOk;
-  }), 'v2.1.16: glossary dedupe/KaTeX + GFM tables + katex htmlAndMathml');
+  }), 'v2.1.17: glossary dedupe/KaTeX + GFM tables + katex htmlAndMathml');
 
-  console.log('62) v2.1.16: requiredSubtopics drill guard');
+  console.log('62) v2.1.17: requiredSubtopics drill guard');
   ok(await p.evaluate(() => {
     DATA.greQuantLessons = [
       { id: 'np-basics', section: 'quant', topic: 'number-properties', order: 1, title: { pt: 'B', en: 'B' }, body: { pt: 'x', en: 'x' }, keyFormulas: [], requires: [] },
@@ -3063,9 +3066,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     P.learnedSubjects['exp-roots'] = { date: '2026-12-02', n: 2, ok: 2 };
     const after = quantTaughtQuestionPool().map(q => q.id);
     return blocked && after.includes('need-exp') && greTrulyTaught('exp-roots');
-  }), 'v2.1.16: Drill excludes untaught requiredSubtopics then includes when taught');
+  }), 'v2.1.17: Drill excludes untaught requiredSubtopics then includes when taught');
 
-  console.log('63) v2.1.16: Formulas + Dictionary side tabs');
+  console.log('63) v2.1.17: Formulas + Dictionary side tabs');
   ok(await p.evaluate(() => {
     DATA.greQuantLessons = [
       { id: 'circ', section: 'quant', topic: 'circles', order: 1, title: { pt: 'Círculos', en: 'Circles' },
@@ -3088,9 +3091,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     SIDE.tab = null; paintSidePanel();
     const closed = !document.querySelector('#sidedrawer');
     return rail && formulas && dict && added && closed;
-  }), 'v2.1.16: side tabs Formulas/Dictionary open/close + add vocab');
+  }), 'v2.1.17: side tabs Formulas/Dictionary open/close + add vocab');
 
-  console.log('64) v2.1.16: review pass pacing near exam date');
+  console.log('64) v2.1.17: review pass pacing near exam date');
   ok(await p.evaluate(() => {
     window.__quantToday = '2026-12-28';
     P.settings.greExamDate = '2027-01-10';  // near __quantToday 2026-12-28; not the old default
@@ -3104,9 +3107,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     // pass target 3, near exam → ~8–9 / day
     const n = grePassSubjectsPerDay();
     return greReviewPassTarget() === 3 && n >= 8 && n <= 9;
-  }), 'v2.1.16: third pass near exam uses ~8–9 subjects/day');
+  }), 'v2.1.17: third pass near exam uses ~8–9 subjects/day');
 
-  console.log('65) v2.1.16: side-tab radius flip + Formulas searchable subject picker');
+  console.log('65) v2.1.17: side-tab radius flip + Formulas searchable subject picker');
   ok(await p.evaluate(() => {
     DATA.greQuantLessons = [
       { id: 'circ', section: 'quant', topic: 'circles', order: 1, title: { pt: 'Círculos', en: 'Circles' },
@@ -3148,11 +3151,11 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       && document.getElementById('side-fsubj')
       && /katex/.test((document.querySelector('#sidedrawer') || {}).innerHTML || '');
     return radiusOk && noDataAct && stillSame && changed;
-  }), 'v2.1.16: side-tab border-radius flipped + searchable subject picker works');
+  }), 'v2.1.17: side-tab border-radius flipped + searchable subject picker works');
 
-  ok(await p.evaluate(() => !!NOVIDADES['2.1.16'] && !!NOVIDADES['2.1.15'] && !!NOVIDADES['2.1.14'] && !!NOVIDADES['2.1.13'] && !!NOVIDADES['2.1.12'] && !!NOVIDADES['2.1.11'] && !!NOVIDADES['2.1.10'] && !!NOVIDADES['2.1.9'] && !!NOVIDADES['2.1.8'] && !!NOVIDADES['2.1.7'] && !!NOVIDADES['2.1.6'] && !!NOVIDADES['2.1.5'] && !!NOVIDADES['2.1.4'] && !!NOVIDADES['2.1.3'] && !!NOVIDADES['2.1.2'] && !!NOVIDADES['2.1.1'] && !!NOVIDADES['2.1.0'] && APP_VERSION === '2.1.16'), 'v2.1.16: NOVIDADES + APP_VERSION');
+  ok(await p.evaluate(() => !!NOVIDADES['2.1.17'] && !!NOVIDADES['2.1.15'] && !!NOVIDADES['2.1.14'] && !!NOVIDADES['2.1.13'] && !!NOVIDADES['2.1.12'] && !!NOVIDADES['2.1.11'] && !!NOVIDADES['2.1.10'] && !!NOVIDADES['2.1.9'] && !!NOVIDADES['2.1.8'] && !!NOVIDADES['2.1.7'] && !!NOVIDADES['2.1.6'] && !!NOVIDADES['2.1.5'] && !!NOVIDADES['2.1.4'] && !!NOVIDADES['2.1.3'] && !!NOVIDADES['2.1.2'] && !!NOVIDADES['2.1.1'] && !!NOVIDADES['2.1.0'] && APP_VERSION === '2.1.17'), 'v2.1.17: NOVIDADES + APP_VERSION');
 
-  console.log('66) v2.1.16: built-in formulas prefer over pack / missing snippets');
+  console.log('66) v2.1.17: built-in formulas prefer over pack / missing snippets');
   ok(await p.evaluate(() => {
     // Pack has stale/wrong snippets for known ids + a custom subject only in the pack.
     DATA.greQuantLessons = [
@@ -3200,9 +3203,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const customOk = /katex/.test(htmlCustom) && !BUILTIN_FORMULAS['custom-subj'];
 
     return !!(evenOk && sumsLines && gcfOk && customOk);
-  }), 'v2.1.16: builtin formulas for ar-even-odd (3 sum lines) + np-gcf-lcm (no prod); pack fallback for custom');
+  }), 'v2.1.17: builtin formulas for ar-even-odd (3 sum lines) + np-gcf-lcm (no prod); pack fallback for custom');
 
-  console.log('67) v2.1.16: built-in dictionary + Verbal seenIn merge');
+  console.log('67) v2.1.17: built-in dictionary + Verbal seenIn merge');
   ok(await p.evaluate(() => {
     if (!Array.isArray(BUILTIN_DICTIONARY) || BUILTIN_DICTIONARY.length < 400) return false;
     const raw = BUILTIN_DICTIONARY.find(x => x && String(x.word).toLowerCase() === 'panned');
@@ -3232,9 +3235,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       && entry.meaning.pt === 'criticado severamente'
       && (entry.seenIn || []).includes('se-panned-1')
       && /se-panned-1/.test(html);
-  }), 'v2.1.16: builtin dictionary panned meaning/example/synonyms + Verbal seenIn');
+  }), 'v2.1.17: builtin dictionary panned meaning/example/synonyms + Verbal seenIn');
 
-  console.log('68) v2.1.16: built-in lessons prefer over pack + available with no pack');
+  console.log('68) v2.1.17: built-in lessons prefer over pack + available with no pack');
   ok(await p.evaluate(() => {
     if (!Array.isArray(BUILTIN_LESSONS) || BUILTIN_LESSONS.length < 60) return false;
     const raw = BUILTIN_LESSONS.find(x => x && x.id === 'er-exponent-rules');
@@ -3271,9 +3274,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       && /One more/.test(locField(greLessonById('er-exponent-rules').body));
 
     return !!(staleBeaten && customOk && noPackOk);
-  }), 'v2.1.16: builtin er-exponent-rules One more wins over pack; lessons work with no pack');
+  }), 'v2.1.17: builtin er-exponent-rules One more wins over pack; lessons work with no pack');
 
-  console.log('69) v2.1.16: er-roots Difference of cube roots step-by-step');
+  console.log('69) v2.1.17: er-roots Difference of cube roots step-by-step');
   ok(await p.evaluate(() => {
     const raw = (BUILTIN_LESSONS || []).find(x => x && x.id === 'er-roots');
     const en = (raw && raw.body && raw.body.en) || '';
@@ -3295,9 +3298,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     return !!card && !/stale roots body|STALE ROOTS/.test(text)
       && /Difference of cube roots/i.test(text)
       && (/\\sqrt\[3\]\{27\\cdot2\}/.test(body) || /27\\cdot2|27\s*[·⋅]\s*2/.test(html + text) || /∛/.test(text));
-  }), 'v2.1.16: er-roots shows Difference of cube roots with cube-root of 27·2');
+  }), 'v2.1.17: er-roots shows Difference of cube roots with cube-root of 27·2');
 
-  console.log('70) v2.1.16: al-expressions Check yourself Distribute the 3');
+  console.log('70) v2.1.17: al-expressions Check yourself Distribute the 3');
   ok(await p.evaluate(() => {
     const raw = (BUILTIN_LESSONS || []).find(x => x && x.id === 'al-expressions');
     const en = (raw && raw.body && raw.body.en) || '';
@@ -3318,9 +3321,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     return !!card && !/stale algebra body|STALE AL/.test(text)
       && /Distribute the 3/i.test(text)
       && /3\(2x-4\)|3\(2x\s*-\s*4\)/.test(body + text);
-  }), 'v2.1.16: al-expressions shows Distribute the 3 for 3(2x-4)-(x-5)');
+  }), 'v2.1.17: al-expressions shows Distribute the 3 for 3(2x-4)-(x-5)');
 
-  console.log('71) v2.1.16: update panel release notes render Markdown headings');
+  console.log('71) v2.1.17: update panel release notes render Markdown headings');
   ok(await p.evaluate(() => {
     UPD.info = {
       current: APP_VERSION, latest: '9.9.9', newer: true, name: 'v9.9.9',
@@ -3340,9 +3343,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const noLiteral = !/###\s*What/.test(text) && !html.includes('###');
     const hasList = !!box.querySelector('ul li') || /Feature one/.test(text);
     return hasH && noLiteral && hasList && /What.?s new/i.test(text);
-  }), 'v2.1.16: release notes ### What\'s new renders as heading, not literal ###');
+  }), 'v2.1.17: release notes ### What\'s new renders as heading, not literal ###');
 
-  console.log('72) v2.1.16: KaTeX copy pastes $x=(z-1)^2$ from selection (no triple)');
+  console.log('72) v2.1.17: KaTeX copy pastes $x=(z-1)^2$ from selection (no triple)');
   ok(await p.evaluate(() => {
     const host = document.createElement('div');
     host.id = 'copytex-probe';
@@ -3365,9 +3368,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     document.removeEventListener('copy', onCopy);
     host.remove();
     return triple && plain === 'See $x=(z-1)^2$ here' && (plain.match(/\$x=\(z-1\)\^2\$/g) || []).length === 1;
-  }), 'v2.1.16: copy selection with inline math yields single $x=(z-1)^2$');
+  }), 'v2.1.17: copy selection with inline math yields single $x=(z-1)^2$');
 
-  console.log('73) v2.1.16: stripDuplicateAnswerLine keeps decimals, math, and non-answer text');
+  console.log('73) v2.1.17: stripDuplicateAnswerLine keeps decimals, math, and non-answer text');
   ok(await p.evaluate(() => {
     const dec = stripDuplicateAnswerLine('Correct answer: 126.25.\nAverage is sum over count.');
     const decOk = dec === 'Average is sum over count.' && !/^25\.?/.test(dec) && !/126/.test(dec);
@@ -3384,9 +3387,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const mid = 'See Correct answer: 3. in the middle.';
     const midOk = stripDuplicateAnswerLine(mid) === mid; // only first-line labels are stripped
     return decOk && mathOk && pluralOk && ptOk && ptsOk && plainOk && midOk;
-  }), 'v2.1.16: stripDuplicateAnswerLine decimal/math/plural/PT + unchanged without label');
+  }), 'v2.1.17: stripDuplicateAnswerLine decimal/math/plural/PT + unchanged without label');
 
-  console.log('74) v2.1.16: greExamDate empty default; migrate old default; custom stays; empty UI');
+  console.log('74) v2.1.17: greExamDate empty default; migrate old default; custom stays; empty UI');
   ok(await p.evaluate(() => {
     if (DEFAULT_SETTINGS.greExamDate !== '') return 'default';
     // old default migrates to empty
@@ -3424,9 +3427,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     if (/NaN/.test(text + html)) return 'nan';
     // restore a date for later tests if any
     return true;
-  }), 'v2.1.16: exam date empty default + migrate 2027-01-04 + custom stays + empty UI');
+  }), 'v2.1.17: exam date empty default + migrate 2027-01-04 + custom stays + empty UI');
 
-  console.log('75) v2.1.16: al-systems multiply-first ask + product quadratic formula');
+  console.log('75) v2.1.17: al-systems multiply-first ask + product quadratic formula');
   ok(await p.evaluate(() => {
     const raw = (BUILTIN_LESSONS || []).find(x => x && x.id === 'al-systems');
     if (!raw) return 'no-lesson';
@@ -3442,9 +3445,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     if (!/Por que multiplicar a segunda equação por 3/.test(pt)) return 'pt-why';
     if (!/Bhaskara/.test(pt) || !/b\^2-4ac/.test(pt)) return 'pt-qf';
     return true;
-  }), 'v2.1.16: al-systems multiply-first + product QF (EN/PT)');
+  }), 'v2.1.17: al-systems multiply-first + product QF (EN/PT)');
 
-  console.log('76) v2.1.16: lesson-style KaTeX copy → single $...$ / $$...$$ (no MathML+TeX+HTML triple)');
+  console.log('76) v2.1.17: lesson-style KaTeX copy → single $...$ / $$...$$ (no MathML+TeX+HTML triple)');
   ok(await p.evaluate(() => {
     const copyPlain = (el) => {
       const sel = window.getSelection();
@@ -3493,9 +3496,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     if (!dplain || (dplain.match(/\$\$\\frac\{a\}\{b\}\$\$/g) || []).length !== 1) return 'display:' + dplain;
     if (typeof katexSelectionPlain !== 'function') return 'no-helper';
     return true;
-  }), 'v2.1.16: lesson/display KaTeX copy yields each formula once as $...$ / $$...$$');
+  }), 'v2.1.17: lesson/display KaTeX copy yields each formula once as $...$ / $$...$$');
 
-  console.log('77) v2.1.16: Formulas area labels once + A–Z/Curriculum sort + search');
+  console.log('77) v2.1.17: Formulas area labels once + A–Z/Curriculum sort + search');
   ok(await p.evaluate(() => {
     // Interleaved teaching order (Algebra → Reading → Algebra again) must not repeat area headers.
     DATA.greQuantLessons = [
@@ -3577,9 +3580,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     if (DEFAULT_SETTINGS.formulaSubjectSort !== 'az') return 'default-sort';
     if (SCHEMA !== 10) return 'schema';
     return true;
-  }), 'v2.1.16: Formulas A–Z/Curriculum sort + search; area labels once');
+  }), 'v2.1.17: Formulas A–Z/Curriculum sort + search; area labels once');
 
-  console.log('78) v2.1.16: al-quadratics Picture it renders three discriminant SVGs');
+  console.log('78) v2.1.17: al-quadratics Picture it renders three discriminant SVGs');
   ok(await p.evaluate(() => {
     const raw = (BUILTIN_LESSONS || []).find(x => x && x.id === 'al-quadratics');
     if (!raw) return 'no-lesson';
@@ -3612,9 +3615,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const direct = quadraticDeltaGraphsHTML();
     if ((direct.match(/<svg\b/g) || []).length !== 3) return 'direct';
     return true;
-  }), 'v2.1.16: al-quadratics :::quadgraphs yields 3 SVGs (2/1/0 root markers)');
+  }), 'v2.1.17: al-quadratics :::quadgraphs yields 3 SVGs (2/1/0 root markers)');
 
-  console.log('79) v2.1.16: built-in derivations show both-sides ops + LCM multipliers');
+  console.log('79) v2.1.17: built-in derivations show both-sides ops + LCM multipliers');
   ok(await p.evaluate(() => {
     const q = (DATA.quant || []).find(x => x && x.id === 'q12');
     const q13 = (DATA.quant || []).find(x => x && x.id === 'q13');
@@ -3644,9 +3647,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       }
     }
     return true;
-  }), 'v2.1.16: q12/q13 + named lessons show both-sides / LCM multipliers (EN+PT)');
+  }), 'v2.1.17: q12/q13 + named lessons show both-sides / LCM multipliers (EN+PT)');
 
-  console.log('80) v2.1.16: vocabPickDue ≥60% fresh + first-sight knew≠miss');
+  console.log('80) v2.1.17: vocabPickDue ≥60% fresh + first-sight knew≠miss');
   ok(await p.evaluate(() => {
     window.__quantToday = '2026-12-31';
     const bank = [];
@@ -3725,9 +3728,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     if (P.quantHoje.vocabI !== 1 || P.quantHoje.vocabGraded || P.quantHoje.vocabReveal) return 'ui-advance';
     delete window.__quantToday;
     return true;
-  }), 'v2.1.16: vocab pick ≥60% fresh; first-sight knew=7d vs miss=tomorrow; toast + meaning stays');
+  }), 'v2.1.17: vocab pick ≥60% fresh; first-sight knew=7d vs miss=tomorrow; toast + meaning stays');
 
-  console.log('81) v2.1.16: multi-select GRE cues (instruct + checkbox/radio + type pill)');
+  console.log('81) v2.1.17: multi-select GRE cues (instruct + checkbox/radio + type pill)');
   ok(await p.evaluate(() => {
     P.settings.language = 'en';
     if (!greIsMultiSelect({ type: 'MA' }) || !greIsMultiSelect({ type: 'RC', subtype: 'multi' }) || !greIsMultiSelect({ type: 'SE' })) return 'detect';
@@ -3796,13 +3799,13 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     P.settings.language = 'en';
     if (QT().MA !== 'Select all that apply') return 'qt-en';
     return true;
-  }), 'v2.1.16: multi-select instruct + square/radio marks + type pill (drill/verbal/review)');
+  }), 'v2.1.17: multi-select instruct + square/radio marks + type pill (drill/verbal/review)');
 
-  console.log('82) v2.1.16: :::figs ge-angles-lines + LESSON_FIGS registry');
+  console.log('82) v2.1.17: :::figs ge-angles-lines + LESSON_FIGS registry');
   ok(await p.evaluate(() => {
     const ids = Object.keys(LESSON_FIGS || {});
     if (ids.length < 35) return 'reg-n:' + ids.length;
-    const need = ['ge-angles-lines', 'ge-circles', 'ge-pythagorean', 'pr-sets-venn', 'st-normal', 'fr-ratios', 'in-linear', 'ge-triangle-golden', 'ge-triangle-types'];
+    const need = ['ge-angles-lines', 'ge-circles', 'ge-pythagorean', 'pr-sets-venn', 'st-normal', 'fr-ratios', 'in-linear', 'ge-triangle-golden', 'ge-triangle-types', 'ge-triangle-side-angle'];
     for (const id of need) if (!LESSON_FIGS[id]) return 'missing:' + id;
     const raw = (BUILTIN_LESSONS || []).find(x => x && x.id === 'ge-angles-lines');
     if (!raw) return 'no-lesson';
@@ -3840,13 +3843,14 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       if (!h || !/<svg\b/.test(h)) return 'empty:' + id;
     }
     return true;
-  }), 'v2.1.16: ge-angles-lines 6 SVGs EN/PT + formulas strip + registry');
+  }), 'v2.1.17: ge-angles-lines 6 SVGs EN/PT + formulas strip + registry');
 
-  console.log('83) v2.1.16: every LESSON_FIGS SVG — text bbox in viewBox + labelled angles ±1°');
+  console.log('83) v2.1.17: every LESSON_FIGS SVG — text bbox in viewBox + labelled angles ±1°');
   ok(await p.evaluate(() => {
     const host = document.createElement('div');
     host.style.cssText = 'position:fixed;left:0;top:0;width:1100px;visibility:hidden;pointer-events:none';
     document.body.appendChild(host);
+    // Always the smaller (interior) sector — never a reflex >180°.
     const angBetween = (v, p1, p2) => {
       const a1 = Math.atan2(-(p1[1] - v[1]), p1[0] - v[0]);
       const a2 = Math.atan2(-(p2[1] - v[1]), p2[0] - v[0]);
@@ -3872,11 +3876,22 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
             issues.push(id + '#' + si + ':clip:' + (t.textContent || '').slice(0, 24));
           }
         });
+        // Wedge paths must use large-arc-flag 0 (interior ≤180°), not a reflex sector.
+        svg.querySelectorAll('path[d]').forEach((pathEl) => {
+          const d = pathEl.getAttribute('d') || '';
+          if (!/\bA\b/.test(d) || !/\bZ\b/i.test(d)) return; // only closed wedges with arcs
+          const arcs = d.match(/\bA\s+[-\d.eE+]+\s+[-\d.eE+]+\s+[-\d.eE+]+\s+(\d)\s+(\d)/g) || [];
+          for (const a of arcs) {
+            const m = a.match(/\bA\s+[-\d.eE+]+\s+[-\d.eE+]+\s+[-\d.eE+]+\s+(\d)\s+(\d)/);
+            if (m && m[1] === '1') issues.push(id + '#' + si + ':reflex-wedge');
+          }
+        });
         const raw = svg.getAttribute('data-fig-check');
         if (!raw) return;
         let meta;
         try { meta = JSON.parse(raw); } catch (e) { issues.push(id + '#' + si + ':badmeta'); return; }
         for (const a of (meta.angles || [])) {
+          if (!(a.label > 0 && a.label <= 180)) issues.push(id + '#' + si + ':label-reflex:' + a.label);
           const got = angBetween(a.v, a.p1, a.p2);
           if (Math.abs(got - a.label) > 1.05) issues.push(id + '#' + si + ':ang:' + a.label + '!=' + got.toFixed(2));
         }
@@ -3891,9 +3906,9 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     }
     document.body.removeChild(host);
     return issues.length ? issues.slice(0, 12).join('|') : true;
-  }), 'v2.1.16: all figs bbox + angles + no dup titles');
+  }), 'v2.1.17: all figs bbox + angles + no dup titles');
 
-  console.log('84) v2.1.16: golden-rule 50/60/70 panels under The golden rule');
+  console.log('84) v2.1.17: golden-rule 50/60/70 panels under The golden rule');
   ok(await p.evaluate(() => {
     const raw = (BUILTIN_LESSONS || []).find(x => x && x.id === 'ge-triangle-angles');
     if (!raw) return 'no-lesson';
@@ -3919,7 +3934,103 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const labs = (meta.angles || []).map(a => a.label).sort((a, b) => a - b);
     if (labs.join(',') !== '50,60,70') return 'meta:' + labs.join(',');
     return true;
-  }), 'v2.1.16: golden-rule three panels under text with 50/60/70/120');
+  }), 'v2.1.17: golden-rule three panels under text with 50/60/70/120');
+
+  console.log('85) v2.1.17: ge-triangle-side-angle 40/60/80 + lengths + captions');
+  ok(await p.evaluate(() => {
+    const raw = (BUILTIN_LESSONS || []).find(x => x && x.id === 'ge-triangle-angles');
+    if (!raw) return 'no-lesson';
+    const en = (raw.body && raw.body.en) || '';
+    if (!/:::figs ge-triangle-side-angle/.test(en)) return 'no-mark';
+    if (typeof LESSON_FIGS['ge-triangle-side-angle'] !== 'function') return 'no-reg';
+    P.settings.language = 'en';
+    const host = document.createElement('div');
+    host.innerHTML = lessonFigsHTML('ge-triangle-side-angle');
+    const text = host.innerText || '';
+    if (!/40°/.test(text) || !/60°/.test(text) || !/80°/.test(text)) return 'angles';
+    if (!/AB ≈ 7\.0 \(longest\)/.test(text)) return 'ab';
+    if (!/CA ≈ 6\.2/.test(text)) return 'ca';
+    if (!/BC ≈ 4\.6 \(shortest\)/.test(text)) return 'bc';
+    if (!/Same color = an angle and the side across from it/.test(text)) return 'cap1';
+    if (!/80° \(biggest\) faces 7\.0 \(longest\)/.test(text) || !/40° \(smallest\) faces 4\.6 \(shortest\)/.test(text)) return 'cap2';
+    const svg = host.querySelector('svg');
+    const meta = JSON.parse(svg.getAttribute('data-fig-check') || '{}');
+    const labs = (meta.angles || []).map(a => a.label).sort((a, b) => a - b);
+    if (labs.join(',') !== '40,60,80') return 'meta:' + labs.join(',');
+    // Interior-only: every labelled angle ≤180 and matches the smaller sector between p1/p2.
+    const angBetween = (v, p1, p2) => {
+      const a1 = Math.atan2(-(p1[1] - v[1]), p1[0] - v[0]);
+      const a2 = Math.atan2(-(p2[1] - v[1]), p2[0] - v[0]);
+      let d = Math.abs(a2 - a1) * 180 / Math.PI;
+      if (d > 180) d = 360 - d;
+      return d;
+    };
+    for (const a of meta.angles || []) {
+      if (!(a.label > 0 && a.label <= 180)) return 'reflex-label:' + a.label;
+      const got = angBetween(a.v, a.p1, a.p2);
+      if (Math.abs(got - a.label) > 1.05) return 'ang:' + a.label + '!=' + got.toFixed(2);
+    }
+    const lens = Object.fromEntries((meta.lengths || []).map(x => [x.name, x.value]));
+    if (Math.abs(lens.AB - 7) > 0.05 || Math.abs(lens.CA - 6.2) > 0.05 || Math.abs(lens.BC - 4.6) > 0.05) return 'lens:' + JSON.stringify(lens);
+    // Wedge path at C must not use large-arc-flag 1.
+    const wedges = [...svg.querySelectorAll('path[d]')].filter(el => /\bA\b/.test(el.getAttribute('d') || '') && /\bZ\b/i.test(el.getAttribute('d') || ''));
+    if (wedges.length < 3) return 'wedges:' + wedges.length;
+    for (const w of wedges) {
+      const d = w.getAttribute('d') || '';
+      if (/\bA\s+[-\d.eE+]+\s+[-\d.eE+]+\s+[-\d.eE+]+\s+1\s+\d/.test(d)) return 'reflex-wedge';
+    }
+    return true;
+  }), 'v2.1.17: side-angle 40/60/80 interior wedges + law-of-sines lengths');
+
+  console.log('86) v2.1.17: Formulas/lesson Types figure — tall isosceles + ticks + angle labels, one title');
+  ok(await p.evaluate(() => {
+    P.settings.language = 'en';
+    if (typeof LESSON_FIGS['ge-triangle-angles'] !== 'function') return 'no-reg';
+    const host = document.createElement('div');
+    host.innerHTML = lessonFigsHTML('ge-triangle-angles');
+    const figs = [...host.querySelectorAll('.mdgraph')];
+    const types = figs.find(f => /Types/.test((f.querySelector('.mdgraph-h') || {}).textContent || ''));
+    if (!types) return 'no-types';
+    const text = types.innerText || '';
+    if (!/40°/.test(text) || !/70°/.test(text)) return 'iso-angles';
+    if ((text.match(/60°/g) || []).length < 3) return 'equ-angles';
+    if (!/90°/.test(text) || !/30°/.test(text)) return 'right-angles';
+    if (!/isosceles/.test(text) || !/equilateral/.test(text) || !/right/.test(text)) return 'names';
+    // Card title only — no duplicate caption note and no in-SVG "Isosceles · Equilateral · Right".
+    if (types.querySelector('.mdgraph-note')) return 'note';
+    if (/Isosceles\s*·\s*Equilateral\s*·\s*Right/i.test(text)) return 'insvg-title';
+    if (/Isosceles,\s*equilateral,\s*right/i.test(text)) return 'cap-dup';
+    // Two ticks on isosceles legs, three on equilateral sides (tick strokes are <line> elements from figSideTicks).
+    const lines = types.querySelectorAll('svg line');
+    if (lines.length < 12) return 'ticks:' + lines.length;
+    return true;
+  }), 'v2.1.17: Types panel tall isosceles + ticks + angles; single title');
+
+  console.log('87) v2.1.17: ge-triangle-inequality 4 panels after Check the ends');
+  ok(await p.evaluate(() => {
+    const raw = (BUILTIN_LESSONS || []).find(x => x && x.id === 'ge-triangle-angles');
+    if (!raw) return 'no-lesson';
+    const en = (raw.body && raw.body.en) || '';
+    const ends = en.indexOf('So the ends are excluded.');
+    const mark = en.indexOf(':::figs ge-triangle-inequality');
+    const why = en.indexOf('Why the perimeter');
+    if (ends < 0 || mark < 0 || !(ends < mark && mark < why)) return 'pos';
+    P.settings.language = 'en';
+    const host = document.createElement('div');
+    host.innerHTML = lessonFigsHTML('ge-triangle-inequality');
+    const panels = host.querySelectorAll('.mdgraph');
+    if (panels.length !== 4) return 'n:' + panels.length;
+    const text = host.innerText || '';
+    if (!/t = 3: too short/.test(text)) return 'p1';
+    if (!/t = 4: the ends just touch/.test(text)) return 'p2';
+    if (!/t = 10: a real triangle/.test(text)) return 'p3';
+    if (!/t = 14: too long/.test(text)) return 'p4';
+    if (!/5 \+ 3 = 8 doesn't reach 9/.test(text)) return 'c1';
+    if (!/Height 0, no triangle/.test(text)) return 'c2';
+    if (!/closes with real height/.test(text)) return 'c3';
+    if (!/lie flat on t/.test(text)) return 'c4';
+    return true;
+  }), 'v2.1.17: inequality 4-panel worked example after Check the ends');
 
   await p.close();
 

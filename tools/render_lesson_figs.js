@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const SRC = path.join(__dirname, '..', 'src');
 const puppeteer = require(path.join(SRC, 'node_modules', 'puppeteer-core'));
-const OUT = process.argv[2] || path.join('/opt/cursor/artifacts', 'lesson-figs-2.1.16');
+const OUT = process.argv[2] || path.join('/opt/cursor/artifacts', 'lesson-figs-2.1.17');
 fs.mkdirSync(OUT, { recursive: true });
 
 const katexCSS = fs.readFileSync(path.join(SRC, 'katex', 'katex.bundle.css'), 'utf8');
@@ -18,7 +18,7 @@ let html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')
   .replace('/*__DICTIONARY__*/[]', () => fs.readFileSync(path.join(SRC, 'builtin_dictionary.json'), 'utf8').replace(/<\//g, '<\\/'))
   .replace('/*__LESSONS__*/[]', () => fs.readFileSync(path.join(SRC, 'builtin_lessons.json'), 'utf8').replace(/<\//g, '<\\/'))
   .replace('/*__LESSON_FIGS__*/', () => (fs.readFileSync(path.join(SRC, 'lesson_figs.js'), 'utf8') + '\n' + fs.readFileSync(path.join(SRC, 'lesson_figs_rules.js'), 'utf8')).replace(/<\//g, '<\\/'))
-  .replace('/*__VER__*/"dev"', '"2.1.16"')
+  .replace('/*__VER__*/"dev"', '"2.1.17"')
   .split('<!--__KATEX__-->').join(katexTag);
 
 // Standalone page that defines L/esc/fmtText BEFORE lesson_figs (+ rules)
@@ -28,7 +28,9 @@ const standAlone = `<!doctype html><html><head><meta charset="utf-8">
   :root{--ink:#e2e8f0;--mut:#94a3b8;--card:#1e293b;--line:#334155;--acc:#38bdf8;--prompt:#111827}
   h1{font-size:16px;margin:0 0 10px;font-weight:650}
   .mdgraphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .mdgraphs.cols-1{grid-template-columns:1fr;max-width:560px}
   .mdgraphs.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mdgraphs.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .mdgraph{margin:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--prompt);display:flex;flex-direction:column;gap:6px;overflow:hidden}
   .mdgraph-h{font-weight:650;font-size:13.5px;color:var(--ink)}
   .mdgraph svg{width:100%;height:auto;display:block;border-radius:6px;background:var(--card);border:1px solid var(--line)}

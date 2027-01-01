@@ -2,6 +2,25 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.17] - 2027-01-01
+
+### Fixed
+- Geometry figure layout: golden-rule panels stacked one-per-row at readable size; no clipped wedges or overlapping captions.
+- Removed duplicate in-SVG titles (card title only); consistent moderate label font sizes; drawings fill the panel.
+- Triangle types/isosceles/opposite/side-angle match reference figures (exact angles, color-matched opposite sides, interior wedges only).
+- Formulas/lesson Types panel: tall isosceles 40°/70°/70° with 2 ticks, equilateral 60°×3 with 3 ticks, right 30-60-90 with plain square; single card title.
+- Triangle inequality: 4-panel worked example (t=3 gap, t=4 flat, t=10 real triangle, t=14 flat) placed after “Check the ends.”
+- Circles: full diameter through the center as its own line (d = 2r), arc label beside the arc.
+- Pythagoras and similar figures: no chained equalities (separate steps).
+- Normal curve: shaded μ±σ (68%) and μ±2σ (95%) bands; dashed σ lines stop at the curve.
+
+### Added
+- PNG contact sheets under `/opt/cursor/artifacts/lesson-figs-2.1.17/`.
+
+### Changed
+- App version **2.1.17**. Schema remains **10**.
+- Carries forward 2.1.16: rule-level figures beside stated facts; Formulas searchable A–Z/Curriculum subject picker.
+
 ## [2.1.16] - 2027-01-01
 
 ### Fixed
