@@ -8,8 +8,9 @@ All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented i
 - Built-in chained equalities (two or more `=` in one math region) rewritten to one equality per step across lessons, formulas, and starter bank; `TestBuiltinNoChainedEqualities` guards regressions.
 - Isosceles-right-triangle area section: states the comparison question before Step 5, clarifies that a square of side $L$ has area $2R$ (not the compared square), adds `ge-tri-sq` figure.
 - Shared-height lesson: `ge-sharedh` on the rule and `ge-kne` on the GRE-size example; similar-triangles markup uses △; SD figure uses a full-size Unicode radical.
+- Triangle-area lesson: worked rectangle-minus-corners example with `ge-rect-corners`; no-fixed-position three-panel `ge-nofixed` plus QC (D) sentence.
 - Drill gating: pack Geometry Figure 34 retagged to `ge-similar-triangles`; adapted Pythagoras companion gives $OP=10\sqrt{34}$ and asks for NO.
-- App version **2.1.20**. Schema remains **10**. New figures: `ge-tri-sq`, `ge-sharedh`, `ge-kne`, `ge-fig34` (44 embedded SVGs).
+- App version **2.1.20**. Schema remains **10**. New figures: `ge-tri-sq`, `ge-sharedh`, `ge-kne`, `ge-fig34`, `ge-rect-corners`, `ge-nofixed` (46 embedded SVGs).
 
 ### Added
 - PNG lesson-UI captures under `/opt/cursor/artifacts/lesson-fixes-2.1.20/` (dark theme).

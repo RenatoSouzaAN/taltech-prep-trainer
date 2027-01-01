@@ -1,4 +1,4 @@
-"""v2.1.20 lesson figures: tri_sq, sharedh, kne, fig34 companion."""
+"""v2.1.20 lesson figures: tri_sq, sharedh, kne, fig34, rect-corners, nofixed."""
 from __future__ import annotations
 
 import math
@@ -7,6 +7,7 @@ import numpy as np
 
 from figlib import *  # noqa: F403
 from figlib import Fig
+from figs_coord import clear_grid
 from make_figs import figure, outline, vlabel
 
 
@@ -192,4 +193,100 @@ def f_fig34():
     F.text((n3[0] + p3[0]) / 2, n3[1] - 0.28, "NP = 50", BLUE, weight="bold", size=11)
     F.text((n3[0] + p3[0]) / 2, 0.55, "big", BLUE, weight="bold")
     F.text(7.2, 4.35, "Pulled apart: same 90° and green angle at P", FG, size=11.5)
+    return F
+
+
+@figure("ge-rect-corners")
+def f_rect_corners():
+    """Triangle ABC inside 8×6 rectangle by subtracting three corner right triangles."""
+    F = Fig(5.9, "Triangle = rectangle − three corners")
+    u = 0.52
+    ox, oy = 1.35, 1.35
+
+    def Pt(x, y):
+        return np.array([ox + x * u, oy + y * u])
+
+    for x in range(0, 9):
+        ln = F.line(Pt(x, 0), Pt(x, 6), GRID, lw=0.85)
+        ln.set_gid("grid")
+    for y in range(0, 7):
+        ln = F.line(Pt(0, y), Pt(8, y), GRID, lw=0.85)
+        ln.set_gid("grid")
+
+    outline(F, [Pt(0, 0), Pt(8, 0), Pt(8, 6), Pt(0, 6)], FG, lw=2.7)
+    A, B, C = Pt(0, 2), Pt(8, 0), Pt(5, 6)
+    F.filled([Pt(0, 6), C, A], BLUE, 0.38)
+    F.filled([Pt(8, 6), C, B], ORANGE, 0.38)
+    F.filled([Pt(0, 0), A, B], GREEN, 0.32)
+    F.filled([A, B, C], PURPLE, 0.16)
+    outline(F, [A, B, C], FG, lw=2.5)
+    F.right(Pt(0, 6), A, C, 0.16, FG)
+    F.right(Pt(8, 6), C, B, 0.16, FG)
+    F.right(Pt(0, 0), B, A, 0.16, FG)
+
+    F.text(Pt(1.6, 4.85)[0], Pt(1.6, 4.85)[1], "1", BLUE, weight="bold", size=18)
+    F.text(Pt(6.85, 4.5)[0], Pt(6.85, 4.5)[1], "2", ORANGE, weight="bold", size=18)
+    F.text(Pt(2.5, 0.55)[0], Pt(2.5, 0.55)[1], "3", GREEN, weight="bold", size=18)
+    F.text(Pt(4, 3.2)[0], Pt(4, 3.2)[1], "ABC", PURPLE, weight="bold", size=12)
+
+    F.text(A[0] - 0.32, A[1], "A", FG, ha="right", weight="bold")
+    F.text(A[0] - 0.32, A[1] - 0.32, "(0,2)", FG, ha="right", size=10)
+    F.text(B[0] + 0.22, B[1] + 0.22, "B(8,0)", FG, ha="left", size=11)
+    F.text(C[0], C[1] + 0.30, "C(5,6)", FG, size=11)
+    F.text(Pt(0, 0)[0] - 0.22, Pt(0, 0)[1] - 0.28, "(0,0)", FG, ha="right", size=10)
+    F.text(Pt(8, 6)[0] + 0.18, Pt(8, 6)[1] + 0.18, "(8,6)", FG, ha="left", size=10)
+    F.text(Pt(0, 6)[0] - 0.18, Pt(0, 6)[1] + 0.22, "(0,6)", FG, ha="right", size=10)
+
+    F.text(6.95, 5.15, "1 top-left legs 5 and 4", BLUE, ha="left", size=11.5)
+    F.text(6.95, 4.80, "area 10", BLUE, ha="left", size=11.5)
+    F.text(6.95, 4.35, "2 top-right legs 3 and 6", ORANGE, ha="left", size=11.5)
+    F.text(6.95, 4.00, "area 9", ORANGE, ha="left", size=11.5)
+    F.text(6.95, 3.55, "3 bottom-left legs 8 and 2", GREEN, ha="left", size=11.5)
+    F.text(6.95, 3.20, "area 8", GREEN, ha="left", size=11.5)
+    F.text(6.95, 2.65, "Corners 10 + 9 + 8", FG, ha="left", size=12)
+    F.text(6.95, 2.30, "total 27", FG, ha="left", size=12)
+    F.text(6.95, 1.85, "Rectangle 8 × 6", FG, ha="left", size=12)
+    F.text(6.95, 1.50, "area 48", FG, ha="left", size=12)
+    F.text(6.95, 1.05, "Triangle 48 − 27", PURPLE, ha="left", size=12, weight="bold")
+    F.text(6.95, 0.70, "area 21", PURPLE, ha="left", size=12, weight="bold")
+    clear_grid(F)
+    return F
+
+
+@figure("ge-nofixed")
+def f_nofixed():
+    """Three panels: S on PR at 2, 5, 8 with areas 5 vs 20, 12.5 vs 12.5, 20 vs 5."""
+    F = Fig(5.7, "S anywhere on PR: areas can flip")
+    u = 0.28
+    starts = [0.50, 3.65, 6.80]
+    panels = [
+        (2, "smaller", BLUE, ORANGE, "5", "20"),
+        (5, "equal", GREEN, GREEN, "12.5", "12.5"),
+        (8, "bigger", ORANGE, BLUE, "20", "5"),
+    ]
+    for i, (sx, cap, cL, cR, aL, aR) in enumerate(panels):
+        ox = starts[i]
+        oy = 2.15
+        P = np.array([ox, oy])
+        R = np.array([ox + 10 * u, oy])
+        Q = np.array([ox + 5 * u, oy + 5 * u])
+        S = np.array([ox + sx * u, oy])
+        F.filled([P, S, Q], cL, 0.28)
+        F.filled([S, R, Q], cR, 0.28)
+        outline(F, [P, Q, R], FG, lw=2.4)
+        F.line(Q, S, FG, lw=1.7, ls="--")
+        F.right(S, Q, R if sx < 9.5 else P, 0.11, GREEN)
+        F.text(P[0], P[1] - 0.28, "P", FG, size=11)
+        F.text(R[0], R[1] - 0.28, "R", FG, size=11)
+        F.text(Q[0], Q[1] + 0.22, "Q", FG, size=11)
+        F.text(S[0], S[1] - 0.52, "S", FG, size=11, weight="bold")
+        mid = (P[0] + R[0]) / 2
+        F.text(mid, oy - 0.88, f"S at {sx}", FG, size=11.5)
+        F.text(mid - 0.55, oy - 1.22, aL, cL, weight="bold", size=13, ha="center")
+        F.text(mid, oy - 1.22, "vs", FG, size=11, ha="center")
+        F.text(mid + 0.55, oy - 1.22, aR, cR, weight="bold", size=13, ha="center")
+        F.head(mid, 5.15, cap, BLUE if cap == "smaller" else (ORANGE if cap == "bigger" else FG))
+    F.text(2.3, 0.35, "PR = 10", FG, size=12)
+    F.text(5.0, 0.35, "height = 5", FG, size=12)
+    F.text(7.5, 0.35, "same △PQR", FG, size=12)
     return F
