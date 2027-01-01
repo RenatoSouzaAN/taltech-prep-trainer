@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg class="mpl-lesson-fig" xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="712.8pt" viewBox="0 0 720 712.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 712.8 
+L 720 712.8 
+L 720 0 
+L 0 0 
+L 0 712.8 
+z
+" style="fill: none; opacity: 0"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 134.64 226.8 
+C 134.64 220.281733 133.212318 213.841877 130.45758 207.934321 
+C 127.702841 202.026765 123.687321 196.793637 118.694039 192.603776 
+L 90 226.8 
+z
+" clip-path="url(#p15155d7cb7)" style="fill: #5aa9ff; opacity: 0.55; stroke: #5aa9ff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 262.08 188.140626 
+C 255.294368 192.058313 249.658313 197.694368 245.740626 204.48 
+C 241.822939 211.265632 239.76 218.964627 239.76 226.8 
+L 284.4 226.8 
+z
+" clip-path="url(#p15155d7cb7)" style="fill: #ffb454; opacity: 0.55; stroke: #ffb454; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 176.467795 123.751695 
+C 183.484559 129.639458 192.146323 133.227278 201.271202 134.025602 
+C 210.39608 134.823925 219.549271 132.794712 227.481834 128.214845 
+L 205.161834 89.555471 
+z
+" clip-path="url(#p15155d7cb7)" style="fill: #7ee081; opacity: 0.55; stroke: #7ee081; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 309.6 428.4 
+C 309.6 412.104332 306.030796 396.004693 299.143949 381.235802 
+C 292.257102 366.466911 282.218303 353.384094 269.735097 342.90944 
+L 198 428.4 
+z
+" clip-path="url(#p15155d7cb7)" style="fill: #5aa9ff; opacity: 0.6; stroke: #5aa9ff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 269.735097 342.90944 
+C 252.193188 328.190031 230.538778 319.22048 207.726581 317.224672 
+C 184.914384 315.228863 162.031406 320.301897 142.2 331.751565 
+L 198 428.4 
+z
+" clip-path="url(#p15155d7cb7)" style="fill: #7ee081; opacity: 0.6; stroke: #7ee081; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 142.2 331.751565 
+C 125.235919 341.545782 111.145782 355.635919 101.351565 372.6 
+C 91.557348 389.564081 86.4 408.811567 86.4 428.4 
+L 198 428.4 
+z
+" clip-path="url(#p15155d7cb7)" style="fill: #ffb454; opacity: 0.6; stroke: #ffb454; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 134.64 676.8 
+C 134.64 670.281733 133.212318 663.841877 130.45758 657.934321 
+C 127.702841 652.026765 123.687321 646.793637 118.694039 642.603776 
+L 90 676.8 
+z
+" clip-path="url(#p15155d7cb7)" style="fill: #5aa9ff; opacity: 0.55; stroke: #5aa9ff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 176.467795 573.751695 
+C 183.484559 579.639458 192.146323 583.227278 201.271202 584.025602 
+C 210.39608 584.823925 219.549271 582.794712 227.481834 578.214845 
+L 205.161834 539.555471 
+z
+" clip-path="url(#p15155d7cb7)" style="fill: #7ee081; opacity: 0.55; stroke: #7ee081; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 266.4 645.623085 
+C 260.927716 648.78251 256.38251 653.327716 253.223085 658.8 
+C 250.063661 664.272284 248.4 670.481151 248.4 676.8 
+L 284.4 676.8 
+z
+" clip-path="url(#p15155d7cb7)" style="fill: currentColor; opacity: 0.22; stroke: currentColor; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 342 676.8 
+C 342 666.689841 339.338143 656.755655 334.283063 648 
+C 329.227984 639.244345 321.955655 631.972016 313.2 626.916937 
+C 304.444345 621.861857 294.510159 619.2 284.4 619.2 
+C 274.289841 619.2 264.355655 621.861857 255.6 626.916937 
+L 284.4 676.8 
+z
+" clip-path="url(#p15155d7cb7)" style="fill: #ff6b6b; opacity: 0.55; stroke: #ff6b6b; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 90 226.8 
+L 284.4 226.8 
+" clip-path="url(#p15155d7cb7)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 284.4 226.8 
+L 205.161834 89.555471 
+" clip-path="url(#p15155d7cb7)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 205.161834 89.555471 
+L 90 226.8 
+" clip-path="url(#p15155d7cb7)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 57.6 428.4 
+L 338.4 428.4 
+" clip-path="url(#p15155d7cb7)" style="fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 198 428.4 
+L 269.735097 342.90944 
+" clip-path="url(#p15155d7cb7)" style="fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 198 428.4 
+L 142.2 331.751565 
+" clip-path="url(#p15155d7cb7)" style="fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 198 428.4 
+L 86.4 428.4 
+" clip-path="url(#p15155d7cb7)" style="fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 90 676.8 
+L 284.4 676.8 
+" clip-path="url(#p15155d7cb7)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 284.4 676.8 
+L 205.161834 539.555471 
+" clip-path="url(#p15155d7cb7)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 205.161834 539.555471 
+L 90 676.8 
+" clip-path="url(#p15155d7cb7)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_11">
+    <path d="M 284.4 676.8 
+L 374.4 676.8 
+" clip-path="url(#p15155d7cb7)" style="fill: none; stroke-dasharray: 12,7.2; stroke-dashoffset: 0; stroke: currentColor; stroke-width: 2.4"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="360" y="22.917656" transform="rotate(-0 360 22.917656)">The three angles of a triangle add to 180°</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="32.4" y="57.507363" transform="rotate(-0 32.4 57.507363)">1. A triangle with angles 50°, 60°, 70°</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5aa9ff" x="153.949077" y="200.227126" transform="rotate(-0 153.949077 200.227126)">50°</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffb454" x="223.293248" y="194.76707" transform="rotate(-0 223.293248 194.76707)">60°</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #7ee081" x="199.200381" y="160.942258" transform="rotate(-0 199.200381 160.942258)">70°</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="69.118669" y="239.784195" transform="rotate(-0 69.118669 239.784195)">A</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="304.353225" y="241.56707" transform="rotate(-0 304.353225 241.56707)">B</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="226.761834" y="78.402541" transform="rotate(-0 226.761834 78.402541)">C</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="442.8" y="155.167559" transform="rotate(-0 442.8 155.167559)">Tear off the three colored corners</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="442.8" y="189.727559" transform="rotate(-0 442.8 189.727559)">and put them side by side.</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="32.4" y="280.707363" transform="rotate(-0 32.4 280.707363)">2. Put the corners side by side</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="259.991453" y="402.739981" transform="rotate(-0 259.991453 402.739981)">50°</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="203.961453" y="363.507353" transform="rotate(-0 203.961453 363.507353)">70°</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="138.763862" y="397.44707" transform="rotate(-0 138.763862 397.44707)">60°</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="442.8" y="346.687559" transform="rotate(-0 442.8 346.687559)">The three corners fill a straight line,</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="442.8" y="381.247559" transform="rotate(-0 442.8 381.247559)">and a straight line is 180°.</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #7ee081" x="442.8" y="415.80707" transform="rotate(-0 442.8 415.80707)">50° + 70° + 60° = 180°</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="32.4" y="518.307363" transform="rotate(-0 32.4 518.307363)">3. Exterior angle at B</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5aa9ff" x="153.949077" y="650.227126" transform="rotate(-0 153.949077 650.227126)">50°</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #7ee081" x="199.200381" y="610.942258" transform="rotate(-0 199.200381 610.942258)">70°</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="230.775707" y="649.08707" transform="rotate(-0 230.775707 649.08707)">60°</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ff6b6b" x="336.24" y="605.222475" transform="rotate(-0 336.24 605.222475)">120°</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="69.118669" y="689.784195" transform="rotate(-0 69.118669 689.784195)">A</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="280.8" y="704.52707" transform="rotate(-0 280.8 704.52707)">B</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="226.761834" y="528.402541" transform="rotate(-0 226.761834 528.402541)">C</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="378" y="704.52707" transform="rotate(-0 378 704.52707)">D</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="442.8" y="587.887559" transform="rotate(-0 442.8 587.887559)">Side AB is extended past B to D.</text>
+   </g>
+   <g id="text_28">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #ff6b6b" x="442.8" y="622.447559" transform="rotate(-0 442.8 622.447559)">Exterior angle: 180° − 60° = 120°</text>
+   </g>
+   <g id="text_29">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #ff6b6b" x="442.8" y="657.007559" transform="rotate(-0 442.8 657.007559)">Two far angles: 50° + 70° = 120°</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p15155d7cb7">
+   <rect x="0" y="0" width="720" height="712.8"/>
+  </clipPath>
+ </defs>
+</svg>

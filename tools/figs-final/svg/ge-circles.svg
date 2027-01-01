@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg class="mpl-lesson-fig" xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="396pt" viewBox="0 0 720 396" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 396 
+L 720 396 
+L 720 0 
+L 0 0 
+L 0 396 
+z
+" style="fill: none; opacity: 0"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 205.2 380.88 
+C 249.499526 380.88 291.990622 363.279612 323.315117 331.955117 
+C 354.639612 300.630622 372.24 258.139526 372.24 213.84 
+C 372.24 169.540474 354.639612 127.049378 323.315117 95.724883 
+C 291.990622 64.400388 249.499526 46.8 205.2 46.8 
+C 160.900474 46.8 118.409378 64.400388 87.084883 95.724883 
+C 55.760388 127.049378 38.16 169.540474 38.16 213.84 
+C 38.16 258.139526 55.760388 300.630622 87.084883 331.955117 
+C 118.409378 363.279612 160.900474 380.88 205.2 380.88 
+L 205.2 380.88 
+z
+" clip-path="url(#p0bde1ba628)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="360" y="22.917656" transform="rotate(-0 360 22.917656)">Parts of a circle</text>
+   </g>
+   <g id="line2d_1">
+    <path d="M 38.16 213.84 
+L 372.24 213.84 
+" clip-path="url(#p0bde1ba628)" style="fill: none; stroke: #7ee081; stroke-width: 3.4; stroke-linecap: round"/>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #7ee081" x="205.2" y="240.127559" transform="rotate(-0 205.2 240.127559)">diameter d = 2r</text>
+   </g>
+   <g id="line2d_2">
+    <path d="M 205.2 213.84 
+L 109.389792 77.008843 
+" clip-path="url(#p0bde1ba628)" style="fill: none; stroke: #5aa9ff; stroke-width: 3.2; stroke-linecap: round"/>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5aa9ff" x="167.873875" y="125.628376" transform="rotate(-0 167.873875 125.628376)">r</text>
+   </g>
+   <g id="line2d_3">
+    <path d="M 77.239936 321.211242 
+L 333.160064 321.211242 
+" clip-path="url(#p0bde1ba628)" style="fill: none; stroke: #c792ea; stroke-width: 3.2; stroke-linecap: round"/>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #c792ea" x="205.2" y="302.858801" transform="rotate(-0 205.2 302.858801)">chord</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #ffb454" x="307.204833" y="71.409559" transform="rotate(-0 307.204833 71.409559)">minor arc</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="215.28" y="196.92707" transform="rotate(-0 215.28 196.92707)">center O</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5aa9ff" x="486" y="78.847559" transform="rotate(-0 486 78.847559)">Radius r</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="486" y="102.607559" transform="rotate(-0 486 102.607559)">center to edge</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #7ee081" x="486" y="150.127559" transform="rotate(-0 486 150.127559)">Diameter d</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="486" y="173.887559" transform="rotate(-0 486 173.887559)">edge to edge</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="486" y="197.647559" transform="rotate(-0 486 197.647559)">through the center</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #c792ea" x="486" y="245.167559" transform="rotate(-0 486 245.167559)">Chord</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="486" y="268.927559" transform="rotate(-0 486 268.927559)">joins two edge points</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #ffb454" x="486" y="316.447559" transform="rotate(-0 486 316.447559)">Minor arc</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="486" y="340.207559" transform="rotate(-0 486 340.207559)">a piece of the edge,</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="486" y="363.967559" transform="rotate(-0 486 363.967559)">less than half the circle</text>
+   </g>
+   <g id="line2d_4">
+    <defs>
+     <path id="me172e1d6bd" d="M 0 3 
+C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
+C 2.683901 1.55874 3 0.795609 3 0 
+C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
+C 1.55874 -2.683901 0.795609 -3 0 -3 
+C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132 
+C -2.683901 -1.55874 -3 -0.795609 -3 0 
+C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132 
+C -1.55874 2.683901 -0.795609 3 0 3 
+z
+" style="stroke: #7ee081; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#p0bde1ba628)">
+     <use xlink:href="#me172e1d6bd" x="38.16" y="213.84" style="fill: #7ee081; stroke: #7ee081; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_5">
+    <g clip-path="url(#p0bde1ba628)">
+     <use xlink:href="#me172e1d6bd" x="372.24" y="213.84" style="fill: #7ee081; stroke: #7ee081; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_6">
+    <defs>
+     <path id="m8c717a9c69" d="M 0 3 
+C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
+C 2.683901 1.55874 3 0.795609 3 0 
+C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
+C 1.55874 -2.683901 0.795609 -3 0 -3 
+C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132 
+C -2.683901 -1.55874 -3 -0.795609 -3 0 
+C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132 
+C -1.55874 2.683901 -0.795609 3 0 3 
+z
+" style="stroke: #5aa9ff; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#p0bde1ba628)">
+     <use xlink:href="#m8c717a9c69" x="109.389792" y="77.008843" style="fill: #5aa9ff; stroke: #5aa9ff; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_7">
+    <defs>
+     <path id="m1e184175f6" d="M 0 3 
+C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
+C 2.683901 1.55874 3 0.795609 3 0 
+C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
+C 1.55874 -2.683901 0.795609 -3 0 -3 
+C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132 
+C -2.683901 -1.55874 -3 -0.795609 -3 0 
+C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132 
+C -1.55874 2.683901 -0.795609 3 0 3 
+z
+" style="stroke: #c792ea; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#p0bde1ba628)">
+     <use xlink:href="#m1e184175f6" x="77.239936" y="321.211242" style="fill: #c792ea; stroke: #c792ea; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_8">
+    <g clip-path="url(#p0bde1ba628)">
+     <use xlink:href="#m1e184175f6" x="333.160064" y="321.211242" style="fill: #c792ea; stroke: #c792ea; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 362.166255 156.708955 
+C 350.443469 124.500864 329.086755 96.668252 301.010208 77.008843 
+C 272.933661 57.349433 239.475135 46.8 205.2 46.8 
+" clip-path="url(#p0bde1ba628)" style="fill: none; stroke: #ffb454; stroke-width: 6; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_9">
+    <defs>
+     <path id="md5088f6db0" d="M 0 3 
+C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
+C 2.683901 1.55874 3 0.795609 3 0 
+C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
+C 1.55874 -2.683901 0.795609 -3 0 -3 
+C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132 
+C -2.683901 -1.55874 -3 -0.795609 -3 0 
+C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132 
+C -1.55874 2.683901 -0.795609 3 0 3 
+z
+" style="stroke: #ffb454; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#p0bde1ba628)">
+     <use xlink:href="#md5088f6db0" x="362.166255" y="156.708955" style="fill: #ffb454; stroke: #ffb454; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_10">
+    <g clip-path="url(#p0bde1ba628)">
+     <use xlink:href="#md5088f6db0" x="205.2" y="46.8" style="fill: #ffb454; stroke: #ffb454; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_11">
+    <defs>
+     <path id="m63c76284c2" d="M 0 4 
+C 1.060812 4 2.078319 3.578535 2.828427 2.828427 
+C 3.578535 2.078319 4 1.060812 4 0 
+C 4 -1.060812 3.578535 -2.078319 2.828427 -2.828427 
+C 2.078319 -3.578535 1.060812 -4 0 -4 
+C -1.060812 -4 -2.078319 -3.578535 -2.828427 -2.828427 
+C -3.578535 -2.078319 -4 -1.060812 -4 0 
+C -4 1.060812 -3.578535 2.078319 -2.828427 2.828427 
+C -2.078319 3.578535 -1.060812 4 0 4 
+z
+" style="stroke: currentColor; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#p0bde1ba628)">
+     <use xlink:href="#m63c76284c2" x="205.2" y="213.84" style="fill: currentColor; stroke: currentColor; stroke-width: 2"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p0bde1ba628">
+   <rect x="0" y="0" width="720" height="396"/>
+  </clipPath>
+ </defs>
+</svg>

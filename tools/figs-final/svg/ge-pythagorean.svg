@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg class="mpl-lesson-fig" xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="496.8pt" viewBox="0 0 720 496.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 496.8 
+L 720 496.8 
+L 720 0 
+L 0 0 
+L 0 496.8 
+z
+" style="fill: none; opacity: 0"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 147.6 321.84 
+L 147.6 209.52 
+L 35.28 209.52 
+L 35.28 321.84 
+z
+" clip-path="url(#p9d1a797622)" style="fill: #5aa9ff; opacity: 0.18; stroke: #5aa9ff; stroke-width: 2"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 147.6 321.84 
+L 297.36 321.84 
+L 297.36 471.6 
+L 147.6 471.6 
+z
+" clip-path="url(#p9d1a797622)" style="fill: #ffb454; opacity: 0.18; stroke: #ffb454; stroke-width: 2"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 147.6 209.52 
+L 297.36 321.84 
+L 409.68 172.08 
+L 259.92 59.76 
+z
+" clip-path="url(#p9d1a797622)" style="fill: #7ee081; opacity: 0.18; stroke: #7ee081; stroke-width: 2"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 147.6 209.52 
+L 297.36 321.84 
+L 147.6 321.84 
+z
+" clip-path="url(#p9d1a797622)" style="fill: currentColor; opacity: 0.08"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 147.6 321.84 
+L 147.6 209.52 
+" clip-path="url(#p9d1a797622)" style="fill: none; stroke: #5aa9ff; stroke-width: 3.2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 147.6 321.84 
+L 297.36 321.84 
+" clip-path="url(#p9d1a797622)" style="fill: none; stroke: #ffb454; stroke-width: 3.2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 147.6 209.52 
+L 297.36 321.84 
+" clip-path="url(#p9d1a797622)" style="fill: none; stroke: #7ee081; stroke-width: 3.2; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="360" y="22.917656" transform="rotate(-0 360 22.917656)">Pythagorean theorem: a square on each side</text>
+   </g>
+   <g id="line2d_4">
+    <path d="M 147.6 306 
+L 163.44 306 
+L 163.44 321.84 
+" clip-path="url(#p9d1a797622)" style="fill: none; stroke: currentColor; stroke-width: 1.6"/>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5aa9ff" x="91.44" y="254.52707" transform="rotate(-0 91.44 254.52707)">a = 3</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5aa9ff" x="91.44" y="283.32707" transform="rotate(-0 91.44 283.32707)">area 9</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffb454" x="222.48" y="385.567559" transform="rotate(-0 222.48 385.567559)">b = 4</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffb454" x="222.48" y="414.36707" transform="rotate(-0 222.48 414.36707)">area 16</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #7ee081" x="278.64" y="179.64707" transform="rotate(-0 278.64 179.64707)">c = 5</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #7ee081" x="278.64" y="208.44707" transform="rotate(-0 278.64 208.44707)">area 25</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="471.6" y="143.907363" transform="rotate(-0 471.6 143.907363)">a² + b² = c²</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="471.6" y="186.84707" transform="rotate(-0 471.6 186.84707)">3² + 4² = 9 + 16</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="471.6" y="222.84707" transform="rotate(-0 471.6 222.84707)">9 + 16 = 25</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #7ee081" x="471.6" y="258.84707" transform="rotate(-0 471.6 258.84707)">25 = 5²</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #7ee081" x="471.6" y="287.64707" transform="rotate(-0 471.6 287.64707)">So c = 5</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="471.6" y="334.447559" transform="rotate(-0 471.6 334.447559)">The big square's area equals</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="471.6" y="361.807559" transform="rotate(-0 471.6 361.807559)">the two small areas together.</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="471.6" y="405.007559" transform="rotate(-0 471.6 405.007559)">c is the hypotenuse,</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="471.6" y="432.367559" transform="rotate(-0 471.6 432.367559)">opposite the 90° angle.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p9d1a797622">
+   <rect x="0" y="0" width="720" height="496.8"/>
+  </clipPath>
+ </defs>
+</svg>

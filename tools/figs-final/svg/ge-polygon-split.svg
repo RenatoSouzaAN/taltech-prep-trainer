@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg class="mpl-lesson-fig" xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="392.4pt" viewBox="0 0 720 392.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 392.4 
+L 720 392.4 
+L 720 0 
+L 0 0 
+L 0 392.4 
+z
+" style="fill: none; opacity: 0"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 44.890701 79.450701 
+L 44.890701 230.149299 
+L 195.589299 230.149299 
+z
+" clip-path="url(#pfded1fff37)" style="fill: #5aa9ff; opacity: 0.38"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 44.890701 79.450701 
+L 195.589299 230.149299 
+L 195.589299 79.450701 
+z
+" clip-path="url(#pfded1fff37)" style="fill: #ffb454; opacity: 0.38"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 360 54 
+L 257.285896 128.626165 
+L 296.519193 249.373835 
+z
+" clip-path="url(#pfded1fff37)" style="fill: #5aa9ff; opacity: 0.38"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 360 54 
+L 296.519193 249.373835 
+L 423.480807 249.373835 
+z
+" clip-path="url(#pfded1fff37)" style="fill: #ffb454; opacity: 0.38"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 360 54 
+L 423.480807 249.373835 
+L 462.714104 128.626165 
+z
+" clip-path="url(#pfded1fff37)" style="fill: #7ee081; opacity: 0.38"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 543.24 56.904488 
+L 486.72 154.8 
+L 543.24 252.695512 
+z
+" clip-path="url(#pfded1fff37)" style="fill: #5aa9ff; opacity: 0.38"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 543.24 56.904488 
+L 543.24 252.695512 
+L 656.28 252.695512 
+z
+" clip-path="url(#pfded1fff37)" style="fill: #ffb454; opacity: 0.38"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 543.24 56.904488 
+L 656.28 252.695512 
+L 712.8 154.8 
+z
+" clip-path="url(#pfded1fff37)" style="fill: #7ee081; opacity: 0.38"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 543.24 56.904488 
+L 712.8 154.8 
+L 656.28 56.904488 
+z
+" clip-path="url(#pfded1fff37)" style="fill: #c792ea; opacity: 0.38"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 44.890701 79.450701 
+L 44.890701 230.149299 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 44.890701 230.149299 
+L 195.589299 230.149299 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 195.589299 230.149299 
+L 195.589299 79.450701 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 195.589299 79.450701 
+L 44.890701 79.450701 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 360 54 
+L 257.285896 128.626165 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 257.285896 128.626165 
+L 296.519193 249.373835 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 296.519193 249.373835 
+L 423.480807 249.373835 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 423.480807 249.373835 
+L 462.714104 128.626165 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 462.714104 128.626165 
+L 360 54 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 543.24 56.904488 
+L 486.72 154.8 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_11">
+    <path d="M 486.72 154.8 
+L 543.24 252.695512 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_12">
+    <path d="M 543.24 252.695512 
+L 656.28 252.695512 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_13">
+    <path d="M 656.28 252.695512 
+L 712.8 154.8 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_14">
+    <path d="M 712.8 154.8 
+L 656.28 56.904488 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_15">
+    <path d="M 656.28 56.904488 
+L 543.24 56.904488 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="360" y="22.917656" transform="rotate(-0 360 22.917656)">Splitting a polygon into triangles</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="89.029299" y="189.257772" transform="rotate(-0 89.029299 189.257772)">1</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="151.450701" y="126.836369" transform="rotate(-0 151.450701 126.836369)">2</text>
+   </g>
+   <g id="line2d_16">
+    <path d="M 44.890701 79.450701 
+L 195.589299 230.149299 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke-dasharray: 7.2,5.4; stroke-dashoffset: 0; stroke: currentColor; stroke-width: 1.8"/>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="120.24" y="289.347363" transform="rotate(-0 120.24 289.347363)">Quadrilateral (n = 4)</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="120.24" y="317.167559" transform="rotate(-0 120.24 317.167559)">2 triangles (4 − 2)</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="120.24" y="345.24707" transform="rotate(-0 120.24 345.24707)">2 × 180° = 360°</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="296.519193" y="144.620906" transform="rotate(-0 296.519193 144.620906)">1</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="360" y="206.4994" transform="rotate(-0 360 206.4994)">2</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="423.480807" y="144.620906" transform="rotate(-0 423.480807 144.620906)">3</text>
+   </g>
+   <g id="line2d_17">
+    <path d="M 360 54 
+L 296.519193 249.373835 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke-dasharray: 7.2,5.4; stroke-dashoffset: 0; stroke: currentColor; stroke-width: 1.8"/>
+   </g>
+   <g id="line2d_18">
+    <path d="M 360 54 
+L 423.480807 249.373835 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke-dasharray: 7.2,5.4; stroke-dashoffset: 0; stroke: currentColor; stroke-width: 1.8"/>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="360" y="289.346836" transform="rotate(-0 360 289.346836)">Pentagon (n = 5)</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="360" y="317.167559" transform="rotate(-0 360 317.167559)">3 triangles (5 − 2)</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="360" y="345.24707" transform="rotate(-0 360 345.24707)">3 × 180° = 540°</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="517.008977" y="158.04707" transform="rotate(-0 517.008977 158.04707)">1</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="584.615512" y="214.56707" transform="rotate(-0 584.615512 214.56707)">2</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="656.28" y="173.191559" transform="rotate(-0 656.28 173.191559)">3</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="641.135512" y="86.382582" transform="rotate(-0 641.135512 86.382582)">4</text>
+   </g>
+   <g id="line2d_19">
+    <path d="M 543.24 56.904488 
+L 543.24 252.695512 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke-dasharray: 7.2,5.4; stroke-dashoffset: 0; stroke: currentColor; stroke-width: 1.8"/>
+   </g>
+   <g id="line2d_20">
+    <path d="M 543.24 56.904488 
+L 656.28 252.695512 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke-dasharray: 7.2,5.4; stroke-dashoffset: 0; stroke: currentColor; stroke-width: 1.8"/>
+   </g>
+   <g id="line2d_21">
+    <path d="M 543.24 56.904488 
+L 712.8 154.8 
+" clip-path="url(#pfded1fff37)" style="fill: none; stroke-dasharray: 7.2,5.4; stroke-dashoffset: 0; stroke: currentColor; stroke-width: 1.8"/>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="599.76" y="289.346836" transform="rotate(-0 599.76 289.346836)">Hexagon (n = 6)</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="599.76" y="317.167559" transform="rotate(-0 599.76 317.167559)">4 triangles (6 − 2)</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="599.76" y="345.24707" transform="rotate(-0 599.76 345.24707)">4 × 180° = 720°</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="360" y="377.647559" transform="rotate(-0 360 377.647559)">Red dot: starting corner. Each numbered triangle has 180°.</text>
+   </g>
+   <g id="line2d_22">
+    <defs>
+     <path id="mba0d1cf1af" d="M 0 2.5 
+C 0.663008 2.5 1.29895 2.236584 1.767767 1.767767 
+C 2.236584 1.29895 2.5 0.663008 2.5 0 
+C 2.5 -0.663008 2.236584 -1.29895 1.767767 -1.767767 
+C 1.29895 -2.236584 0.663008 -2.5 0 -2.5 
+C -0.663008 -2.5 -1.29895 -2.236584 -1.767767 -1.767767 
+C -2.236584 -1.29895 -2.5 -0.663008 -2.5 0 
+C -2.5 0.663008 -2.236584 1.29895 -1.767767 1.767767 
+C -1.29895 2.236584 -0.663008 2.5 0 2.5 
+z
+" style="stroke: currentColor; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#pfded1fff37)">
+     <use xlink:href="#mba0d1cf1af" x="44.890701" y="230.149299" style="fill: currentColor; stroke: currentColor; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_23">
+    <g clip-path="url(#pfded1fff37)">
+     <use xlink:href="#mba0d1cf1af" x="195.589299" y="230.149299" style="fill: currentColor; stroke: currentColor; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_24">
+    <g clip-path="url(#pfded1fff37)">
+     <use xlink:href="#mba0d1cf1af" x="195.589299" y="79.450701" style="fill: currentColor; stroke: currentColor; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_25">
+    <g clip-path="url(#pfded1fff37)">
+     <use xlink:href="#mba0d1cf1af" x="257.285896" y="128.626165" style="fill: currentColor; stroke: currentColor; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_26">
+    <g clip-path="url(#pfded1fff37)">
+     <use xlink:href="#mba0d1cf1af" x="296.519193" y="249.373835" style="fill: currentColor; stroke: currentColor; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_27">
+    <g clip-path="url(#pfded1fff37)">
+     <use xlink:href="#mba0d1cf1af" x="423.480807" y="249.373835" style="fill: currentColor; stroke: currentColor; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_28">
+    <g clip-path="url(#pfded1fff37)">
+     <use xlink:href="#mba0d1cf1af" x="462.714104" y="128.626165" style="fill: currentColor; stroke: currentColor; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_29">
+    <g clip-path="url(#pfded1fff37)">
+     <use xlink:href="#mba0d1cf1af" x="486.72" y="154.8" style="fill: currentColor; stroke: currentColor; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_30">
+    <g clip-path="url(#pfded1fff37)">
+     <use xlink:href="#mba0d1cf1af" x="543.24" y="252.695512" style="fill: currentColor; stroke: currentColor; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_31">
+    <g clip-path="url(#pfded1fff37)">
+     <use xlink:href="#mba0d1cf1af" x="656.28" y="252.695512" style="fill: currentColor; stroke: currentColor; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_32">
+    <g clip-path="url(#pfded1fff37)">
+     <use xlink:href="#mba0d1cf1af" x="712.8" y="154.8" style="fill: currentColor; stroke: currentColor; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_33">
+    <g clip-path="url(#pfded1fff37)">
+     <use xlink:href="#mba0d1cf1af" x="656.28" y="56.904488" style="fill: currentColor; stroke: currentColor; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_34">
+    <defs>
+     <path id="m2e24f45a07" d="M 0 4.5 
+C 1.193414 4.5 2.338109 4.025852 3.181981 3.181981 
+C 4.025852 2.338109 4.5 1.193414 4.5 0 
+C 4.5 -1.193414 4.025852 -2.338109 3.181981 -3.181981 
+C 2.338109 -4.025852 1.193414 -4.5 0 -4.5 
+C -1.193414 -4.5 -2.338109 -4.025852 -3.181981 -3.181981 
+C -4.025852 -2.338109 -4.5 -1.193414 -4.5 0 
+C -4.5 1.193414 -4.025852 2.338109 -3.181981 3.181981 
+C -2.338109 4.025852 -1.193414 4.5 0 4.5 
+z
+" style="stroke: #ff6b6b; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#pfded1fff37)">
+     <use xlink:href="#m2e24f45a07" x="44.890701" y="79.450701" style="fill: #ff6b6b; stroke: #ff6b6b; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_35">
+    <g clip-path="url(#pfded1fff37)">
+     <use xlink:href="#m2e24f45a07" x="360" y="54" style="fill: #ff6b6b; stroke: #ff6b6b; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="line2d_36">
+    <g clip-path="url(#pfded1fff37)">
+     <use xlink:href="#m2e24f45a07" x="543.24" y="56.904488" style="fill: #ff6b6b; stroke: #ff6b6b; stroke-width: 2"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pfded1fff37">
+   <rect x="0" y="0" width="720" height="392.4"/>
+  </clipPath>
+ </defs>
+</svg>
