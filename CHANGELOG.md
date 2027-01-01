@@ -5,7 +5,7 @@ All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented i
 ## [2.1.20] - 2027-01-01
 
 ### Changed
-- Built-in chained equalities rewritten again: no So-restating (`X = Y. So Y = Z`), one `=` per sentence/line (or words like “which is”); factorial example split; `TestBuiltinNoChainedEqualities` strengthened for sentences/lines/So-restates.
+- Built-in chained equalities rewritten again (math-safe tokenizer pass from clean `03ec44a` base): no So-restating (`X = Y. So Y = Z`), one `=` per sentence/line (or words like “which is”); factorial example split; no `= so$` / decimal-brace corruption; `TestBuiltinNoChainedEqualities` strengthened.
 - Isosceles-right-triangle area section: states the comparison question before Step 5, clarifies that a square of side $L$ has area $2R$ (not the compared square), adds `ge-tri-sq` figure.
 - Shared-height lesson: `ge-sharedh` on the rule and `ge-kne` on the GRE-size example; similar-triangles markup uses △; SD figure uses a full-size Unicode radical.
 - Triangle-area lesson: worked rectangle-minus-corners example with `ge-rect-corners`; no-fixed-position three-panel `ge-nofixed` plus QC (D) sentence.
@@ -13,13 +13,13 @@ All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented i
 - App version **2.1.20**. Schema remains **10**. New figures: `ge-tri-sq`, `ge-sharedh`, `ge-kne`, `ge-fig34`, `ge-rect-corners` (A label unified), `ge-nofixed` redrawn off-centre (46 embedded SVGs).
 
 ### Fixed
-- Today's session Correct n / progress bar could drop an already-answered item (e.g. show 0/3 ~60% on question 5 of 5) when `quantDailySyncProgress` rewrote n solely from `quantIdsAnsweredToday` and an id was missing after retag/swap or a stats edge. Rounds now keep `answeredIds` / `answeredOkIds`; sync merges daily gaps but never removes session answers.
+- Session Correct n / progress bar could drop an answered item (e.g. 0/3 ~60% on question 5 of 5) or inflate from other answers today (e.g. Correct 1/5 on question 2 of 12 after a prior drill/session). Rounds keep `answeredIds` / `answeredOkIds`; daily sync still skips already-answered ids for resume/gaps but never imports them into this session’s Correct count.
 
 ### Added
 - Full-window figure viewer for lesson and Formulas figures: scale-to-fit SVG, wheel/+− zoom, drag-pan when zoomed, Esc/close/backdrop dismiss, hover enlarge hint; theme colors kept.
 - Formulas subject picker: selected row uses accent fill, left bar, and ✓ (distinct from hover); opens scrolled so the current subject is centered (A–Z and Curriculum).
 - PNG lesson-UI captures under `/opt/cursor/artifacts/lesson-fixes-2.1.20/` and `lesson-fixes-2.1.20b/` (viewer + dropdown).
-- UI test walks QC/MC/MA/NE/DI with Don't know, wrong, and right answers and asserts Correct n after each step (including a simulated stats drop).
+- UI test §90 walks QC/MC/MA/NE/DI with Don't know/wrong/right, a stats-drop, and a prior-today carry-in case; asserts Correct n is session-only after each step.
 
 ## [2.1.19] - 2027-01-01
 

@@ -371,7 +371,7 @@ const NOVIDADES = {
       "Lições: pergunta do passo 5 (área isósceles) + figura triângulo×quadrado; altura compartilhada com figuras <code>sharedh</code>/<code>kne</code>; exemplo retângulo−cantos + <code>ge-rect-corners</code>; <code>ge-nofixed</code> (S em PR) com frase QC (D); markup △ em semelhantes; desvio padrão com radical legível.",
       "Drill: Figura 34 retags para semelhantes; variante Pitágoras adaptada com $OP=10\\sqrt{34}$.",
       "Figuras (lições e gaveta Fórmulas) expandem em visualizador em tela cheia com zoom/pan; matéria selecionada no seletor com fundo/barra/✓ e rola para o centro ao abrir.",
-      "Contador Acertos e barra da sessão: cada resposta fica registrada na rodada (não some se a sync do dia / retag perder o id)."
+      "Contador Acertos e barra: só as respostas desta sessão (não importa drill/sessão anterior do dia); cada resposta da rodada fica registrada (não some se stats/retag perder o id)."
     ],
     en: [
       "Version <b>2.1.20</b>.",
@@ -379,7 +379,7 @@ const NOVIDADES = {
       "Lessons: isosceles-area Step 5 question + triangle×square figure; shared-height <code>sharedh</code>/<code>kne</code> figures; rectangle−corners worked example + <code>ge-rect-corners</code>; <code>ge-nofixed</code> (S on PR) with QC (D) sentence; △ markup in similar triangles; readable SD radical.",
       "Drill: Figure 34 retagged to similar triangles; adapted Pythagoras companion with $OP=10\\sqrt{34}$.",
       "Figures (lessons and Formulas drawer) open in a full-window viewer with zoom/pan; selected subject in the picker uses a filled accent, left bar, and ✓, and scrolls into view on open.",
-      "Session Correct count and progress bar: every answer is kept on the round (no drop if daily sync / a retag loses the id)."
+      "Correct count and bar: only this session’s answers (no carry-in from earlier today drill/session); each round answer is kept (no drop if stats/retag loses the id)."
     ]
   },
   "2.1.19": {
@@ -2398,20 +2398,21 @@ function quantDailyDoneCount(h) {
   const answeredIn = (ids, set) => (ids || []).filter(id => set.has(id)).length;
   if (h.kind === "sat") {
     if (h.part === "vocab") return h.vocabI || 0;
-    if (h.part === "verbal") return (h.vocabIds || []).length + (verbal ? verbal.n : answeredIn(h.verbalIds, av));
-    if (h.part === "drill") return (h.vocabIds || []).length + (h.verbalIds || []).length + (drill ? drill.n : answeredIn(h.drillIds, aq));
+    if (h.part === "verbal") return (h.vocabIds || []).length + answeredIn(h.verbalIds, av);
+    if (h.part === "drill") return (h.vocabIds || []).length + (h.verbalIds || []).length + answeredIn(h.drillIds, aq);
     return quantDailyAnsweredFromStats(h);
   }
   if (h.part === "learn") {
     const before = (h.subjectIds || []).slice(0, h.subjectI || 0).reduce((a, id) => a + ((h.subjectQs || {})[id] || []).length, 0);
-    return before + (learn ? (learn.n || 0) : answeredIn(h.learnIds, aq));
+    // Hub Today x/y = answered today (stats), not session Correct n (session-only after 2.1.20).
+    return before + answeredIn(h.learnIds, aq);
   }
-  if (h.part === "drill") return quantDailyAllLearnIds(h).length + (drill ? (drill.n || 0) : answeredIn(h.drillIds, aq));
+  if (h.part === "drill") return quantDailyAllLearnIds(h).length + answeredIn(h.drillIds, aq);
   let n = quantDailyAllLearnIds(h).length + (h.drillIds || []).length;
   if (h.part === "vocab") n += (h.vocabI || 0);
   else if (h.part === "verbal") {
     n += (h.vocabIds || []).length;
-    n += verbal ? (verbal.n || 0) : answeredIn(h.verbalIds, av);
+    n += answeredIn(h.verbalIds, av);
   }
   return n;
 }
@@ -2680,22 +2681,18 @@ function quantDailySyncProgress(r, part) {
   const verbal = part === "verbal";
   const answeredSet = verbal ? verbalIdsAnsweredToday() : quantIdsAnsweredToday();
   roundEnsureAnsweredLists(r);
-  // Merge today's answered queue ids into the session lists (resume/gaps), but never drop
-  // ids already recorded this round (stats miss / retag / swap must not shrink Correct n).
-  r.queue.forEach(q => {
-    if (!q || !q.id || !answeredSet.has(q.id)) return;
-    const sid = String(q.id);
-    if (!r.answeredIds.includes(sid)) r.answeredIds.push(sid);
-    const st = verbal
-      ? ((P.verbalQStats && P.verbalQStats[q.id]) || {})
-      : ((P.quantQStats && P.quantQStats[q.id]) || {});
-    if (st.seen && st.lastOk === true) {
-      if (!r.answeredOkIds.includes(sid)) r.answeredOkIds.push(sid);
-    }
-  });
-  r.n = r.answeredIds.length;
-  r.ok = r.answeredOkIds.filter(id => r.answeredIds.includes(id)).length;
+  // Correct n/ok = this round only (answeredIds). Never import drill/earlier-session
+  // answers from today — that inflated "Correct 1/5" on Question 2 of 12.
+  // Legacy saves without answeredIds keep serialized n/ok; do not rewrite from daily stats.
+  if (r.answeredIds.length) {
+    r.n = r.answeredIds.length;
+    r.ok = r.answeredOkIds.filter(id => r.answeredIds.includes(id)).length;
+  } else {
+    r.n = Math.max(0, +r.n || 0);
+    r.ok = Math.min(r.n, Math.max(0, +r.ok || 0));
+  }
   if (r.done) return r;
+  // Still seek past items already answered today (or this round) so gaps are not re-served.
   const skip = new Set(r.answeredIds);
   answeredSet.forEach(id => skip.add(id));
   const curId = r.cur && r.cur.item && r.cur.item.id;

@@ -2256,7 +2256,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   });
   await sleep(80);
   await p.click_('[data-act=qdaily-go]'); await sleep(150);
-  ok(await p.evaluate(() => R && R.key === 'quantDaily:learn' && R.cur && R.cur.item.id === 'pack-q-6' && R.n === 5), 'sem sessão: recreate+seek para pack-q-6');
+  ok(await p.evaluate(() => R && R.key === 'quantDaily:learn' && R.cur && R.cur.item.id === 'pack-q-6' && R.n === 0), 'sem sessão: recreate+seek pack-q-6 com Correct 0 (só esta sessão)');
   await p.close();
 
   console.log('45) v1.9.0: gapped resume mid-subject (gaps at 7/14/19 of 20)');
@@ -2323,9 +2323,10 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   await sleep(80);
   await p.click_('[data-act=tab][data-v=quant]'); await sleep(100);
   ok(gapIds.answered === 17 && gapIds.okN === 10, 'fixture: 17 respondidas, 10 lastOk');
-  ok(gapIds.syncId === 'gap-q-7' && gapIds.syncN === 17 && gapIds.syncOk === 10, 'sync: n/ok=17/10 na lacuna 7');
+  // Legacy session n/ok kept (6/2); daily answers are NOT imported into Correct.
+  ok(gapIds.syncId === 'gap-q-7' && gapIds.syncN === 6 && gapIds.syncOk === 2, 'sync: preserva n/ok da sessão na lacuna 7');
   ok(gapIds.id === 'gap-q-7' && gapIds.i === 6, 'rebuild retoma gap-q-7');
-  ok(gapIds.n === 17 && gapIds.ok === 10, 'n/ok = todas respondidas do dia');
+  ok(gapIds.n === 0 && gapIds.ok === 0, 'nova sessão após delete: Correct 0 (não importa as 17 do dia)');
   ok(gapIds.t0 === '2026-12-23T12:00:00.000Z' && gapIds.t0 === gapIds.keepT0, 't0 preservado');
   ok(gapIds.ask === false && !(await p.has('#resume')), 'sem card duplicado de sessão');
   ok(gapIds.hubDone === 17 && gapIds.hubTarget === 32, 'hub Today = 17/32');
@@ -2335,11 +2336,11 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
   });
   await sleep(60);
   await p.click_('[data-act=next]'); await sleep(100);
-  ok(await p.evaluate(() => R && R.cur && R.cur.item.id === 'gap-q-14' && R.i === 13 && R.n === 18), 'após lacuna 7 → gap-q-14');
+  ok(await p.evaluate(() => R && R.cur && R.cur.item.id === 'gap-q-14' && R.i === 13 && R.n === 1), 'após lacuna 7 → gap-q-14 com n=1 (só esta sessão)');
   await p.evaluate(() => { const q = R.cur.item; R.picked = [q.answer]; quantCheck(q.answer); });
   await sleep(60);
   await p.click_('[data-act=next]'); await sleep(100);
-  ok(await p.evaluate(() => R && R.cur && R.cur.item.id === 'gap-q-19'), 'após lacuna 14 → gap-q-19');
+  ok(await p.evaluate(() => R && R.cur && R.cur.item.id === 'gap-q-19' && R.n === 2), 'após lacuna 14 → gap-q-19 com n=2');
   await p.evaluate(() => { const q = R.cur.item; R.picked = [q.answer]; quantCheck(q.answer); });
   await sleep(60);
   await p.click_('[data-act=next]'); await sleep(120);
@@ -4088,6 +4089,38 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       quantDontKnow();
       if (R.n !== 5 || R.ok !== 1) return 'di-idk n/ok=' + R.n + '/' + R.ok;
 
+      // Carry-in: earlier drill/session answers today must NOT inflate Correct on a new 12-Q session
+      const drillQs = [];
+      for (let i = 1; i <= 12; i++) {
+        drillQs.push({
+          id: 'carry-q-' + i, type: 'MC', topic: 'geometry', subtopic: 'ge-pythagorean',
+          prompt: 'C' + i + '?', options: ['A', 'B'], answer: 'A', solution: 'A', solutionEn: 'A'
+        });
+      }
+      DATA.quant = (DATA.quant || []).filter(q => !String(q.id || '').startsWith('carry-q-')).concat(drillQs);
+      P.quantQStats = {};
+      // 4 prior answers today (as if from drill / previous session)
+      ['carry-q-1', 'carry-q-3', 'carry-q-5', 'carry-q-7'].forEach((id, i) => {
+        P.quantQStats[id] = { seen: true, attempts: 1, lastOk: i === 0, lastDate: '2027-01-01', timeMs: 100, idk: false };
+      });
+      P.quantHoje = {
+        date: '2027-01-01', kind: 'weekday', subjectCount: 1, subjectIds: ['ge-pythagorean'], subjectI: 0,
+        subjectQs: { 'ge-pythagorean': [] }, topics: ['geometry'], part: 'drill',
+        learnIds: [], drillIds: drillQs.map(q => q.id), verbalSkipped: true, misses: [], vocabIds: [], verbalIds: [],
+        showLesson: false, label: 'carry'
+      };
+      delete SESS['quantDaily:drill'];
+      Q.mode = 'daily';
+      R = SESS['quantDaily:drill'] = newRound('quantDaily:drill', 'quant', 'Drill', 'drill', drillQs.slice(), makeQuantQ, 'quant');
+      R.queue = drillQs.slice(); R.i = 0; R.cur = R.makeQ(R.queue[0]); R.answeredIds = []; R.answeredOkIds = []; R.n = 0; R.ok = 0;
+      quantDailySyncProgress(R, 'drill'); // seeks past carry-q-1
+      if (R.i !== 1 || R.cur.item.id !== 'carry-q-2') return 'carry seek expected q2, got i=' + R.i + ' id=' + (R.cur && R.cur.item.id);
+      if (R.n !== 0) return 'carry inflated before answer: n=' + R.n;
+      R.picked = ['B']; quantCheck('B');
+      if (R.n !== 1 || R.ok !== 0) return 'carry after Q2 answer expected 0/1, got ' + R.ok + '/' + R.n;
+      quantDailySyncProgress(R, 'drill');
+      if (R.n !== 1) return 'carry sync imported daily answers: n=' + R.n;
+
       // Library practice path also keeps answeredIds through types
       delete SESS['greLesson:ge-pythagorean'];
       const lib = newRound('greLesson:ge-pythagorean', 'greLesson', 'Practice', 'ge-pythagorean', qs.slice(), makeQuantQ, 'quant');
@@ -4105,7 +4138,7 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     } finally {
       render = _render; persist = _persist;
     }
-  }), 'v2.1.20: Correct n stable across QC/MC/MA/NE/DI + stats-drop');
+  }), 'v2.1.20: Correct n session-only (types walk + stats-drop + no carry-in)');
 
   await p.close();
 
