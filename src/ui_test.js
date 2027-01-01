@@ -4156,8 +4156,8 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
       return plain;
     };
     const packQ = { id: 'syn-chain', fromPack: true };
-    const en = 'Pythagoras: $x^{2} = 8^{2} - 4^{2} = 48$. Also $$a = b = c$$.';
-    const pt = 'Pitágoras: $x^{2} = 8^{2} - 4^{2} = 48$. Também $$a = b = c$$. Decimal $0{,}75 = \\frac{3}{4} = 0.75$.';
+    const en = 'Diff of squares: $y^{2} = 9^{2} - 3^{2} = 72$. Also $$a = b = c$$.';
+    const pt = 'Diferença de quadrados: $y^{2} = 9^{2} - 3^{2} = 72$. Também $$a = b = c$$. Decimal $0{,}75 = \\frac{3}{4} = 0.75$.';
     const enHtml = fmtExplainText(en, packQ);
     const ptHtml = fmtExplainText(pt, packQ);
     if (!/eq-chain/.test(enHtml) || !/eq-chain/.test(ptHtml)) return 'no-eq-chain';
@@ -4167,11 +4167,26 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     if (/=\s*so|\{\.\s*\}|que é/i.test(nest)) return 'corrupt-nest';
     if ((nest.match(/eq-chain/g) || []).length !== 1) return 'nest-chains:' + nest;
     // Built-in (no fromPack) stays chained in one katex
-    const builtin = fmtExplainText('$x^{2} = 8^{2} - 4^{2} = 48$', { id: 'b' });
+    const builtin = fmtExplainText('$y^{2} = 9^{2} - 3^{2} = 72$', { id: 'b' });
     if (/eq-chain/.test(builtin)) return 'builtin-split';
     // Ignore \\le / \\neq / == / = inside \\text
     const skip = fmtExplainText('$a \\le b \\neq c$ and $x \\text{a=b=c} y$ and $p == q$.', packQ);
     if (/eq-chain/.test(skip)) return 'false-split:' + skip;
+    // Leading "=" after a prose label: label keeps first equality; next line continues the chain
+    const leadEn = fmtExplainText('slope $= \\frac{6-0}{6-0} = 1$', packQ);
+    const leadPt = fmtExplainText('inclinação $= \\frac{6-0}{6-0} = 1$', packQ);
+    if (!/eq-chain/.test(leadEn) || !/eq-chain/.test(leadPt)) return 'lead-no-split';
+    const leadParts = splitEqualityChainParts('= \\frac{6-0}{6-0} = 1');
+    if (!leadParts || leadParts[0] !== '' || leadParts[1] !== '\\frac{6-0}{6-0}' || leadParts[2] !== '1') return 'lead-parts:' + JSON.stringify(leadParts);
+    if (!/data-copy-tex="[^"]*= \\frac\{6-0\}\{6-0\} = 1"/.test(leadEn) && !/data-copy-tex="= \\frac\{6-0\}\{6-0\} = 1"/.test(leadEn)) {
+      // esc may encode; ensure two katex children / one br inside eq-chain
+      if (!/<br>/i.test(leadEn) || !/<br>/i.test(leadPt)) return 'lead-no-br';
+    }
+    // Three "=" with a leading "="
+    const lead3 = splitEqualityChainParts('= a = b = c');
+    if (!lead3 || lead3.length !== 4 || lead3[0] !== '' || lead3.join('|') !== '|a|b|c') return 'lead3:' + JSON.stringify(lead3);
+    const lead3Html = fmtExplainText('label $= a = b = c$', packQ);
+    if (!/eq-chain/.test(lead3Html) || ((lead3Html.match(/<br>/gi) || []).length < 2)) return 'lead3-html';
     // Clipboard restores original chain
     const host = document.createElement('div');
     host.innerHTML = enHtml;
@@ -4179,13 +4194,13 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     const plain = copyPlain(host);
     host.remove();
     if (!plain) return 'no-clipboard';
-    if (!/\$x\^\{2\} = 8\^\{2\} - 4\^\{2\} = 48\$/.test(plain) && !/\$x\^\{2\}=8\^\{2\}-4\^\{2\}=48\$/.test(plain.replace(/\s+/g, ''))) {
+    if (!/\$y\^\{2\} = 9\^\{2\} - 3\^\{2\} = 72\$/.test(plain) && !/\$y\^\{2\}=9\^\{2\}-3\^\{2\}=72\$/.test(plain.replace(/\s+/g, ''))) {
       // allow spacing variants from annotation
-      if (!plain.includes('x^{2}') || !plain.includes('48') || (plain.match(/eq-chain/g) || []).length) return 'plain:' + plain;
+      if (!plain.includes('y^{2}') || !plain.includes('72') || (plain.match(/eq-chain/g) || []).length) return 'plain:' + plain;
       if ((plain.match(/\$/g) || []).length < 2) return 'plain-dollars:' + plain;
     }
     // Prompt/options path must NOT split (fmtText without fromPack flag)
-    const prompt = fmtText('Find $x^{2} = 8^{2} - 4^{2} = 48$.');
+    const prompt = fmtText('Find $y^{2} = 9^{2} - 3^{2} = 72$.');
     if (/eq-chain/.test(prompt)) return 'prompt-split';
     return true;
   }), 'v2.1.21: pack explanation chain split EN/PT + copy original + no prompt split');

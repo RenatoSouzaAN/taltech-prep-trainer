@@ -3582,7 +3582,10 @@ function maskNonEqualityEquals(s) {
 function countTopLevelEqualities(tex) {
   return (maskNonEqualityEquals(tex).match(/=/g) || []).length;
 }
-/** Split inner TeX on top-level "=" into parts; null if fewer than 2 equalities. */
+/**
+ * Split inner TeX on top-level "=" into parts; null if fewer than 2 equalities.
+ * A leading empty piece is allowed (`$= A = B$` after a prose label); empty middle/tail is not.
+ */
 function splitEqualityChainParts(inner) {
   const masked = maskNonEqualityEquals(inner);
   const idxs = [];
@@ -3595,11 +3598,14 @@ function splitEqualityChainParts(inner) {
     start = idxs[k] + 1;
   }
   parts.push(String(inner).slice(start).trim());
-  if (parts.length < 3 || parts.some(p => !p)) return null;
+  if (parts.length < 3) return null;
+  // Only the first piece may be empty (math that begins with "=" after a prose label).
+  for (let i = 1; i < parts.length; i++) if (!parts[i]) return null;
   return parts;
 }
 /**
  * DISPLAY-ONLY: render $a=b=c$ as consecutive lines $a=b$ then $b=c$ (no so/é filler).
+ * Leading `$= A = B$` → `$= A$` then `$A = B$` (prose label stays on the first line).
  * Clipboard uses data-copy-tex (original chain) via .eq-chain.
  */
 function renderEqChainHTML(inner, display) {
@@ -3610,7 +3616,10 @@ function renderEqChainHTML(inner, display) {
   };
   if (!parts) return wrap(inner);
   const lines = [];
-  for (let i = 0; i < parts.length - 1; i++) lines.push(wrap(parts[i] + " = " + parts[i + 1]));
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (i === 0 && !parts[0]) lines.push(wrap("= " + parts[1]));
+    else lines.push(wrap(parts[i] + " = " + parts[i + 1]));
+  }
   return `<span class="eq-chain" data-copy-tex="${esc(inner)}" data-copy-display="${display ? "1" : "0"}">${lines.join("<br>")}</span>`;
 }
 /**

@@ -57,8 +57,8 @@ function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
   await p.waitForFunction(() => typeof fmtText === 'function' && typeof fmtExplainText === 'function' && typeof greFixQuantTags === 'function');
 
   const probe = await p.evaluate(() => {
-    const en = '1. Write Pythagoras: $x^{2} = 8^{2} - 4^{2} = 48$.\n2. Nested: $\\frac{a\\cdot b}{c} = 12\\cdot 0{,}75 = 9$.';
-    const pt = '1. Escreva Pitágoras: $x^{2} = 8^{2} - 4^{2} = 48$.\n2. Aninhado: $\\frac{a\\cdot b}{c} = 12\\cdot 0{,}75 = 9$.';
+    const en = '1. Diff of squares: $y^{2} = 9^{2} - 3^{2} = 72$.\n2. Nested: $\\frac{a\\cdot b}{c} = 12\\cdot 0{,}75 = 9$.\n3. Slope: slope $= \\frac{6-0}{6-0} = 1$.';
+    const pt = '1. Diferença de quadrados: $y^{2} = 9^{2} - 3^{2} = 72$.\n2. Aninhado: $\\frac{a\\cdot b}{c} = 12\\cdot 0{,}75 = 9$.\n3. Inclinação: inclinação $= \\frac{6-0}{6-0} = 1$.';
     const pack = { id: 'syn-import-chain', fromPack: true };
     const beforeEn = fmtText(en); // no split (as prompt/choice path)
     const afterEn = fmtExplainText(en, pack);
