@@ -5,15 +5,17 @@ All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented i
 ## [2.1.20] - 2027-01-01
 
 ### Changed
-- Built-in chained equalities (two or more `=` in one math region) rewritten to one equality per step across lessons, formulas, and starter bank; `TestBuiltinNoChainedEqualities` guards regressions.
+- Built-in chained equalities rewritten again: no So-restating (`X = Y. So Y = Z`), one `=` per sentence/line (or words like “which is”); factorial example split; `TestBuiltinNoChainedEqualities` strengthened for sentences/lines/So-restates.
 - Isosceles-right-triangle area section: states the comparison question before Step 5, clarifies that a square of side $L$ has area $2R$ (not the compared square), adds `ge-tri-sq` figure.
 - Shared-height lesson: `ge-sharedh` on the rule and `ge-kne` on the GRE-size example; similar-triangles markup uses △; SD figure uses a full-size Unicode radical.
 - Triangle-area lesson: worked rectangle-minus-corners example with `ge-rect-corners`; no-fixed-position three-panel `ge-nofixed` plus QC (D) sentence.
 - Drill gating: pack Geometry Figure 34 retagged to `ge-similar-triangles`; adapted Pythagoras companion gives $OP=10\sqrt{34}$ and asks for NO.
-- App version **2.1.20**. Schema remains **10**. New figures: `ge-tri-sq`, `ge-sharedh`, `ge-kne`, `ge-fig34`, `ge-rect-corners`, `ge-nofixed` (46 embedded SVGs).
+- App version **2.1.20**. Schema remains **10**. New figures: `ge-tri-sq`, `ge-sharedh`, `ge-kne`, `ge-fig34`, `ge-rect-corners` (A label unified), `ge-nofixed` redrawn off-centre (46 embedded SVGs).
 
 ### Added
-- PNG lesson-UI captures under `/opt/cursor/artifacts/lesson-fixes-2.1.20/` (dark theme).
+- Full-window figure viewer for lesson and Formulas figures: scale-to-fit SVG, wheel/+− zoom, drag-pan when zoomed, Esc/close/backdrop dismiss, hover enlarge hint; theme colors kept.
+- Formulas subject picker: selected row uses accent fill, left bar, and ✓ (distinct from hover); opens scrolled so the current subject is centered (A–Z and Curriculum).
+- PNG lesson-UI captures under `/opt/cursor/artifacts/lesson-fixes-2.1.20/` and `lesson-fixes-2.1.20b/` (viewer + dropdown).
 
 ## [2.1.19] - 2027-01-01
 

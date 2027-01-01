@@ -247,7 +247,7 @@ table.mdtable .katex{font-size:1em}
 .mdgraphs.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mdgraphs.mpl-wrap{grid-template-columns:1fr;max-width:min(100%,780px)}
 @media(max-width:860px){.mdgraphs,.mdgraphs.cols-1,.mdgraphs.cols-2,.mdgraphs.cols-3,.mdgraphs.mpl-wrap{grid-template-columns:1fr;max-width:none}}
-.mdgraph{margin:0;padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--prompt);display:flex;flex-direction:column;gap:6px;min-width:0;overflow:hidden}
+.mdgraph{margin:0;padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--prompt);display:flex;flex-direction:column;gap:6px;min-width:0;overflow:hidden;position:relative;cursor:zoom-in}
 .mdgraph-h{font-weight:650;font-size:13px;line-height:1.3;color:var(--ink)}
 .mdgraph-eq{font-size:13px;color:var(--mut);line-height:1.35}
 .mdgraph svg{width:100%;height:auto;display:block;border-radius:6px;background:var(--card);border:1px solid var(--line);max-width:100%}
@@ -255,9 +255,23 @@ table.mdtable .katex{font-size:1em}
 /* currentColor in final SVGs inherits --ink (light #1d2433 / dark #e6ebf3) */
 .mdgraph.mpl-fig svg,.mpl-lesson-fig{background:transparent;border:none;border-radius:0;color:var(--ink);width:100%;max-width:100%;height:auto}
 .mdgraph figcaption,.mdgraph-note{font-size:12.5px;color:var(--mut);line-height:1.35;margin:0;font-family:Segoe UI,system-ui,sans-serif}
+.mdgraph .fig-expand{position:absolute;top:8px;right:8px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:6px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--mut);font:600 11px/1 "Segoe UI",system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .15s ease}
+.mdgraph .fig-expand svg{width:12px;height:12px;display:block;border:0;background:transparent;border-radius:0}
+.mdgraph:hover .fig-expand,.mdgraph:focus-within .fig-expand{opacity:1}
 .side-body .mdgraphs{margin-top:0;margin-bottom:14px}
 .side-body .mdgraph{padding:8px}
 .side-body .mdgraphs.mpl-wrap{max-width:100%}
+#figview{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;background:rgba(8,12,20,.82);color:var(--ink)}
+#figview[hidden]{display:none!important}
+.figview-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line);flex:none;z-index:1}
+.figview-bar .figview-title{flex:1;min-width:0;font-weight:650;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.figview-bar .btn{background:var(--bg)}
+.figview-zoom{font:600 12px/1 Consolas,monospace;min-width:3.4em;text-align:center;color:var(--mut)}
+.figview-viewport{flex:1;min-height:0;overflow:hidden;position:relative;cursor:grab;touch-action:none}
+.figview-viewport.grabbing{cursor:grabbing}
+.figview-stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center center;will-change:transform}
+.figview-frame{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.figview-frame svg{display:block;width:100%;height:auto;color:inherit;background:transparent;border:0;max-width:none;max-height:none}
 /* Visually hide MathML; keep it selectable so copy can read <annotation> TeX (do not user-select:none). */
 .katex-mathml{position:absolute!important;clip:rect(1px,1px,1px,1px)!important;padding:0!important;border:0!important;height:1px!important;width:1px!important;overflow:hidden!important;white-space:nowrap!important}
 .qlib-sec{margin:16px 0 8px;font-size:1.05em}.qlib-area{margin:12px 0 4px;font-weight:650;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.03em}.qlib-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
@@ -301,9 +315,12 @@ table.mdtable .katex{font-size:1em}
 .side-fcombo-sort:hover,.side-fcombo-sort:focus{border-color:var(--acc);color:var(--acc);outline:none}
 .side-fcombo-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;max-height:min(320px,50vh);overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--card);box-shadow:0 8px 20px rgba(0,0,0,.14);padding:4px 0}
 .side-fcombo-g{padding:8px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--mut)}
-.side-fcombo-opt{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:7px 12px;font:inherit;cursor:pointer}
+.side-fcombo-opt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:7px 12px;font:inherit;cursor:pointer}
 .side-fcombo-opt:hover,.side-fcombo-opt.hi{background:var(--pri2);color:var(--acc)}
-.side-fcombo-opt.on{font-weight:650}
+.side-fcombo-opt.on{font-weight:650;background:color-mix(in srgb,var(--acc) 26%,var(--card));color:var(--ink);box-shadow:inset 3px 0 0 var(--acc)}
+.side-fcombo-opt.on:hover,.side-fcombo-opt.on.hi{background:color-mix(in srgb,var(--acc) 34%,var(--card));color:var(--ink)}
+.side-fcombo-opt .side-fcombo-check{flex:none;width:1em;color:var(--acc);font-weight:700;line-height:1}
+.side-fcombo-opt .side-fcombo-lab{flex:1;min-width:0}
 .side-fcombo-empty{padding:12px;color:var(--mut);font-size:13px}
 .dict-az{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
 .dict-az button{min-width:1.6em;padding:3px 5px;font-size:12px}
@@ -324,6 +341,19 @@ table.mdtable .katex{font-size:1em}
 <main id="app"><div class="card">Carregando…</div></main>
 <div id="sidehost"></div>
 <div id="modal"><div class="card" id="modalc"></div></div>
+<div id="figview" hidden role="dialog" aria-modal="true" aria-label="Figure">
+  <div class="figview-bar">
+    <div class="figview-title" id="figview-title"></div>
+    <button type="button" class="btn sm" data-act="figview-zoom" data-v="-1" title="−" aria-label="Zoom out">−</button>
+    <span class="figview-zoom" id="figview-zoomlbl">100%</span>
+    <button type="button" class="btn sm" data-act="figview-zoom" data-v="1" title="+" aria-label="Zoom in">+</button>
+    <button type="button" class="btn sm" data-act="figview-reset" title="Reset zoom">1:1</button>
+    <button type="button" class="btn sm" data-act="figview-close" aria-label="Close">×</button>
+  </div>
+  <div class="figview-viewport" id="figview-viewport">
+    <div class="figview-stage" id="figview-stage"><div class="figview-frame" id="figview-frame"></div></div>
+  </div>
+</div>
 <script>
 "use strict";
 const DATA = /*__DATA__*/null;
@@ -337,15 +367,17 @@ const NOVIDADES = {
   "2.1.20": {
     pt: [
       "Versão <b>2.1.20</b>.",
-      "Igualdades encadeadas nas lições/fórmulas/banco embutido reescritas em um passo por linha; teste unitário impede regressão.",
+      "Igualdades encadeadas reescritas de novo (sem “X = Y. Então Y = Z”); um “=” por frase/linha ou palavras (“que é”); teste unitário reforçado (frase/linha/So-restate).",
       "Lições: pergunta do passo 5 (área isósceles) + figura triângulo×quadrado; altura compartilhada com figuras <code>sharedh</code>/<code>kne</code>; exemplo retângulo−cantos + <code>ge-rect-corners</code>; <code>ge-nofixed</code> (S em PR) com frase QC (D); markup △ em semelhantes; desvio padrão com radical legível.",
-      "Drill: Figura 34 retags para semelhantes; variante Pitágoras adaptada com $OP=10\\sqrt{34}$."
+      "Drill: Figura 34 retags para semelhantes; variante Pitágoras adaptada com $OP=10\\sqrt{34}$.",
+      "Figuras (lições e gaveta Fórmulas) expandem em visualizador em tela cheia com zoom/pan; matéria selecionada no seletor com fundo/barra/✓ e rola para o centro ao abrir."
     ],
     en: [
       "Version <b>2.1.20</b>.",
-      "Chained equalities in built-in lessons/formulas/bank rewritten to one equality per step; unit test blocks regressions.",
+      "Chained equalities rewritten again (no “X = Y. So Y = Z”); one “=” per sentence/line or words (“which is”); unit test strengthened (sentence/line/So-restate).",
       "Lessons: isosceles-area Step 5 question + triangle×square figure; shared-height <code>sharedh</code>/<code>kne</code> figures; rectangle−corners worked example + <code>ge-rect-corners</code>; <code>ge-nofixed</code> (S on PR) with QC (D) sentence; △ markup in similar triangles; readable SD radical.",
-      "Drill: Figure 34 retagged to similar triangles; adapted Pythagoras companion with $OP=10\\sqrt{34}$."
+      "Drill: Figure 34 retagged to similar triangles; adapted Pythagoras companion with $OP=10\\sqrt{34}$.",
+      "Figures (lessons and Formulas drawer) open in a full-window viewer with zoom/pan; selected subject in the picker uses a filled accent, left bar, and ✓, and scrolls into view on open."
     ]
   },
   "2.1.19": {
@@ -1097,7 +1129,7 @@ function renderNav() {
   $("#ver").title = L("O que há de novo", "What's new");
 }
 function render() { renderNav(); const f = { vocab: rVocab, quant: rGRE, writing: rWriting, speaking: rSpeaking, sim: rSim, prog: rProg, settings: rSettings }[TAB]; $("#app").innerHTML = f(); paintSidePanel(); T.paint(); afterRender(); }
-let afterHooks = []; function afterRender() { const h = afterHooks; afterHooks = []; h.forEach(f => f()); }
+let afterHooks = []; function afterRender() { const h = afterHooks; afterHooks = []; decorateExpandableFigs(document); h.forEach(f => f()); }
 
 /* ---------- rodadas de quiz (Vocab / Quant) ----------
    Cada modo + filtro tem a sua sessão em SESS (chave: "def:0", "frase:2", "revisao", "quant:MC"...).
@@ -6804,6 +6836,149 @@ async function modelDownload() {
 
 
 /* ---------- Side tabs: Formulas + Dictionary ---------- */
+const FIG_EXPAND_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+const FIGVIEW = { open: false, scale: 1, tx: 0, ty: 0, drag: false, lx: 0, ly: 0, bound: false };
+function decorateExpandableFigs(root) {
+  const scope = root && root.querySelectorAll ? root : document;
+  scope.querySelectorAll(".mdgraph").forEach(fig => {
+    if (!fig.querySelector("svg")) return;
+    if (!fig.querySelector(".fig-expand")) {
+      const tip = document.createElement("span");
+      tip.className = "fig-expand";
+      tip.setAttribute("aria-hidden", "true");
+      tip.innerHTML = FIG_EXPAND_ICON + `<span>${L("ampliar", "enlarge")}</span>`;
+      fig.appendChild(tip);
+    }
+    if (!fig.hasAttribute("tabindex")) fig.setAttribute("tabindex", "0");
+    if (!fig.getAttribute("role")) fig.setAttribute("role", "button");
+    const lab = fig.querySelector(".mdgraph-h");
+    const aria = (lab && lab.textContent) || (fig.querySelector("svg") && fig.querySelector("svg").getAttribute("aria-label")) || L("Figura", "Figure");
+    fig.setAttribute("aria-label", L("Ampliar figura: ", "Enlarge figure: ") + String(aria).trim());
+  });
+}
+function figViewApply() {
+  const stage = $("#figview-stage");
+  const lbl = $("#figview-zoomlbl");
+  if (stage) stage.style.transform = `translate(calc(-50% + ${FIGVIEW.tx}px), calc(-50% + ${FIGVIEW.ty}px)) scale(${FIGVIEW.scale})`;
+  if (lbl) lbl.textContent = Math.round(FIGVIEW.scale * 100) + "%";
+  const vp = $("#figview-viewport");
+  if (vp) vp.classList.toggle("grabbing", !!FIGVIEW.drag);
+}
+function figViewZoom(delta, cx, cy) {
+  const prev = FIGVIEW.scale;
+  const next = Math.max(0.4, Math.min(8, +(prev * (delta > 0 ? 1.18 : 1 / 1.18)).toFixed(3)));
+  if (next === prev) return;
+  if (cx != null && cy != null) {
+    const vp = $("#figview-viewport");
+    if (vp) {
+      const r = vp.getBoundingClientRect();
+      const px = cx - (r.left + r.width / 2);
+      const py = cy - (r.top + r.height / 2);
+      FIGVIEW.tx = px - ((px - FIGVIEW.tx) * (next / prev));
+      FIGVIEW.ty = py - ((py - FIGVIEW.ty) * (next / prev));
+    }
+  }
+  FIGVIEW.scale = next;
+  figViewApply();
+}
+function figViewReset() {
+  FIGVIEW.scale = 1; FIGVIEW.tx = 0; FIGVIEW.ty = 0; FIGVIEW.drag = false;
+  figViewApply();
+}
+function closeFigView() {
+  const host = $("#figview");
+  if (!host) return;
+  host.hidden = true;
+  FIGVIEW.open = false;
+  FIGVIEW.drag = false;
+  const frame = $("#figview-frame");
+  if (frame) frame.innerHTML = "";
+}
+function openFigView(figureEl) {
+  if (!figureEl) return;
+  const svg = figureEl.querySelector("svg");
+  if (!svg) return;
+  const host = $("#figview");
+  if (!host) return;
+  const frame = $("#figview-frame");
+  const title = $("#figview-title");
+  if (!frame) return;
+  frame.innerHTML = "";
+  const clone = svg.cloneNode(true);
+  let vw = 0, vh = 0;
+  try {
+    const vb = clone.viewBox && clone.viewBox.baseVal;
+    if (vb && vb.width && vb.height) { vw = vb.width; vh = vb.height; }
+  } catch (e) {}
+  if (!(vw > 0 && vh > 0)) {
+    const m = String(clone.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+    if (m.length === 4 && m[2] > 0 && m[3] > 0) { vw = m[2]; vh = m[3]; }
+  }
+  if (!(vw > 0 && vh > 0)) {
+    vw = parseFloat(clone.getAttribute("width")) || svg.clientWidth || 720;
+    vh = parseFloat(clone.getAttribute("height")) || svg.clientHeight || 420;
+  }
+  const maxW = Math.min(window.innerWidth * 0.92, 1180);
+  const maxH = Math.min(window.innerHeight * 0.78, 820);
+  const fit = Math.min(maxW / vw, maxH / vh);
+  const dispW = Math.max(120, Math.round(vw * fit));
+  const dispH = Math.max(80, Math.round(vh * fit));
+  clone.removeAttribute("width");
+  clone.removeAttribute("height");
+  clone.setAttribute("width", String(dispW));
+  clone.setAttribute("height", String(dispH));
+  clone.style.width = dispW + "px";
+  clone.style.height = dispH + "px";
+  frame.appendChild(clone);
+  const h = figureEl.querySelector(".mdgraph-h");
+  let cap = (h && h.textContent) || svg.getAttribute("aria-label") || "";
+  if (!String(cap).trim() && SIDE.tab === "formulas") {
+    const sel = greLessonById(sideActiveSubjectId());
+    if (sel) cap = locField(sel.title) || sel.id;
+  }
+  if (!String(cap).trim()) cap = L("Figura", "Figure");
+  if (title) title.textContent = String(cap).trim();
+  host.setAttribute("aria-label", String(cap).trim() || "Figure");
+  figViewReset();
+  host.hidden = false;
+  FIGVIEW.open = true;
+  figViewBindOnce();
+  try { ($("#figview [data-act=figview-close]") || host).focus(); } catch (e) {}
+}
+function figViewBindOnce() {
+  if (FIGVIEW.bound) return;
+  FIGVIEW.bound = true;
+  const vp = $("#figview-viewport");
+  if (!vp) return;
+  vp.addEventListener("wheel", ev => {
+    if (!FIGVIEW.open) return;
+    ev.preventDefault();
+    figViewZoom(ev.deltaY < 0 ? 1 : -1, ev.clientX, ev.clientY);
+  }, { passive: false });
+  vp.addEventListener("pointerdown", ev => {
+    if (!FIGVIEW.open || ev.button !== 0) return;
+    if (FIGVIEW.scale <= 1.001) return;
+    if (ev.target.closest && ev.target.closest(".figview-bar")) return;
+    FIGVIEW.drag = true; FIGVIEW.lx = ev.clientX; FIGVIEW.ly = ev.clientY;
+    try { vp.setPointerCapture(ev.pointerId); } catch (e) {}
+    figViewApply();
+  });
+  vp.addEventListener("pointermove", ev => {
+    if (!FIGVIEW.open || !FIGVIEW.drag || FIGVIEW.scale <= 1.001) return;
+    FIGVIEW.tx += ev.clientX - FIGVIEW.lx;
+    FIGVIEW.ty += ev.clientY - FIGVIEW.ly;
+    FIGVIEW.lx = ev.clientX; FIGVIEW.ly = ev.clientY;
+    figViewApply();
+  });
+  const endDrag = ev => {
+    if (!FIGVIEW.drag) return;
+    FIGVIEW.drag = false;
+    try { if (ev && ev.pointerId != null) vp.releasePointerCapture(ev.pointerId); } catch (e) {}
+    figViewApply();
+  };
+  vp.addEventListener("pointerup", endDrag);
+  vp.addEventListener("pointercancel", endDrag);
+}
 const SIDE = { tab: null, formulaSubject: "", formulaQ: "", formulaMenu: false, formulaHi: -1, dictQ: "", dictFilter: "all", dictLetter: "", dictFocus: [] };
 function sideActiveSubjectId() {
   if (SIDE.formulaSubject) return SIDE.formulaSubject;
@@ -6874,7 +7049,8 @@ function sideFormulasBody() {
         hits.forEach(l => {
           const hi = i === SIDE.formulaHi ? " hi" : "";
           const on = l.id === sid ? " on" : "";
-          html += `<button type="button" class="side-fcombo-opt${hi}${on}" role="option" id="side-fopt-${i}" data-act="side-fsubj-pick" data-v="${esc(l.id)}" aria-selected="${l.id === sid ? "true" : "false"}">${esc(locField(l.title) || l.id)}</button>`;
+          const check = l.id === sid ? `<span class="side-fcombo-check" aria-hidden="true">✓</span>` : `<span class="side-fcombo-check" aria-hidden="true"></span>`;
+          html += `<button type="button" class="side-fcombo-opt${hi}${on}" role="option" id="side-fopt-${i}" data-act="side-fsubj-pick" data-v="${esc(l.id)}" aria-selected="${l.id === sid ? "true" : "false"}">${check}<span class="side-fcombo-lab">${esc(locField(l.title) || l.id)}</span></button>`;
           i++;
         });
       });
@@ -6974,7 +7150,9 @@ function sideFormulasBindPicker() {
     }, 140);
   });
   const hi = document.querySelector("#side-fsubj-list .side-fcombo-opt.hi");
+  const on = document.querySelector("#side-fsubj-list .side-fcombo-opt.on");
   if (hi && hi.scrollIntoView) hi.scrollIntoView({ block: "nearest" });
+  else if (on && on.scrollIntoView) on.scrollIntoView({ block: "center" });
 }
 function dictNormalizeEntry(e, src) {
   if (!e) return null;
@@ -7127,6 +7305,7 @@ function paintSidePanel() {
     }
   }
   if (SIDE.tab === "formulas") sideFormulasBindPicker();
+  decorateExpandableFigs(host);
 }
 function dictAddToVocabReview(word) {
   const w = String(word || "").trim();
@@ -7356,7 +7535,13 @@ function closeModal() {
   m.style.display = "none"; PENDING_IMPORT = null;
 }
 document.addEventListener("keydown", ev => {
+  if (FIGVIEW.open && ev.key === "Escape") { ev.preventDefault(); closeFigView(); return; }
+  if (FIGVIEW.open && (ev.key === "+" || ev.key === "=") && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); figViewZoom(1); return; }
+  if (FIGVIEW.open && (ev.key === "-" || ev.key === "_") && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); figViewZoom(-1); return; }
   if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
+  if (ev.key === "Enter" && ev.target && ev.target.classList && ev.target.classList.contains("mdgraph") && ev.target.querySelector("svg")) {
+    ev.preventDefault(); openFigView(ev.target); return;
+  }
   if (ev.key === "Tab" && $("#modal").style.display === "flex") { // foco preso no modal
     const f = [...$("#modal").querySelectorAll('button:not(:disabled), input:not(:disabled), select, textarea, a[href], [tabindex]:not([tabindex="-1"])')];
     if (f.length) { const i = f.indexOf(document.activeElement); if (ev.shiftKey ? i <= 0 : i === f.length - 1 || i < 0) { ev.preventDefault(); f[ev.shiftKey ? f.length - 1 : 0].focus(); } }
@@ -7388,10 +7573,30 @@ document.addEventListener("keydown", ev => {
 
 /* ---------- eventos ---------- */
 document.addEventListener("click", async ev => {
+  if (FIGVIEW.open) {
+    const figAct = ev.target.closest("[data-act]");
+    if (figAct && String(figAct.dataset.act || "").indexOf("figview-") === 0) {
+      /* handled below */
+    } else if (!ev.target.closest(".figview-frame") && !ev.target.closest(".figview-bar")) {
+      closeFigView();
+      return;
+    } else if (!figAct) {
+      return;
+    }
+  } else {
+    const fig = ev.target.closest(".mdgraph");
+    if (fig && fig.querySelector("svg") && !ev.target.closest("[data-act]")) {
+      openFigView(fig);
+      return;
+    }
+  }
   const el = ev.target.closest("[data-act]"); if (!el || el.disabled) return;
   const a = el.dataset.act, v = el.dataset.v;
   try {
   switch (a) {
+    case "figview-close": closeFigView(); break;
+    case "figview-reset": figViewReset(); break;
+    case "figview-zoom": figViewZoom(+v > 0 ? 1 : -1); break;
     case "tab": go(v); break;
     case "say": if (LP && LP.fired && LP.b === el) { LP = null; break; } LP = null; sayEn(v, RATE_NORMAL); break;
     case "sayslow": sayEn(v, RATE_SLOW); break;

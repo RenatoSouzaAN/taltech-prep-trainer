@@ -213,60 +213,57 @@ L 97.2 316.08
     <text style="fill: #c792ea; font: 700 12px 'DejaVu Sans'; text-anchor: middle" x="246.96" y="211.10325" transform="rotate(-0 246.96 211.10325)">ABC</text>
    </g>
    <g id="text_6">
-    <text style="fill: currentColor; font: 700 12.5px 'DejaVu Sans'; text-anchor: end" x="74.16" y="256.169219" transform="rotate(-0 74.16 256.169219)">A</text>
+    <text style="fill: currentColor; font: 11px 'DejaVu Sans'; text-anchor: end" x="74.16" y="255.755313" transform="rotate(-0 74.16 255.755313)">A (0, 2)</text>
    </g>
    <g id="text_7">
-    <text style="fill: currentColor; font: 10px 'DejaVu Sans'; text-anchor: end" x="74.16" y="278.519375" transform="rotate(-0 74.16 278.519375)">(0,2)</text>
-   </g>
-   <g id="text_8">
     <text style="fill: currentColor; font: 11px 'DejaVu Sans'; text-anchor: start" x="412.56" y="314.795313" transform="rotate(-0 412.56 314.795313)">B(8,0)</text>
    </g>
-   <g id="text_9">
+   <g id="text_8">
     <text style="fill: currentColor; font: 11px 'DejaVu Sans'; text-anchor: middle" x="284.4" y="84.395312" transform="rotate(-0 284.4 84.395312)">C(5,6)</text>
    </g>
-   <g id="text_10">
+   <g id="text_9">
     <text style="fill: currentColor; font: 10px 'DejaVu Sans'; text-anchor: end" x="81.36" y="350.519375" transform="rotate(-0 81.36 350.519375)">(0,0)</text>
    </g>
-   <g id="text_11">
+   <g id="text_10">
     <text style="fill: currentColor; font: 10px 'DejaVu Sans'; text-anchor: start" x="409.68" y="92.759375" transform="rotate(-0 409.68 92.759375)">(8,6)</text>
    </g>
-   <g id="text_12">
+   <g id="text_11">
     <text style="fill: currentColor; font: 10px 'DejaVu Sans'; text-anchor: end" x="84.24" y="89.879375" transform="rotate(-0 84.24 89.879375)">(0,6)</text>
    </g>
-   <g id="text_13">
+   <g id="text_12">
     <text style="fill: #5aa9ff; font: 11.5px 'DejaVu Sans'; text-anchor: start" x="500.4" y="57.173281" transform="rotate(-0 500.4 57.173281)">1 top-left legs 5 and 4</text>
    </g>
-   <g id="text_14">
+   <g id="text_13">
     <text style="fill: #5aa9ff; font: 11.5px 'DejaVu Sans'; text-anchor: start" x="500.4" y="82.373281" transform="rotate(-0 500.4 82.373281)">area 10</text>
    </g>
-   <g id="text_15">
+   <g id="text_14">
     <text style="fill: #ffb454; font: 11.5px 'DejaVu Sans'; text-anchor: start" x="500.4" y="114.773281" transform="rotate(-0 500.4 114.773281)">2 top-right legs 3 and 6</text>
    </g>
-   <g id="text_16">
+   <g id="text_15">
     <text style="fill: #ffb454; font: 11.5px 'DejaVu Sans'; text-anchor: start" x="500.4" y="139.973281" transform="rotate(-0 500.4 139.973281)">area 9</text>
    </g>
-   <g id="text_17">
+   <g id="text_16">
     <text style="fill: #7ee081; font: 11.5px 'DejaVu Sans'; text-anchor: start" x="500.4" y="172.373281" transform="rotate(-0 500.4 172.373281)">3 bottom-left legs 8 and 2</text>
    </g>
-   <g id="text_18">
+   <g id="text_17">
     <text style="fill: #7ee081; font: 11.5px 'DejaVu Sans'; text-anchor: start" x="500.4" y="197.573281" transform="rotate(-0 500.4 197.573281)">area 8</text>
    </g>
-   <g id="text_19">
+   <g id="text_18">
     <text style="fill: currentColor; font: 12px 'DejaVu Sans'; text-anchor: start" x="500.4" y="237.31125" transform="rotate(-0 500.4 237.31125)">Corners 10 + 9 + 8</text>
    </g>
-   <g id="text_20">
+   <g id="text_19">
     <text style="fill: currentColor; font: 12px 'DejaVu Sans'; text-anchor: start" x="500.4" y="262.51125" transform="rotate(-0 500.4 262.51125)">total 27</text>
    </g>
-   <g id="text_21">
+   <g id="text_20">
     <text style="fill: currentColor; font: 12px 'DejaVu Sans'; text-anchor: start" x="500.4" y="294.91125" transform="rotate(-0 500.4 294.91125)">Rectangle 8 × 6</text>
    </g>
-   <g id="text_22">
+   <g id="text_21">
     <text style="fill: currentColor; font: 12px 'DejaVu Sans'; text-anchor: start" x="500.4" y="320.11125" transform="rotate(-0 500.4 320.11125)">area 48</text>
    </g>
-   <g id="text_23">
+   <g id="text_22">
     <text style="fill: #c792ea; font: 700 12px 'DejaVu Sans'; text-anchor: start" x="500.4" y="352.464375" transform="rotate(-0 500.4 352.464375)">Triangle 48 − 27</text>
    </g>
-   <g id="text_24">
+   <g id="text_23">
     <text style="fill: #c792ea; font: 700 12px 'DejaVu Sans'; text-anchor: start" x="500.4" y="377.71125" transform="rotate(-0 500.4 377.71125)">area 21</text>
    </g>
   </g>

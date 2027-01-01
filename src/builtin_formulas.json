@@ -1,2787 +1,2787 @@
 {
- "ar-integers-order": [
-  {
-   "title": {
-    "en": "Sign rules: multiplication",
-    "pt": "Regras de sinais: multiplicação"
-   },
-   "formula": "$(+)\\cdot(+)=(+)$\n$(-)\\cdot(-)=(+)$\n$(+)\\cdot(-)=(-)$\n$(-)\\cdot(+)=(-)$",
-   "note": {
-    "en": "Same signs give positive; different signs give negative. Example: $(-4)(-5)=20$, $(-4)(5)=-20$",
-    "pt": "Sinais iguais dão positivo; sinais diferentes dão negativo. Exemplo: $(-4)(-5)=20$, $(-4)(5)=-20$"
-   }
-  },
-  {
-   "title": {
-    "en": "Sign rules: division",
-    "pt": "Regras de sinais: divisão"
-   },
-   "formula": "$(+)\\div(+)=(+)$\n$(-)\\div(-)=(+)$\n$(+)\\div(-)=(-)$\n$(-)\\div(+)=(-)$",
-   "note": {
-    "en": "Same rules as multiplication. Example: $\\frac{-20}{-4}=5$, $\\frac{-20}{4}=-5$",
-    "pt": "Mesmas regras da multiplicação. Exemplo: $\\frac{-20}{-4}=5$, $\\frac{-20}{4}=-5$"
-   }
-  },
-  {
-   "title": {
-    "en": "Adding and subtracting negatives",
-    "pt": "Somar e subtrair negativos"
-   },
-   "formula": "$a+(-b)=a-b$\n$a-(-b)=a+b$",
-   "note": {
-    "en": "Example: $8+(-3)=8-3$. So $8-3=5$; $8-(-3)=8+3$. So $8+3=11$",
-    "pt": "Exemplo: $8+(-3)=8-3$. Então $8-3=5$; $8-(-3)=8+3$. Então $8+3=11$"
-   }
-  },
-  {
-   "title": {
-    "en": "Many negative factors",
-    "pt": "Vários fatores negativos"
-   },
-   "formula": "even number of negatives $\\Rightarrow (+)$\nodd number of negatives $\\Rightarrow (-)$",
-   "note": {
-    "en": "Count only the negative factors. Example: $(-2)(-3)(-1)=-6$ (3 negatives, odd)",
-    "pt": "Conte só os fatores negativos. Exemplo: $(-2)(-3)(-1)=-6$ (3 negativos, ímpar)"
-   }
-  },
-  {
-   "title": {
-    "en": "Order of operations",
-    "pt": "Ordem das operações"
-   },
-   "formula": "1. $(\\ )$ parentheses\n2. $a^n$ and roots\n3. $\\times$ and $\\div$, left to right\n4. $+$ and $-$, left to right",
-   "note": {
-    "en": "Example: $3+2\\cdot5^2=3+2\\cdot25$. So $3+2\\cdot25=3+50$. So $3+50=53$",
-    "pt": "Exemplo: $3+2\\cdot5^2=3+2\\cdot25$. Então $3+2\\cdot25=3+50$. Então $3+50=53$"
-   }
-  },
-  {
-   "title": {
-    "en": "Division by zero",
-    "pt": "Divisão por zero"
-   },
-   "formula": "$\\frac{a}{0}=\\text{undefined}$\n$\\frac{0}{a}=0$ for $a\\neq0$",
-   "note": {
-    "en": "No number can be divided by zero, but zero divided by a nonzero number is 0",
-    "pt": "Nenhum número pode ser dividido por zero, mas zero dividido por um número diferente de zero é 0"
-   }
-  }
- ],
- "qc-format": [
-  {
-   "title": {
-    "en": "Answer choices",
-    "pt": "Alternativas"
-   },
-   "formula": "(A) $A>B$ always\n(B) $B>A$ always\n(C) $A=B$ always\n(D) the relationship changes",
-   "note": {
-    "en": "(D) means the relationship is not the same for every allowed value, or there is not enough information",
-    "pt": "(D) significa que a relação não é a mesma para todo valor permitido, ou que não há informação suficiente"
-   }
-  },
-  {
-   "title": {
-    "en": "Compare by difference",
-    "pt": "Comparar pela diferença"
-   },
-   "formula": "$A-B>0\\Rightarrow A>B$\n$A-B<0\\Rightarrow A<B$\n$A-B=0$\n$\\Rightarrow$ $A=B$",
-   "note": {
-    "en": "Subtract to see which quantity is larger without computing both",
-    "pt": "Subtraia para ver qual quantidade é maior sem calcular as duas"
-   }
-  }
- ],
- "ar-even-odd": [
-  {
-   "title": {
-    "en": "Even and odd forms",
-    "pt": "Formas de par e ímpar"
-   },
-   "formula": "$\\text{even}=2k$\n$\\text{odd}=2k+1$",
-   "note": {
-    "en": "$k$ is any integer. 0 is even. Example: $8=2\\cdot4$, $7=2\\cdot3+1$",
-    "pt": "$k$ é qualquer inteiro. 0 é par. Exemplo: $8=2\\cdot4$, $7=2\\cdot3+1$"
-   }
-  },
-  {
-   "title": {
-    "en": "Sums and differences",
-    "pt": "Somas e diferenças"
-   },
-   "formula": "$\\text{even}\\pm\\text{even}=\\text{even}$\n$\\text{odd}\\pm\\text{odd}=\\text{even}$\n$\\text{even}\\pm\\text{odd}=\\text{odd}$",
-   "note": {
-    "en": "Example: $4+6=10$ (even), $3+5=8$ (even), $4+3=7$ (odd)",
-    "pt": "Exemplo: $4+6=10$ (par), $3+5=8$ (par), $4+3=7$ (ímpar)"
-   }
-  },
-  {
-   "title": {
-    "en": "Products",
-    "pt": "Produtos"
-   },
-   "formula": "$\\text{even}\\cdot\\text{even}=\\text{even}$\n$\\text{even}\\cdot\\text{odd}=\\text{even}$\n$\\text{odd}\\cdot\\text{odd}=\\text{odd}$",
-   "note": {
-    "en": "A product is odd only if every factor is odd; one even factor makes it even. Example: $4\\cdot6=24$, $4\\cdot3=12$, $3\\cdot5=15$",
-    "pt": "Um produto só é ímpar se todos os fatores forem ímpares; um fator par já o torna par. Exemplo: $4\\cdot6=24$, $4\\cdot3=12$, $3\\cdot5=15$"
-   }
-  }
- ],
- "vr-tc-one-blank": [
-  {
-   "title": {
-    "en": "Four-step method",
-    "pt": "Método em 4 passos"
-   },
-   "formula": "1. find the clue\n2. predict your own word\n3. match a choice\n4. reread the sentence",
-   "note": {
-    "en": "Predict your own word before looking at the choices",
-    "pt": "Preveja sua própria palavra antes de olhar as alternativas"
-   }
-  },
-  {
-   "title": {
-    "en": "Tone check",
-    "pt": "Checagem de tom"
-   },
-   "formula": "(+) positive blank\n(−) negative blank\nneutral blank",
-   "note": {
-    "en": "Decide whether the blank is positive, negative or neutral to cut choices",
-    "pt": "Decida se a lacuna é positiva, negativa ou neutra para cortar alternativas"
-   }
-  },
-  {
-   "title": {
-    "en": "Colon clue",
-    "pt": "Pista dos dois-pontos"
-   },
-   "formula": "___ : explanation\nexplanation : ___",
-   "note": {
-    "en": "A colon or comma often defines the blank: the blank restates the explanation",
-    "pt": "Dois-pontos ou vírgula muitas vezes definem a lacuna: a lacuna repete a explicação"
-   }
-  }
- ],
- "np-divisibility": [
-  {
-   "title": {
-    "en": "Divisibility",
-    "pt": "Divisibilidade"
-   },
-   "formula": "$a=b\\cdot k$, $k$ an integer",
-   "note": {
-    "en": "$a$ is divisible by $b$ when the division leaves no remainder. Example: $12=3\\cdot4$",
-    "pt": "$a$ é divisível por $b$ quando a divisão não deixa resto. Exemplo: $12=3\\cdot4$"
-   }
-  },
-  {
-   "title": {
-    "en": "Rules of 2, 5 and 10",
-    "pt": "Regras do 2, 5 e 10"
-   },
-   "formula": "$\\div2$: last digit even (0, 2, 4, 6, 8)\n$\\div5$: ends in 0 or 5\n$\\div10$: ends in 0",
-   "note": {
-    "en": "Example: 314 is divisible by 2; 745 by 5; 90 by 10",
-    "pt": "Exemplo: 314 é divisível por 2; 745 por 5; 90 por 10"
-   }
-  },
-  {
-   "title": {
-    "en": "Rules of 3 and 9",
-    "pt": "Regras do 3 e do 9"
-   },
-   "formula": "$\\div3$: digit sum divisible by 3\n$\\div9$: digit sum divisible by 9",
-   "note": {
-    "en": "Example: 231: $2+3+1=6$, divisible by 3; 729: $7+2+9=18$, divisible by 9",
-    "pt": "Exemplo: 231: $2+3+1=6$, divisível por 3; 729: $7+2+9=18$, divisível por 9"
-   }
-  },
-  {
-   "title": {
-    "en": "Rules of 4 and 8",
-    "pt": "Regras do 4 e do 8"
-   },
-   "formula": "$\\div4$: last two digits form a multiple of 4\n$\\div8$: last three digits form a multiple of 8",
-   "note": {
-    "en": "Example: 1,316: 16 is a multiple of 4; 5,136: $136=8\\cdot17$",
-    "pt": "Exemplo: 1.316: 16 é múltiplo de 4; 5.136: $136=8\\cdot17$"
-   }
-  },
-  {
-   "title": {
-    "en": "Rule of 6",
-    "pt": "Regra do 6"
-   },
-   "formula": "$\\div6$: passes the $\\div2$ rule AND the $\\div3$ rule",
-   "note": {
-    "en": "Example: 312 ends in 2 and $3+1+2=6$, so it is divisible by 6",
-    "pt": "Exemplo: 312 termina em 2 e $3+1+2=6$, então é divisível por 6"
-   }
-  }
- ],
- "np-primes": [
-  {
-   "title": {
-    "en": "Prime number",
-    "pt": "Número primo"
-   },
-   "formula": "prime: exactly 2 positive divisors, 1 and itself\n2, 3, 5, 7, 11, 13, 17, 19, ...",
-   "note": {
-    "en": "1 is not prime; 2 is the only even prime",
-    "pt": "1 não é primo; 2 é o único primo par"
-   }
-  },
-  {
-   "title": {
-    "en": "Prime factorization",
-    "pt": "Fatoração em primos"
-   },
-   "formula": "$n=p^a\\cdot q^b\\cdot r^c$\nExample: $72=2^3\\cdot3^2$",
-   "note": {
-    "en": "Write the number as a product of prime powers",
-    "pt": "Escreva o número como produto de potências de primos"
-   }
-  },
-  {
-   "title": {
-    "en": "Number of divisors",
-    "pt": "Número de divisores"
-   },
-   "formula": "$n=p^a\\cdot q^b\\cdot r^c$\nnumber of divisors $=(a+1)(b+1)(c+1)$\nExample: $72=2^3\\cdot3^2$\n$\\Rightarrow$ $(3+1)(2+1)=12$",
-   "note": {
-    "en": "Add 1 to each exponent of the prime factorization and multiply",
-    "pt": "Some 1 a cada expoente da fatoração em primos e multiplique"
-   }
-  }
- ],
- "np-gcf-lcm": [
-  {
-   "title": {
-    "en": "GCF",
-    "pt": "MDC (GCF)"
-   },
-   "formula": "GCF: shared primes, each with its smallest exponent\n$24=2^3\\cdot3^1$\n$30=2^1\\cdot3^1\\cdot5^1$\nGCF $=2^1\\cdot3^1$\n$2^1\\cdot3^1=6$",
-   "note": {
-    "en": "Multiply the shared primes using their smallest exponents. 5 is not shared, so it is left out",
-    "pt": "Multiplique os primos comuns usando os menores expoentes. O 5 não é comum, então fica de fora"
-   }
-  },
-  {
-   "title": {
-    "en": "LCM",
-    "pt": "MMC (LCM)"
-   },
-   "formula": "LCM: all primes, each with its largest exponent\n$24=2^3\\cdot3^1$\n$30=2^1\\cdot3^1\\cdot5^1$\nLCM $=2^3\\cdot3^1\\cdot5^1$\n$2^3\\cdot3^1\\cdot5^1=120$",
-   "note": {
-    "en": "Multiply every prime that appears, using its largest exponent, including primes that are not shared",
-    "pt": "Multiplique todos os primos que aparecem, usando o maior expoente de cada um, inclusive os que não são comuns"
-   }
-  },
-  {
-   "title": {
-    "en": "GCF–LCM check",
-    "pt": "Conferência MDC–MMC"
-   },
-   "formula": "$\\text{GCF}(a,b)\\cdot\\text{LCM}(a,b)=a\\cdot b$\nExample: $6\\cdot120=720$\n$720=24\\cdot30$",
-   "note": {
-    "en": "Holds for any two positive integers",
-    "pt": "Vale para quaisquer dois inteiros positivos"
-   }
-  }
- ],
- "np-remainders-units": [
-  {
-   "title": {
-    "en": "Remainder form",
-    "pt": "Forma do resto"
-   },
-   "formula": "$n=d\\cdot q+r$\n$0\\le r<d$",
-   "note": {
-    "en": "$d$ divisor, $q$ quotient, $r$ remainder. Example: $17=5\\cdot3+2$",
-    "pt": "$d$ divisor, $q$ quociente, $r$ resto. Exemplo: $17=5\\cdot3+2$"
-   }
-  },
-  {
-   "title": {
-    "en": "Listing candidates",
-    "pt": "Listar candidatos"
-   },
-   "formula": "$r,\\ r+d,\\ r+2d,\\ r+3d,\\ \\dots$\nExample: remainder 2 when divided by 7: 2, 9, 16, 23, ...",
-   "note": {
-    "en": "Start at the remainder and keep adding the divisor",
-    "pt": "Comece no resto e vá somando o divisor"
-   }
-  },
-  {
-   "title": {
-    "en": "Units-digit cycle",
-    "pt": "Ciclo do algarismo das unidades"
-   },
-   "formula": "position in cycle = remainder of (exponent $\\div$ cycle length)\nremainder 0 $\\Rightarrow$ last position\nExample: $7^{43}$: cycle 7, 9, 3, 1; $43\\div4=10$ remainder 3 $\\Rightarrow$ 3",
-   "note": {
-    "en": "Only the last digit of the base matters",
-    "pt": "Só o último algarismo da base importa"
-   }
-  },
-  {
-   "title": {
-    "en": "Useful cycles",
-    "pt": "Ciclos úteis"
-   },
-   "formula": "ends in 0, 1, 5, 6: always the same\nends in 4: 4, 6\nends in 9: 9, 1\nends in 2: 2, 4, 8, 6\nends in 3: 3, 9, 7, 1\nends in 7: 7, 9, 3, 1\nends in 8: 8, 4, 2, 6",
-   "note": {
-    "en": "Units digits of the powers, in order of exponent 1, 2, 3, ...",
-    "pt": "Algarismos das unidades das potências, na ordem dos expoentes 1, 2, 3, ..."
-   }
-  }
- ],
- "fr-basics": [
-  {
-   "title": {
-    "en": "Equivalent fractions",
-    "pt": "Frações equivalentes"
-   },
-   "formula": "$\\frac{a}{b}=\\frac{a\\cdot k}{b\\cdot k}$\n$\\frac{a}{b}=\\frac{a\\div k}{b\\div k}$",
-   "note": {
-    "en": "Multiply or divide top and bottom by the same $k\\neq0$. Example: $\\frac{2}{3}=\\frac{8}{12}$",
-    "pt": "Multiplique ou divida em cima e embaixo pelo mesmo $k\\neq0$. Exemplo: $\\frac{2}{3}=\\frac{8}{12}$"
-   }
-  },
-  {
-   "title": {
-    "en": "Comparing fractions",
-    "pt": "Comparar frações"
-   },
-   "formula": "$ad>bc\\Rightarrow\\frac{a}{b}>\\frac{c}{d}$\n$ad<bc\\Rightarrow\\frac{a}{b}<\\frac{c}{d}$\n$ad=bc$\n$\\Rightarrow$ $\\frac{a}{b}=\\frac{c}{d}$",
-   "note": {
-    "en": "Cross-multiply; valid when $b,d>0$. Example: $\\frac{3}{5}$ vs $\\frac{4}{7}$: $3\\cdot7=21$ > $5\\cdot4=20$, so $\\frac{3}{5}$ is larger",
-    "pt": "Multiplique em cruz; vale quando $b,d>0$. Exemplo: $\\frac{3}{5}$ e $\\frac{4}{7}$: $3\\cdot7=21$ > $5\\cdot4=20$, então $\\frac{3}{5}$ é maior"
-   }
-  },
-  {
-   "title": {
-    "en": "Mixed number",
-    "pt": "Número misto"
-   },
-   "formula": "$w\\frac{a}{b}=\\frac{w\\cdot b+a}{b}$\nExample: $2\\frac{3}{5}=\\frac{2\\cdot5+3}{5}$\n$\\frac{2\\cdot5+3}{5}=\\frac{13}{5}$",
-   "note": {
-    "en": "Convert to an improper fraction before operating",
-    "pt": "Converta em fração imprópria antes de operar"
-   }
-  }
- ],
- "vr-rc-main-idea": [
-  {
-   "title": {
-    "en": "Three questions",
-    "pt": "Três perguntas"
-   },
-   "formula": "1. What is it about? (topic)\n2. What does the author think? (view)\n3. Why was it written? (purpose)",
-   "note": {
-    "en": "The main idea answers all three",
-    "pt": "A ideia principal responde às três"
-   }
-  },
-  {
-   "title": {
-    "en": "Scope check",
-    "pt": "Checagem de escopo"
-   },
-   "formula": "too narrow: covers only one paragraph\ntoo broad: goes beyond the passage\nright: covers the whole passage and nothing outside it",
-   "note": {
-    "en": "Reject choices that are too narrow or too broad",
-    "pt": "Descarte alternativas estreitas ou amplas demais"
-   }
-  },
-  {
-   "title": {
-    "en": "Structure map",
-    "pt": "Mapa da estrutura"
-   },
-   "formula": "claim → evidence → conclusion",
-   "note": {
-    "en": "Summarize each paragraph in a few words",
-    "pt": "Resuma cada parágrafo em poucas palavras"
-   }
-  }
- ],
- "fr-operations": [
-  {
-   "title": {
-    "en": "Adding fractions",
-    "pt": "Soma de frações"
-   },
-   "formula": "$\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd}$\nExample: $\\frac{2}{3}+\\frac{1}{4}=\\frac{2\\cdot4+3\\cdot1}{3\\cdot4}$\n$\\frac{2\\cdot4+3\\cdot1}{3\\cdot4}=\\frac{11}{12}$",
-   "note": {
-    "en": "Cross-multiply numerators, multiply denominators",
-    "pt": "Multiplique em cruz os numeradores e multiplique os denominadores"
-   }
-  },
-  {
-   "title": {
-    "en": "Subtracting fractions",
-    "pt": "Subtração de frações"
-   },
-   "formula": "$\\frac{a}{b} - \\frac{c}{d} = \\frac{ad - bc}{bd}$\nExample: $\\frac{2}{3}-\\frac{1}{4}=\\frac{2\\cdot4-3\\cdot1}{3\\cdot4}$\n$\\frac{2\\cdot4-3\\cdot1}{3\\cdot4}=\\frac{5}{12}$",
-   "note": {
-    "en": "Same method as addition, with a minus on top",
-    "pt": "Mesmo método da soma, com um menos em cima"
-   }
-  },
-  {
-   "title": {
-    "en": "Multiplying fractions",
-    "pt": "Multiplicação de frações"
-   },
-   "formula": "$\\frac{a}{b}\\cdot\\frac{c}{d}=\\frac{ac}{bd}$\nExample: $\\frac{2}{3}\\cdot\\frac{5}{7}=\\frac{10}{21}$",
-   "note": {
-    "en": "Top times top, bottom times bottom; cancel common factors first",
-    "pt": "Em cima vezes em cima, embaixo vezes embaixo; cancele fatores comuns antes"
-   }
-  },
-  {
-   "title": {
-    "en": "Dividing fractions",
-    "pt": "Divisão de frações"
-   },
-   "formula": "$\\frac{a}{b}\\div\\frac{c}{d}=\\frac{a}{b}\\cdot\\frac{d}{c}$\n$\\frac{a}{b}\\cdot\\frac{d}{c}=\\frac{ad}{bc}$\nExample: $\\frac{2}{3}\\div\\frac{4}{9}=\\frac{2}{3}\\cdot\\frac{9}{4}$\n$\\frac{2}{3}\\cdot\\frac{9}{4}=\\frac{18}{12}$\n$\\frac{18}{12}=\\frac{3}{2}$",
-   "note": {
-    "en": "Keep the first, change to multiplication, flip the second",
-    "pt": "Mantenha a primeira, troque por multiplicação, vire a segunda"
-   }
-  },
-  {
-   "title": {
-    "en": "Dividing by a whole number",
-    "pt": "Dividir por um número inteiro"
-   },
-   "formula": "$\\frac{a}{b}\\div n=\\frac{a}{b}\\cdot\\frac{1}{n}$\n$n\\div\\frac{a}{b}=n\\cdot\\frac{b}{a}$",
-   "note": {
-    "en": "A whole number $n$ is $\\frac{n}{1}$",
-    "pt": "Um número inteiro $n$ é $\\frac{n}{1}$"
-   }
-  }
- ],
- "fr-decimals": [
-  {
-   "title": {
-    "en": "Multiplying by powers of ten",
-    "pt": "Multiplicar por potências de dez"
-   },
-   "formula": "$\\times10$: point 1 place right\n$\\times100$: point 2 places right\n$\\times10^n$: point $n$ places right",
-   "note": {
-    "en": "Example: $3.47\\times100=347$",
-    "pt": "Exemplo: $3{,}47\\times100=347$"
-   }
-  },
-  {
-   "title": {
-    "en": "Dividing by powers of ten",
-    "pt": "Dividir por potências de dez"
-   },
-   "formula": "$\\div10$: point 1 place left\n$\\div100$: point 2 places left\n$\\div10^n$: point $n$ places left",
-   "note": {
-    "en": "Example: $3.47\\div10=0.347$",
-    "pt": "Exemplo: $3{,}47\\div10=0{,}347$"
-   }
-  },
-  {
-   "title": {
-    "en": "Multiplying decimals",
-    "pt": "Multiplicar decimais"
-   },
-   "formula": "decimal places in product = decimal places of first factor + decimal places of second",
-   "note": {
-    "en": "Multiply as integers, then place the decimal point. Example: $0.3\\cdot0.04=0.012$ (1 + 2 = 3 places)",
-    "pt": "Multiplique como inteiros e depois coloque a vírgula. Exemplo: $0{,}3\\cdot0{,}04=0{,}012$ (1 + 2 = 3 casas)"
-   }
-  },
-  {
-   "title": {
-    "en": "Distance on the number line",
-    "pt": "Distância na reta numérica"
-   },
-   "formula": "$|a-b|$\nExample: distance from $-3$ to $5$ is $|-3-5|=8$",
-   "note": {
-    "en": "Distance is always nonnegative",
-    "pt": "A distância nunca é negativa"
-   }
-  }
- ],
- "fr-percent-basics": [
-  {
-   "title": {
-    "en": "Percent as a fraction or decimal",
-    "pt": "Porcentagem como fração ou decimal"
-   },
-   "formula": "$p\\%=\\frac{p}{100}$\nExample: $35\\%=\\frac{35}{100}$\n$\\frac{35}{100}=0.35$",
-   "note": {
-    "en": "Divide by 100 to get the decimal rate",
-    "pt": "Divida por 100 para obter a taxa decimal"
-   }
-  },
-  {
-   "title": {
-    "en": "Part of a whole",
-    "pt": "Parte de um todo"
-   },
-   "formula": "$\\text{part}=\\text{rate}\\cdot\\text{whole}$\nExample: $20\\%$ of $150=0.20\\cdot150$\n$0.20\\cdot150=30$",
-   "note": {
-    "en": "\"Of\" means multiply",
-    "pt": "\"De\" significa multiplicar"
-   }
-  },
-  {
-   "title": {
-    "en": "Finding the whole",
-    "pt": "Achar o todo"
-   },
-   "formula": "$\\text{whole}=\\frac{\\text{part}}{\\text{rate}}$\nExample: $30$ is $20\\%$ of $\\frac{30}{0.20}=150$",
-   "note": {
-    "en": "Use when the part and the percent are known",
-    "pt": "Use quando a parte e a porcentagem são conhecidas"
-   }
-  },
-  {
-   "title": {
-    "en": "Finding the percent",
-    "pt": "Achar a porcentagem"
-   },
-   "formula": "$\\text{percent}=\\frac{\\text{part}}{\\text{whole}}\\cdot100$\nExample: $30$ out of $150$: $\\frac{30}{150}\\cdot100=20\\%$",
-   "note": {
-    "en": "The reference after \"of\" goes on the bottom",
-    "pt": "A referência depois de \"de\" vai embaixo"
-   }
-  }
- ],
- "fr-percent-change": [
-  {
-   "title": {
-    "en": "Percent change",
-    "pt": "Variação percentual"
-   },
-   "formula": "$\\text{percent change}=\\frac{\\text{new}-\\text{old}}{\\text{old}}\\cdot100$\npositive $\\Rightarrow$ increase\nnegative $\\Rightarrow$ decrease",
-   "note": {
-    "en": "Always divide by the original value. Example: 50 to 60: $\\frac{60-50}{50}\\cdot100=20\\%$",
-    "pt": "Sempre divida pelo valor original. Exemplo: de 50 para 60: $\\frac{60-50}{50}\\cdot100=20\\%$"
-   }
-  },
-  {
-   "title": {
-    "en": "New value after a change",
-    "pt": "Novo valor após uma variação"
-   },
-   "formula": "increase by $r$: $\\text{new}=\\text{old}\\cdot(1+r)$\ndecrease by $r$: $\\text{new}=\\text{old}\\cdot(1-r)$",
-   "note": {
-    "en": "$r$ is the rate as a decimal. Example: 80 increased by 25%: $80\\cdot1.25=100$; decreased by 25%: $80\\cdot0.75=60$",
-    "pt": "$r$ é a taxa em decimal. Exemplo: 80 com aumento de 25%: $80\\cdot1{,}25=100$; com desconto de 25%: $80\\cdot0{,}75=60$"
-   }
-  },
-  {
-   "title": {
-    "en": "Successive changes",
-    "pt": "Variações sucessivas"
-   },
-   "formula": "two increases: $(1+r_1)(1+r_2)$\nincrease then decrease: $(1+r_1)(1-r_2)$\ntwo decreases: $(1-r_1)(1-r_2)$",
-   "note": {
-    "en": "Multiply the factors; do not add the percents. Example: $+20\\%$ then $-20\\%$: $1.2\\cdot0.8=0.96$, a $4\\%$ decrease",
-    "pt": "Multiplique os fatores; não some as porcentagens. Exemplo: $+20\\%$ e depois $-20\\%$: $1{,}2\\cdot0{,}8=0{,}96$, uma queda de $4\\%$"
-   }
-  },
-  {
-   "title": {
-    "en": "Simple interest",
-    "pt": "Juros simples"
-   },
-   "formula": "$I=P\\cdot r\\cdot t$\ntotal $=P+I$\n$P+I=P(1+rt)$",
-   "note": {
-    "en": "Principal times rate times time. Example: $P=200$, $r=0.05$, $t=3$: $I=30$",
-    "pt": "Capital vezes taxa vezes tempo. Exemplo: $P=200$, $r=0{,}05$, $t=3$: $I=30$"
-   }
-  }
- ],
- "fr-ratios": [
-  {
-   "title": {
-    "en": "Proportion",
-    "pt": "Proporção"
-   },
-   "formula": "$\\frac{a}{b}=\\frac{c}{d}$\n$\\Rightarrow$ $ad=bc$\nExample: $\\frac{3}{4}=\\frac{x}{20}$\n$\\Rightarrow$ $4x=60$\n$\\Rightarrow$ $x=15$",
-   "note": {
-    "en": "Cross-multiply to solve for the unknown",
-    "pt": "Multiplique em cruz para achar a incógnita"
-   }
-  },
-  {
-   "title": {
-    "en": "Splitting a total",
-    "pt": "Dividir um total"
-   },
-   "formula": "ratio $a:b$, total $T$\nfirst share $=\\frac{a}{a+b}\\cdot T$\nsecond share $=\\frac{b}{a+b}\\cdot T$",
-   "note": {
-    "en": "Example: $2:3$ of 40: $\\frac{2}{5}\\cdot40=16$ and $\\frac{3}{5}\\cdot40=24$",
-    "pt": "Exemplo: $2:3$ de 40: $\\frac{2}{5}\\cdot40=16$ e $\\frac{3}{5}\\cdot40=24$"
-   }
-  },
-  {
-   "title": {
-    "en": "Direct proportion",
-    "pt": "Proporção direta"
-   },
-   "formula": "$y=kx$\n$\\frac{y_1}{x_1}=\\frac{y_2}{x_2}$",
-   "note": {
-    "en": "Both grow by the same factor",
-    "pt": "Os dois crescem pelo mesmo fator"
-   }
-  },
-  {
-   "title": {
-    "en": "Inverse proportion",
-    "pt": "Proporção inversa"
-   },
-   "formula": "$y=\\frac{k}{x}$\n$x\\cdot y=k$\n$x_1y_1=x_2y_2$",
-   "note": {
-    "en": "One grows while the other shrinks; the product stays constant",
-    "pt": "Um cresce enquanto o outro diminui; o produto fica constante"
-   }
-  }
- ],
- "vr-tc-contrast": [
-  {
-   "title": {
-    "en": "Contrast signals",
-    "pt": "Sinais de contraste"
-   },
-   "formula": "although / but / despite / however / yet → opposite",
-   "note": {
-    "en": "The blank goes against the clue",
-    "pt": "A lacuna vai contra a pista"
-   }
-  },
-  {
-   "title": {
-    "en": "Support signals",
-    "pt": "Sinais de apoio"
-   },
-   "formula": "and / moreover / indeed / because / so → same",
-   "note": {
-    "en": "The blank continues the clue",
-    "pt": "A lacuna continua a pista"
-   }
-  },
-  {
-   "title": {
-    "en": "Negation",
-    "pt": "Negação"
-   },
-   "formula": "not + positive word = negative\nnot + negative word = positive",
-   "note": {
-    "en": "A negation flips the direction of the clue",
-    "pt": "Uma negação inverte a direção da pista"
-   }
-  }
- ],
- "er-exponent-rules": [
-  {
-   "title": {
-    "en": "Product of powers",
-    "pt": "Produto de potências"
-   },
-   "formula": "$a^m\\cdot a^n=a^{m+n}$\nExample: $2^3\\cdot2^4=2^7$\n$2^7=128$",
-   "note": {
-    "en": "Same base: add exponents",
-    "pt": "Mesma base: some os expoentes"
-   }
-  },
-  {
-   "title": {
-    "en": "Quotient of powers",
-    "pt": "Quociente de potências"
-   },
-   "formula": "$\\frac{a^m}{a^n}=a^{m-n}$\nExample: $\\frac{5^6}{5^4}=5^2$\n$5^2=25$",
-   "note": {
-    "en": "Same base: subtract exponents",
-    "pt": "Mesma base: subtraia os expoentes"
-   }
-  },
-  {
-   "title": {
-    "en": "Power of a power",
-    "pt": "Potência de potência"
-   },
-   "formula": "$(a^m)^n=a^{mn}$\nExample: $(3^2)^3=3^6$\n$3^6=729$",
-   "note": {
-    "en": "Multiply the exponents",
-    "pt": "Multiplique os expoentes"
-   }
-  },
-  {
-   "title": {
-    "en": "Power of a product or quotient",
-    "pt": "Potência de um produto ou quociente"
-   },
-   "formula": "$(ab)^n=a^nb^n$\n$\\left(\\frac{a}{b}\\right)^n=\\frac{a^n}{b^n}$",
-   "note": {
-    "en": "Distribute the exponent to each factor. Example: $(2\\cdot5)^3=2^3\\cdot5^3$. So $2^3\\cdot5^3=1000$",
-    "pt": "Distribua o expoente para cada fator. Exemplo: $(2\\cdot5)^3=2^3\\cdot5^3$. Então $2^3\\cdot5^3=1000$"
-   }
-  },
-  {
-   "title": {
-    "en": "Exponent 1",
-    "pt": "Expoente 1"
-   },
-   "formula": "$a^1=a$\n$a=a^1$",
-   "note": {
-    "en": "A base with no written exponent has exponent 1",
-    "pt": "Uma base sem expoente escrito tem expoente 1"
-   }
-  }
- ],
- "er-negative-exponents": [
-  {
-   "title": {
-    "en": "Zero exponent",
-    "pt": "Expoente zero"
-   },
-   "formula": "$a^0=1$ for $a\\neq0$\nExample: $7^0=1$, $(-3)^0=1$",
-   "note": {
-    "en": "$0^0$ is not defined",
-    "pt": "$0^0$ não é definido"
-   }
-  },
-  {
-   "title": {
-    "en": "Negative exponent",
-    "pt": "Expoente negativo"
-   },
-   "formula": "$a^{-n}=\\frac{1}{a^n}$\n$\\frac{1}{a^{-n}}=a^n$\nExample: $2^{-3}=\\frac{1}{2^3}$\n$\\frac{1}{2^3}=\\frac{1}{8}$",
-   "note": {
-    "en": "A negative exponent means the reciprocal of the positive power",
-    "pt": "Um expoente negativo significa o inverso da potência positiva"
-   }
-  },
-  {
-   "title": {
-    "en": "Negative exponent on a fraction",
-    "pt": "Expoente negativo numa fração"
-   },
-   "formula": "$\\left(\\frac{a}{b}\\right)^{-n}=\\left(\\frac{b}{a}\\right)^n$\nExample: $\\left(\\frac{2}{3}\\right)^{-2}=\\left(\\frac{3}{2}\\right)^2$\n$\\left(\\frac{3}{2}\\right)^2=\\frac{9}{4}$",
-   "note": {
-    "en": "Flip the fraction and make the exponent positive",
-    "pt": "Vire a fração e torne o expoente positivo"
-   }
-  },
-  {
-   "title": {
-    "en": "Size of powers",
-    "pt": "Tamanho das potências"
-   },
-   "formula": "$a>1$: bigger exponent $\\Rightarrow$ bigger power\n$0<a<1$: bigger exponent $\\Rightarrow$ smaller power\n$a<-1$: even exponent $\\Rightarrow(+)$, odd exponent $\\Rightarrow(-)$",
-   "note": {
-    "en": "Example: $\\left(\\frac{1}{2}\\right)^2=\\frac{1}{4}$ > $\\left(\\frac{1}{2}\\right)^3=\\frac{1}{8}$; $(-2)^2=4$, $(-2)^3=-8$",
-    "pt": "Exemplo: $\\left(\\frac{1}{2}\\right)^2=\\frac{1}{4}$ > $\\left(\\frac{1}{2}\\right)^3=\\frac{1}{8}$; $(-2)^2=4$, $(-2)^3=-8$"
-   }
-  }
- ],
- "er-roots": [
-  {
-   "title": {
-    "en": "Root of a product",
-    "pt": "Raiz de um produto"
-   },
-   "formula": "$\\sqrt{ab}=\\sqrt a\\cdot\\sqrt b$\nExample: $\\sqrt{50}=\\sqrt{25}\\cdot\\sqrt2$\n$\\sqrt{25}\\cdot\\sqrt2=5\\sqrt2$",
-   "note": {
-    "en": "Valid for $a,b\\ge0$",
-    "pt": "Válido para $a,b\\ge0$"
-   }
-  },
-  {
-   "title": {
-    "en": "Root of a quotient",
-    "pt": "Raiz de um quociente"
-   },
-   "formula": "$\\sqrt{\\frac{a}{b}}=\\frac{\\sqrt a}{\\sqrt b}$\nExample: $\\sqrt{\\frac{9}{16}}=\\frac{3}{4}$",
-   "note": {
-    "en": "Valid for $a\\ge0$ and $b>0$",
-    "pt": "Válido para $a\\ge0$ e $b>0$"
-   }
-  },
-  {
-   "title": {
-    "en": "Root of a square",
-    "pt": "Raiz de um quadrado"
-   },
-   "formula": "$\\sqrt{x^2}=|x|$\n$(\\sqrt x)^2=x$ for $x\\ge0$",
-   "note": {
-    "en": "The square root is never negative. Example: $\\sqrt{(-5)^2}=5$",
-    "pt": "A raiz quadrada nunca é negativa. Exemplo: $\\sqrt{(-5)^2}=5$"
-   }
-  },
-  {
-   "title": {
-    "en": "No splitting sums",
-    "pt": "Não separe somas"
-   },
-   "formula": "$\\sqrt{a+b}\\neq\\sqrt a+\\sqrt b$\n$\\sqrt{a-b}\\neq\\sqrt a-\\sqrt b$",
-   "note": {
-    "en": "Roots do not distribute over addition or subtraction. Example: $\\sqrt{9+16}=5$, but $3+4=7$",
-    "pt": "Raízes não se distribuem sobre soma ou subtração. Exemplo: $\\sqrt{9+16}=5$, mas $3+4=7$"
-   }
-  },
-  {
-   "title": {
-    "en": "Fractional exponents",
-    "pt": "Expoentes fracionários"
-   },
-   "formula": "$a^{1/n}=\\sqrt[n]{a}$\n$a^{m/n}=\\sqrt[n]{a^m}$\n$\\sqrt[n]{a^m}=(\\sqrt[n]{a})^m$\nExample: $8^{2/3}=(\\sqrt[3]{8})^2$\n$(\\sqrt[3]{8})^2=2^2$\n$2^2=4$",
-   "note": {
-    "en": "The denominator is the root index; the numerator is the power",
-    "pt": "O denominador é o índice da raiz; o numerador é a potência"
-   }
-  }
- ],
- "al-expressions": [
-  {
-   "title": {
-    "en": "Distributing",
-    "pt": "Distributiva"
-   },
-   "formula": "$a(b+c)=ab+ac$\n$a(b-c)=ab-ac$\n$-(b+c)=-b-c$",
-   "note": {
-    "en": "Multiply the outside factor by each term inside",
-    "pt": "Multiplique o fator de fora por cada termo de dentro"
-   }
-  },
-  {
-   "title": {
-    "en": "Square of a sum",
-    "pt": "Quadrado da soma"
-   },
-   "formula": "$(a+b)^2=a^2+2ab+b^2$",
-   "note": {
-    "en": "Do not forget the middle term $2ab$",
-    "pt": "Não esqueça o termo do meio $2ab$"
-   }
-  },
-  {
-   "title": {
-    "en": "Square of a difference",
-    "pt": "Quadrado da diferença"
-   },
-   "formula": "$(a-b)^2=a^2-2ab+b^2$",
-   "note": {
-    "en": "The middle term is negative; the last term is positive",
-    "pt": "O termo do meio é negativo; o último termo é positivo"
-   }
-  },
-  {
-   "title": {
-    "en": "Difference of squares",
-    "pt": "Diferença de quadrados"
-   },
-   "formula": "$a^2-b^2=(a-b)(a+b)$\nExample: $51\\cdot49=(50+1)(50-1)$\n$(50+1)(50-1)=2500-1$\n$2500-1=2499$",
-   "note": {
-    "en": "Useful for fast mental arithmetic",
-    "pt": "Útil para contas mentais rápidas"
-   }
-  }
- ],
- "vr-rc-detail": [
-  {
-   "title": {
-    "en": "Locate and match",
-    "pt": "Localizar e comparar"
-   },
-   "formula": "keyword → line in the passage → paraphrase in a choice",
-   "note": {
-    "en": "The answer is written in the passage; point to the line",
-    "pt": "A resposta está escrita no texto; aponte a linha"
-   }
-  },
-  {
-   "title": {
-    "en": "EXCEPT questions",
-    "pt": "Questões EXCEPT"
-   },
-   "formula": "choice found in the text → eliminate\nchoice missing or contradicted → answer",
-   "note": {
-    "en": "Find each choice in the text; pick the one that is missing or contradicted",
-    "pt": "Ache cada alternativa no texto; escolha a que falta ou é contradita"
-   }
-  },
-  {
-   "title": {
-    "en": "Select-in-passage",
-    "pt": "Selecionar no texto"
-   },
-   "formula": "read what the sentence must DO\nscan each sentence\npick the one that does exactly that",
-   "note": {
-    "en": "Choose the sentence that does exactly what the question describes",
-    "pt": "Escolha a frase que faz exatamente o que a pergunta descreve"
-   }
-  }
- ],
- "al-linear-equations": [
-  {
-   "title": {
-    "en": "Balance rule",
-    "pt": "Regra da balança"
-   },
-   "formula": "$ax+b=c$\n$\\Rightarrow$ $x=\\frac{c-b}{a}$\nExample: $3x+4=19$\n$\\Rightarrow$ $3x=15$\n$\\Rightarrow$ $x=5$",
-   "note": {
-    "en": "Do the same operation on both sides",
-    "pt": "Faça a mesma operação nos dois lados"
-   }
-  },
-  {
-   "title": {
-    "en": "Unknowns on both sides",
-    "pt": "Incógnitas dos dois lados"
-   },
-   "formula": "$ax+b=cx+d$\n$\\Rightarrow$ $x=\\frac{d-b}{a-c}$",
-   "note": {
-    "en": "Gather the $x$ terms on one side and numbers on the other",
-    "pt": "Junte os termos com $x$ de um lado e os números do outro"
-   }
-  },
-  {
-   "title": {
-    "en": "Clearing denominators",
-    "pt": "Eliminar denominadores"
-   },
-   "formula": "$\\frac{x}{a}+\\frac{x}{b}=c$\nmultiply every term by $ab$: $bx+ax=c\\cdot ab$",
-   "note": {
-    "en": "Multiply every term by the common denominator $ab$",
-    "pt": "Multiplique todos os termos pelo denominador comum $ab$"
-   }
-  }
- ],
- "al-systems": [
-  {
-   "title": {
-    "en": "Substitution",
-    "pt": "Substituição"
-   },
-   "formula": "$y=kx+m$ and $ax+by=c$\n$\\Rightarrow ax+b(kx+m)=c$",
-   "note": {
-    "en": "Isolate one variable and plug it into the other equation",
-    "pt": "Isole uma variável e substitua na outra equação"
-   }
-  },
-  {
-   "title": {
-    "en": "Elimination",
-    "pt": "Eliminação"
-   },
-   "formula": "add the equations to cancel a variable\nsubtract the equations to cancel a variable",
-   "note": {
-    "en": "Multiply one equation first if needed so the coefficients match",
-    "pt": "Se precisar, multiplique antes uma equação para igualar os coeficientes"
-   }
-  },
-  {
-   "title": {
-    "en": "Sum and difference",
-    "pt": "Soma e diferença"
-   },
-   "formula": "$x+y=s$ and $x-y=d$\n$x=\\frac{s+d}{2}$\n$y=\\frac{s-d}{2}$",
-   "note": {
-    "en": "Add the two equations to get $2x$; subtract to get $2y$",
-    "pt": "Some as duas equações para obter $2x$; subtraia para obter $2y$"
-   }
-  }
- ],
- "wp-translate": [
-  {
-   "title": {
-    "en": "Word to symbol",
-    "pt": "Palavra para símbolo"
-   },
-   "formula": "is / equals → $=$\nof / times → $\\cdot$\nmore than / sum → $+$\nless than / difference → $-$\nper / quotient → $\\div$",
-   "note": {
-    "en": "Translate phrase by phrase",
-    "pt": "Traduza trecho por trecho"
-   }
-  },
-  {
-   "title": {
-    "en": "Total cost",
-    "pt": "Custo total"
-   },
-   "formula": "$\\text{total}=\\text{fixed}+\\text{price}\\cdot q$",
-   "note": {
-    "en": "Fixed cost plus price per unit times quantity $q$",
-    "pt": "Custo fixo mais preço por unidade vezes quantidade $q$"
-   }
-  },
-  {
-   "title": {
-    "en": "More than and less than",
-    "pt": "Mais que e menos que"
-   },
-   "formula": "$k$ more than $n$: $n+k$\n$k$ less than $n$: $n-k$\n$k$ times $n$: $kn$",
-   "note": {
-    "en": "\"$k$ less than $n$\" reverses the order: start from $n$",
-    "pt": "\"$k$ a menos que $n$\" inverte a ordem: comece por $n$"
-   }
-  }
- ],
- "wp-rates-work": [
-  {
-   "title": {
-    "en": "Distance, speed, time",
-    "pt": "Distância, velocidade, tempo"
-   },
-   "formula": "$d=v\\cdot t$\n$v=\\frac{d}{t}$\n$t=\\frac{d}{v}$",
-   "note": {
-    "en": "Speed times time gives distance",
-    "pt": "Velocidade vezes tempo dá a distância"
-   }
-  },
-  {
-   "title": {
-    "en": "Rate",
-    "pt": "Taxa"
-   },
-   "formula": "$\\text{amount}=\\text{rate}\\cdot\\text{time}$\n$\\text{rate}=\\frac{\\text{amount}}{\\text{time}}$\n$\\text{time}=\\frac{\\text{amount}}{\\text{rate}}$",
-   "note": {
-    "en": "Keep units consistent",
-    "pt": "Mantenha as unidades consistentes"
-   }
-  },
-  {
-   "title": {
-    "en": "Combined work",
-    "pt": "Trabalho conjunto"
-   },
-   "formula": "$\\frac{1}{T}=\\frac{1}{a}+\\frac{1}{b}+\\cdots$",
-   "note": {
-    "en": "Add the rates of each worker. Example: $a=3$, $b=6$: $\\frac{1}{T}=\\frac{1}{3}+\\frac{1}{6}$. So $\\frac{1}{3}+\\frac{1}{6}=\\frac{1}{2}$, so $T=2$",
-    "pt": "Some as taxas de cada trabalhador. Exemplo: $a=3$, $b=6$: $\\frac{1}{T}=\\frac{1}{3}+\\frac{1}{6}$. Então $\\frac{1}{3}+\\frac{1}{6}=\\frac{1}{2}$, então $T=2$"
-   }
-  },
-  {
-   "title": {
-    "en": "Two workers",
-    "pt": "Dois trabalhadores"
-   },
-   "formula": "$T=\\frac{ab}{a+b}$",
-   "note": {
-    "en": "Shortcut for two workers together",
-    "pt": "Atalho para dois trabalhadores juntos"
-   }
-  },
-  {
-   "title": {
-    "en": "Average speed",
-    "pt": "Velocidade média"
-   },
-   "formula": "average speed $=\\frac{\\text{total distance}}{\\text{total time}}$",
-   "note": {
-    "en": "Do not average the two speeds unless the times are equal",
-    "pt": "Não faça a média das duas velocidades, a menos que os tempos sejam iguais"
-   }
-  }
- ],
- "al-quadratics": [
-  {
-   "title": {
-    "en": "Zero product",
-    "pt": "Produto nulo"
-   },
-   "formula": "$AB=0$\n$\\Rightarrow$ $A=0$ or $B=0$",
-   "note": {
-    "en": "Set each factor equal to zero",
-    "pt": "Iguale cada fator a zero"
-   }
-  },
-  {
-   "title": {
-    "en": "Factoring",
-    "pt": "Fatoração"
-   },
-   "formula": "$x^2+(p+q)x+pq=(x+p)(x+q)$\nExample: $x^2+5x+6=(x+2)(x+3)$",
-   "note": {
-    "en": "Find two numbers that multiply to $pq$ and add to $p+q$",
-    "pt": "Ache dois números que multiplicam para $pq$ e somam $p+q$"
-   }
-  },
-  {
-   "title": {
-    "en": "Quadratic formula",
-    "pt": "Fórmula de Bhaskara"
-   },
-   "formula": "$ax^2+bx+c=0$\n$x=\\frac{-b+\\sqrt{b^2-4ac}}{2a}$\n$x=\\frac{-b-\\sqrt{b^2-4ac}}{2a}$",
-   "note": {
-    "en": "The $+$ gives one root and the $-$ gives the other",
-    "pt": "O $+$ dá uma raiz e o $-$ dá a outra"
-   }
-  },
-  {
-   "title": {
-    "en": "Number of solutions",
-    "pt": "Número de soluções"
-   },
-   "formula": "$b^2-4ac>0$: two solutions\n$b^2-4ac=0$: one solution\n$b^2-4ac<0$: no real solution",
-   "note": {
-    "en": "$b^2-4ac$ is the number under the square root",
-    "pt": "$b^2-4ac$ é o número dentro da raiz"
-   }
-  }
- ],
- "vr-se-method": [
-  {
-   "title": {
-    "en": "Two answers",
-    "pt": "Duas respostas"
-   },
-   "formula": "word A → sentence meaning M\nword B → sentence meaning M\nsame meaning M → correct pair",
-   "note": {
-    "en": "Both choices must produce sentences with the same meaning",
-    "pt": "As duas escolhas precisam produzir frases com o mesmo sentido"
-   }
-  },
-  {
-   "title": {
-    "en": "Predict first",
-    "pt": "Preveja primeiro"
-   },
-   "formula": "1. find the clue\n2. predict a word\n3. find the pair that matches",
-   "note": {
-    "en": "Find the clue and predict before pairing choices",
-    "pt": "Ache a pista e preveja antes de formar pares"
-   }
-  },
-  {
-   "title": {
-    "en": "All or nothing",
-    "pt": "Tudo ou nada"
-   },
-   "formula": "2 correct = 1 point\n1 correct = 0 points",
-   "note": {
-    "en": "There is no partial credit",
-    "pt": "Não há crédito parcial"
-   }
-  }
- ],
- "in-linear": [
-  {
-   "title": {
-    "en": "Operations that keep the sign",
-    "pt": "Operações que mantêm o sinal"
-   },
-   "formula": "$a<b\\Rightarrow a+c<b+c$\n$a<b\\Rightarrow a-c<b-c$\n$a<b$ and $c>0\\Rightarrow ac<bc$\n$a<b$ and $c>0\\Rightarrow\\frac{a}{c}<\\frac{b}{c}$",
-   "note": {
-    "en": "Adding, subtracting, or multiplying/dividing by a positive number keeps the direction",
-    "pt": "Somar, subtrair ou multiplicar/dividir por um número positivo mantém o sentido"
-   }
-  },
-  {
-   "title": {
-    "en": "Operations that flip the sign",
-    "pt": "Operações que invertem o sinal"
-   },
-   "formula": "$a<b$ and $c<0\\Rightarrow ac>bc$\n$a<b$ and $c<0\\Rightarrow\\frac{a}{c}>\\frac{b}{c}$\nExample: $-2x>6\\Rightarrow x<-3$",
-   "note": {
-    "en": "Multiplying or dividing by a negative flips the inequality",
-    "pt": "Multiplicar ou dividir por um negativo inverte a desigualdade"
-   }
-  },
-  {
-   "title": {
-    "en": "Compound inequality",
-    "pt": "Inequação composta"
-   },
-   "formula": "$a<x+c<b\\Rightarrow a-c<x<b-c$\n$a<kx<b$, $k>0\\Rightarrow\\frac{a}{k}<x<\\frac{b}{k}$\n$a<kx<b$, $k<0\\Rightarrow\\frac{a}{k}>x>\\frac{b}{k}$",
-   "note": {
-    "en": "Apply the same operation to all three parts; a negative divisor flips both signs",
-    "pt": "Aplique a mesma operação às três partes; um divisor negativo inverte os dois sinais"
-   }
-  }
- ],
- "in-signs": [
-  {
-   "title": {
-    "en": "Test values",
-    "pt": "Valores de teste"
-   },
-   "formula": "$-2,\\ -1,\\ -\\frac12,\\ 0,\\ \\frac12,\\ 1,\\ 2$",
-   "note": {
-    "en": "Try negatives, zero, fractions and positives",
-    "pt": "Teste negativos, zero, frações e positivos"
-   }
-  },
-  {
-   "title": {
-    "en": "Squares",
-    "pt": "Quadrados"
-   },
-   "formula": "$x^2\\ge0$ for every $x$\n$x^2>0$ for $x\\neq0$",
-   "note": {
-    "en": "A square is never negative",
-    "pt": "Um quadrado nunca é negativo"
-   }
-  },
-  {
-   "title": {
-    "en": "Product and quotient signs",
-    "pt": "Sinais de produto e quociente"
-   },
-   "formula": "$ab>0\\Rightarrow$ same sign\n$ab<0\\Rightarrow$ opposite signs\n$\\frac{a}{b}>0\\Rightarrow$ same sign\n$\\frac{a}{b}<0\\Rightarrow$ opposite signs",
-   "note": {
-    "en": "Same rules for products and quotients",
-    "pt": "Mesmas regras para produtos e quocientes"
-   }
-  },
-  {
-   "title": {
-    "en": "Fractions between 0 and 1",
-    "pt": "Frações entre 0 e 1"
-   },
-   "formula": "$0<x<1\\Rightarrow x^2<x<\\sqrt x$\n$x>1\\Rightarrow\\sqrt x<x<x^2$",
-   "note": {
-    "en": "Between 0 and 1, squaring shrinks and the root grows; above 1 it is the reverse",
-    "pt": "Entre 0 e 1, elevar ao quadrado diminui e a raiz aumenta; acima de 1 é o contrário"
-   }
-  }
- ],
- "in-absolute-value": [
-  {
-   "title": {
-    "en": "Meaning",
-    "pt": "Significado"
-   },
-   "formula": "$|x|=x$ if $x\\ge0$\n$|x|=-x$ if $x<0$\n$|x|\\ge0$ always",
-   "note": {
-    "en": "Absolute value is the distance from 0, so it is never negative",
-    "pt": "O valor absoluto é a distância até 0, então nunca é negativo"
-   }
-  },
-  {
-   "title": {
-    "en": "Equation",
-    "pt": "Equação"
-   },
-   "formula": "$|x|=k$, $k>0\\Rightarrow x=k$ or $x=-k$\n$|x|=0$\n$\\Rightarrow$ $x=0$\n$|x|=k$, $k<0\\Rightarrow$ no solution",
-   "note": {
-    "en": "Two solutions when $k>0$",
-    "pt": "Duas soluções quando $k>0$"
-   }
-  },
-  {
-   "title": {
-    "en": "Less than",
-    "pt": "Menor que"
-   },
-   "formula": "$|x|<k\\Rightarrow -k<x<k$\n$|x|\\le k\\Rightarrow -k\\le x\\le k$",
-   "note": {
-    "en": "Inside the interval",
-    "pt": "Dentro do intervalo"
-   }
-  },
-  {
-   "title": {
-    "en": "Greater than",
-    "pt": "Maior que"
-   },
-   "formula": "$|x|>k\\Rightarrow x<-k$ or $x>k$\n$|x|\\ge k\\Rightarrow x\\le -k$ or $x\\ge k$",
-   "note": {
-    "en": "Outside the interval",
-    "pt": "Fora do intervalo"
-   }
-  },
-  {
-   "title": {
-    "en": "Distance",
-    "pt": "Distância"
-   },
-   "formula": "$|x-a|$ = distance between $x$ and $a$\n$|x-a|<k\\Rightarrow a-k<x<a+k$",
-   "note": {
-    "en": "Distance between $x$ and $a$ on the number line",
-    "pt": "Distância entre $x$ e $a$ na reta numérica"
-   }
-  }
- ],
- "ge-angles-lines": [
-  {
-   "title": {
-    "en": "Straight line",
-    "pt": "Linha reta"
-   },
-   "formula": "$a+b=180^\\circ$",
-   "note": {
-    "en": "Adjacent angles on a line are supplementary",
-    "pt": "Ângulos adjacentes numa reta são suplementares"
-   }
-  },
-  {
-   "title": {
-    "en": "Around a point",
-    "pt": "Ao redor de um ponto"
-   },
-   "formula": "$a+b+c+\\cdots=360^\\circ$",
-   "note": {
-    "en": "Angles around a point make a full turn",
-    "pt": "Ângulos ao redor de um ponto dão uma volta completa"
-   }
-  },
-  {
-   "title": {
-    "en": "Crossing lines",
-    "pt": "Retas que se cruzam"
-   },
-   "formula": "vertical (opposite) angles: equal\nadjacent angles: sum $180^\\circ$",
-   "note": {
-    "en": "Example: one angle $70^\\circ$ gives 70, 110, 70, 110",
-    "pt": "Exemplo: um ângulo de $70^\\circ$ dá 70, 110, 70, 110"
-   }
-  },
-  {
-   "title": {
-    "en": "Parallel lines and a transversal",
-    "pt": "Retas paralelas e uma transversal"
-   },
-   "formula": "acute angle = every other acute angle\nobtuse angle = every other obtuse angle\nacute + obtuse $=180^\\circ$",
-   "note": {
-    "en": "Only two angle sizes appear (unless all are $90^\\circ$)",
-    "pt": "Só aparecem dois tamanhos de ângulo (a menos que todos sejam $90^\\circ$)"
-   }
-  }
- ],
- "ge-triangle-angles": [
-  {
-   "title": {
-    "en": "Angle sum",
-    "pt": "Soma dos ângulos"
-   },
-   "formula": "$\\angle A+\\angle B+\\angle C=180^\\circ$",
-   "note": {
-    "en": "True for every triangle",
-    "pt": "Vale para todo triângulo"
-   }
-  },
-  {
-   "title": {
-    "en": "Triangle inequality",
-    "pt": "Desigualdade triangular"
-   },
-   "formula": "$|a-b|<c<a+b$",
-   "note": {
-    "en": "Each side is less than the sum and more than the difference of the other two",
-    "pt": "Cada lado é menor que a soma e maior que a diferença dos outros dois"
-   }
-  },
-  {
-   "title": {
-    "en": "Exterior angle",
-    "pt": "Ângulo externo"
-   },
-   "formula": "$\\angle E=\\angle A+\\angle B$",
-   "note": {
-    "en": "Equals the sum of the two remote interior angles",
-    "pt": "Igual à soma dos dois ângulos internos não adjacentes"
-   }
-  },
-  {
-   "title": {
-    "en": "Sides and opposite angles",
-    "pt": "Lados e ângulos opostos"
-   },
-   "formula": "$a=b$\n$\\iff$ $\\angle A=\\angle B$\nlarger side $\\iff$ larger opposite angle",
-   "note": {
-    "en": "Equal sides face equal angles",
-    "pt": "Lados iguais ficam opostos a ângulos iguais"
-   }
-  },
-  {
-   "title": {
-    "en": "Types of triangles",
-    "pt": "Tipos de triângulo"
-   },
-   "formula": "equilateral: 3 equal sides, 3 angles of $60^\\circ$\nisosceles: 2 equal sides, 2 equal angles\nright: one angle of $90^\\circ$",
-   "note": {
-    "en": "A triangle can be both isosceles and right",
-    "pt": "Um triângulo pode ser isósceles e retângulo ao mesmo tempo"
-   }
-  }
- ],
- "vr-rc-inference": [
-  {
-   "title": {
-    "en": "Necessity test",
-    "pt": "Teste de necessidade"
-   },
-   "formula": "must be true → inference\ncould be true → not enough\ncould be false → not an inference",
-   "note": {
-    "en": "Pick only what follows necessarily from the passage",
-    "pt": "Escolha só o que decorre necessariamente do texto"
-   }
-  },
-  {
-   "title": {
-    "en": "No outside knowledge",
-    "pt": "Sem conhecimento externo"
-   },
-   "formula": "passage only",
-   "note": {
-    "en": "Do not add facts the author never states",
-    "pt": "Não acrescente fatos que o autor não afirma"
-   }
-  },
-  {
-   "title": {
-    "en": "Cautious wording",
-    "pt": "Linguagem cautelosa"
-   },
-   "formula": "some / may / can / often → more likely supported\nall / always / never / only → often too strong",
-   "note": {
-    "en": "Moderate claims are more often supported than extreme ones",
-    "pt": "Afirmações moderadas são mais sustentadas que as extremas"
-   }
-  }
- ],
- "ge-pythagorean": [
-  {
-   "title": {
-    "en": "Pythagorean theorem",
-    "pt": "Teorema de Pitágoras"
-   },
-   "formula": "$a^2+b^2=c^2$\n$c=\\sqrt{a^2+b^2}$\n$a=\\sqrt{c^2-b^2}$",
-   "note": {
-    "en": "$c$ is the hypotenuse, opposite the right angle",
-    "pt": "$c$ é a hipotenusa, oposta ao ângulo reto"
-   }
-  },
-  {
-   "title": {
-    "en": "45-45-90",
-    "pt": "45-45-90"
-   },
-   "formula": "leg : leg : hypotenuse $=x:x:x\\sqrt2$\nhypotenuse $=\\text{leg}\\cdot\\sqrt2$\nleg $=\\frac{\\text{hypotenuse}}{\\sqrt2}$",
-   "note": {
-    "en": "Isosceles right triangle",
-    "pt": "Triângulo retângulo isósceles"
-   }
-  },
-  {
-   "title": {
-    "en": "30-60-90",
-    "pt": "30-60-90"
-   },
-   "formula": "opposite $30^\\circ$ : opposite $60^\\circ$ : hypotenuse $=x:x\\sqrt3:2x$",
-   "note": {
-    "en": "$x$ faces $30^\\circ$, $x\\sqrt3$ faces $60^\\circ$, $2x$ is the hypotenuse",
-    "pt": "$x$ oposto a $30^\\circ$, $x\\sqrt3$ oposto a $60^\\circ$, $2x$ é a hipotenusa"
-   }
-  },
-  {
-   "title": {
-    "en": "Common triples",
-    "pt": "Ternos comuns"
-   },
-   "formula": "$3\\text{-}4\\text{-}5$\n$5\\text{-}12\\text{-}13$\n$8\\text{-}15\\text{-}17$\n$7\\text{-}24\\text{-}25$",
-   "note": {
-    "en": "Multiples of these also work, e.g. $6\\text{-}8\\text{-}10$",
-    "pt": "Múltiplos destes também valem, por exemplo $6\\text{-}8\\text{-}10$"
-   }
-  }
- ],
- "ge-triangle-area": [
-  {
-   "title": {
-    "en": "Triangle area",
-    "pt": "Área do triângulo"
-   },
-   "formula": "$A=\\frac12\\cdot b\\cdot h$\n$b=\\frac{2A}{h}$\n$h=\\frac{2A}{b}$",
-   "note": {
-    "en": "The height is perpendicular to the base",
-    "pt": "A altura é perpendicular à base"
-   }
-  },
-  {
-   "title": {
-    "en": "Right triangle area",
-    "pt": "Área do triângulo retângulo"
-   },
-   "formula": "$A=\\frac12\\cdot\\text{leg}_1\\cdot\\text{leg}_2$",
-   "note": {
-    "en": "The two legs are perpendicular, so one is the base and the other the height",
-    "pt": "Os dois catetos são perpendiculares, então um é a base e o outro a altura"
-   }
-  },
-  {
-   "title": {
-    "en": "Equilateral area",
-    "pt": "Área do equilátero"
-   },
-   "formula": "$A=\\frac{s^2\\sqrt3}{4}$",
-   "note": {
-    "en": "For side length $s$",
-    "pt": "Para lado $s$"
-   }
-  },
-  {
-   "title": {
-    "en": "Equilateral height",
-    "pt": "Altura do equilátero"
-   },
-   "formula": "$h=\\frac{s\\sqrt3}{2}$",
-   "note": {
-    "en": "Splits the triangle into two 30-60-90 triangles",
-    "pt": "Divide o triângulo em dois 30-60-90"
-   }
-  }
- ],
- "ge-similar-triangles": [
-  {
-   "title": {
-    "en": "Proportional sides",
-    "pt": "Lados proporcionais"
-   },
-   "formula": "$\\frac{a_1}{a_2}=\\frac{b_1}{b_2}$\n$\\frac{b_1}{b_2}=\\frac{c_1}{c_2}$\n$\\frac{c_1}{c_2}=k$",
-   "note": {
-    "en": "Same angles imply proportional sides; $k$ is the scale factor",
-    "pt": "Mesmos ângulos implicam lados proporcionais; $k$ é o fator de escala"
-   }
-  },
-  {
-   "title": {
-    "en": "Perimeter ratio",
-    "pt": "Razão dos perímetros"
-   },
-   "formula": "$\\frac{P_1}{P_2}=k$",
-   "note": {
-    "en": "Perimeters scale like the sides",
-    "pt": "Perímetros escalam como os lados"
-   }
-  },
-  {
-   "title": {
-    "en": "Area ratio",
-    "pt": "Razão das áreas"
-   },
-   "formula": "$\\frac{A_1}{A_2}=k^2$",
-   "note": {
-    "en": "Areas scale with the square of the side ratio. Example: sides $1:3$ gives areas $1:9$",
-    "pt": "Áreas escalam com o quadrado da razão dos lados. Exemplo: lados $1:3$ dá áreas $1:9$"
-   }
-  }
- ],
- "ge-quadrilaterals": [
-  {
-   "title": {
-    "en": "Rectangle",
-    "pt": "Retângulo"
-   },
-   "formula": "$A=bh$\n$P=2(b+h)$\ndiagonal $=\\sqrt{b^2+h^2}$",
-   "note": {
-    "en": "Area, perimeter and diagonal",
-    "pt": "Área, perímetro e diagonal"
-   }
-  },
-  {
-   "title": {
-    "en": "Square",
-    "pt": "Quadrado"
-   },
-   "formula": "$A=s^2$\n$P=4s$\n$d=s\\sqrt2$",
-   "note": {
-    "en": "Area, perimeter and diagonal",
-    "pt": "Área, perímetro e diagonal"
-   }
-  },
-  {
-   "title": {
-    "en": "Parallelogram",
-    "pt": "Paralelogramo"
-   },
-   "formula": "$A=bh$\n$P=2(a+b)$",
-   "note": {
-    "en": "Use the perpendicular height, not the slanted side",
-    "pt": "Use a altura perpendicular, não o lado inclinado"
-   }
-  },
-  {
-   "title": {
-    "en": "Trapezoid",
-    "pt": "Trapézio"
-   },
-   "formula": "$A=\\frac{(b_1+b_2)h}{2}$",
-   "note": {
-    "en": "Average of the two parallel bases times the height",
-    "pt": "Média das duas bases paralelas vezes a altura"
-   }
-  },
-  {
-   "title": {
-    "en": "Angle sum",
-    "pt": "Soma dos ângulos"
-   },
-   "formula": "any quadrilateral: angles sum to $360^\\circ$",
-   "note": {
-    "en": "A quadrilateral splits into two triangles: $2\\cdot180^\\circ$",
-    "pt": "Um quadrilátero se divide em dois triângulos: $2\\cdot180^\\circ$"
-   }
-  }
- ],
- "vr-tc-multi-blank": [
-  {
-   "title": {
-    "en": "Start with the clearest",
-    "pt": "Comece pela mais clara"
-   },
-   "formula": "easiest blank first → then the other blanks",
-   "note": {
-    "en": "Begin where the clue is strongest",
-    "pt": "Comece onde a pista é mais forte"
-   }
-  },
-  {
-   "title": {
-    "en": "Link the blanks",
-    "pt": "Ligue as lacunas"
-   },
-   "formula": "contrast word between blanks → blanks differ\nsupport word between blanks → blanks agree",
-   "note": {
-    "en": "Use contrast and support words to connect the blanks",
-    "pt": "Use palavras de contraste e apoio para ligar as lacunas"
-   }
-  },
-  {
-   "title": {
-    "en": "Coherence check",
-    "pt": "Checagem de coerência"
-   },
-   "formula": "all blanks right = 1 point\nany blank wrong = 0 points",
-   "note": {
-    "en": "All blanks must be right; there is no partial credit",
-    "pt": "Todas as lacunas precisam estar certas; não há crédito parcial"
-   }
-  }
- ],
- "ge-polygon-angles": [
-  {
-   "title": {
-    "en": "Interior angle sum",
-    "pt": "Soma dos ângulos internos"
-   },
-   "formula": "$S=(n-2)\\cdot180^\\circ$\nquadrilateral: $360^\\circ$\npentagon: $540^\\circ$\nhexagon: $720^\\circ$",
-   "note": {
-    "en": "For a polygon with $n$ sides",
-    "pt": "Para um polígono de $n$ lados"
-   }
-  },
-  {
-   "title": {
-    "en": "Regular interior angle",
-    "pt": "Ângulo interno regular"
-   },
-   "formula": "each interior angle $=\\frac{(n-2)\\cdot180^\\circ}{n}$",
-   "note": {
-    "en": "A regular polygon has all sides equal and all angles equal",
-    "pt": "Um polígono regular tem todos os lados iguais e todos os ângulos iguais"
-   }
-  },
-  {
-   "title": {
-    "en": "Exterior angles",
-    "pt": "Ângulos externos"
-   },
-   "formula": "sum of exterior angles $=360^\\circ$\nregular polygon: each exterior angle $=\\frac{360^\\circ}{n}$\ninterior + exterior $=180^\\circ$",
-   "note": {
-    "en": "Exterior angles always sum to $360^\\circ$",
-    "pt": "Os ângulos externos sempre somam $360^\\circ$"
-   }
-  }
- ],
- "di-tables-graphs": [
-  {
-   "title": {
-    "en": "Percent of total",
-    "pt": "Porcentagem do total"
-   },
-   "formula": "$\\frac{\\text{part}}{\\text{whole}}\\cdot100$",
-   "note": {
-    "en": "Read units and notes before computing",
-    "pt": "Leia unidades e notas antes de calcular"
-   }
-  },
-  {
-   "title": {
-    "en": "Circle graph slice",
-    "pt": "Fatia do gráfico de setores"
-   },
-   "formula": "amount $=\\frac{\\text{slice angle}}{360^\\circ}\\cdot T$\nslice angle $=\\frac{\\text{amount}}{T}\\cdot360^\\circ$",
-   "note": {
-    "en": "$T$ is the total represented by the whole circle",
-    "pt": "$T$ é o total representado pelo círculo inteiro"
-   }
-  },
-  {
-   "title": {
-    "en": "Scaled units",
-    "pt": "Unidades em escala"
-   },
-   "formula": "$\\text{value}=\\text{reading}\\cdot\\text{unit}$",
-   "note": {
-    "en": "Multiply by thousands or millions when the axis says so",
-    "pt": "Multiplique por milhares ou milhões quando o eixo indicar"
-   }
-  }
- ],
- "di-percent-graphs": [
-  {
-   "title": {
-    "en": "Percent change",
-    "pt": "Variação percentual"
-   },
-   "formula": "$\\frac{\\text{after}-\\text{before}}{\\text{before}}\\cdot100$\npositive $\\Rightarrow$ increase\nnegative $\\Rightarrow$ decrease",
-   "note": {
-    "en": "Divide by the earlier value",
-    "pt": "Divida pelo valor anterior"
-   }
-  },
-  {
-   "title": {
-    "en": "Value from a share",
-    "pt": "Valor a partir de uma fatia"
-   },
-   "formula": "$\\text{value}=\\%\\cdot\\text{total}$",
-   "note": {
-    "en": "Use the total of that same year",
-    "pt": "Use o total daquele mesmo ano"
-   }
-  },
-  {
-   "title": {
-    "en": "Average yearly increase",
-    "pt": "Aumento médio anual"
-   },
-   "formula": "$\\frac{\\text{end}-\\text{start}}{\\text{years}}$",
-   "note": {
-    "en": "An amount per year, not a percent",
-    "pt": "Uma quantidade por ano, não uma porcentagem"
-   }
-  }
- ],
- "st-mean": [
-  {
-   "title": {
-    "en": "Mean",
-    "pt": "Média"
-   },
-   "formula": "$\\text{mean}=\\frac{\\text{sum of the values}}{\\text{number of values}}$\nExample: $4, 7, 10$: $\\frac{4+7+10}{3}=7$",
-   "note": {
-    "en": "Sum divided by the number of values",
-    "pt": "Soma dividida pelo número de valores"
-   }
-  },
-  {
-   "title": {
-    "en": "Sum from mean",
-    "pt": "Soma a partir da média"
-   },
-   "formula": "$\\text{sum}=\\text{mean}\\cdot\\text{number of values}$\nExample: mean 12 of 5 values: sum $=60$",
-   "note": {
-    "en": "Turn averages into totals",
-    "pt": "Transforme médias em totais"
-   }
-  },
-  {
-   "title": {
-    "en": "Missing value",
-    "pt": "Valor que falta"
-   },
-   "formula": "$\\text{missing value}=\\text{mean}\\cdot n-\\text{sum of known values}$",
-   "note": {
-    "en": "Find the total first, then subtract what you know",
-    "pt": "Ache o total primeiro e depois subtraia o que você conhece"
-   }
-  }
- ],
- "st-weighted-frequency": [
-  {
-   "title": {
-    "en": "Weighted mean",
-    "pt": "Média ponderada"
-   },
-   "formula": "$\\text{mean}=\\frac{\\text{sum of (value}\\cdot\\text{frequency)}}{\\text{sum of frequencies}}$\nExample: 2 appears 3 times, 5 appears 1 time: $\\frac{2\\cdot3+5\\cdot1}{3+1}=\\frac{11}{4}$\n$\\frac{11}{4}=2.75$",
-   "note": {
-    "en": "Multiply each value by its frequency",
-    "pt": "Multiplique cada valor pela sua frequência"
-   }
-  },
-  {
-   "title": {
-    "en": "Combined mean",
-    "pt": "Média combinada"
-   },
-   "formula": "$\\text{combined mean}=\\frac{n_1\\cdot m_1+n_2\\cdot m_2}{n_1+n_2}$",
-   "note": {
-    "en": "$n_1, n_2$ are group sizes and $m_1, m_2$ their means. Closer to the mean of the larger group",
-    "pt": "$n_1, n_2$ são os tamanhos dos grupos e $m_1, m_2$ suas médias. Mais próxima da média do grupo maior"
-   }
-  }
- ],
- "vr-se-pairs": [
-  {
-   "title": {
-    "en": "Equivalent pair",
-    "pt": "Par equivalente"
-   },
-   "formula": "A and B give the same sentence meaning → correct pair",
-   "note": {
-    "en": "The two words need only give the same meaning in context",
-    "pt": "As duas palavras só precisam dar o mesmo sentido no contexto"
-   }
-  },
-  {
-   "title": {
-    "en": "False pair",
-    "pt": "Par falso"
-   },
-   "formula": "synonyms + ignore the clue → trap",
-   "note": {
-    "en": "A synonym pair that ignores the clue is a trap",
-    "pt": "Um par de sinônimos que ignora a pista é uma armadilha"
-   }
-  },
-  {
-   "title": {
-    "en": "Group choices",
-    "pt": "Agrupe as alternativas"
-   },
-   "formula": "6 choices → candidate pairs → test each pair against the clue",
-   "note": {
-    "en": "Sort the choices into pairs, then test each pair against the clue",
-    "pt": "Separe as alternativas em pares e teste cada par contra a pista"
-   }
-  }
- ],
- "st-median-mode": [
-  {
-   "title": {
-    "en": "Median position",
-    "pt": "Posição da mediana"
-   },
-   "formula": "$n$ odd: median = value in position $\\frac{n+1}{2}$\n$n$ even: median = average of positions $\\frac{n}{2}$ and $\\frac{n}{2}+1$",
-   "note": {
-    "en": "Sort the data first. Example: 7 values: position 4; 8 values: average of positions 4 and 5",
-    "pt": "Ordene os dados primeiro. Exemplo: 7 valores: posição 4; 8 valores: média das posições 4 e 5"
-   }
-  },
-  {
-   "title": {
-    "en": "Even count",
-    "pt": "Quantidade par"
-   },
-   "formula": "$n$ even: median $=\\frac{x_{n/2}+x_{n/2+1}}{2}$\nExample: $3, 5, 8, 12$: $\\frac{5+8}{2}=6.5$",
-   "note": {
-    "en": "Average the two middle values",
-    "pt": "Faça a média dos dois valores do meio"
-   }
-  },
-  {
-   "title": {
-    "en": "Mode",
-    "pt": "Moda"
-   },
-   "formula": "mode = the value that appears most often",
-   "note": {
-    "en": "There can be one mode, several modes, or no mode",
-    "pt": "Pode haver uma moda, várias modas ou nenhuma moda"
-   }
-  }
- ],
- "st-range-quartiles": [
-  {
-   "title": {
-    "en": "Range",
-    "pt": "Amplitude"
-   },
-   "formula": "$\\text{range}=\\text{maximum}-\\text{minimum}$",
-   "note": {
-    "en": "Largest minus smallest",
-    "pt": "Maior menos menor"
-   }
-  },
-  {
-   "title": {
-    "en": "Quartiles",
-    "pt": "Quartis"
-   },
-   "formula": "$Q_1=$ median of the lower half\n$Q_2=$ median of all the data\n$Q_3=$ median of the upper half",
-   "note": {
-    "en": "Medians of the lower and upper halves",
-    "pt": "Medianas das metades de baixo e de cima"
-   }
-  },
-  {
-   "title": {
-    "en": "Interquartile range",
-    "pt": "Intervalo interquartil"
-   },
-   "formula": "$\\text{IQR}=Q_3-Q_1$",
-   "note": {
-    "en": "Spread of the middle 50%",
-    "pt": "Dispersão dos 50% centrais"
-   }
-  }
- ],
- "st-boxplot-percentiles": [
-  {
-   "title": {
-    "en": "Boxplot",
-    "pt": "Boxplot"
-   },
-   "formula": "left whisker end: minimum\nleft edge of box: $Q_1$\nline inside box: median\nright edge of box: $Q_3$\nright whisker end: maximum",
-   "note": {
-    "en": "The box runs from $Q_1$ to $Q_3$",
-    "pt": "A caixa vai de $Q_1$ a $Q_3$"
-   }
-  },
-  {
-   "title": {
-    "en": "Sections",
-    "pt": "Seções"
-   },
-   "formula": "min to $Q_1$: about 25%\n$Q_1$ to median: about 25%\nmedian to $Q_3$: about 25%\n$Q_3$ to max: about 25%",
-   "note": {
-    "en": "Each of the four sections holds about a quarter of the data",
-    "pt": "Cada uma das quatro seções contém cerca de um quarto dos dados"
-   }
-  },
-  {
-   "title": {
-    "en": "Percentile count",
-    "pt": "Contagem por percentil"
-   },
-   "formula": "$\\text{count}=\\frac{p_2-p_1}{100}\\cdot N$",
-   "note": {
-    "en": "Number of data points between percentiles $p_1$ and $p_2$, out of $N$ points",
-    "pt": "Número de dados entre os percentis $p_1$ e $p_2$, de um total de $N$"
-   }
-  }
- ],
- "st-standard-deviation": [
-  {
-   "title": {
-    "en": "Standard deviation",
-    "pt": "Desvio padrão"
-   },
-   "formula": "SD $=\\sqrt{\\text{average of }(\\text{value}-\\text{mean})^2}$\nExample: $2, 4, 6$: mean 4; distances $-2, 0, 2$; squares $4, 0, 4$; average $\\frac{8}{3}$; SD $=\\sqrt{\\frac{8}{3}}\\approx1.63$",
-   "note": {
-    "en": "Typical distance from the mean. Steps: distance of each value from the mean, square, average, square root",
-    "pt": "Distância típica em relação à média. Passos: distância de cada valor até a média, quadrado, média, raiz quadrada"
-   }
-  },
-  {
-   "title": {
-    "en": "Adding a constant",
-    "pt": "Somar uma constante"
-   },
-   "formula": "SD of $(x+c)$ $=$ SD of $x$\nSD of $(x-c)$ $=$ SD of $x$",
-   "note": {
-    "en": "Shifting all values does not change the spread",
-    "pt": "Deslocar todos os valores não muda a dispersão"
-   }
-  },
-  {
-   "title": {
-    "en": "Multiplying by a constant",
-    "pt": "Multiplicar por uma constante"
-   },
-   "formula": "SD of $(kx)$ $=|k|\\cdot$ SD of $x$",
-   "note": {
-    "en": "Scaling all values scales the spread; the sign of $k$ does not matter",
-    "pt": "Escalar todos os valores escala a dispersão; o sinal de $k$ não importa"
-   }
-  },
-  {
-   "title": {
-    "en": "Comparing spreads",
-    "pt": "Comparar dispersões"
-   },
-   "formula": "values close together → small SD\nvalues spread out → large SD\nall values equal → SD $=0$",
-   "note": {
-    "en": "SD measures how spread out the data are",
-    "pt": "O desvio padrão mede o quanto os dados estão espalhados"
-   }
-  }
- ],
- "st-normal": [
-  {
-   "title": {
-    "en": "Empirical rule",
-    "pt": "Regra empírica"
-   },
-   "formula": "below $m-2d$: about 2%\n$m-2d$ to $m-d$: about 14%\n$m-d$ to $m$: about 34%\n$m$ to $m+d$: about 34%\n$m+d$ to $m+2d$: about 14%\nabove $m+2d$: about 2%",
-   "note": {
-    "en": "$m$ is the mean and $d$ the standard deviation. Each half adds to 50%",
-    "pt": "$m$ é a média e $d$ o desvio padrão. Cada metade soma 50%"
-   }
-  },
-  {
-   "title": {
-    "en": "Common bands",
-    "pt": "Faixas comuns"
-   },
-   "formula": "$m-d$ to $m+d$: about 68%\n$m-2d$ to $m+2d$: about 96%\nbelow $m$: 50%\nabove $m$: 50%",
-   "note": {
-    "en": "Add the pieces of the bands you need",
-    "pt": "Some os pedaços das faixas de que você precisa"
-   }
-  },
-  {
-   "title": {
-    "en": "z-score",
-    "pt": "Escore z"
-   },
-   "formula": "$z=\\frac{x-m}{d}$",
-   "note": {
-    "en": "Number of standard deviations from the mean",
-    "pt": "Número de desvios padrão a partir da média"
-   }
-  },
-  {
-   "title": {
-    "en": "Value from z",
-    "pt": "Valor a partir de z"
-   },
-   "formula": "$x=m+zd$\n$z>0$: above the mean\n$z<0$: below the mean",
-   "note": {
-    "en": "Move $z$ standard deviations from the mean",
-    "pt": "Ande $z$ desvios padrão a partir da média"
-   }
-  }
- ],
- "vr-rc-function": [
-  {
-   "title": {
-    "en": "Why is it here?",
-    "pt": "Por que está aqui?"
-   },
-   "formula": "sentence → role in the argument",
-   "note": {
-    "en": "Ask what the phrase does, not only what it says",
-    "pt": "Pergunte o que a frase faz, não só o que ela diz"
-   }
-  },
-  {
-   "title": {
-    "en": "Common roles",
-    "pt": "Papéis comuns"
-   },
-   "formula": "example / contrast / concession / evidence / conclusion",
-   "note": {
-    "en": "Match the choice's verb to that role",
-    "pt": "Associe o verbo da alternativa a esse papel"
-   }
-  },
-  {
-   "title": {
-    "en": "Context window",
-    "pt": "Janela de contexto"
-   },
-   "formula": "sentence before + target + sentence after",
-   "note": {
-    "en": "Read the sentences around the target",
-    "pt": "Leia as frases ao redor do trecho"
-   }
-  }
- ],
- "ge-circles": [
-  {
-   "title": {
-    "en": "Radius and diameter",
-    "pt": "Raio e diâmetro"
-   },
-   "formula": "$d=2r$\n$r=\\frac{d}{2}$",
-   "note": {
-    "en": "The diameter passes through the center",
-    "pt": "O diâmetro passa pelo centro"
-   }
-  },
-  {
-   "title": {
-    "en": "Circumference",
-    "pt": "Comprimento da circunferência"
-   },
-   "formula": "$C=2\\pi r$\n$2\\pi r=\\pi d$",
-   "note": {
-    "en": "Distance around the circle",
-    "pt": "Distância ao redor do círculo"
-   }
-  },
-  {
-   "title": {
-    "en": "Area",
-    "pt": "Área"
-   },
-   "formula": "$A=\\pi r^2$",
-   "note": {
-    "en": "Doubling the radius quadruples the area",
-    "pt": "Dobrar o raio quadruplica a área"
-   }
-  },
-  {
-   "title": {
-    "en": "Arc length",
-    "pt": "Comprimento do arco"
-   },
-   "formula": "$L=\\frac{\\theta}{360^\\circ}\\cdot2\\pi r$",
-   "note": {
-    "en": "$\\theta$ is the central angle; the arc is that fraction of the circumference",
-    "pt": "$\\theta$ é o ângulo central; o arco é essa fração da circunferência"
-   }
-  },
-  {
-   "title": {
-    "en": "Sector area",
-    "pt": "Área do setor"
-   },
-   "formula": "$S=\\frac{\\theta}{360^\\circ}\\cdot\\pi r^2$",
-   "note": {
-    "en": "$\\theta$ is the central angle; the sector is that fraction of the area",
-    "pt": "$\\theta$ é o ângulo central; o setor é essa fração da área"
-   }
-  }
- ],
- "cg-points-distance": [
-  {
-   "title": {
-    "en": "Distance",
-    "pt": "Distância"
-   },
-   "formula": "$d=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$",
-   "note": {
-    "en": "Pythagoras on the coordinate plane",
-    "pt": "Pitágoras no plano cartesiano"
-   }
-  },
-  {
-   "title": {
-    "en": "Midpoint",
-    "pt": "Ponto médio"
-   },
-   "formula": "$M=\\left(\\frac{x_1+x_2}{2},\\frac{y_1+y_2}{2}\\right)$",
-   "note": {
-    "en": "Average the x-coordinates and the y-coordinates",
-    "pt": "Faça a média das coordenadas x e das coordenadas y"
-   }
-  },
-  {
-   "title": {
-    "en": "Quadrants",
-    "pt": "Quadrantes"
-   },
-   "formula": "I: $(+,+)$ upper right\nII: $(-,+)$ upper left\nIII: $(-,-)$ lower left\nIV: $(+,-)$ lower right",
-   "note": {
-    "en": "Numbered counterclockwise from the upper right",
-    "pt": "Numerados no sentido anti-horário a partir do canto superior direito"
-   }
-  }
- ],
- "cg-lines-slope": [
-  {
-   "title": {
-    "en": "Slope",
-    "pt": "Inclinação"
-   },
-   "formula": "$m=\\frac{y_2-y_1}{x_2-x_1}$\n$\\frac{y_2-y_1}{x_2-x_1}=\\frac{\\text{rise}}{\\text{run}}$",
-   "note": {
-    "en": "Rise over run",
-    "pt": "Subida sobre avanço"
-   }
-  },
-  {
-   "title": {
-    "en": "Slope signs",
-    "pt": "Sinais da inclinação"
-   },
-   "formula": "$m>0$: rises to the right\n$m<0$: falls to the right\n$m=0$: horizontal\nvertical line: slope undefined",
-   "note": {
-    "en": "Read the line from left to right",
-    "pt": "Leia a reta da esquerda para a direita"
-   }
-  },
-  {
-   "title": {
-    "en": "Slope-intercept form",
-    "pt": "Forma reduzida"
-   },
-   "formula": "$y=mx+b$",
-   "note": {
-    "en": "$m$ is the slope; $b$ is the y-intercept",
-    "pt": "$m$ é a inclinação; $b$ é onde a reta corta o eixo y"
-   }
-  },
-  {
-   "title": {
-    "en": "Parallel and perpendicular",
-    "pt": "Paralelas e perpendiculares"
-   },
-   "formula": "parallel: $m_1=m_2$\nperpendicular: $m_1\\cdot m_2=-1$",
-   "note": {
-    "en": "Perpendicular slopes are negative reciprocals, e.g. $2$ and $-\\frac{1}{2}$",
-    "pt": "Inclinações perpendiculares são inversas e de sinais opostos, por exemplo $2$ e $-\\frac{1}{2}$"
-   }
-  }
- ],
- "pr-sets-venn": [
-  {
-   "title": {
-    "en": "Union",
-    "pt": "União"
-   },
-   "formula": "$|A\\text{ or }B|=|A|+|B|-|A\\text{ and }B|$",
-   "note": {
-    "en": "\"A or B\" counts everyone in A, in B, or in both. Subtract the overlap counted twice",
-    "pt": "\"A ou B\" conta todos em A, em B ou nos dois. Subtraia a interseção contada duas vezes"
-   }
-  },
-  {
-   "title": {
-    "en": "Total",
-    "pt": "Total"
-   },
-   "formula": "$T=\\text{only }A+\\text{only }B+\\text{both}+\\text{neither}$",
-   "note": {
-    "en": "The four regions add up to the total",
-    "pt": "As quatro regiões somam o total"
-   }
-  },
-  {
-   "title": {
-    "en": "Only A and only B",
-    "pt": "Só A e só B"
-   },
-   "formula": "$\\text{only }A=|A|-|A\\text{ and }B|$\n$\\text{only }B=|B|-|A\\text{ and }B|$",
-   "note": {
-    "en": "Remove the overlap from each set",
-    "pt": "Tire a interseção de cada conjunto"
-   }
-  }
- ],
- "vr-se-traps": [
-  {
-   "title": {
-    "en": "Tone filter",
-    "pt": "Filtro de tom"
-   },
-   "formula": "(+) blank → keep positive choices\n(−) blank → keep negative choices",
-   "note": {
-    "en": "Eliminate choices with the wrong charge",
-    "pt": "Elimine alternativas com a carga errada"
-   }
-  },
-  {
-   "title": {
-    "en": "Signal words",
-    "pt": "Palavras-sinal"
-   },
-   "formula": "but / although → sentence turns\nand / indeed → sentence continues",
-   "note": {
-    "en": "Check whether the sentence turns or continues",
-    "pt": "Veja se a frase vira ou continua"
-   }
-  },
-  {
-   "title": {
-    "en": "Lone word",
-    "pt": "Palavra solitária"
-   },
-   "formula": "fits but no partner → wrong",
-   "note": {
-    "en": "A choice without an equivalent partner is usually a trap",
-    "pt": "Uma alternativa sem parceira equivalente costuma ser armadilha"
-   }
-  }
- ],
- "pr-basic": [
-  {
-   "title": {
-    "en": "Probability",
-    "pt": "Probabilidade"
-   },
-   "formula": "$P=\\frac{\\text{favorable outcomes}}{\\text{total outcomes}}$",
-   "note": {
-    "en": "Outcomes you want over all possible outcomes",
-    "pt": "Resultados desejados sobre todos os possíveis"
-   }
-  },
-  {
-   "title": {
-    "en": "Complement",
-    "pt": "Complemento"
-   },
-   "formula": "$P(\\text{not }A)=1-P(A)$\n$P(A)=1-P(\\text{not }A)$",
-   "note": {
-    "en": "A and not A add up to 1",
-    "pt": "A e não A somam 1"
-   }
-  },
-  {
-   "title": {
-    "en": "Bounds",
-    "pt": "Limites"
-   },
-   "formula": "$0\\le P\\le1$\n$P=0$: impossible\n$P=1$: certain",
-   "note": {
-    "en": "0 is impossible and 1 is certain",
-    "pt": "0 é impossível e 1 é certo"
-   }
-  }
- ],
- "pr-events": [
-  {
-   "title": {
-    "en": "Or",
-    "pt": "Ou"
-   },
-   "formula": "$P(A\\text{ or }B)=P(A)+P(B)-P(A\\text{ and }B)$",
-   "note": {
-    "en": "Subtract the overlap",
-    "pt": "Subtraia a interseção"
-   }
-  },
-  {
-   "title": {
-    "en": "Mutually exclusive",
-    "pt": "Mutuamente exclusivos"
-   },
-   "formula": "$P(A\\text{ and }B)=0$\n$P(A\\text{ or }B)=P(A)+P(B)$",
-   "note": {
-    "en": "The events cannot happen together",
-    "pt": "Os eventos não podem acontecer juntos"
-   }
-  },
-  {
-   "title": {
-    "en": "Independent and",
-    "pt": "E independente"
-   },
-   "formula": "$P(A\\text{ and }B)=P(A)\\cdot P(B)$",
-   "note": {
-    "en": "When one event does not affect the other",
-    "pt": "Quando um evento não afeta o outro"
-   }
-  }
- ],
- "pr-independent": [
-  {
-   "title": {
-    "en": "Independent events",
-    "pt": "Eventos independentes"
-   },
-   "formula": "$P(A\\text{ and }B)=P(A)\\cdot P(B)$\n$P(A\\text{ and }B\\text{ and }C)=P(A)\\cdot P(B)\\cdot P(C)$",
-   "note": {
-    "en": "Multiply the probabilities",
-    "pt": "Multiplique as probabilidades"
-   }
-  },
-  {
-   "title": {
-    "en": "Without replacement",
-    "pt": "Sem reposição"
-   },
-   "formula": "$P(\\text{both})=\\frac{k}{n}\\cdot\\frac{k-1}{n-1}$",
-   "note": {
-    "en": "Both counts drop by one after the first draw",
-    "pt": "As duas contagens caem um após a primeira retirada"
-   }
-  },
-  {
-   "title": {
-    "en": "With replacement",
-    "pt": "Com reposição"
-   },
-   "formula": "$P(\\text{both})=\\frac{k}{n}\\cdot\\frac{k}{n}$",
-   "note": {
-    "en": "The counts stay the same when the item is put back",
-    "pt": "As contagens continuam iguais quando o item é devolvido"
-   }
-  },
-  {
-   "title": {
-    "en": "At least one",
-    "pt": "Pelo menos um"
-   },
-   "formula": "$P(\\text{at least one})=1-P(\\text{none})$",
-   "note": {
-    "en": "Subtract the probability that none happen",
-    "pt": "Subtraia a probabilidade de nenhum acontecer"
-   }
-  }
- ],
- "pr-counting": [
-  {
-   "title": {
-    "en": "Counting principle",
-    "pt": "Princípio da contagem"
-   },
-   "formula": "$N=a\\cdot b\\cdot c\\cdots$",
-   "note": {
-    "en": "Multiply the options at each stage",
-    "pt": "Multiplique as opções de cada etapa"
-   }
-  },
-  {
-   "title": {
-    "en": "Factorial",
-    "pt": "Fatorial"
-   },
-   "formula": "$n!=n\\cdot(n-1)\\cdots2\\cdot1$\nExample: $5!=5\\cdot4\\cdot3\\cdot2\\cdot1=120$",
-   "note": {
-    "en": "Number of ways to order $n$ distinct items",
-    "pt": "Número de maneiras de ordenar $n$ itens distintos"
-   }
-  },
-  {
-   "title": {
-    "en": "Zero factorial",
-    "pt": "Fatorial de zero"
-   },
-   "formula": "$0!=1$",
-   "note": {
-    "en": "One way to arrange nothing",
-    "pt": "Uma maneira de arranjar nada"
-   }
-  }
- ],
- "pr-perm-comb": [
-  {
-   "title": {
-    "en": "Permutation (order matters)",
-    "pt": "Permutação (a ordem importa)"
-   },
-   "formula": "$P(n,k)=\\frac{n!}{(n-k)!}$\nExample: $P(5,2)=\\frac{5!}{3!}$\n$\\frac{5!}{3!}=20$",
-   "note": {
-    "en": "Arrangements of $k$ items chosen from $n$, where order matters",
-    "pt": "Arranjos de $k$ itens escolhidos entre $n$, em que a ordem importa"
-   }
-  },
-  {
-   "title": {
-    "en": "Combination (order does not matter)",
-    "pt": "Combinação (a ordem não importa)"
-   },
-   "formula": "$C(n,k)=\\frac{n!}{k!(n-k)!}$\nExample: $C(5,2)=\\frac{5!}{2!\\cdot3!}$\n$\\frac{5!}{2!\\cdot3!}=10$",
-   "note": {
-    "en": "Groups of $k$ items chosen from $n$, where order does not matter",
-    "pt": "Grupos de $k$ itens escolhidos entre $n$, em que a ordem não importa"
-   }
-  },
-  {
-   "title": {
-    "en": "Relation between them",
-    "pt": "Relação entre elas"
-   },
-   "formula": "$P(n,k)=C(n,k)\\cdot k!$",
-   "note": {
-    "en": "Each group of $k$ can be ordered in $k!$ ways",
-    "pt": "Cada grupo de $k$ pode ser ordenado de $k!$ maneiras"
-   }
-  },
-  {
-   "title": {
-    "en": "Symmetry",
-    "pt": "Simetria"
-   },
-   "formula": "$C(n,k)=C(n,n-k)$\nExample: $C(10,8)=C(10,2)$\n$C(10,2)=45$",
-   "note": {
-    "en": "Choosing $k$ is the same as leaving out $n-k$",
-    "pt": "Escolher $k$ é o mesmo que deixar de fora $n-k$"
-   }
-  }
- ],
- "vr-rc-vocab-context": [
-  {
-   "title": {
-    "en": "Substitution test",
-    "pt": "Teste de substituição"
-   },
-   "formula": "replace → same meaning? yes → keep\nreplace → meaning changes? → eliminate",
-   "note": {
-    "en": "Swap in each choice and check that the meaning stays the same",
-    "pt": "Troque por cada alternativa e veja se o sentido continua o mesmo"
-   }
-  },
-  {
-   "title": {
-    "en": "Secondary senses",
-    "pt": "Sentidos secundários"
-   },
-   "formula": "common word, uncommon sense",
-   "note": {
-    "en": "The test often uses a less familiar meaning",
-    "pt": "A prova costuma cobrar um sentido menos conhecido"
-   }
-  },
-  {
-   "title": {
-    "en": "Connotation",
-    "pt": "Conotação"
-   },
-   "formula": "meaning + tone",
-   "note": {
-    "en": "Keep both the sense and the attitude of the original",
-    "pt": "Mantenha o sentido e a atitude do original"
-   }
-  }
- ],
- "fs-functions": [
-  {
-   "title": {
-    "en": "Evaluating a function",
-    "pt": "Avaliar uma função"
-   },
-   "formula": "$f(a)$: replace every $x$ with $a$\nExample: $f(x)=2x+1$, $f(3)=2\\cdot3+1$\n$2\\cdot3+1=7$",
-   "note": {
-    "en": "Replace every $x$ with $a$",
-    "pt": "Troque todo $x$ por $a$"
-   }
-  },
-  {
-   "title": {
-    "en": "Composition",
-    "pt": "Composição"
-   },
-   "formula": "$f(g(x))$: compute $g(x)$ first, then apply $f$",
-   "note": {
-    "en": "Compute the inner function first",
-    "pt": "Calcule a função de dentro primeiro"
-   }
-  },
-  {
-   "title": {
-    "en": "Solving for the input",
-    "pt": "Achar a entrada"
-   },
-   "formula": "$f(x)=c$: set the formula equal to $c$ and solve for $x$",
-   "note": {
-    "en": "Work backwards from the output",
-    "pt": "Trabalhe de trás para frente a partir da saída"
-   }
-  }
- ],
- "fs-sequences": [
-  {
-   "title": {
-    "en": "Arithmetic sequence",
-    "pt": "Progressão aritmética"
-   },
-   "formula": "$a_n=a_1+(n-1)d$",
-   "note": {
-    "en": "Add the same difference $d$ each step",
-    "pt": "Some a mesma diferença $d$ a cada passo"
-   }
-  },
-  {
-   "title": {
-    "en": "Geometric sequence",
-    "pt": "Progressão geométrica"
-   },
-   "formula": "$a_n=a_1\\cdot r^{n-1}$",
-   "note": {
-    "en": "Multiply by the same ratio $r$ each step",
-    "pt": "Multiplique pela mesma razão $r$ a cada passo"
-   }
-  },
-  {
-   "title": {
-    "en": "Sum from 1 to n",
-    "pt": "Soma de 1 a n"
-   },
-   "formula": "$1+2+\\cdots+n=\\frac{n(n+1)}{2}$",
-   "note": {
-    "en": "Sum of the first $n$ positive integers",
-    "pt": "Soma dos $n$ primeiros inteiros positivos"
-   }
-  },
-  {
-   "title": {
-    "en": "Arithmetic sum",
-    "pt": "Soma da PA"
-   },
-   "formula": "$S=n\\cdot\\frac{a_1+a_n}{2}$",
-   "note": {
-    "en": "Count times the average of the ends",
-    "pt": "Quantidade vezes a média das pontas"
-   }
-  },
-  {
-   "title": {
-    "en": "Counting terms",
-    "pt": "Contar termos"
-   },
-   "formula": "$n=\\frac{\\text{last}-\\text{first}}{d}+1$",
-   "note": {
-    "en": "Add 1 to include both ends",
-    "pt": "Some 1 para incluir as duas pontas"
-   }
-  }
- ],
- "ge-solids": [
-  {
-   "title": {
-    "en": "Rectangular box",
-    "pt": "Paralelepípedo"
-   },
-   "formula": "$V=lwh$\n$S=2(lw+lh+wh)$\ndiagonal $=\\sqrt{l^2+w^2+h^2}$",
-   "note": {
-    "en": "Volume, surface area and diagonal",
-    "pt": "Volume, área da superfície e diagonal"
-   }
-  },
-  {
-   "title": {
-    "en": "Cube",
-    "pt": "Cubo"
-   },
-   "formula": "$V=s^3$\n$S=6s^2$\ndiagonal $=s\\sqrt3$",
-   "note": {
-    "en": "Six equal square faces",
-    "pt": "Seis faces quadradas iguais"
-   }
-  },
-  {
-   "title": {
-    "en": "Cylinder volume",
-    "pt": "Volume do cilindro"
-   },
-   "formula": "$V=\\pi r^2h$",
-   "note": {
-    "en": "Base area times height",
-    "pt": "Área da base vezes altura"
-   }
-  },
-  {
-   "title": {
-    "en": "Cylinder surface",
-    "pt": "Superfície do cilindro"
-   },
-   "formula": "$S=2\\pi r^2+2\\pi rh$",
-   "note": {
-    "en": "Two bases plus the lateral surface",
-    "pt": "Duas bases mais a superfície lateral"
-   }
-  }
- ],
- "cg-graphs-functions": [
-  {
-   "title": {
-    "en": "Vertical shift",
-    "pt": "Deslocamento vertical"
-   },
-   "formula": "$f(x)+k$: up by $k$\n$f(x)-k$: down by $k$",
-   "note": {
-    "en": "$k>0$",
-    "pt": "$k>0$"
-   }
-  },
-  {
-   "title": {
-    "en": "Horizontal shift",
-    "pt": "Deslocamento horizontal"
-   },
-   "formula": "$f(x-h)$: right by $h$\n$f(x+h)$: left by $h$",
-   "note": {
-    "en": "$h>0$; the horizontal direction is opposite to the sign inside",
-    "pt": "$h>0$; a direção horizontal é contrária ao sinal de dentro"
-   }
-  },
-  {
-   "title": {
-    "en": "Reflections",
-    "pt": "Reflexões"
-   },
-   "formula": "$-f(x)$: across the x-axis\n$f(-x)$: across the y-axis",
-   "note": {
-    "en": "The minus outside flips vertically; the minus inside flips horizontally",
-    "pt": "O menos fora inverte na vertical; o menos dentro inverte na horizontal"
-   }
-  },
-  {
-   "title": {
-    "en": "Parabola vertex",
-    "pt": "Vértice da parábola"
-   },
-   "formula": "$y=a(x-h)^2+k$: vertex $(h,k)$\n$a>0$: opens upward\n$a<0$: opens downward",
-   "note": {
-    "en": "Vertex form shows the vertex directly",
-    "pt": "A forma do vértice mostra o vértice diretamente"
-   }
-  }
- ],
- "qc-strategy": [
-  {
-   "title": {
-    "en": "Test numbers",
-    "pt": "Números de teste"
-   },
-   "formula": "$0,\\ 1,\\ -1,\\ \\frac12,\\ 100$",
-   "note": {
-    "en": "Look for a case that changes the relationship",
-    "pt": "Procure um caso que mude a relação"
-   }
-  },
-  {
-   "title": {
-    "en": "Safe operations",
-    "pt": "Operações seguras"
-   },
-   "formula": "$A+c$ vs $B+c$: same relationship\n$A-c$ vs $B-c$: same relationship\n$cA$ vs $cB$, $c>0$: same relationship\n$cA$ vs $cB$, $c<0$: relationship reverses",
-   "note": {
-    "en": "Add or subtract freely; multiplying by a negative reverses the comparison",
-    "pt": "Some ou subtraia livremente; multiplicar por um negativo inverte a comparação"
-   }
-  },
-  {
-   "title": {
-    "en": "Same numerator",
-    "pt": "Mesmo numerador"
-   },
-   "formula": "$\\frac{a}{b}>\\frac{a}{c}\\iff b<c$",
-   "note": {
-    "en": "For positive $a,b,c$, the smaller denominator wins",
-    "pt": "Para $a,b,c$ positivos, o menor denominador vence"
-   }
-  }
- ],
- "vr-rc-arguments": [
-  {
-   "title": {
-    "en": "Argument structure",
-    "pt": "Estrutura do argumento"
-   },
-   "formula": "premises + assumption → conclusion",
-   "note": {
-    "en": "Find the unstated link between evidence and conclusion",
-    "pt": "Ache a ligação não dita entre evidência e conclusão"
-   }
-  },
-  {
-   "title": {
-    "en": "Strengthen / weaken",
-    "pt": "Fortalecer / enfraquecer"
-   },
-   "formula": "supports the assumption → strengthens\nattacks the assumption → weakens",
-   "note": {
-    "en": "The right choice acts on the gap in the argument",
-    "pt": "A alternativa certa age sobre a lacuna do argumento"
-   }
-  },
-  {
-   "title": {
-    "en": "Negation test",
-    "pt": "Teste da negação"
-   },
-   "formula": "negate assumption → conclusion fails",
-   "note": {
-    "en": "If negating it breaks the argument, it is the assumption",
-    "pt": "Se negar quebra o argumento, esse é o pressuposto"
-   }
-  }
- ]
+  "ar-integers-order": [
+    {
+      "title": {
+        "en": "Sign rules: multiplication",
+        "pt": "Regras de sinais: multiplicação"
+      },
+      "formula": "$(+)\\cdot(+)=(+)$\n$(-)\\cdot(-)=(+)$\n$(+)\\cdot(-)=(-)$\n$(-)\\cdot(+)=(-)$",
+      "note": {
+        "en": "Same signs give positive; different signs give negative. Example: $(-4)(-5)=20$. $(-4)(5)=-20$",
+        "pt": "Sinais iguais dão positivo; sinais diferentes dão negativo. Exemplo: $(-4)(-5)=20$. $(-4)(5)=-20$"
+      }
+    },
+    {
+      "title": {
+        "en": "Sign rules: division",
+        "pt": "Regras de sinais: divisão"
+      },
+      "formula": "$(+)\\div(+)=(+)$\n$(-)\\div(-)=(+)$\n$(+)\\div(-)=(-)$\n$(-)\\div(+)=(-)$",
+      "note": {
+        "en": "Same rules as multiplication. Example: $\\frac{-20}{-4}=5$. $\\frac{-20}{4}=-5$",
+        "pt": "Mesmas regras da multiplicação. Exemplo: $\\frac{-20}{-4}=5$. $\\frac{-20}{4}=-5$"
+      }
+    },
+    {
+      "title": {
+        "en": "Adding and subtracting negatives",
+        "pt": "Somar e subtrair negativos"
+      },
+      "formula": "$a+(-b)=a-b$\n$a-(-b)=a+b$",
+      "note": {
+        "en": "Example: $8+(-3) = 8-3$. which is $5$. $8-(-3) = 8+3$, which is $11$",
+        "pt": "Exemplo: $8+(-3) = 8-3$. que é $5$. $8-(-3) = 8+3$, que é $11$"
+      }
+    },
+    {
+      "title": {
+        "en": "Many negative factors",
+        "pt": "Vários fatores negativos"
+      },
+      "formula": "even number of negatives $\\Rightarrow (+)$\nodd number of negatives $\\Rightarrow (-)$",
+      "note": {
+        "en": "Count only the negative factors. Example: $(-2)(-3)(-1)=-6$ (3 negatives, odd)",
+        "pt": "Conte só os fatores negativos. Exemplo: $(-2)(-3)(-1)=-6$ (3 negativos, ímpar)"
+      }
+    },
+    {
+      "title": {
+        "en": "Order of operations",
+        "pt": "Ordem das operações"
+      },
+      "formula": "1. $(\\ )$ parentheses\n2. $a^n$ and roots\n3. $\\times$ and $\\div$, left to right\n4. $+$ and $-$, left to right",
+      "note": {
+        "en": "Example: $3+2\\cdot5^2= 3+2\\cdot25$, which is $3+50$, which is $53$",
+        "pt": "Exemplo: $3+2\\cdot5^2= 3+2\\cdot25$, que é $3+50$, que é $53$"
+      }
+    },
+    {
+      "title": {
+        "en": "Division by zero",
+        "pt": "Divisão por zero"
+      },
+      "formula": "$\\frac{a}{0}=\\text{undefined}$\n$\\frac{0}{a}=0$ for $a\\neq0$",
+      "note": {
+        "en": "No number can be divided by zero, but zero divided by a nonzero number is 0",
+        "pt": "Nenhum número pode ser dividido por zero, mas zero dividido por um número diferente de zero é 0"
+      }
+    }
+  ],
+  "qc-format": [
+    {
+      "title": {
+        "en": "Answer choices",
+        "pt": "Alternativas"
+      },
+      "formula": "(A) $A>B$ always\n(B) $B>A$ always\n(C) $A=B$ always\n(D) the relationship changes",
+      "note": {
+        "en": "(D) means the relationship is not the same for every allowed value, or there is not enough information",
+        "pt": "(D) significa que a relação não é a mesma para todo valor permitido, ou que não há informação suficiente"
+      }
+    },
+    {
+      "title": {
+        "en": "Compare by difference",
+        "pt": "Comparar pela diferença"
+      },
+      "formula": "$A-B>0\\Rightarrow A>B$\n$A-B<0\\Rightarrow A<B$\n$A-B=0$\n$\\Rightarrow$ $A=B$",
+      "note": {
+        "en": "Subtract to see which quantity is larger without computing both",
+        "pt": "Subtraia para ver qual quantidade é maior sem calcular as duas"
+      }
+    }
+  ],
+  "ar-even-odd": [
+    {
+      "title": {
+        "en": "Even and odd forms",
+        "pt": "Formas de par e ímpar"
+      },
+      "formula": "$\\text{even}=2k$\n$\\text{odd}=2k+1$",
+      "note": {
+        "en": "$k$ is any integer. 0 is even. Example: $8=2\\cdot4$. $7=2\\cdot3+1$",
+        "pt": "$k$ é qualquer inteiro. 0 é par. Exemplo: $8=2\\cdot4$. $7=2\\cdot3+1$"
+      }
+    },
+    {
+      "title": {
+        "en": "Sums and differences",
+        "pt": "Somas e diferenças"
+      },
+      "formula": "$\\text{even}\\pm\\text{even}=\\text{even}$\n$\\text{odd}\\pm\\text{odd}=\\text{even}$\n$\\text{even}\\pm\\text{odd}=\\text{odd}$",
+      "note": {
+        "en": "Example: $4+6 =10$ (even). $3+5 = 8$ (even). $4+3 = 7$ (odd)",
+        "pt": "Exemplo: $4+6 =10$ (par). $3+5 = 8$ (par). $4+3 = 7$ (ímpar)"
+      }
+    },
+    {
+      "title": {
+        "en": "Products",
+        "pt": "Produtos"
+      },
+      "formula": "$\\text{even}\\cdot\\text{even}=\\text{even}$\n$\\text{even}\\cdot\\text{odd}=\\text{even}$\n$\\text{odd}\\cdot\\text{odd}=\\text{odd}$",
+      "note": {
+        "en": "A product is odd only if every factor is odd; one even factor makes it even. Example: $4\\cdot6=24$. $4\\cdot3=12$. $3\\cdot5=15$",
+        "pt": "Um produto só é ímpar se todos os fatores forem ímpares; um fator par já o torna par. Exemplo: $4\\cdot6=24$. $4\\cdot3=12$. $3\\cdot5=15$"
+      }
+    }
+  ],
+  "vr-tc-one-blank": [
+    {
+      "title": {
+        "en": "Four-step method",
+        "pt": "Método em 4 passos"
+      },
+      "formula": "1. find the clue\n2. predict your own word\n3. match a choice\n4. reread the sentence",
+      "note": {
+        "en": "Predict your own word before looking at the choices",
+        "pt": "Preveja sua própria palavra antes de olhar as alternativas"
+      }
+    },
+    {
+      "title": {
+        "en": "Tone check",
+        "pt": "Checagem de tom"
+      },
+      "formula": "(+) positive blank\n(−) negative blank\nneutral blank",
+      "note": {
+        "en": "Decide whether the blank is positive, negative or neutral to cut choices",
+        "pt": "Decida se a lacuna é positiva, negativa ou neutra para cortar alternativas"
+      }
+    },
+    {
+      "title": {
+        "en": "Colon clue",
+        "pt": "Pista dos dois-pontos"
+      },
+      "formula": "___ : explanation\nexplanation : ___",
+      "note": {
+        "en": "A colon or comma often defines the blank: the blank restates the explanation",
+        "pt": "Dois-pontos ou vírgula muitas vezes definem a lacuna: a lacuna repete a explicação"
+      }
+    }
+  ],
+  "np-divisibility": [
+    {
+      "title": {
+        "en": "Divisibility",
+        "pt": "Divisibilidade"
+      },
+      "formula": "$a=b\\cdot k$, $k$ an integer",
+      "note": {
+        "en": "$a$ is divisible by $b$ when the division leaves no remainder. Example: $12=3\\cdot4$",
+        "pt": "$a$ é divisível por $b$ quando a divisão não deixa resto. Exemplo: $12=3\\cdot4$"
+      }
+    },
+    {
+      "title": {
+        "en": "Rules of 2, 5 and 10",
+        "pt": "Regras do 2, 5 e 10"
+      },
+      "formula": "$\\div2$: last digit even (0, 2, 4, 6, 8)\n$\\div5$: ends in 0 or 5\n$\\div10$: ends in 0",
+      "note": {
+        "en": "Example: 314 is divisible by 2; 745 by 5; 90 by 10",
+        "pt": "Exemplo: 314 é divisível por 2; 745 por 5; 90 por 10"
+      }
+    },
+    {
+      "title": {
+        "en": "Rules of 3 and 9",
+        "pt": "Regras do 3 e do 9"
+      },
+      "formula": "$\\div3$: digit sum divisible by 3\n$\\div9$: digit sum divisible by 9",
+      "note": {
+        "en": "Example: 231: $2+3+1 = 6$. divisible by 3. 729: $7+2+9 = 18$, divisible by 9",
+        "pt": "Exemplo: 231: $2+3+1 = 6$. divisível por 3. 729: $7+2+9 = 18$, divisível por 9"
+      }
+    },
+    {
+      "title": {
+        "en": "Rules of 4 and 8",
+        "pt": "Regras do 4 e do 8"
+      },
+      "formula": "$\\div4$: last two digits form a multiple of 4\n$\\div8$: last three digits form a multiple of 8",
+      "note": {
+        "en": "Example: 1,316: 16 is a multiple of 4; 5,136: $136=8\\cdot17$",
+        "pt": "Exemplo: 1.316: 16 é múltiplo de 4; 5.136: $136=8\\cdot17$"
+      }
+    },
+    {
+      "title": {
+        "en": "Rule of 6",
+        "pt": "Regra do 6"
+      },
+      "formula": "$\\div6$: passes the $\\div2$ rule AND the $\\div3$ rule",
+      "note": {
+        "en": "Example: 312 ends in 2 and $3+1+2=6$, so it is divisible by 6",
+        "pt": "Exemplo: 312 termina em 2 e $3+1+2=6$, então é divisível por 6"
+      }
+    }
+  ],
+  "np-primes": [
+    {
+      "title": {
+        "en": "Prime number",
+        "pt": "Número primo"
+      },
+      "formula": "prime: exactly 2 positive divisors, 1 and itself\n2, 3, 5, 7, 11, 13, 17, 19, ...",
+      "note": {
+        "en": "1 is not prime; 2 is the only even prime",
+        "pt": "1 não é primo; 2 é o único primo par"
+      }
+    },
+    {
+      "title": {
+        "en": "Prime factorization",
+        "pt": "Fatoração em primos"
+      },
+      "formula": "$n=p^a\\cdot q^b\\cdot r^c$\nExample: $72=2^3\\cdot3^2$",
+      "note": {
+        "en": "Write the number as a product of prime powers",
+        "pt": "Escreva o número como produto de potências de primos"
+      }
+    },
+    {
+      "title": {
+        "en": "Number of divisors",
+        "pt": "Número de divisores"
+      },
+      "formula": "$n=p^a\\cdot q^b\\cdot r^c$\nnumber of divisors $=(a+1)(b+1)(c+1)$\nExample: $72=2^3\\cdot3^2$\n$\\Rightarrow$ $(3+1)(2+1)=12$",
+      "note": {
+        "en": "Add 1 to each exponent of the prime factorization and multiply",
+        "pt": "Some 1 a cada expoente da fatoração em primos e multiplique"
+      }
+    }
+  ],
+  "np-gcf-lcm": [
+    {
+      "title": {
+        "en": "GCF",
+        "pt": "MDC (GCF)"
+      },
+      "formula": "GCF: shared primes, each with its smallest exponent\n$24=2^3\\cdot3^1$\n$30=2^1\\cdot3^1\\cdot5^1$\nGCF $=2^1\\cdot3^1$\n$2^1\\cdot3^1=6$",
+      "note": {
+        "en": "Multiply the shared primes using their smallest exponents. 5 is not shared, so it is left out",
+        "pt": "Multiplique os primos comuns usando os menores expoentes. O 5 não é comum, então fica de fora"
+      }
+    },
+    {
+      "title": {
+        "en": "LCM",
+        "pt": "MMC (LCM)"
+      },
+      "formula": "LCM: all primes, each with its largest exponent\n$24=2^3\\cdot3^1$\n$30=2^1\\cdot3^1\\cdot5^1$\nLCM $=2^3\\cdot3^1\\cdot5^1$\n$2^3\\cdot3^1\\cdot5^1=120$",
+      "note": {
+        "en": "Multiply every prime that appears, using its largest exponent, including primes that are not shared",
+        "pt": "Multiplique todos os primos que aparecem, usando o maior expoente de cada um, inclusive os que não são comuns"
+      }
+    },
+    {
+      "title": {
+        "en": "GCF–LCM check",
+        "pt": "Conferência MDC–MMC"
+      },
+      "formula": "$\\text{GCF}(a,b)\\cdot\\text{LCM}(a,b)=a\\cdot b$\nExample: $6\\cdot120=720$\n$720=24\\cdot30$",
+      "note": {
+        "en": "Holds for any two positive integers",
+        "pt": "Vale para quaisquer dois inteiros positivos"
+      }
+    }
+  ],
+  "np-remainders-units": [
+    {
+      "title": {
+        "en": "Remainder form",
+        "pt": "Forma do resto"
+      },
+      "formula": "$n=d\\cdot q+r$\n$0\\le r<d$",
+      "note": {
+        "en": "$d$ divisor, $q$ quotient, $r$ remainder. Example: $17=5\\cdot3+2$",
+        "pt": "$d$ divisor, $q$ quociente, $r$ resto. Exemplo: $17=5\\cdot3+2$"
+      }
+    },
+    {
+      "title": {
+        "en": "Listing candidates",
+        "pt": "Listar candidatos"
+      },
+      "formula": "$r,\\ r+d,\\ r+2d,\\ r+3d,\\ \\dots$\nExample: remainder 2 when divided by 7: 2, 9, 16, 23, ...",
+      "note": {
+        "en": "Start at the remainder and keep adding the divisor",
+        "pt": "Comece no resto e vá somando o divisor"
+      }
+    },
+    {
+      "title": {
+        "en": "Units-digit cycle",
+        "pt": "Ciclo do algarismo das unidades"
+      },
+      "formula": "position in cycle = remainder of (exponent $\\div$ cycle length)\nremainder 0 $\\Rightarrow$ last position\nExample: $7^{43}$: cycle 7, 9, 3, 1; $43\\div4=10$ remainder 3 $\\Rightarrow$ 3",
+      "note": {
+        "en": "Only the last digit of the base matters",
+        "pt": "Só o último algarismo da base importa"
+      }
+    },
+    {
+      "title": {
+        "en": "Useful cycles",
+        "pt": "Ciclos úteis"
+      },
+      "formula": "ends in 0, 1, 5, 6: always the same\nends in 4: 4, 6\nends in 9: 9, 1\nends in 2: 2, 4, 8, 6\nends in 3: 3, 9, 7, 1\nends in 7: 7, 9, 3, 1\nends in 8: 8, 4, 2, 6",
+      "note": {
+        "en": "Units digits of the powers, in order of exponent 1, 2, 3, ...",
+        "pt": "Algarismos das unidades das potências, na ordem dos expoentes 1, 2, 3, ..."
+      }
+    }
+  ],
+  "fr-basics": [
+    {
+      "title": {
+        "en": "Equivalent fractions",
+        "pt": "Frações equivalentes"
+      },
+      "formula": "$\\frac{a}{b}=\\frac{a\\cdot k}{b\\cdot k}$\n$\\frac{a}{b}=\\frac{a\\div k}{b\\div k}$",
+      "note": {
+        "en": "Multiply or divide top and bottom by the same $k\\neq0$. Example: $\\frac{2}{3}=\\frac{8}{12}$",
+        "pt": "Multiplique ou divida em cima e embaixo pelo mesmo $k\\neq0$. Exemplo: $\\frac{2}{3}=\\frac{8}{12}$"
+      }
+    },
+    {
+      "title": {
+        "en": "Comparing fractions",
+        "pt": "Comparar frações"
+      },
+      "formula": "$ad>bc\\Rightarrow\\frac{a}{b}>\\frac{c}{d}$\n$ad<bc\\Rightarrow\\frac{a}{b}<\\frac{c}{d}$\n$ad=bc$\n$\\Rightarrow$ $\\frac{a}{b}=\\frac{c}{d}$",
+      "note": {
+        "en": "Cross-multiply; valid when $b,d>0$. Example: $\\frac{3}{5}$ vs $\\frac{4}{7}$: $3\\cdot7=21$ > $5\\cdot4 is 20$, so $\\frac{3}{5}$ is larger",
+        "pt": "Multiplique em cruz; vale quando $b,d>0$. Exemplo: $\\frac{3}{5}$ e $\\frac{4}{7}$: $3\\cdot7=21$ > $5\\cdot4 é 20$, então $\\frac{3}{5}$ é maior"
+      }
+    },
+    {
+      "title": {
+        "en": "Mixed number",
+        "pt": "Número misto"
+      },
+      "formula": "$w\\frac{a}{b}=\\frac{w\\cdot b+a}{b}$\nExample: $2\\frac{3}{5}=\\frac{2\\cdot5+3}{5}$\n$\\frac{2\\cdot5+3}{5}=\\frac{13}{5}$",
+      "note": {
+        "en": "Convert to an improper fraction before operating",
+        "pt": "Converta em fração imprópria antes de operar"
+      }
+    }
+  ],
+  "vr-rc-main-idea": [
+    {
+      "title": {
+        "en": "Three questions",
+        "pt": "Três perguntas"
+      },
+      "formula": "1. What is it about? (topic)\n2. What does the author think? (view)\n3. Why was it written? (purpose)",
+      "note": {
+        "en": "The main idea answers all three",
+        "pt": "A ideia principal responde às três"
+      }
+    },
+    {
+      "title": {
+        "en": "Scope check",
+        "pt": "Checagem de escopo"
+      },
+      "formula": "too narrow: covers only one paragraph\ntoo broad: goes beyond the passage\nright: covers the whole passage and nothing outside it",
+      "note": {
+        "en": "Reject choices that are too narrow or too broad",
+        "pt": "Descarte alternativas estreitas ou amplas demais"
+      }
+    },
+    {
+      "title": {
+        "en": "Structure map",
+        "pt": "Mapa da estrutura"
+      },
+      "formula": "claim → evidence → conclusion",
+      "note": {
+        "en": "Summarize each paragraph in a few words",
+        "pt": "Resuma cada parágrafo em poucas palavras"
+      }
+    }
+  ],
+  "fr-operations": [
+    {
+      "title": {
+        "en": "Adding fractions",
+        "pt": "Soma de frações"
+      },
+      "formula": "$\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd}$\nExample: $\\frac{2}{3}+\\frac{1}{4}=\\frac{2\\cdot4+3\\cdot1}{3\\cdot4}$\n$\\frac{2\\cdot4+3\\cdot1}{3\\cdot4}=\\frac{11}{12}$",
+      "note": {
+        "en": "Cross-multiply numerators, multiply denominators",
+        "pt": "Multiplique em cruz os numeradores e multiplique os denominadores"
+      }
+    },
+    {
+      "title": {
+        "en": "Subtracting fractions",
+        "pt": "Subtração de frações"
+      },
+      "formula": "$\\frac{a}{b} - \\frac{c}{d} = \\frac{ad - bc}{bd}$\nExample: $\\frac{2}{3}-\\frac{1}{4}=\\frac{2\\cdot4-3\\cdot1}{3\\cdot4}$\n$\\frac{2\\cdot4-3\\cdot1}{3\\cdot4}=\\frac{5}{12}$",
+      "note": {
+        "en": "Same method as addition, with a minus on top",
+        "pt": "Mesmo método da soma, com um menos em cima"
+      }
+    },
+    {
+      "title": {
+        "en": "Multiplying fractions",
+        "pt": "Multiplicação de frações"
+      },
+      "formula": "$\\frac{a}{b}\\cdot\\frac{c}{d}=\\frac{ac}{bd}$\nExample: $\\frac{2}{3}\\cdot\\frac{5}{7}=\\frac{10}{21}$",
+      "note": {
+        "en": "Top times top, bottom times bottom; cancel common factors first",
+        "pt": "Em cima vezes em cima, embaixo vezes embaixo; cancele fatores comuns antes"
+      }
+    },
+    {
+      "title": {
+        "en": "Dividing fractions",
+        "pt": "Divisão de frações"
+      },
+      "formula": "$\\frac{a}{b}\\div\\frac{c}{d}=\\frac{a}{b}\\cdot\\frac{d}{c}$\n$\\frac{a}{b}\\cdot\\frac{d}{c}=\\frac{ad}{bc}$\nExample: $\\frac{2}{3}\\div\\frac{4}{9}=\\frac{2}{3}\\cdot\\frac{9}{4}$\n$\\frac{2}{3}\\cdot\\frac{9}{4}=\\frac{18}{12}$\n$\\frac{18}{12}=\\frac{3}{2}$",
+      "note": {
+        "en": "Keep the first, change to multiplication, flip the second",
+        "pt": "Mantenha a primeira, troque por multiplicação, vire a segunda"
+      }
+    },
+    {
+      "title": {
+        "en": "Dividing by a whole number",
+        "pt": "Dividir por um número inteiro"
+      },
+      "formula": "$\\frac{a}{b}\\div n=\\frac{a}{b}\\cdot\\frac{1}{n}$\n$n\\div\\frac{a}{b}=n\\cdot\\frac{b}{a}$",
+      "note": {
+        "en": "A whole number $n$ is $\\frac{n}{1}$",
+        "pt": "Um número inteiro $n$ é $\\frac{n}{1}$"
+      }
+    }
+  ],
+  "fr-decimals": [
+    {
+      "title": {
+        "en": "Multiplying by powers of ten",
+        "pt": "Multiplicar por potências de dez"
+      },
+      "formula": "$\\times10$: point 1 place right\n$\\times100$: point 2 places right\n$\\times10^n$: point $n$ places right",
+      "note": {
+        "en": "Example: $3.47\\times100=347$",
+        "pt": "Exemplo: $3{,}47\\times100=347$"
+      }
+    },
+    {
+      "title": {
+        "en": "Dividing by powers of ten",
+        "pt": "Dividir por potências de dez"
+      },
+      "formula": "$\\div10$: point 1 place left\n$\\div100$: point 2 places left\n$\\div10^n$: point $n$ places left",
+      "note": {
+        "en": "Example: $3.47\\div10=0.347$",
+        "pt": "Exemplo: $3{,}47\\div10=0{,}347$"
+      }
+    },
+    {
+      "title": {
+        "en": "Multiplying decimals",
+        "pt": "Multiplicar decimais"
+      },
+      "formula": "decimal places in product = decimal places of first factor + decimal places of second",
+      "note": {
+        "en": "Multiply as integers, then place the decimal point. Example: $0.3\\cdot0.04=0.012$ (1 + 2  is  3 places)",
+        "pt": "Multiplique como inteiros e depois coloque a vírgula. Exemplo: $0{,}3\\cdot0{,}04 = 0{. }012$ (1 + 2 = 3 casas)"
+      }
+    },
+    {
+      "title": {
+        "en": "Distance on the number line",
+        "pt": "Distância na reta numérica"
+      },
+      "formula": "$|a-b|$\nExample: distance from $-3$ to $5$ is $|-3-5|=8$",
+      "note": {
+        "en": "Distance is always nonnegative",
+        "pt": "A distância nunca é negativa"
+      }
+    }
+  ],
+  "fr-percent-basics": [
+    {
+      "title": {
+        "en": "Percent as a fraction or decimal",
+        "pt": "Porcentagem como fração ou decimal"
+      },
+      "formula": "$p\\%=\\frac{p}{100}$\nExample: $35\\%=\\frac{35}{100}$\n$\\frac{35}{100}=0.35$",
+      "note": {
+        "en": "Divide by 100 to get the decimal rate",
+        "pt": "Divida por 100 para obter a taxa decimal"
+      }
+    },
+    {
+      "title": {
+        "en": "Part of a whole",
+        "pt": "Parte de um todo"
+      },
+      "formula": "$\\text{part}=\\text{rate}\\cdot\\text{whole}$\nExample: $20\\%$ of $150=0.20\\cdot150$\n$0.20\\cdot150=30$",
+      "note": {
+        "en": "\"Of\" means multiply",
+        "pt": "\"De\" significa multiplicar"
+      }
+    },
+    {
+      "title": {
+        "en": "Finding the whole",
+        "pt": "Achar o todo"
+      },
+      "formula": "$\\text{whole}=\\frac{\\text{part}}{\\text{rate}}$\nExample: $30$ is $20\\%$ of $\\frac{30}{0.20}=150$",
+      "note": {
+        "en": "Use when the part and the percent are known",
+        "pt": "Use quando a parte e a porcentagem são conhecidas"
+      }
+    },
+    {
+      "title": {
+        "en": "Finding the percent",
+        "pt": "Achar a porcentagem"
+      },
+      "formula": "$\\text{percent}=\\frac{\\text{part}}{\\text{whole}}\\cdot100$\nExample: $30$ out of $150$: $\\frac{30}{150}\\cdot100=20\\%$",
+      "note": {
+        "en": "The reference after \"of\" goes on the bottom",
+        "pt": "A referência depois de \"de\" vai embaixo"
+      }
+    }
+  ],
+  "fr-percent-change": [
+    {
+      "title": {
+        "en": "Percent change",
+        "pt": "Variação percentual"
+      },
+      "formula": "$\\text{percent change}=\\frac{\\text{new}-\\text{old}}{\\text{old}}\\cdot100$\npositive $\\Rightarrow$ increase\nnegative $\\Rightarrow$ decrease",
+      "note": {
+        "en": "Always divide by the original value. Example: 50 to 60: $\\frac{60-50}{50}\\cdot100=20\\%$",
+        "pt": "Sempre divida pelo valor original. Exemplo: de 50 para 60: $\\frac{60-50}{50}\\cdot100=20\\%$"
+      }
+    },
+    {
+      "title": {
+        "en": "New value after a change",
+        "pt": "Novo valor após uma variação"
+      },
+      "formula": "increase by $r$: $\\text{new}=\\text{old}\\cdot(1+r)$\ndecrease by $r$: $\\text{new}=\\text{old}\\cdot(1-r)$",
+      "note": {
+        "en": "$r$ is the rate as a decimal. Example: 80 increased by 25%: $80\\cdot1.25=100$. decreased by 25%: $80\\cdot0.75=60$",
+        "pt": "$r$ é a taxa em decimal. Exemplo: 80 com aumento de 25%: $80\\cdot1{,}25 = 100$. com desconto de 25%: $80\\cdot0{. }75 = 60$"
+      }
+    },
+    {
+      "title": {
+        "en": "Successive changes",
+        "pt": "Variações sucessivas"
+      },
+      "formula": "two increases: $(1+r_1)(1+r_2)$\nincrease then decrease: $(1+r_1)(1-r_2)$\ntwo decreases: $(1-r_1)(1-r_2)$",
+      "note": {
+        "en": "Multiply the factors; do not add the percents. Example: $+20\\%$ then $-20\\%$: $1.2\\cdot0.8=0.96$, a $4\\%$ decrease",
+        "pt": "Multiplique os fatores; não some as porcentagens. Exemplo: $+20\\%$ e depois $-20\\%$: $1{,}2\\cdot0{,}8=0{,}96$, uma queda de $4\\%$"
+      }
+    },
+    {
+      "title": {
+        "en": "Simple interest",
+        "pt": "Juros simples"
+      },
+      "formula": "$I=P\\cdot r\\cdot t$\ntotal $=P+I$\n$P+I=P(1+rt)$",
+      "note": {
+        "en": "Principal times rate times time. Example: $P=200$. $r=0.05$. $t$ is 3: $I=30$",
+        "pt": "Capital vezes taxa vezes tempo. Exemplo: $P=200$. $r=0{,}05$. $t$ is 3: $I=30$"
+      }
+    }
+  ],
+  "fr-ratios": [
+    {
+      "title": {
+        "en": "Proportion",
+        "pt": "Proporção"
+      },
+      "formula": "$\\frac{a}{b}=\\frac{c}{d}$\n$\\Rightarrow$ $ad=bc$\nExample: $\\frac{3}{4}=\\frac{x}{20}$\n$\\Rightarrow$ $4x=60$\n$\\Rightarrow$ $x=15$",
+      "note": {
+        "en": "Cross-multiply to solve for the unknown",
+        "pt": "Multiplique em cruz para achar a incógnita"
+      }
+    },
+    {
+      "title": {
+        "en": "Splitting a total",
+        "pt": "Dividir um total"
+      },
+      "formula": "ratio $a:b$, total $T$\nfirst share $=\\frac{a}{a+b}\\cdot T$\nsecond share $=\\frac{b}{a+b}\\cdot T$",
+      "note": {
+        "en": "Example: $2:3$ of 40: $\\frac{2}{5}\\cdot40=16$. Also $\\frac{3}{5}\\cdot40=24$",
+        "pt": "Exemplo: $2:3$ de 40: $\\frac{2}{5}\\cdot40=16$. Também $\\frac{3}{5}\\cdot40=24$"
+      }
+    },
+    {
+      "title": {
+        "en": "Direct proportion",
+        "pt": "Proporção direta"
+      },
+      "formula": "$y=kx$\n$\\frac{y_1}{x_1}=\\frac{y_2}{x_2}$",
+      "note": {
+        "en": "Both grow by the same factor",
+        "pt": "Os dois crescem pelo mesmo fator"
+      }
+    },
+    {
+      "title": {
+        "en": "Inverse proportion",
+        "pt": "Proporção inversa"
+      },
+      "formula": "$y=\\frac{k}{x}$\n$x\\cdot y=k$\n$x_1y_1=x_2y_2$",
+      "note": {
+        "en": "One grows while the other shrinks; the product stays constant",
+        "pt": "Um cresce enquanto o outro diminui; o produto fica constante"
+      }
+    }
+  ],
+  "vr-tc-contrast": [
+    {
+      "title": {
+        "en": "Contrast signals",
+        "pt": "Sinais de contraste"
+      },
+      "formula": "although / but / despite / however / yet → opposite",
+      "note": {
+        "en": "The blank goes against the clue",
+        "pt": "A lacuna vai contra a pista"
+      }
+    },
+    {
+      "title": {
+        "en": "Support signals",
+        "pt": "Sinais de apoio"
+      },
+      "formula": "and / moreover / indeed / because / so → same",
+      "note": {
+        "en": "The blank continues the clue",
+        "pt": "A lacuna continua a pista"
+      }
+    },
+    {
+      "title": {
+        "en": "Negation",
+        "pt": "Negação"
+      },
+      "formula": "not + positive word = negative\nnot + negative word = positive",
+      "note": {
+        "en": "A negation flips the direction of the clue",
+        "pt": "Uma negação inverte a direção da pista"
+      }
+    }
+  ],
+  "er-exponent-rules": [
+    {
+      "title": {
+        "en": "Product of powers",
+        "pt": "Produto de potências"
+      },
+      "formula": "$a^m\\cdot a^n=a^{m+n}$\nExample: $2^3\\cdot2^4=2^7$\n$2^7=128$",
+      "note": {
+        "en": "Same base: add exponents",
+        "pt": "Mesma base: some os expoentes"
+      }
+    },
+    {
+      "title": {
+        "en": "Quotient of powers",
+        "pt": "Quociente de potências"
+      },
+      "formula": "$\\frac{a^m}{a^n}=a^{m-n}$\nExample: $\\frac{5^6}{5^4}=5^2$\n$5^2=25$",
+      "note": {
+        "en": "Same base: subtract exponents",
+        "pt": "Mesma base: subtraia os expoentes"
+      }
+    },
+    {
+      "title": {
+        "en": "Power of a power",
+        "pt": "Potência de potência"
+      },
+      "formula": "$(a^m)^n=a^{mn}$\nExample: $(3^2)^3=3^6$\n$3^6=729$",
+      "note": {
+        "en": "Multiply the exponents",
+        "pt": "Multiplique os expoentes"
+      }
+    },
+    {
+      "title": {
+        "en": "Power of a product or quotient",
+        "pt": "Potência de um produto ou quociente"
+      },
+      "formula": "$(ab)^n=a^nb^n$\n$\\left(\\frac{a}{b}\\right)^n=\\frac{a^n}{b^n}$",
+      "note": {
+        "en": "Distribute the exponent to each factor. Example: $(2\\cdot5)^3= 2^3\\cdot5^3$, which is $1000$",
+        "pt": "Distribua o expoente para cada fator. Exemplo: $(2\\cdot5)^3= 2^3\\cdot5^3$, que é $1000$"
+      }
+    },
+    {
+      "title": {
+        "en": "Exponent 1",
+        "pt": "Expoente 1"
+      },
+      "formula": "$a^1=a$\n$a=a^1$",
+      "note": {
+        "en": "A base with no written exponent has exponent 1",
+        "pt": "Uma base sem expoente escrito tem expoente 1"
+      }
+    }
+  ],
+  "er-negative-exponents": [
+    {
+      "title": {
+        "en": "Zero exponent",
+        "pt": "Expoente zero"
+      },
+      "formula": "$a^0=1$ for $a\\neq0$\nExample: $7^0=1$. $(-3)^0=1$",
+      "note": {
+        "en": "$0^0$ is not defined",
+        "pt": "$0^0$ não é definido"
+      }
+    },
+    {
+      "title": {
+        "en": "Negative exponent",
+        "pt": "Expoente negativo"
+      },
+      "formula": "$a^{-n}=\\frac{1}{a^n}$\n$\\frac{1}{a^{-n}}=a^n$\nExample: $2^{-3}=\\frac{1}{2^3}$\n$\\frac{1}{2^3}=\\frac{1}{8}$",
+      "note": {
+        "en": "A negative exponent means the reciprocal of the positive power",
+        "pt": "Um expoente negativo significa o inverso da potência positiva"
+      }
+    },
+    {
+      "title": {
+        "en": "Negative exponent on a fraction",
+        "pt": "Expoente negativo numa fração"
+      },
+      "formula": "$\\left(\\frac{a}{b}\\right)^{-n}=\\left(\\frac{b}{a}\\right)^n$\nExample: $\\left(\\frac{2}{3}\\right)^{-2}=\\left(\\frac{3}{2}\\right)^2$\n$\\left(\\frac{3}{2}\\right)^2=\\frac{9}{4}$",
+      "note": {
+        "en": "Flip the fraction and make the exponent positive",
+        "pt": "Vire a fração e torne o expoente positivo"
+      }
+    },
+    {
+      "title": {
+        "en": "Size of powers",
+        "pt": "Tamanho das potências"
+      },
+      "formula": "$a>1$: bigger exponent $\\Rightarrow$ bigger power\n$0<a<1$: bigger exponent $\\Rightarrow$ smaller power\n$a<-1$: even exponent $\\Rightarrow(+)$, odd exponent $\\Rightarrow(-)$",
+      "note": {
+        "en": "Example: $\\left(\\frac{1}{2}\\right)^2=\\frac{1}{4}$ > $\\left(\\frac{1}{2}\\right)^3 is \\frac{1}{8}$. $(-2)^2=4$. $(-2)^3=-8$",
+        "pt": "Exemplo: $\\left(\\frac{1}{2}\\right)^2=\\frac{1}{4}$ > $\\left(\\frac{1}{2}\\right)^3 is \\frac{1}{8}$. $(-2)^2=4$. $(-2)^3=-8$"
+      }
+    }
+  ],
+  "er-roots": [
+    {
+      "title": {
+        "en": "Root of a product",
+        "pt": "Raiz de um produto"
+      },
+      "formula": "$\\sqrt{ab}=\\sqrt a\\cdot\\sqrt b$\nExample: $\\sqrt{50}=\\sqrt{25}\\cdot\\sqrt2$\n$\\sqrt{25}\\cdot\\sqrt2=5\\sqrt2$",
+      "note": {
+        "en": "Valid for $a,b\\ge0$",
+        "pt": "Válido para $a,b\\ge0$"
+      }
+    },
+    {
+      "title": {
+        "en": "Root of a quotient",
+        "pt": "Raiz de um quociente"
+      },
+      "formula": "$\\sqrt{\\frac{a}{b}}=\\frac{\\sqrt a}{\\sqrt b}$\nExample: $\\sqrt{\\frac{9}{16}}=\\frac{3}{4}$",
+      "note": {
+        "en": "Valid for $a\\ge0$ and $b>0$",
+        "pt": "Válido para $a\\ge0$ e $b>0$"
+      }
+    },
+    {
+      "title": {
+        "en": "Root of a square",
+        "pt": "Raiz de um quadrado"
+      },
+      "formula": "$\\sqrt{x^2}=|x|$\n$(\\sqrt x)^2=x$ for $x\\ge0$",
+      "note": {
+        "en": "The square root is never negative. Example: $\\sqrt{(-5)^2}=5$",
+        "pt": "A raiz quadrada nunca é negativa. Exemplo: $\\sqrt{(-5)^2}=5$"
+      }
+    },
+    {
+      "title": {
+        "en": "No splitting sums",
+        "pt": "Não separe somas"
+      },
+      "formula": "$\\sqrt{a+b}\\neq\\sqrt a+\\sqrt b$\n$\\sqrt{a-b}\\neq\\sqrt a-\\sqrt b$",
+      "note": {
+        "en": "Roots do not distribute over addition or subtraction. Example: $\\sqrt{9+16}=5$. But $3+4=7$",
+        "pt": "Raízes não se distribuem sobre soma ou subtração. Exemplo: $\\sqrt{9+16}=5$. Mas $3+4=7$"
+      }
+    },
+    {
+      "title": {
+        "en": "Fractional exponents",
+        "pt": "Expoentes fracionários"
+      },
+      "formula": "$a^{1/n}=\\sqrt[n]{a}$\n$a^{m/n}=\\sqrt[n]{a^m}$\n$\\sqrt[n]{a^m}=(\\sqrt[n]{a})^m$\nExample: $8^{2/3}=(\\sqrt[3]{8})^2$\n$(\\sqrt[3]{8})^2=2^2$\n$2^2=4$",
+      "note": {
+        "en": "The denominator is the root index; the numerator is the power",
+        "pt": "O denominador é o índice da raiz; o numerador é a potência"
+      }
+    }
+  ],
+  "al-expressions": [
+    {
+      "title": {
+        "en": "Distributing",
+        "pt": "Distributiva"
+      },
+      "formula": "$a(b+c)=ab+ac$\n$a(b-c)=ab-ac$\n$-(b+c)=-b-c$",
+      "note": {
+        "en": "Multiply the outside factor by each term inside",
+        "pt": "Multiplique o fator de fora por cada termo de dentro"
+      }
+    },
+    {
+      "title": {
+        "en": "Square of a sum",
+        "pt": "Quadrado da soma"
+      },
+      "formula": "$(a+b)^2=a^2+2ab+b^2$",
+      "note": {
+        "en": "Do not forget the middle term $2ab$",
+        "pt": "Não esqueça o termo do meio $2ab$"
+      }
+    },
+    {
+      "title": {
+        "en": "Square of a difference",
+        "pt": "Quadrado da diferença"
+      },
+      "formula": "$(a-b)^2=a^2-2ab+b^2$",
+      "note": {
+        "en": "The middle term is negative; the last term is positive",
+        "pt": "O termo do meio é negativo; o último termo é positivo"
+      }
+    },
+    {
+      "title": {
+        "en": "Difference of squares",
+        "pt": "Diferença de quadrados"
+      },
+      "formula": "$a^2-b^2=(a-b)(a+b)$\nExample: $51\\cdot49=(50+1)(50-1)$\n$(50+1)(50-1)=2500-1$\n$2500-1=2499$",
+      "note": {
+        "en": "Useful for fast mental arithmetic",
+        "pt": "Útil para contas mentais rápidas"
+      }
+    }
+  ],
+  "vr-rc-detail": [
+    {
+      "title": {
+        "en": "Locate and match",
+        "pt": "Localizar e comparar"
+      },
+      "formula": "keyword → line in the passage → paraphrase in a choice",
+      "note": {
+        "en": "The answer is written in the passage; point to the line",
+        "pt": "A resposta está escrita no texto; aponte a linha"
+      }
+    },
+    {
+      "title": {
+        "en": "EXCEPT questions",
+        "pt": "Questões EXCEPT"
+      },
+      "formula": "choice found in the text → eliminate\nchoice missing or contradicted → answer",
+      "note": {
+        "en": "Find each choice in the text; pick the one that is missing or contradicted",
+        "pt": "Ache cada alternativa no texto; escolha a que falta ou é contradita"
+      }
+    },
+    {
+      "title": {
+        "en": "Select-in-passage",
+        "pt": "Selecionar no texto"
+      },
+      "formula": "read what the sentence must DO\nscan each sentence\npick the one that does exactly that",
+      "note": {
+        "en": "Choose the sentence that does exactly what the question describes",
+        "pt": "Escolha a frase que faz exatamente o que a pergunta descreve"
+      }
+    }
+  ],
+  "al-linear-equations": [
+    {
+      "title": {
+        "en": "Balance rule",
+        "pt": "Regra da balança"
+      },
+      "formula": "$ax+b=c$\n$\\Rightarrow$ $x=\\frac{c-b}{a}$\nExample: $3x+4=19$\n$\\Rightarrow$ $3x=15$\n$\\Rightarrow$ $x=5$",
+      "note": {
+        "en": "Do the same operation on both sides",
+        "pt": "Faça a mesma operação nos dois lados"
+      }
+    },
+    {
+      "title": {
+        "en": "Unknowns on both sides",
+        "pt": "Incógnitas dos dois lados"
+      },
+      "formula": "$ax+b=cx+d$\n$\\Rightarrow$ $x=\\frac{d-b}{a-c}$",
+      "note": {
+        "en": "Gather the $x$ terms on one side and numbers on the other",
+        "pt": "Junte os termos com $x$ de um lado e os números do outro"
+      }
+    },
+    {
+      "title": {
+        "en": "Clearing denominators",
+        "pt": "Eliminar denominadores"
+      },
+      "formula": "$\\frac{x}{a}+\\frac{x}{b}=c$\nmultiply every term by $ab$: $bx+ax=c\\cdot ab$",
+      "note": {
+        "en": "Multiply every term by the common denominator $ab$",
+        "pt": "Multiplique todos os termos pelo denominador comum $ab$"
+      }
+    }
+  ],
+  "al-systems": [
+    {
+      "title": {
+        "en": "Substitution",
+        "pt": "Substituição"
+      },
+      "formula": "$y=kx+m$. Also $ax+by=c$\n$\\Rightarrow ax+b(kx+m)=c$",
+      "note": {
+        "en": "Isolate one variable and plug it into the other equation",
+        "pt": "Isole uma variável e substitua na outra equação"
+      }
+    },
+    {
+      "title": {
+        "en": "Elimination",
+        "pt": "Eliminação"
+      },
+      "formula": "add the equations to cancel a variable\nsubtract the equations to cancel a variable",
+      "note": {
+        "en": "Multiply one equation first if needed so the coefficients match",
+        "pt": "Se precisar, multiplique antes uma equação para igualar os coeficientes"
+      }
+    },
+    {
+      "title": {
+        "en": "Sum and difference",
+        "pt": "Soma e diferença"
+      },
+      "formula": "$x+y=s$. Also $x-y=d$\n$x=\\frac{s+d}{2}$\n$y=\\frac{s-d}{2}$",
+      "note": {
+        "en": "Add the two equations to get $2x$; subtract to get $2y$",
+        "pt": "Some as duas equações para obter $2x$; subtraia para obter $2y$"
+      }
+    }
+  ],
+  "wp-translate": [
+    {
+      "title": {
+        "en": "Word to symbol",
+        "pt": "Palavra para símbolo"
+      },
+      "formula": "is / equals → $=$\nof / times → $\\cdot$\nmore than / sum → $+$\nless than / difference → $-$\nper / quotient → $\\div$",
+      "note": {
+        "en": "Translate phrase by phrase",
+        "pt": "Traduza trecho por trecho"
+      }
+    },
+    {
+      "title": {
+        "en": "Total cost",
+        "pt": "Custo total"
+      },
+      "formula": "$\\text{total}=\\text{fixed}+\\text{price}\\cdot q$",
+      "note": {
+        "en": "Fixed cost plus price per unit times quantity $q$",
+        "pt": "Custo fixo mais preço por unidade vezes quantidade $q$"
+      }
+    },
+    {
+      "title": {
+        "en": "More than and less than",
+        "pt": "Mais que e menos que"
+      },
+      "formula": "$k$ more than $n$: $n+k$\n$k$ less than $n$: $n-k$\n$k$ times $n$: $kn$",
+      "note": {
+        "en": "\"$k$ less than $n$\" reverses the order: start from $n$",
+        "pt": "\"$k$ a menos que $n$\" inverte a ordem: comece por $n$"
+      }
+    }
+  ],
+  "wp-rates-work": [
+    {
+      "title": {
+        "en": "Distance, speed, time",
+        "pt": "Distância, velocidade, tempo"
+      },
+      "formula": "$d=v\\cdot t$\n$v=\\frac{d}{t}$\n$t=\\frac{d}{v}$",
+      "note": {
+        "en": "Speed times time gives distance",
+        "pt": "Velocidade vezes tempo dá a distância"
+      }
+    },
+    {
+      "title": {
+        "en": "Rate",
+        "pt": "Taxa"
+      },
+      "formula": "$\\text{amount}=\\text{rate}\\cdot\\text{time}$\n$\\text{rate}=\\frac{\\text{amount}}{\\text{time}}$\n$\\text{time}=\\frac{\\text{amount}}{\\text{rate}}$",
+      "note": {
+        "en": "Keep units consistent",
+        "pt": "Mantenha as unidades consistentes"
+      }
+    },
+    {
+      "title": {
+        "en": "Combined work",
+        "pt": "Trabalho conjunto"
+      },
+      "formula": "$\\frac{1}{T}=\\frac{1}{a}+\\frac{1}{b}+\\cdots$",
+      "note": {
+        "en": "Add the rates of each worker. Example: $a=3$. $b$ is 6: $\\frac{1}{T}= \\frac{1}{3}+\\frac{1}{6}$, which is $\\frac{1}{2}$, so $T is 2$",
+        "pt": "Some as taxas de cada trabalhador. Exemplo: $a=3$. $b$ is 6: $\\frac{1}{T}= \\frac{1}{3}+\\frac{1}{6}$, que é $\\frac{1}{2}$, então $T é 2$"
+      }
+    },
+    {
+      "title": {
+        "en": "Two workers",
+        "pt": "Dois trabalhadores"
+      },
+      "formula": "$T=\\frac{ab}{a+b}$",
+      "note": {
+        "en": "Shortcut for two workers together",
+        "pt": "Atalho para dois trabalhadores juntos"
+      }
+    },
+    {
+      "title": {
+        "en": "Average speed",
+        "pt": "Velocidade média"
+      },
+      "formula": "average speed $=\\frac{\\text{total distance}}{\\text{total time}}$",
+      "note": {
+        "en": "Do not average the two speeds unless the times are equal",
+        "pt": "Não faça a média das duas velocidades, a menos que os tempos sejam iguais"
+      }
+    }
+  ],
+  "al-quadratics": [
+    {
+      "title": {
+        "en": "Zero product",
+        "pt": "Produto nulo"
+      },
+      "formula": "$AB=0$\n$. So $ $A=0$ or $B is 0$",
+      "note": {
+        "en": "Set each factor equal to zero",
+        "pt": "Iguale cada fator a zero"
+      }
+    },
+    {
+      "title": {
+        "en": "Factoring",
+        "pt": "Fatoração"
+      },
+      "formula": "$x^2+(p+q)x+pq=(x+p)(x+q)$\nExample: $x^2+5x+6=(x+2)(x+3)$",
+      "note": {
+        "en": "Find two numbers that multiply to $pq$ and add to $p+q$",
+        "pt": "Ache dois números que multiplicam para $pq$ e somam $p+q$"
+      }
+    },
+    {
+      "title": {
+        "en": "Quadratic formula",
+        "pt": "Fórmula de Bhaskara"
+      },
+      "formula": "$ax^2+bx+c=0$\n$x=\\frac{-b+\\sqrt{b^2-4ac}}{2a}$\n$x=\\frac{-b-\\sqrt{b^2-4ac}}{2a}$",
+      "note": {
+        "en": "The $+$ gives one root and the $-$ gives the other",
+        "pt": "O $+$ dá uma raiz e o $-$ dá a outra"
+      }
+    },
+    {
+      "title": {
+        "en": "Number of solutions",
+        "pt": "Número de soluções"
+      },
+      "formula": "$b^2-4ac>0$: two solutions\n$b^2-4ac=0$: one solution\n$b^2-4ac<0$: no real solution",
+      "note": {
+        "en": "$b^2-4ac$ is the number under the square root",
+        "pt": "$b^2-4ac$ é o número dentro da raiz"
+      }
+    }
+  ],
+  "vr-se-method": [
+    {
+      "title": {
+        "en": "Two answers",
+        "pt": "Duas respostas"
+      },
+      "formula": "word A → sentence meaning M\nword B → sentence meaning M\nsame meaning M → correct pair",
+      "note": {
+        "en": "Both choices must produce sentences with the same meaning",
+        "pt": "As duas escolhas precisam produzir frases com o mesmo sentido"
+      }
+    },
+    {
+      "title": {
+        "en": "Predict first",
+        "pt": "Preveja primeiro"
+      },
+      "formula": "1. find the clue\n2. predict a word\n3. find the pair that matches",
+      "note": {
+        "en": "Find the clue and predict before pairing choices",
+        "pt": "Ache a pista e preveja antes de formar pares"
+      }
+    },
+    {
+      "title": {
+        "en": "All or nothing",
+        "pt": "Tudo ou nada"
+      },
+      "formula": "2 correct = 1 point\n1 correct = 0 points",
+      "note": {
+        "en": "There is no partial credit",
+        "pt": "Não há crédito parcial"
+      }
+    }
+  ],
+  "in-linear": [
+    {
+      "title": {
+        "en": "Operations that keep the sign",
+        "pt": "Operações que mantêm o sinal"
+      },
+      "formula": "$a<b\\Rightarrow a+c<b+c$\n$a<b\\Rightarrow a-c<b-c$\n$a<b$ and $c>0\\Rightarrow ac<bc$\n$a<b$ and $c>0\\Rightarrow\\frac{a}{c}<\\frac{b}{c}$",
+      "note": {
+        "en": "Adding, subtracting, or multiplying/dividing by a positive number keeps the direction",
+        "pt": "Somar, subtrair ou multiplicar/dividir por um número positivo mantém o sentido"
+      }
+    },
+    {
+      "title": {
+        "en": "Operations that flip the sign",
+        "pt": "Operações que invertem o sinal"
+      },
+      "formula": "$a<b$ and $c<0\\Rightarrow ac>bc$\n$a<b$ and $c<0\\Rightarrow\\frac{a}{c}>\\frac{b}{c}$\nExample: $-2x>6\\Rightarrow x<-3$",
+      "note": {
+        "en": "Multiplying or dividing by a negative flips the inequality",
+        "pt": "Multiplicar ou dividir por um negativo inverte a desigualdade"
+      }
+    },
+    {
+      "title": {
+        "en": "Compound inequality",
+        "pt": "Inequação composta"
+      },
+      "formula": "$a<x+c<b\\Rightarrow a-c<x<b-c$\n$a<kx<b$, $k>0\\Rightarrow\\frac{a}{k}<x<\\frac{b}{k}$\n$a<kx<b$, $k<0\\Rightarrow\\frac{a}{k}>x>\\frac{b}{k}$",
+      "note": {
+        "en": "Apply the same operation to all three parts; a negative divisor flips both signs",
+        "pt": "Aplique a mesma operação às três partes; um divisor negativo inverte os dois sinais"
+      }
+    }
+  ],
+  "in-signs": [
+    {
+      "title": {
+        "en": "Test values",
+        "pt": "Valores de teste"
+      },
+      "formula": "$-2,\\ -1,\\ -\\frac12,\\ 0,\\ \\frac12,\\ 1,\\ 2$",
+      "note": {
+        "en": "Try negatives, zero, fractions and positives",
+        "pt": "Teste negativos, zero, frações e positivos"
+      }
+    },
+    {
+      "title": {
+        "en": "Squares",
+        "pt": "Quadrados"
+      },
+      "formula": "$x^2\\ge0$ for every $x$\n$x^2>0$ for $x\\neq0$",
+      "note": {
+        "en": "A square is never negative",
+        "pt": "Um quadrado nunca é negativo"
+      }
+    },
+    {
+      "title": {
+        "en": "Product and quotient signs",
+        "pt": "Sinais de produto e quociente"
+      },
+      "formula": "$ab>0\\Rightarrow$ same sign\n$ab<0\\Rightarrow$ opposite signs\n$\\frac{a}{b}>0\\Rightarrow$ same sign\n$\\frac{a}{b}<0\\Rightarrow$ opposite signs",
+      "note": {
+        "en": "Same rules for products and quotients",
+        "pt": "Mesmas regras para produtos e quocientes"
+      }
+    },
+    {
+      "title": {
+        "en": "Fractions between 0 and 1",
+        "pt": "Frações entre 0 e 1"
+      },
+      "formula": "$0<x<1\\Rightarrow x^2<x<\\sqrt x$\n$x>1\\Rightarrow\\sqrt x<x<x^2$",
+      "note": {
+        "en": "Between 0 and 1, squaring shrinks and the root grows; above 1 it is the reverse",
+        "pt": "Entre 0 e 1, elevar ao quadrado diminui e a raiz aumenta; acima de 1 é o contrário"
+      }
+    }
+  ],
+  "in-absolute-value": [
+    {
+      "title": {
+        "en": "Meaning",
+        "pt": "Significado"
+      },
+      "formula": "$|x|=x$ if $x\\ge0$\n$|x|=-x$ if $x<0$\n$|x|\\ge0$ always",
+      "note": {
+        "en": "Absolute value is the distance from 0, so it is never negative",
+        "pt": "O valor absoluto é a distância até 0, então nunca é negativo"
+      }
+    },
+    {
+      "title": {
+        "en": "Equation",
+        "pt": "Equação"
+      },
+      "formula": "$|x|=k$. $k>0. So x=k$ or $x is -k$\n$|x|=0$\n$\\Rightarrow$ $x=0$\n$|x|=k$, $k<0\\Rightarrow$ no solution",
+      "note": {
+        "en": "Two solutions when $k>0$",
+        "pt": "Duas soluções quando $k>0$"
+      }
+    },
+    {
+      "title": {
+        "en": "Less than",
+        "pt": "Menor que"
+      },
+      "formula": "$|x|<k\\Rightarrow -k<x<k$\n$|x|\\le k\\Rightarrow -k\\le x\\le k$",
+      "note": {
+        "en": "Inside the interval",
+        "pt": "Dentro do intervalo"
+      }
+    },
+    {
+      "title": {
+        "en": "Greater than",
+        "pt": "Maior que"
+      },
+      "formula": "$|x|>k\\Rightarrow x<-k$ or $x>k$\n$|x|\\ge k\\Rightarrow x\\le -k$ or $x\\ge k$",
+      "note": {
+        "en": "Outside the interval",
+        "pt": "Fora do intervalo"
+      }
+    },
+    {
+      "title": {
+        "en": "Distance",
+        "pt": "Distância"
+      },
+      "formula": "$|x-a|$ = distance between $x$ and $a$\n$|x-a|<k\\Rightarrow a-k<x<a+k$",
+      "note": {
+        "en": "Distance between $x$ and $a$ on the number line",
+        "pt": "Distância entre $x$ e $a$ na reta numérica"
+      }
+    }
+  ],
+  "ge-angles-lines": [
+    {
+      "title": {
+        "en": "Straight line",
+        "pt": "Linha reta"
+      },
+      "formula": "$a+b=180^\\circ$",
+      "note": {
+        "en": "Adjacent angles on a line are supplementary",
+        "pt": "Ângulos adjacentes numa reta são suplementares"
+      }
+    },
+    {
+      "title": {
+        "en": "Around a point",
+        "pt": "Ao redor de um ponto"
+      },
+      "formula": "$a+b+c+\\cdots=360^\\circ$",
+      "note": {
+        "en": "Angles around a point make a full turn",
+        "pt": "Ângulos ao redor de um ponto dão uma volta completa"
+      }
+    },
+    {
+      "title": {
+        "en": "Crossing lines",
+        "pt": "Retas que se cruzam"
+      },
+      "formula": "vertical (opposite) angles: equal\nadjacent angles: sum $180^\\circ$",
+      "note": {
+        "en": "Example: one angle $70^\\circ$ gives 70, 110, 70, 110",
+        "pt": "Exemplo: um ângulo de $70^\\circ$ dá 70, 110, 70, 110"
+      }
+    },
+    {
+      "title": {
+        "en": "Parallel lines and a transversal",
+        "pt": "Retas paralelas e uma transversal"
+      },
+      "formula": "acute angle = every other acute angle\nobtuse angle = every other obtuse angle\nacute + obtuse $=180^\\circ$",
+      "note": {
+        "en": "Only two angle sizes appear (unless all are $90^\\circ$)",
+        "pt": "Só aparecem dois tamanhos de ângulo (a menos que todos sejam $90^\\circ$)"
+      }
+    }
+  ],
+  "ge-triangle-angles": [
+    {
+      "title": {
+        "en": "Angle sum",
+        "pt": "Soma dos ângulos"
+      },
+      "formula": "$\\angle A+\\angle B+\\angle C=180^\\circ$",
+      "note": {
+        "en": "True for every triangle",
+        "pt": "Vale para todo triângulo"
+      }
+    },
+    {
+      "title": {
+        "en": "Triangle inequality",
+        "pt": "Desigualdade triangular"
+      },
+      "formula": "$|a-b|<c<a+b$",
+      "note": {
+        "en": "Each side is less than the sum and more than the difference of the other two",
+        "pt": "Cada lado é menor que a soma e maior que a diferença dos outros dois"
+      }
+    },
+    {
+      "title": {
+        "en": "Exterior angle",
+        "pt": "Ângulo externo"
+      },
+      "formula": "$\\angle E=\\angle A+\\angle B$",
+      "note": {
+        "en": "Equals the sum of the two remote interior angles",
+        "pt": "Igual à soma dos dois ângulos internos não adjacentes"
+      }
+    },
+    {
+      "title": {
+        "en": "Sides and opposite angles",
+        "pt": "Lados e ângulos opostos"
+      },
+      "formula": "$a=b$\n$\\iff$ $\\angle A=\\angle B$\nlarger side $\\iff$ larger opposite angle",
+      "note": {
+        "en": "Equal sides face equal angles",
+        "pt": "Lados iguais ficam opostos a ângulos iguais"
+      }
+    },
+    {
+      "title": {
+        "en": "Types of triangles",
+        "pt": "Tipos de triângulo"
+      },
+      "formula": "equilateral: 3 equal sides, 3 angles of $60^\\circ$\nisosceles: 2 equal sides, 2 equal angles\nright: one angle of $90^\\circ$",
+      "note": {
+        "en": "A triangle can be both isosceles and right",
+        "pt": "Um triângulo pode ser isósceles e retângulo ao mesmo tempo"
+      }
+    }
+  ],
+  "vr-rc-inference": [
+    {
+      "title": {
+        "en": "Necessity test",
+        "pt": "Teste de necessidade"
+      },
+      "formula": "must be true → inference\ncould be true → not enough\ncould be false → not an inference",
+      "note": {
+        "en": "Pick only what follows necessarily from the passage",
+        "pt": "Escolha só o que decorre necessariamente do texto"
+      }
+    },
+    {
+      "title": {
+        "en": "No outside knowledge",
+        "pt": "Sem conhecimento externo"
+      },
+      "formula": "passage only",
+      "note": {
+        "en": "Do not add facts the author never states",
+        "pt": "Não acrescente fatos que o autor não afirma"
+      }
+    },
+    {
+      "title": {
+        "en": "Cautious wording",
+        "pt": "Linguagem cautelosa"
+      },
+      "formula": "some / may / can / often → more likely supported\nall / always / never / only → often too strong",
+      "note": {
+        "en": "Moderate claims are more often supported than extreme ones",
+        "pt": "Afirmações moderadas são mais sustentadas que as extremas"
+      }
+    }
+  ],
+  "ge-pythagorean": [
+    {
+      "title": {
+        "en": "Pythagorean theorem",
+        "pt": "Teorema de Pitágoras"
+      },
+      "formula": "$a^2+b^2=c^2$\n$c=\\sqrt{a^2+b^2}$\n$a=\\sqrt{c^2-b^2}$",
+      "note": {
+        "en": "$c$ is the hypotenuse, opposite the right angle",
+        "pt": "$c$ é a hipotenusa, oposta ao ângulo reto"
+      }
+    },
+    {
+      "title": {
+        "en": "45-45-90",
+        "pt": "45-45-90"
+      },
+      "formula": "leg : leg : hypotenuse $=x:x:x\\sqrt2$\nhypotenuse $=\\text{leg}\\cdot\\sqrt2$\nleg $=\\frac{\\text{hypotenuse}}{\\sqrt2}$",
+      "note": {
+        "en": "Isosceles right triangle",
+        "pt": "Triângulo retângulo isósceles"
+      }
+    },
+    {
+      "title": {
+        "en": "30-60-90",
+        "pt": "30-60-90"
+      },
+      "formula": "opposite $30^\\circ$ : opposite $60^\\circ$ : hypotenuse $=x:x\\sqrt3:2x$",
+      "note": {
+        "en": "$x$ faces $30^\\circ$, $x\\sqrt3$ faces $60^\\circ$, $2x$ is the hypotenuse",
+        "pt": "$x$ oposto a $30^\\circ$, $x\\sqrt3$ oposto a $60^\\circ$, $2x$ é a hipotenusa"
+      }
+    },
+    {
+      "title": {
+        "en": "Common triples",
+        "pt": "Ternos comuns"
+      },
+      "formula": "$3\\text{-}4\\text{-}5$\n$5\\text{-}12\\text{-}13$\n$8\\text{-}15\\text{-}17$\n$7\\text{-}24\\text{-}25$",
+      "note": {
+        "en": "Multiples of these also work, e.g. $6\\text{-}8\\text{-}10$",
+        "pt": "Múltiplos destes também valem, por exemplo $6\\text{-}8\\text{-}10$"
+      }
+    }
+  ],
+  "ge-triangle-area": [
+    {
+      "title": {
+        "en": "Triangle area",
+        "pt": "Área do triângulo"
+      },
+      "formula": "$A=\\frac12\\cdot b\\cdot h$\n$b=\\frac{2A}{h}$\n$h=\\frac{2A}{b}$",
+      "note": {
+        "en": "The height is perpendicular to the base",
+        "pt": "A altura é perpendicular à base"
+      }
+    },
+    {
+      "title": {
+        "en": "Right triangle area",
+        "pt": "Área do triângulo retângulo"
+      },
+      "formula": "$A=\\frac12\\cdot\\text{leg}_1\\cdot\\text{leg}_2$",
+      "note": {
+        "en": "The two legs are perpendicular, so one is the base and the other the height",
+        "pt": "Os dois catetos são perpendiculares, então um é a base e o outro a altura"
+      }
+    },
+    {
+      "title": {
+        "en": "Equilateral area",
+        "pt": "Área do equilátero"
+      },
+      "formula": "$A=\\frac{s^2\\sqrt3}{4}$",
+      "note": {
+        "en": "For side length $s$",
+        "pt": "Para lado $s$"
+      }
+    },
+    {
+      "title": {
+        "en": "Equilateral height",
+        "pt": "Altura do equilátero"
+      },
+      "formula": "$h=\\frac{s\\sqrt3}{2}$",
+      "note": {
+        "en": "Splits the triangle into two 30-60-90 triangles",
+        "pt": "Divide o triângulo em dois 30-60-90"
+      }
+    }
+  ],
+  "ge-similar-triangles": [
+    {
+      "title": {
+        "en": "Proportional sides",
+        "pt": "Lados proporcionais"
+      },
+      "formula": "$\\frac{a_1}{a_2}=\\frac{b_1}{b_2}$\n$\\frac{b_1}{b_2}=\\frac{c_1}{c_2}$\n$\\frac{c_1}{c_2}=k$",
+      "note": {
+        "en": "Same angles imply proportional sides; $k$ is the scale factor",
+        "pt": "Mesmos ângulos implicam lados proporcionais; $k$ é o fator de escala"
+      }
+    },
+    {
+      "title": {
+        "en": "Perimeter ratio",
+        "pt": "Razão dos perímetros"
+      },
+      "formula": "$\\frac{P_1}{P_2}=k$",
+      "note": {
+        "en": "Perimeters scale like the sides",
+        "pt": "Perímetros escalam como os lados"
+      }
+    },
+    {
+      "title": {
+        "en": "Area ratio",
+        "pt": "Razão das áreas"
+      },
+      "formula": "$\\frac{A_1}{A_2}=k^2$",
+      "note": {
+        "en": "Areas scale with the square of the side ratio. Example: sides $1:3$ gives areas $1:9$",
+        "pt": "Áreas escalam com o quadrado da razão dos lados. Exemplo: lados $1:3$ dá áreas $1:9$"
+      }
+    }
+  ],
+  "ge-quadrilaterals": [
+    {
+      "title": {
+        "en": "Rectangle",
+        "pt": "Retângulo"
+      },
+      "formula": "$A=bh$\n$P=2(b+h)$\ndiagonal $=\\sqrt{b^2+h^2}$",
+      "note": {
+        "en": "Area, perimeter and diagonal",
+        "pt": "Área, perímetro e diagonal"
+      }
+    },
+    {
+      "title": {
+        "en": "Square",
+        "pt": "Quadrado"
+      },
+      "formula": "$A=s^2$\n$P=4s$\n$d=s\\sqrt2$",
+      "note": {
+        "en": "Area, perimeter and diagonal",
+        "pt": "Área, perímetro e diagonal"
+      }
+    },
+    {
+      "title": {
+        "en": "Parallelogram",
+        "pt": "Paralelogramo"
+      },
+      "formula": "$A=bh$\n$P=2(a+b)$",
+      "note": {
+        "en": "Use the perpendicular height, not the slanted side",
+        "pt": "Use a altura perpendicular, não o lado inclinado"
+      }
+    },
+    {
+      "title": {
+        "en": "Trapezoid",
+        "pt": "Trapézio"
+      },
+      "formula": "$A=\\frac{(b_1+b_2)h}{2}$",
+      "note": {
+        "en": "Average of the two parallel bases times the height",
+        "pt": "Média das duas bases paralelas vezes a altura"
+      }
+    },
+    {
+      "title": {
+        "en": "Angle sum",
+        "pt": "Soma dos ângulos"
+      },
+      "formula": "any quadrilateral: angles sum to $360^\\circ$",
+      "note": {
+        "en": "A quadrilateral splits into two triangles: $2\\cdot180^\\circ$",
+        "pt": "Um quadrilátero se divide em dois triângulos: $2\\cdot180^\\circ$"
+      }
+    }
+  ],
+  "vr-tc-multi-blank": [
+    {
+      "title": {
+        "en": "Start with the clearest",
+        "pt": "Comece pela mais clara"
+      },
+      "formula": "easiest blank first → then the other blanks",
+      "note": {
+        "en": "Begin where the clue is strongest",
+        "pt": "Comece onde a pista é mais forte"
+      }
+    },
+    {
+      "title": {
+        "en": "Link the blanks",
+        "pt": "Ligue as lacunas"
+      },
+      "formula": "contrast word between blanks → blanks differ\nsupport word between blanks → blanks agree",
+      "note": {
+        "en": "Use contrast and support words to connect the blanks",
+        "pt": "Use palavras de contraste e apoio para ligar as lacunas"
+      }
+    },
+    {
+      "title": {
+        "en": "Coherence check",
+        "pt": "Checagem de coerência"
+      },
+      "formula": "all blanks right = 1 point\nany blank wrong = 0 points",
+      "note": {
+        "en": "All blanks must be right; there is no partial credit",
+        "pt": "Todas as lacunas precisam estar certas; não há crédito parcial"
+      }
+    }
+  ],
+  "ge-polygon-angles": [
+    {
+      "title": {
+        "en": "Interior angle sum",
+        "pt": "Soma dos ângulos internos"
+      },
+      "formula": "$S=(n-2)\\cdot180^\\circ$\nquadrilateral: $360^\\circ$\npentagon: $540^\\circ$\nhexagon: $720^\\circ$",
+      "note": {
+        "en": "For a polygon with $n$ sides",
+        "pt": "Para um polígono de $n$ lados"
+      }
+    },
+    {
+      "title": {
+        "en": "Regular interior angle",
+        "pt": "Ângulo interno regular"
+      },
+      "formula": "each interior angle $=\\frac{(n-2)\\cdot180^\\circ}{n}$",
+      "note": {
+        "en": "A regular polygon has all sides equal and all angles equal",
+        "pt": "Um polígono regular tem todos os lados iguais e todos os ângulos iguais"
+      }
+    },
+    {
+      "title": {
+        "en": "Exterior angles",
+        "pt": "Ângulos externos"
+      },
+      "formula": "sum of exterior angles $=360^\\circ$\nregular polygon: each exterior angle $=\\frac{360^\\circ}{n}$\ninterior + exterior $=180^\\circ$",
+      "note": {
+        "en": "Exterior angles always sum to $360^\\circ$",
+        "pt": "Os ângulos externos sempre somam $360^\\circ$"
+      }
+    }
+  ],
+  "di-tables-graphs": [
+    {
+      "title": {
+        "en": "Percent of total",
+        "pt": "Porcentagem do total"
+      },
+      "formula": "$\\frac{\\text{part}}{\\text{whole}}\\cdot100$",
+      "note": {
+        "en": "Read units and notes before computing",
+        "pt": "Leia unidades e notas antes de calcular"
+      }
+    },
+    {
+      "title": {
+        "en": "Circle graph slice",
+        "pt": "Fatia do gráfico de setores"
+      },
+      "formula": "amount $=\\frac{\\text{slice angle}}{360^\\circ}\\cdot T$\nslice angle $=\\frac{\\text{amount}}{T}\\cdot360^\\circ$",
+      "note": {
+        "en": "$T$ is the total represented by the whole circle",
+        "pt": "$T$ é o total representado pelo círculo inteiro"
+      }
+    },
+    {
+      "title": {
+        "en": "Scaled units",
+        "pt": "Unidades em escala"
+      },
+      "formula": "$\\text{value}=\\text{reading}\\cdot\\text{unit}$",
+      "note": {
+        "en": "Multiply by thousands or millions when the axis says so",
+        "pt": "Multiplique por milhares ou milhões quando o eixo indicar"
+      }
+    }
+  ],
+  "di-percent-graphs": [
+    {
+      "title": {
+        "en": "Percent change",
+        "pt": "Variação percentual"
+      },
+      "formula": "$\\frac{\\text{after}-\\text{before}}{\\text{before}}\\cdot100$\npositive $\\Rightarrow$ increase\nnegative $\\Rightarrow$ decrease",
+      "note": {
+        "en": "Divide by the earlier value",
+        "pt": "Divida pelo valor anterior"
+      }
+    },
+    {
+      "title": {
+        "en": "Value from a share",
+        "pt": "Valor a partir de uma fatia"
+      },
+      "formula": "$\\text{value}=\\%\\cdot\\text{total}$",
+      "note": {
+        "en": "Use the total of that same year",
+        "pt": "Use o total daquele mesmo ano"
+      }
+    },
+    {
+      "title": {
+        "en": "Average yearly increase",
+        "pt": "Aumento médio anual"
+      },
+      "formula": "$\\frac{\\text{end}-\\text{start}}{\\text{years}}$",
+      "note": {
+        "en": "An amount per year, not a percent",
+        "pt": "Uma quantidade por ano, não uma porcentagem"
+      }
+    }
+  ],
+  "st-mean": [
+    {
+      "title": {
+        "en": "Mean",
+        "pt": "Média"
+      },
+      "formula": "$\\text{mean}=\\frac{\\text{sum of the values}}{\\text{number of values}}$\nExample: $4, 7, 10$: $\\frac{4+7+10}{3}=7$",
+      "note": {
+        "en": "Sum divided by the number of values",
+        "pt": "Soma dividida pelo número de valores"
+      }
+    },
+    {
+      "title": {
+        "en": "Sum from mean",
+        "pt": "Soma a partir da média"
+      },
+      "formula": "$\\text{sum}=\\text{mean}\\cdot\\text{number of values}$\nExample: mean 12 of 5 values: sum $=60$",
+      "note": {
+        "en": "Turn averages into totals",
+        "pt": "Transforme médias em totais"
+      }
+    },
+    {
+      "title": {
+        "en": "Missing value",
+        "pt": "Valor que falta"
+      },
+      "formula": "$\\text{missing value}=\\text{mean}\\cdot n-\\text{sum of known values}$",
+      "note": {
+        "en": "Find the total first, then subtract what you know",
+        "pt": "Ache o total primeiro e depois subtraia o que você conhece"
+      }
+    }
+  ],
+  "st-weighted-frequency": [
+    {
+      "title": {
+        "en": "Weighted mean",
+        "pt": "Média ponderada"
+      },
+      "formula": "$\\text{mean}=\\frac{\\text{sum of (value}\\cdot\\text{frequency)}}{\\text{sum of frequencies}}$\nExample: 2 appears 3 times, 5 appears 1 time: $\\frac{2\\cdot3+5\\cdot1}{3+1}=\\frac{11}{4}$\n$\\frac{11}{4}=2.75$",
+      "note": {
+        "en": "Multiply each value by its frequency",
+        "pt": "Multiplique cada valor pela sua frequência"
+      }
+    },
+    {
+      "title": {
+        "en": "Combined mean",
+        "pt": "Média combinada"
+      },
+      "formula": "$\\text{combined mean}=\\frac{n_1\\cdot m_1+n_2\\cdot m_2}{n_1+n_2}$",
+      "note": {
+        "en": "$n_1, n_2$ are group sizes and $m_1, m_2$ their means. Closer to the mean of the larger group",
+        "pt": "$n_1, n_2$ são os tamanhos dos grupos e $m_1, m_2$ suas médias. Mais próxima da média do grupo maior"
+      }
+    }
+  ],
+  "vr-se-pairs": [
+    {
+      "title": {
+        "en": "Equivalent pair",
+        "pt": "Par equivalente"
+      },
+      "formula": "A and B give the same sentence meaning → correct pair",
+      "note": {
+        "en": "The two words need only give the same meaning in context",
+        "pt": "As duas palavras só precisam dar o mesmo sentido no contexto"
+      }
+    },
+    {
+      "title": {
+        "en": "False pair",
+        "pt": "Par falso"
+      },
+      "formula": "synonyms + ignore the clue → trap",
+      "note": {
+        "en": "A synonym pair that ignores the clue is a trap",
+        "pt": "Um par de sinônimos que ignora a pista é uma armadilha"
+      }
+    },
+    {
+      "title": {
+        "en": "Group choices",
+        "pt": "Agrupe as alternativas"
+      },
+      "formula": "6 choices → candidate pairs → test each pair against the clue",
+      "note": {
+        "en": "Sort the choices into pairs, then test each pair against the clue",
+        "pt": "Separe as alternativas em pares e teste cada par contra a pista"
+      }
+    }
+  ],
+  "st-median-mode": [
+    {
+      "title": {
+        "en": "Median position",
+        "pt": "Posição da mediana"
+      },
+      "formula": "$n$ odd: median = value in position $\\frac{n+1}{2}$\n$n$ even: median = average of positions $\\frac{n}{2}$ and $\\frac{n}{2}+1$",
+      "note": {
+        "en": "Sort the data first. Example: 7 values: position 4; 8 values: average of positions 4 and 5",
+        "pt": "Ordene os dados primeiro. Exemplo: 7 valores: posição 4; 8 valores: média das posições 4 e 5"
+      }
+    },
+    {
+      "title": {
+        "en": "Even count",
+        "pt": "Quantidade par"
+      },
+      "formula": "$n$ even: median $=\\frac{x_{n/2}+x_{n/2+1}}{2}$\nExample: $3, 5, 8, 12$: $\\frac{5+8}{2}=6.5$",
+      "note": {
+        "en": "Average the two middle values",
+        "pt": "Faça a média dos dois valores do meio"
+      }
+    },
+    {
+      "title": {
+        "en": "Mode",
+        "pt": "Moda"
+      },
+      "formula": "mode = the value that appears most often",
+      "note": {
+        "en": "There can be one mode, several modes, or no mode",
+        "pt": "Pode haver uma moda, várias modas ou nenhuma moda"
+      }
+    }
+  ],
+  "st-range-quartiles": [
+    {
+      "title": {
+        "en": "Range",
+        "pt": "Amplitude"
+      },
+      "formula": "$\\text{range}=\\text{maximum}-\\text{minimum}$",
+      "note": {
+        "en": "Largest minus smallest",
+        "pt": "Maior menos menor"
+      }
+    },
+    {
+      "title": {
+        "en": "Quartiles",
+        "pt": "Quartis"
+      },
+      "formula": "$Q_1=$ median of the lower half\n$Q_2=$ median of all the data\n$Q_3=$ median of the upper half",
+      "note": {
+        "en": "Medians of the lower and upper halves",
+        "pt": "Medianas das metades de baixo e de cima"
+      }
+    },
+    {
+      "title": {
+        "en": "Interquartile range",
+        "pt": "Intervalo interquartil"
+      },
+      "formula": "$\\text{IQR}=Q_3-Q_1$",
+      "note": {
+        "en": "Spread of the middle 50%",
+        "pt": "Dispersão dos 50% centrais"
+      }
+    }
+  ],
+  "st-boxplot-percentiles": [
+    {
+      "title": {
+        "en": "Boxplot",
+        "pt": "Boxplot"
+      },
+      "formula": "left whisker end: minimum\nleft edge of box: $Q_1$\nline inside box: median\nright edge of box: $Q_3$\nright whisker end: maximum",
+      "note": {
+        "en": "The box runs from $Q_1$ to $Q_3$",
+        "pt": "A caixa vai de $Q_1$ a $Q_3$"
+      }
+    },
+    {
+      "title": {
+        "en": "Sections",
+        "pt": "Seções"
+      },
+      "formula": "min to $Q_1$: about 25%\n$Q_1$ to median: about 25%\nmedian to $Q_3$: about 25%\n$Q_3$ to max: about 25%",
+      "note": {
+        "en": "Each of the four sections holds about a quarter of the data",
+        "pt": "Cada uma das quatro seções contém cerca de um quarto dos dados"
+      }
+    },
+    {
+      "title": {
+        "en": "Percentile count",
+        "pt": "Contagem por percentil"
+      },
+      "formula": "$\\text{count}=\\frac{p_2-p_1}{100}\\cdot N$",
+      "note": {
+        "en": "Number of data points between percentiles $p_1$ and $p_2$, out of $N$ points",
+        "pt": "Número de dados entre os percentis $p_1$ e $p_2$, de um total de $N$"
+      }
+    }
+  ],
+  "st-standard-deviation": [
+    {
+      "title": {
+        "en": "Standard deviation",
+        "pt": "Desvio padrão"
+      },
+      "formula": "SD $=\\sqrt{\\text{average of }(\\text{value}-\\text{mean})^2}$\nExample: $2, 4, 6$: mean 4; distances $-2, 0, 2$; squares $4, 0, 4$; average $\\frac{8}{3}$; SD $=\\sqrt{\\frac{8}{3}}\\approx1.63$",
+      "note": {
+        "en": "Typical distance from the mean. Steps: distance of each value from the mean, square, average, square root",
+        "pt": "Distância típica em relação à média. Passos: distância de cada valor até a média, quadrado, média, raiz quadrada"
+      }
+    },
+    {
+      "title": {
+        "en": "Adding a constant",
+        "pt": "Somar uma constante"
+      },
+      "formula": "SD of $(x+c)$ $=$ SD of $x$\nSD of $(x-c)$ $=$ SD of $x$",
+      "note": {
+        "en": "Shifting all values does not change the spread",
+        "pt": "Deslocar todos os valores não muda a dispersão"
+      }
+    },
+    {
+      "title": {
+        "en": "Multiplying by a constant",
+        "pt": "Multiplicar por uma constante"
+      },
+      "formula": "SD of $(kx)$ $=|k|\\cdot$ SD of $x$",
+      "note": {
+        "en": "Scaling all values scales the spread; the sign of $k$ does not matter",
+        "pt": "Escalar todos os valores escala a dispersão; o sinal de $k$ não importa"
+      }
+    },
+    {
+      "title": {
+        "en": "Comparing spreads",
+        "pt": "Comparar dispersões"
+      },
+      "formula": "values close together → small SD\nvalues spread out → large SD\nall values equal → SD $=0$",
+      "note": {
+        "en": "SD measures how spread out the data are",
+        "pt": "O desvio padrão mede o quanto os dados estão espalhados"
+      }
+    }
+  ],
+  "st-normal": [
+    {
+      "title": {
+        "en": "Empirical rule",
+        "pt": "Regra empírica"
+      },
+      "formula": "below $m-2d$: about 2%\n$m-2d$ to $m-d$: about 14%\n$m-d$ to $m$: about 34%\n$m$ to $m+d$: about 34%\n$m+d$ to $m+2d$: about 14%\nabove $m+2d$: about 2%",
+      "note": {
+        "en": "$m$ is the mean and $d$ the standard deviation. Each half adds to 50%",
+        "pt": "$m$ é a média e $d$ o desvio padrão. Cada metade soma 50%"
+      }
+    },
+    {
+      "title": {
+        "en": "Common bands",
+        "pt": "Faixas comuns"
+      },
+      "formula": "$m-d$ to $m+d$: about 68%\n$m-2d$ to $m+2d$: about 96%\nbelow $m$: 50%\nabove $m$: 50%",
+      "note": {
+        "en": "Add the pieces of the bands you need",
+        "pt": "Some os pedaços das faixas de que você precisa"
+      }
+    },
+    {
+      "title": {
+        "en": "z-score",
+        "pt": "Escore z"
+      },
+      "formula": "$z=\\frac{x-m}{d}$",
+      "note": {
+        "en": "Number of standard deviations from the mean",
+        "pt": "Número de desvios padrão a partir da média"
+      }
+    },
+    {
+      "title": {
+        "en": "Value from z",
+        "pt": "Valor a partir de z"
+      },
+      "formula": "$x=m+zd$\n$z>0$: above the mean\n$z<0$: below the mean",
+      "note": {
+        "en": "Move $z$ standard deviations from the mean",
+        "pt": "Ande $z$ desvios padrão a partir da média"
+      }
+    }
+  ],
+  "vr-rc-function": [
+    {
+      "title": {
+        "en": "Why is it here?",
+        "pt": "Por que está aqui?"
+      },
+      "formula": "sentence → role in the argument",
+      "note": {
+        "en": "Ask what the phrase does, not only what it says",
+        "pt": "Pergunte o que a frase faz, não só o que ela diz"
+      }
+    },
+    {
+      "title": {
+        "en": "Common roles",
+        "pt": "Papéis comuns"
+      },
+      "formula": "example / contrast / concession / evidence / conclusion",
+      "note": {
+        "en": "Match the choice's verb to that role",
+        "pt": "Associe o verbo da alternativa a esse papel"
+      }
+    },
+    {
+      "title": {
+        "en": "Context window",
+        "pt": "Janela de contexto"
+      },
+      "formula": "sentence before + target + sentence after",
+      "note": {
+        "en": "Read the sentences around the target",
+        "pt": "Leia as frases ao redor do trecho"
+      }
+    }
+  ],
+  "ge-circles": [
+    {
+      "title": {
+        "en": "Radius and diameter",
+        "pt": "Raio e diâmetro"
+      },
+      "formula": "$d=2r$\n$r=\\frac{d}{2}$",
+      "note": {
+        "en": "The diameter passes through the center",
+        "pt": "O diâmetro passa pelo centro"
+      }
+    },
+    {
+      "title": {
+        "en": "Circumference",
+        "pt": "Comprimento da circunferência"
+      },
+      "formula": "$C=2\\pi r$\n$2\\pi r=\\pi d$",
+      "note": {
+        "en": "Distance around the circle",
+        "pt": "Distância ao redor do círculo"
+      }
+    },
+    {
+      "title": {
+        "en": "Area",
+        "pt": "Área"
+      },
+      "formula": "$A=\\pi r^2$",
+      "note": {
+        "en": "Doubling the radius quadruples the area",
+        "pt": "Dobrar o raio quadruplica a área"
+      }
+    },
+    {
+      "title": {
+        "en": "Arc length",
+        "pt": "Comprimento do arco"
+      },
+      "formula": "$L=\\frac{\\theta}{360^\\circ}\\cdot2\\pi r$",
+      "note": {
+        "en": "$\\theta$ is the central angle; the arc is that fraction of the circumference",
+        "pt": "$\\theta$ é o ângulo central; o arco é essa fração da circunferência"
+      }
+    },
+    {
+      "title": {
+        "en": "Sector area",
+        "pt": "Área do setor"
+      },
+      "formula": "$S=\\frac{\\theta}{360^\\circ}\\cdot\\pi r^2$",
+      "note": {
+        "en": "$\\theta$ is the central angle; the sector is that fraction of the area",
+        "pt": "$\\theta$ é o ângulo central; o setor é essa fração da área"
+      }
+    }
+  ],
+  "cg-points-distance": [
+    {
+      "title": {
+        "en": "Distance",
+        "pt": "Distância"
+      },
+      "formula": "$d=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$",
+      "note": {
+        "en": "Pythagoras on the coordinate plane",
+        "pt": "Pitágoras no plano cartesiano"
+      }
+    },
+    {
+      "title": {
+        "en": "Midpoint",
+        "pt": "Ponto médio"
+      },
+      "formula": "$M=\\left(\\frac{x_1+x_2}{2},\\frac{y_1+y_2}{2}\\right)$",
+      "note": {
+        "en": "Average the x-coordinates and the y-coordinates",
+        "pt": "Faça a média das coordenadas x e das coordenadas y"
+      }
+    },
+    {
+      "title": {
+        "en": "Quadrants",
+        "pt": "Quadrantes"
+      },
+      "formula": "I: $(+,+)$ upper right\nII: $(-,+)$ upper left\nIII: $(-,-)$ lower left\nIV: $(+,-)$ lower right",
+      "note": {
+        "en": "Numbered counterclockwise from the upper right",
+        "pt": "Numerados no sentido anti-horário a partir do canto superior direito"
+      }
+    }
+  ],
+  "cg-lines-slope": [
+    {
+      "title": {
+        "en": "Slope",
+        "pt": "Inclinação"
+      },
+      "formula": "$m=\\frac{y_2-y_1}{x_2-x_1}$\n$\\frac{y_2-y_1}{x_2-x_1}=\\frac{\\text{rise}}{\\text{run}}$",
+      "note": {
+        "en": "Rise over run",
+        "pt": "Subida sobre avanço"
+      }
+    },
+    {
+      "title": {
+        "en": "Slope signs",
+        "pt": "Sinais da inclinação"
+      },
+      "formula": "$m>0$: rises to the right\n$m<0$: falls to the right\n$m=0$: horizontal\nvertical line: slope undefined",
+      "note": {
+        "en": "Read the line from left to right",
+        "pt": "Leia a reta da esquerda para a direita"
+      }
+    },
+    {
+      "title": {
+        "en": "Slope-intercept form",
+        "pt": "Forma reduzida"
+      },
+      "formula": "$y=mx+b$",
+      "note": {
+        "en": "$m$ is the slope; $b$ is the y-intercept",
+        "pt": "$m$ é a inclinação; $b$ é onde a reta corta o eixo y"
+      }
+    },
+    {
+      "title": {
+        "en": "Parallel and perpendicular",
+        "pt": "Paralelas e perpendiculares"
+      },
+      "formula": "parallel: $m_1=m_2$\nperpendicular: $m_1\\cdot m_2=-1$",
+      "note": {
+        "en": "Perpendicular slopes are negative reciprocals, e.g. $2$ and $-\\frac{1}{2}$",
+        "pt": "Inclinações perpendiculares são inversas e de sinais opostos, por exemplo $2$ e $-\\frac{1}{2}$"
+      }
+    }
+  ],
+  "pr-sets-venn": [
+    {
+      "title": {
+        "en": "Union",
+        "pt": "União"
+      },
+      "formula": "$|A\\text{ or }B|=|A|+|B|-|A\\text{ and }B|$",
+      "note": {
+        "en": "\"A or B\" counts everyone in A, in B, or in both. Subtract the overlap counted twice",
+        "pt": "\"A ou B\" conta todos em A, em B ou nos dois. Subtraia a interseção contada duas vezes"
+      }
+    },
+    {
+      "title": {
+        "en": "Total",
+        "pt": "Total"
+      },
+      "formula": "$T=\\text{only }A+\\text{only }B+\\text{both}+\\text{neither}$",
+      "note": {
+        "en": "The four regions add up to the total",
+        "pt": "As quatro regiões somam o total"
+      }
+    },
+    {
+      "title": {
+        "en": "Only A and only B",
+        "pt": "Só A e só B"
+      },
+      "formula": "$\\text{only }A=|A|-|A\\text{ and }B|$\n$\\text{only }B=|B|-|A\\text{ and }B|$",
+      "note": {
+        "en": "Remove the overlap from each set",
+        "pt": "Tire a interseção de cada conjunto"
+      }
+    }
+  ],
+  "vr-se-traps": [
+    {
+      "title": {
+        "en": "Tone filter",
+        "pt": "Filtro de tom"
+      },
+      "formula": "(+) blank → keep positive choices\n(−) blank → keep negative choices",
+      "note": {
+        "en": "Eliminate choices with the wrong charge",
+        "pt": "Elimine alternativas com a carga errada"
+      }
+    },
+    {
+      "title": {
+        "en": "Signal words",
+        "pt": "Palavras-sinal"
+      },
+      "formula": "but / although → sentence turns\nand / indeed → sentence continues",
+      "note": {
+        "en": "Check whether the sentence turns or continues",
+        "pt": "Veja se a frase vira ou continua"
+      }
+    },
+    {
+      "title": {
+        "en": "Lone word",
+        "pt": "Palavra solitária"
+      },
+      "formula": "fits but no partner → wrong",
+      "note": {
+        "en": "A choice without an equivalent partner is usually a trap",
+        "pt": "Uma alternativa sem parceira equivalente costuma ser armadilha"
+      }
+    }
+  ],
+  "pr-basic": [
+    {
+      "title": {
+        "en": "Probability",
+        "pt": "Probabilidade"
+      },
+      "formula": "$P=\\frac{\\text{favorable outcomes}}{\\text{total outcomes}}$",
+      "note": {
+        "en": "Outcomes you want over all possible outcomes",
+        "pt": "Resultados desejados sobre todos os possíveis"
+      }
+    },
+    {
+      "title": {
+        "en": "Complement",
+        "pt": "Complemento"
+      },
+      "formula": "$P(\\text{not }A)=1-P(A)$\n$P(A)=1-P(\\text{not }A)$",
+      "note": {
+        "en": "A and not A add up to 1",
+        "pt": "A e não A somam 1"
+      }
+    },
+    {
+      "title": {
+        "en": "Bounds",
+        "pt": "Limites"
+      },
+      "formula": "$0\\le P\\le1$\n$P=0$: impossible\n$P=1$: certain",
+      "note": {
+        "en": "0 is impossible and 1 is certain",
+        "pt": "0 é impossível e 1 é certo"
+      }
+    }
+  ],
+  "pr-events": [
+    {
+      "title": {
+        "en": "Or",
+        "pt": "Ou"
+      },
+      "formula": "$P(A\\text{ or }B)=P(A)+P(B)-P(A\\text{ and }B)$",
+      "note": {
+        "en": "Subtract the overlap",
+        "pt": "Subtraia a interseção"
+      }
+    },
+    {
+      "title": {
+        "en": "Mutually exclusive",
+        "pt": "Mutuamente exclusivos"
+      },
+      "formula": "$P(A\\text{ and }B)=0$\n$P(A\\text{ or }B)=P(A)+P(B)$",
+      "note": {
+        "en": "The events cannot happen together",
+        "pt": "Os eventos não podem acontecer juntos"
+      }
+    },
+    {
+      "title": {
+        "en": "Independent and",
+        "pt": "E independente"
+      },
+      "formula": "$P(A\\text{ and }B)=P(A)\\cdot P(B)$",
+      "note": {
+        "en": "When one event does not affect the other",
+        "pt": "Quando um evento não afeta o outro"
+      }
+    }
+  ],
+  "pr-independent": [
+    {
+      "title": {
+        "en": "Independent events",
+        "pt": "Eventos independentes"
+      },
+      "formula": "$P(A\\text{ and }B)=P(A)\\cdot P(B)$\n$P(A\\text{ and }B\\text{ and }C)=P(A)\\cdot P(B)\\cdot P(C)$",
+      "note": {
+        "en": "Multiply the probabilities",
+        "pt": "Multiplique as probabilidades"
+      }
+    },
+    {
+      "title": {
+        "en": "Without replacement",
+        "pt": "Sem reposição"
+      },
+      "formula": "$P(\\text{both})=\\frac{k}{n}\\cdot\\frac{k-1}{n-1}$",
+      "note": {
+        "en": "Both counts drop by one after the first draw",
+        "pt": "As duas contagens caem um após a primeira retirada"
+      }
+    },
+    {
+      "title": {
+        "en": "With replacement",
+        "pt": "Com reposição"
+      },
+      "formula": "$P(\\text{both})=\\frac{k}{n}\\cdot\\frac{k}{n}$",
+      "note": {
+        "en": "The counts stay the same when the item is put back",
+        "pt": "As contagens continuam iguais quando o item é devolvido"
+      }
+    },
+    {
+      "title": {
+        "en": "At least one",
+        "pt": "Pelo menos um"
+      },
+      "formula": "$P(\\text{at least one})=1-P(\\text{none})$",
+      "note": {
+        "en": "Subtract the probability that none happen",
+        "pt": "Subtraia a probabilidade de nenhum acontecer"
+      }
+    }
+  ],
+  "pr-counting": [
+    {
+      "title": {
+        "en": "Counting principle",
+        "pt": "Princípio da contagem"
+      },
+      "formula": "$N=a\\cdot b\\cdot c\\cdots$",
+      "note": {
+        "en": "Multiply the options at each stage",
+        "pt": "Multiplique as opções de cada etapa"
+      }
+    },
+    {
+      "title": {
+        "en": "Factorial",
+        "pt": "Fatorial"
+      },
+      "formula": "$n!=n\\cdot(n-1)\\cdots2\\cdot1$\nExample: $5!=5\\cdot4\\cdot3\\cdot2\\cdot1$, which is $120$",
+      "note": {
+        "en": "Number of ways to order $n$ distinct items",
+        "pt": "Número de maneiras de ordenar $n$ itens distintos"
+      }
+    },
+    {
+      "title": {
+        "en": "Zero factorial",
+        "pt": "Fatorial de zero"
+      },
+      "formula": "$0!=1$",
+      "note": {
+        "en": "One way to arrange nothing",
+        "pt": "Uma maneira de arranjar nada"
+      }
+    }
+  ],
+  "pr-perm-comb": [
+    {
+      "title": {
+        "en": "Permutation (order matters)",
+        "pt": "Permutação (a ordem importa)"
+      },
+      "formula": "$P(n,k)=\\frac{n!}{(n-k)!}$\nExample: $P(5,2)=\\frac{5!}{3!}$\n$\\frac{5!}{3!}=20$",
+      "note": {
+        "en": "Arrangements of $k$ items chosen from $n$, where order matters",
+        "pt": "Arranjos de $k$ itens escolhidos entre $n$, em que a ordem importa"
+      }
+    },
+    {
+      "title": {
+        "en": "Combination (order does not matter)",
+        "pt": "Combinação (a ordem não importa)"
+      },
+      "formula": "$C(n,k)=\\frac{n!}{k!(n-k)!}$\nExample: $C(5,2)=\\frac{5!}{2!\\cdot3!}$\n$\\frac{5!}{2!\\cdot3!}=10$",
+      "note": {
+        "en": "Groups of $k$ items chosen from $n$, where order does not matter",
+        "pt": "Grupos de $k$ itens escolhidos entre $n$, em que a ordem não importa"
+      }
+    },
+    {
+      "title": {
+        "en": "Relation between them",
+        "pt": "Relação entre elas"
+      },
+      "formula": "$P(n,k)=C(n,k)\\cdot k!$",
+      "note": {
+        "en": "Each group of $k$ can be ordered in $k!$ ways",
+        "pt": "Cada grupo de $k$ pode ser ordenado de $k!$ maneiras"
+      }
+    },
+    {
+      "title": {
+        "en": "Symmetry",
+        "pt": "Simetria"
+      },
+      "formula": "$C(n,k)=C(n,n-k)$\nExample: $C(10,8)=C(10,2)$\n$C(10,2)=45$",
+      "note": {
+        "en": "Choosing $k$ is the same as leaving out $n-k$",
+        "pt": "Escolher $k$ é o mesmo que deixar de fora $n-k$"
+      }
+    }
+  ],
+  "vr-rc-vocab-context": [
+    {
+      "title": {
+        "en": "Substitution test",
+        "pt": "Teste de substituição"
+      },
+      "formula": "replace → same meaning? yes → keep\nreplace → meaning changes? → eliminate",
+      "note": {
+        "en": "Swap in each choice and check that the meaning stays the same",
+        "pt": "Troque por cada alternativa e veja se o sentido continua o mesmo"
+      }
+    },
+    {
+      "title": {
+        "en": "Secondary senses",
+        "pt": "Sentidos secundários"
+      },
+      "formula": "common word, uncommon sense",
+      "note": {
+        "en": "The test often uses a less familiar meaning",
+        "pt": "A prova costuma cobrar um sentido menos conhecido"
+      }
+    },
+    {
+      "title": {
+        "en": "Connotation",
+        "pt": "Conotação"
+      },
+      "formula": "meaning + tone",
+      "note": {
+        "en": "Keep both the sense and the attitude of the original",
+        "pt": "Mantenha o sentido e a atitude do original"
+      }
+    }
+  ],
+  "fs-functions": [
+    {
+      "title": {
+        "en": "Evaluating a function",
+        "pt": "Avaliar uma função"
+      },
+      "formula": "$f(a)$: replace every $x$ with $a$\nExample: $f(x)=2x+1$. $f(3)=2\\cdot3+1$\n$2\\cdot3+1=7$",
+      "note": {
+        "en": "Replace every $x$ with $a$",
+        "pt": "Troque todo $x$ por $a$"
+      }
+    },
+    {
+      "title": {
+        "en": "Composition",
+        "pt": "Composição"
+      },
+      "formula": "$f(g(x))$: compute $g(x)$ first, then apply $f$",
+      "note": {
+        "en": "Compute the inner function first",
+        "pt": "Calcule a função de dentro primeiro"
+      }
+    },
+    {
+      "title": {
+        "en": "Solving for the input",
+        "pt": "Achar a entrada"
+      },
+      "formula": "$f(x)=c$: set the formula equal to $c$ and solve for $x$",
+      "note": {
+        "en": "Work backwards from the output",
+        "pt": "Trabalhe de trás para frente a partir da saída"
+      }
+    }
+  ],
+  "fs-sequences": [
+    {
+      "title": {
+        "en": "Arithmetic sequence",
+        "pt": "Progressão aritmética"
+      },
+      "formula": "$a_n=a_1+(n-1)d$",
+      "note": {
+        "en": "Add the same difference $d$ each step",
+        "pt": "Some a mesma diferença $d$ a cada passo"
+      }
+    },
+    {
+      "title": {
+        "en": "Geometric sequence",
+        "pt": "Progressão geométrica"
+      },
+      "formula": "$a_n=a_1\\cdot r^{n-1}$",
+      "note": {
+        "en": "Multiply by the same ratio $r$ each step",
+        "pt": "Multiplique pela mesma razão $r$ a cada passo"
+      }
+    },
+    {
+      "title": {
+        "en": "Sum from 1 to n",
+        "pt": "Soma de 1 a n"
+      },
+      "formula": "$1+2+\\cdots+n=\\frac{n(n+1)}{2}$",
+      "note": {
+        "en": "Sum of the first $n$ positive integers",
+        "pt": "Soma dos $n$ primeiros inteiros positivos"
+      }
+    },
+    {
+      "title": {
+        "en": "Arithmetic sum",
+        "pt": "Soma da PA"
+      },
+      "formula": "$S=n\\cdot\\frac{a_1+a_n}{2}$",
+      "note": {
+        "en": "Count times the average of the ends",
+        "pt": "Quantidade vezes a média das pontas"
+      }
+    },
+    {
+      "title": {
+        "en": "Counting terms",
+        "pt": "Contar termos"
+      },
+      "formula": "$n=\\frac{\\text{last}-\\text{first}}{d}+1$",
+      "note": {
+        "en": "Add 1 to include both ends",
+        "pt": "Some 1 para incluir as duas pontas"
+      }
+    }
+  ],
+  "ge-solids": [
+    {
+      "title": {
+        "en": "Rectangular box",
+        "pt": "Paralelepípedo"
+      },
+      "formula": "$V=lwh$\n$S=2(lw+lh+wh)$\ndiagonal $=\\sqrt{l^2+w^2+h^2}$",
+      "note": {
+        "en": "Volume, surface area and diagonal",
+        "pt": "Volume, área da superfície e diagonal"
+      }
+    },
+    {
+      "title": {
+        "en": "Cube",
+        "pt": "Cubo"
+      },
+      "formula": "$V=s^3$\n$S=6s^2$\ndiagonal $=s\\sqrt3$",
+      "note": {
+        "en": "Six equal square faces",
+        "pt": "Seis faces quadradas iguais"
+      }
+    },
+    {
+      "title": {
+        "en": "Cylinder volume",
+        "pt": "Volume do cilindro"
+      },
+      "formula": "$V=\\pi r^2h$",
+      "note": {
+        "en": "Base area times height",
+        "pt": "Área da base vezes altura"
+      }
+    },
+    {
+      "title": {
+        "en": "Cylinder surface",
+        "pt": "Superfície do cilindro"
+      },
+      "formula": "$S=2\\pi r^2+2\\pi rh$",
+      "note": {
+        "en": "Two bases plus the lateral surface",
+        "pt": "Duas bases mais a superfície lateral"
+      }
+    }
+  ],
+  "cg-graphs-functions": [
+    {
+      "title": {
+        "en": "Vertical shift",
+        "pt": "Deslocamento vertical"
+      },
+      "formula": "$f(x)+k$: up by $k$\n$f(x)-k$: down by $k$",
+      "note": {
+        "en": "$k>0$",
+        "pt": "$k>0$"
+      }
+    },
+    {
+      "title": {
+        "en": "Horizontal shift",
+        "pt": "Deslocamento horizontal"
+      },
+      "formula": "$f(x-h)$: right by $h$\n$f(x+h)$: left by $h$",
+      "note": {
+        "en": "$h>0$; the horizontal direction is opposite to the sign inside",
+        "pt": "$h>0$; a direção horizontal é contrária ao sinal de dentro"
+      }
+    },
+    {
+      "title": {
+        "en": "Reflections",
+        "pt": "Reflexões"
+      },
+      "formula": "$-f(x)$: across the x-axis\n$f(-x)$: across the y-axis",
+      "note": {
+        "en": "The minus outside flips vertically; the minus inside flips horizontally",
+        "pt": "O menos fora inverte na vertical; o menos dentro inverte na horizontal"
+      }
+    },
+    {
+      "title": {
+        "en": "Parabola vertex",
+        "pt": "Vértice da parábola"
+      },
+      "formula": "$y=a(x-h)^2+k$: vertex $(h,k)$\n$a>0$: opens upward\n$a<0$: opens downward",
+      "note": {
+        "en": "Vertex form shows the vertex directly",
+        "pt": "A forma do vértice mostra o vértice diretamente"
+      }
+    }
+  ],
+  "qc-strategy": [
+    {
+      "title": {
+        "en": "Test numbers",
+        "pt": "Números de teste"
+      },
+      "formula": "$0,\\ 1,\\ -1,\\ \\frac12,\\ 100$",
+      "note": {
+        "en": "Look for a case that changes the relationship",
+        "pt": "Procure um caso que mude a relação"
+      }
+    },
+    {
+      "title": {
+        "en": "Safe operations",
+        "pt": "Operações seguras"
+      },
+      "formula": "$A+c$ vs $B+c$: same relationship\n$A-c$ vs $B-c$: same relationship\n$cA$ vs $cB$, $c>0$: same relationship\n$cA$ vs $cB$, $c<0$: relationship reverses",
+      "note": {
+        "en": "Add or subtract freely; multiplying by a negative reverses the comparison",
+        "pt": "Some ou subtraia livremente; multiplicar por um negativo inverte a comparação"
+      }
+    },
+    {
+      "title": {
+        "en": "Same numerator",
+        "pt": "Mesmo numerador"
+      },
+      "formula": "$\\frac{a}{b}>\\frac{a}{c}\\iff b<c$",
+      "note": {
+        "en": "For positive $a,b,c$, the smaller denominator wins",
+        "pt": "Para $a,b,c$ positivos, o menor denominador vence"
+      }
+    }
+  ],
+  "vr-rc-arguments": [
+    {
+      "title": {
+        "en": "Argument structure",
+        "pt": "Estrutura do argumento"
+      },
+      "formula": "premises + assumption → conclusion",
+      "note": {
+        "en": "Find the unstated link between evidence and conclusion",
+        "pt": "Ache a ligação não dita entre evidência e conclusão"
+      }
+    },
+    {
+      "title": {
+        "en": "Strengthen / weaken",
+        "pt": "Fortalecer / enfraquecer"
+      },
+      "formula": "supports the assumption → strengthens\nattacks the assumption → weakens",
+      "note": {
+        "en": "The right choice acts on the gap in the argument",
+        "pt": "A alternativa certa age sobre a lacuna do argumento"
+      }
+    },
+    {
+      "title": {
+        "en": "Negation test",
+        "pt": "Teste da negação"
+      },
+      "formula": "negate assumption → conclusion fails",
+      "note": {
+        "en": "If negating it breaks the argument, it is the assumption",
+        "pt": "Se negar quebra o argumento, esse é o pressuposto"
+      }
+    }
+  ]
 }

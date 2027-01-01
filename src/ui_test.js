@@ -3984,6 +3984,43 @@ const covers = (txts, N) => { let next = 1; for (const x of txts) { const m = /^
     return true;
   }), 'v2.1.19: Reading the figure scale.py example');
 
+  console.log('89) v2.1.20: figure viewer + Formulas selected subject contrast');
+  ok(await p.evaluate(() => {
+    TAB = 'quant'; GRE.sec = 'today';
+    SIDE.tab = 'formulas';
+    SIDE.formulaSubject = 'ge-triangle-area';
+    SIDE.formulaMenu = false; SIDE.formulaQ = ''; SIDE.formulaHi = -1;
+    P.settings.formulaSubjectSort = 'az';
+    paintSidePanel();
+    const fig = document.querySelector('#sidedrawer .side-figs .mdgraph');
+    if (!fig || !fig.querySelector('svg')) return 'no-fig';
+    if (!fig.querySelector('.fig-expand')) return 'no-hint';
+    fig.click();
+    if (!FIGVIEW.open || document.getElementById('figview').hidden) return 'not-open';
+    if (!document.querySelector('#figview-frame svg')) return 'no-clone';
+    figViewZoom(1);
+    if (!(FIGVIEW.scale > 1)) return 'no-zoom';
+    document.querySelector('[data-act=figview-close]').click();
+    if (FIGVIEW.open || !document.getElementById('figview').hidden) return 'not-closed';
+    SIDE.formulaMenu = true; SIDE.formulaQ = ''; SIDE.formulaHi = -1;
+    paintSidePanel();
+    const on = document.querySelector('#side-fsubj-list .side-fcombo-opt.on');
+    if (!on || on.getAttribute('data-v') !== 'ge-triangle-area') return 'no-on';
+    if (!on.querySelector('.side-fcombo-check') || !/✓/.test(on.textContent || '')) return 'no-check';
+    const cs = getComputedStyle(on);
+    if (!/inset/i.test(cs.boxShadow || '')) return 'no-bar:' + (cs.boxShadow || '');
+    const bg = cs.backgroundColor || '';
+    if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') return 'no-bg';
+    P.settings.formulaSubjectSort = 'curriculum';
+    paintSidePanel();
+    const onCur = document.querySelector('#side-fsubj-list .side-fcombo-opt.on');
+    if (!onCur || onCur.getAttribute('data-v') !== 'ge-triangle-area') return 'no-on-cur';
+    if (!onCur.querySelector('.side-fcombo-check') || !/✓/.test(onCur.textContent || '')) return 'no-check-cur';
+    const csCur = getComputedStyle(onCur);
+    if (!/inset/i.test(csCur.boxShadow || '')) return 'no-bar-cur';
+    return true;
+  }), 'v2.1.20: fig viewer + selected subject fill/check (A–Z & Curriculum)');
+
   await p.close();
 
   await b.close();

@@ -11,8 +11,7 @@ import (
 )
 
 // skipEqTokens are sequences that contain '=' but are not equality operators.
-// Longer tokens must be listed before shorter prefixes (\Leftrightarrow before
-// \Rightarrow, \leq before \le).
+// Longer tokens must be listed before shorter prefixes.
 var skipEqTokens = []*regexp.Regexp{
 	regexp.MustCompile(`\\Leftrightarrow`),
 	regexp.MustCompile(`\\Rightarrow`),
@@ -23,6 +22,9 @@ var skipEqTokens = []*regexp.Regexp{
 	regexp.MustCompile(`\\geq`),
 	regexp.MustCompile(`\\le([^a-zA-Z]|$)`),
 	regexp.MustCompile(`\\ge([^a-zA-Z]|$)`),
+	regexp.MustCompile(`≤`),
+	regexp.MustCompile(`≥`),
+	regexp.MustCompile(`≠`),
 	regexp.MustCompile(`<=`),
 	regexp.MustCompile(`>=`),
 	regexp.MustCompile(`==`),
@@ -33,11 +35,51 @@ var skipEqTokens = []*regexp.Regexp{
 var (
 	displayMathRe = regexp.MustCompile(`(?s)\$\$(.+?)\$\$`)
 	inlineMathRe  = regexp.MustCompile(`(?s)\$(.+?)\$`)
-	outsideChainRe = regexp.MustCompile(`[^\s=$,;]{1,40}\s*=\s*[^\s=$,;]{1,40}\s*=\s*[^\s=$,;]{1,40}`)
+	soWordRe = regexp.MustCompile(`(?i)(?:So|Then|Hence|Thus|Então|Logo|Portanto)\s+`)
 )
 
+// splitSentences splits on ". ", "! ", "? " (Go regexp has no lookbehind).
+func splitSentences(line string) []string {
+	var out []string
+	start := 0
+	for i := 0; i < len(line); i++ {
+		c := line[i]
+		if (c == '.' || c == '!' || c == '?') && i+1 < len(line) && (line[i+1] == ' ' || line[i+1] == '\t') {
+			out = append(out, strings.TrimSpace(line[start:i+1]))
+			// skip spaces
+			j := i + 1
+			for j < len(line) && (line[j] == ' ' || line[j] == '\t') {
+				j++
+			}
+			start = j
+			i = j - 1
+		}
+	}
+	if start < len(line) {
+		if tail := strings.TrimSpace(line[start:]); tail != "" {
+			out = append(out, tail)
+		}
+	}
+	return out
+}
+
 func maskSkipEquals(s string) string {
-	out := s
+	// Protect factorial "n!=" / "n! =" so "!=" is not treated as inequality.
+	protected := make([]byte, len(s))
+	copy(protected, s)
+	for i := 0; i+1 < len(s); i++ {
+		if s[i] == '!' && s[i+1] == '=' {
+			if i > 0 {
+				prev := s[i-1]
+				if (prev >= '0' && prev <= '9') || prev == ')' {
+					protected[i] = ' '
+					// keep '=' as a real equality sign
+					continue
+				}
+			}
+		}
+	}
+	out := string(protected)
 	for _, re := range skipEqTokens {
 		out = re.ReplaceAllStringFunc(out, func(m string) string {
 			return strings.Repeat(" ", utf8.RuneCountInString(m))
@@ -51,7 +93,6 @@ func countEqualitySigns(s string) int {
 }
 
 // extractMathRegions returns inner TeX of $$...$$ and $...$ spans.
-// Display math is taken first so the inner dollars are not parsed as inline math.
 func extractMathRegions(s string) []string {
 	var regions []string
 	masked := []byte(s)
@@ -68,9 +109,21 @@ func extractMathRegions(s string) []string {
 	return regions
 }
 
-func stripMathRegions(s string) string {
-	out := displayMathRe.ReplaceAllString(s, " ")
-	out = inlineMathRe.ReplaceAllString(out, " ")
+func stripMathDelimiters(s string) string {
+	out := displayMathRe.ReplaceAllStringFunc(s, func(m string) string {
+		sub := displayMathRe.FindStringSubmatch(m)
+		if len(sub) > 1 {
+			return " " + sub[1] + " "
+		}
+		return " "
+	})
+	out = inlineMathRe.ReplaceAllStringFunc(out, func(m string) string {
+		sub := inlineMathRe.FindStringSubmatch(m)
+		if len(sub) > 1 {
+			return " " + sub[1] + " "
+		}
+		return " "
+	})
 	return out
 }
 
@@ -84,10 +137,71 @@ func chainedMathIn(s string) []string {
 	return hits
 }
 
-func chainedOutsideMathIn(s string) []string {
-	stripped := stripMathRegions(s)
-	stripped = maskSkipEquals(stripped)
-	return outsideChainRe.FindAllString(stripped, -1)
+func hasSentenceTerminator(s string) bool {
+	return strings.ContainsAny(s, ".!?")
+}
+
+// multiEqUnits returns sentences (always) and undivided lines (no .!?) with 2+ '='
+// after stripping LaTeX delimiters. Comparison operators ≤ ≥ ≠ and "==" are ignored.
+func multiEqUnits(s string) []string {
+	text := stripMathDelimiters(s)
+	var hits []string
+	for _, line := range strings.Split(text, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		if !hasSentenceTerminator(line) && countEqualitySigns(line) >= 2 {
+			hits = append(hits, "line: "+trimHit(line))
+		}
+		for _, sent := range splitSentences(line) {
+			if countEqualitySigns(sent) >= 2 {
+				hits = append(hits, "sentence: "+trimHit(sent))
+			}
+		}
+	}
+	return hits
+}
+
+func soRestateHits(s string) []string {
+	// Detect "= MID. So MID =" without regexp backreferences (RE2).
+	text := stripMathDelimiters(s)
+	var hits []string
+	for _, m := range soWordRe.FindAllStringIndex(text, -1) {
+		soStart, soEnd := m[0], m[1]
+		eq := strings.LastIndex(text[:soStart], "=")
+		if eq < 0 {
+			continue
+		}
+		mid := strings.TrimSpace(text[eq+1 : soStart])
+		mid = strings.Trim(mid, ".")
+		mid = strings.TrimSpace(mid)
+		if mid == "" || len(mid) > 80 {
+			continue
+		}
+		rest := strings.TrimSpace(text[soEnd:])
+		if !strings.HasPrefix(rest, mid) {
+			continue
+		}
+		after := strings.TrimSpace(rest[len(mid):])
+		if !strings.HasPrefix(after, "=") {
+			continue
+		}
+		end := soEnd + len(mid) + 8
+		if end > len(text) {
+			end = len(text)
+		}
+		hits = append(hits, "so-restate: "+trimHit(text[eq:end]))
+	}
+	return hits
+}
+
+func trimHit(s string) string {
+	s = strings.Join(strings.Fields(s), " ")
+	if len(s) > 160 {
+		return s[:160] + "…"
+	}
+	return s
 }
 
 func walkJSONStrings(v any, path string, fn func(path, s string)) {
@@ -130,16 +244,18 @@ func TestCountEqualitySignsHeuristic(t *testing.T) {
 		{`x \ge 2`, 0},
 		{`x \geq 2`, 0},
 		{`x \neq 2`, 0},
+		{`x ≤ 2`, 0},
+		{`x ≥ 2`, 0},
+		{`x ≠ 2`, 0},
 		{`a <= b`, 0},
 		{`a >= b`, 0},
 		{`a == b`, 0},
 		{`a != b`, 0},
 		{`a := b`, 0},
 		{`A-B=0 \Rightarrow A=B`, 2},
-		{`a=b \Leftrightarrow b=a`, 2},
-		{`a=b \iff b=a`, 2},
 		{`n = d\cdot q + r \qquad 0 \le r < d`, 1},
 		{`C=2\pi r=\pi d`, 2},
+		{`5!=5\cdot4\cdot3\cdot2\cdot1=120`, 2},
 	}
 	for _, tc := range cases {
 		if got := countEqualitySigns(tc.in); got != tc.want {
@@ -158,14 +274,33 @@ func TestChainedMathDetector(t *testing.T) {
 	if hits := chainedMathIn(`$$C=2\pi r=\pi d$$`); len(hits) != 1 {
 		t.Fatalf("display identity chain not flagged: %v", hits)
 	}
+	if hits := chainedMathIn(`$5!=5\cdot4\cdot3\cdot2\cdot1=120$`); len(hits) != 1 {
+		t.Fatalf("factorial chain not flagged: %v", hits)
+	}
 	if hits := chainedMathIn(`$A-B=0$ $\Rightarrow$ $A=B$`); len(hits) != 0 {
 		t.Fatalf("split implication flagged: %v", hits)
 	}
-	if hits := chainedOutsideMathIn(`even = $2k$, odd = $2k+1$`); len(hits) != 0 {
-		t.Fatalf("separate prose assignments flagged: %v", hits)
+}
+
+func TestMultiEqSentenceAndLineDetector(t *testing.T) {
+	// Two sentences, one '=' each — OK even on one physical line.
+	if hits := multiEqUnits(`$KM = 2$. KN is KM + MN, which is $2 + 8$, so $KN = 10$.`); len(hits) != 0 {
+		t.Fatalf("separate sentences flagged: %v", hits)
 	}
-	if hits := chainedOutsideMathIn(`so x = 2 = y on the line`); len(hits) != 1 {
-		t.Fatalf("prose chain not flagged: %v", hits)
+	// One sentence with two '=' — bad.
+	if hits := multiEqUnits(`Adding: $8 + (-3) = 8 - 3 = 5$.`); len(hits) == 0 {
+		t.Fatalf("two equals in one sentence not flagged")
+	}
+	// Undivided line (no .!?) with two '=' — bad.
+	if hits := multiEqUnits(`$5!=5\cdot4\cdot3\cdot2\cdot1=120$`); len(hits) == 0 {
+		t.Fatalf("undivided factorial line not flagged")
+	}
+	// So-restating pattern — bad.
+	if hits := soRestateHits(`$KN = KM + MN$. So $KM + MN = 2 + 8$.`); len(hits) == 0 {
+		t.Fatalf("so-restate not flagged: %v", hits)
+	}
+	if hits := soRestateHits(`$KM = 2$. KN is KM + MN, which is $2 + 8$, so $KN = 10$.`); len(hits) != 0 {
+		t.Fatalf("good prose flagged as so-restate: %v", hits)
 	}
 }
 
@@ -183,16 +318,19 @@ func TestBuiltinNoChainedEqualities(t *testing.T) {
 			for _, inner := range chainedMathIn(s) {
 				failures = append(failures, fmt.Sprintf("%s math chain: $%s$", path, inner))
 			}
-			for _, hit := range chainedOutsideMathIn(s) {
-				failures = append(failures, fmt.Sprintf("%s prose chain: %s", path, hit))
+			for _, hit := range multiEqUnits(s) {
+				failures = append(failures, fmt.Sprintf("%s %s", path, hit))
+			}
+			for _, hit := range soRestateHits(s) {
+				failures = append(failures, fmt.Sprintf("%s %s", path, hit))
 			}
 		})
 	}
 	if len(failures) > 0 {
 		limit := len(failures)
-		if limit > 40 {
-			limit = 40
+		if limit > 50 {
+			limit = 50
 		}
-		t.Fatalf("%d chained equalities remain:\n%s", len(failures), strings.Join(failures[:limit], "\n"))
+		t.Fatalf("%d chained/multi equalities remain:\n%s", len(failures), strings.Join(failures[:limit], "\n"))
 	}
 }

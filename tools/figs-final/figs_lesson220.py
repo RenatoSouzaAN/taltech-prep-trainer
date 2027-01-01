@@ -229,8 +229,7 @@ def f_rect_corners():
     F.text(Pt(2.5, 0.55)[0], Pt(2.5, 0.55)[1], "3", GREEN, weight="bold", size=18)
     F.text(Pt(4, 3.2)[0], Pt(4, 3.2)[1], "ABC", PURPLE, weight="bold", size=12)
 
-    F.text(A[0] - 0.32, A[1], "A", FG, ha="right", weight="bold")
-    F.text(A[0] - 0.32, A[1] - 0.32, "(0,2)", FG, ha="right", size=10)
+    F.text(A[0] - 0.32, A[1], "A (0, 2)", FG, ha="right", size=11)
     F.text(B[0] + 0.22, B[1] + 0.22, "B(8,0)", FG, ha="left", size=11)
     F.text(C[0], C[1] + 0.30, "C(5,6)", FG, size=11)
     F.text(Pt(0, 0)[0] - 0.22, Pt(0, 0)[1] - 0.28, "(0,0)", FG, ha="right", size=10)
@@ -256,37 +255,40 @@ def f_rect_corners():
 @figure("ge-nofixed")
 def f_nofixed():
     """Three panels: S on PR at 2, 5, 8 with areas 5 vs 20, 12.5 vs 12.5, 20 vs 5."""
-    F = Fig(5.7, "S anywhere on PR: areas can flip")
+    F = Fig(5.7, "Same triangle PQR (PR = 10, height 5). Only S moves.")
     u = 0.28
+    qx = 4  # foot of altitude at x = 4 (Q off-centre; S = 5 is not on the height)
     starts = [0.50, 3.65, 6.80]
     panels = [
-        (2, "smaller", BLUE, ORANGE, "5", "20"),
-        (5, "equal", GREEN, GREEN, "12.5", "12.5"),
-        (8, "bigger", ORANGE, BLUE, "20", "5"),
+        (2, 8, "5", "20", "Left is smaller"),
+        (5, 5, "12.5", "12.5", "Equal"),
+        (8, 2, "20", "5", "Left is bigger"),
     ]
-    for i, (sx, cap, cL, cR, aL, aR) in enumerate(panels):
+    for i, (sx, sr, aL, aR, caption) in enumerate(panels):
         ox = starts[i]
-        oy = 2.15
+        oy = 2.05
         P = np.array([ox, oy])
         R = np.array([ox + 10 * u, oy])
-        Q = np.array([ox + 5 * u, oy + 5 * u])
+        foot = np.array([ox + qx * u, oy])
+        Q = foot + np.array([0, 5 * u])
         S = np.array([ox + sx * u, oy])
-        F.filled([P, S, Q], cL, 0.28)
-        F.filled([S, R, Q], cR, 0.28)
+        F.filled([P, S, Q], BLUE, 0.28)
+        F.filled([S, R, Q], ORANGE, 0.28)
         outline(F, [P, Q, R], FG, lw=2.4)
-        F.line(Q, S, FG, lw=1.7, ls="--")
-        F.right(S, Q, R if sx < 9.5 else P, 0.11, GREEN)
-        F.text(P[0], P[1] - 0.28, "P", FG, size=11)
-        F.text(R[0], R[1] - 0.28, "R", FG, size=11)
-        F.text(Q[0], Q[1] + 0.22, "Q", FG, size=11)
-        F.text(S[0], S[1] - 0.52, "S", FG, size=11, weight="bold")
+        F.line(Q, S, FG, lw=1.9)
+        F.line(Q, foot, GREEN, lw=1.8, ls="--")
+        F.right(foot, Q, R, 0.12, GREEN)
+        F.text(P[0], P[1] - 0.26, "P", FG, size=11)
+        F.text(R[0], R[1] - 0.26, "R", FG, size=11)
+        F.text(Q[0], Q[1] + 0.24, "Q", FG, size=11)
+        F.text(S[0], S[1] - 0.30, "S", FG, size=11, weight="bold", ha="center")
         mid = (P[0] + R[0]) / 2
-        F.text(mid, oy - 0.88, f"S at {sx}", FG, size=11.5)
-        F.text(mid - 0.55, oy - 1.22, aL, cL, weight="bold", size=13, ha="center")
-        F.text(mid, oy - 1.22, "vs", FG, size=11, ha="center")
-        F.text(mid + 0.55, oy - 1.22, aR, cR, weight="bold", size=13, ha="center")
-        F.head(mid, 5.15, cap, BLUE if cap == "smaller" else (ORANGE if cap == "bigger" else FG))
-    F.text(2.3, 0.35, "PR = 10", FG, size=12)
-    F.text(5.0, 0.35, "height = 5", FG, size=12)
-    F.text(7.5, 0.35, "same △PQR", FG, size=12)
+        F.head(mid, 5.05, f"S at {sx}", FG)
+        F.text(P[0] + (S[0] - P[0]) / 2, oy - 0.58, f"PS = {sx}", BLUE, weight="bold", size=11, ha="center")
+        F.text(S[0] + (R[0] - S[0]) / 2, oy - 0.58, f"SR = {sr}", ORANGE, weight="bold", size=11, ha="center")
+        F.text(mid, oy - 0.95, f"Areas {aL} vs {aR}", FG, size=11.5, ha="center")
+        F.text(mid, oy - 1.28, caption, FG, size=12, weight="bold", ha="center")
+    F.text(2.2, 0.32, "PR = 10", FG, size=11.5)
+    F.text(5.0, 0.32, "height = 5", FG, size=11.5)
+    F.text(7.6, 0.32, "same △PQR", FG, size=11.5)
     return F
