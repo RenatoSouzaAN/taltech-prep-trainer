@@ -364,6 +364,18 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "", formulaSubjectSort: "az" };
 const NOVIDADES = {
+  "2.1.21": {
+    pt: [
+      "Versão <b>2.1.21</b>.",
+      "Pacotes importados: igualdades encadeadas em explicações/métodos/notas são <b>só na tela</b> — cada “=” em sua linha; copiar cola o texto original.",
+      "Sessão e Treino: questões com <code>requiredSubtopics</code> só aparecem quando todos os pré-requisitos já foram aprendidos (ex. semelhantes antes de itens que usam semelhança)."
+    ],
+    en: [
+      "Version <b>2.1.21</b>.",
+      "Imported packs: chained equalities in explanations/methods/notes are <b>display-only</b> — one “=” per line; copy still pastes the original text.",
+      "Session and Drill: items with <code>requiredSubtopics</code> are served only after every prerequisite is taught (e.g. similar triangles before items that use similarity)."
+    ]
+  },
   "2.1.20": {
     pt: [
       "Versão <b>2.1.20</b>.",
@@ -1958,8 +1970,17 @@ function scrubFalseMAMissStats() {
   }
   return changed;
 }
+/** True when every requiredSubtopics id is either the current subject or already taught. */
+function greRequiredSubtopicsMet(q, subj) {
+  const req = Array.isArray(q && q.requiredSubtopics)
+    ? q.requiredSubtopics.map(s => String(s || "").trim()).filter(Boolean) : [];
+  if (!req.length) return true;
+  const cur = subj && subj.id ? String(subj.id) : "";
+  return req.every(id => id === cur || greTrulyTaught(id) || greIsTaught(id));
+}
 /** Questions for a subject: tagged subtopic, plus topic-only mixed on last subject of that topic.
- *  Items with neither topic nor subtopic are never used. */
+ *  Items with neither topic nor subtopic are never used.
+ *  When requiredSubtopics is present, every listed subject must be the current one or already taught. */
 function greQuestionsForSubject(subj) {
   if (!subj) return [];
   const section = subj.section || "quant";
@@ -1968,6 +1989,7 @@ function greQuestionsForSubject(subj) {
   const last = greIsLastSubjectOfTopic(subj, all);
   return bank.filter(q => {
     if (!q || !q.id) return false;
+    if (!greRequiredSubtopicsMet(q, subj)) return false;
     const st = greQSubtopic(q);
     if (st) return st === subj.id;
     const top = String(q.topic || "").trim();
@@ -3098,23 +3120,23 @@ function greMissExplainHTML(m) {
   const bits = [];
   if (found.bank === "quant") {
     const steps = locSteps(q.method).map(s => prepareExplainText(s, q, null));
-    if (steps.length) bits.push(`<div class="qkind">${L("Como resolver", "How to solve")}</div><ol class="qexsteps">${steps.map(s => `<li>${fmtText(s)}</li>`).join("")}</ol>`);
+    if (steps.length) bits.push(`<div class="qkind">${L("Como resolver", "How to solve")}</div><ol class="qexsteps">${steps.map(s => `<li>${fmtExplainText(s, q)}</li>`).join("")}</ol>`);
     const sol = prepareExplainText(L(q.solution || q.solutionEn || "", q.solutionEn || q.solution || ""), q, null);
-    if (sol) bits.push(`<div class="fmt-sol">${fmtText(sol)}</div>`);
+    if (sol) bits.push(`<div class="fmt-sol">${fmtExplainText(sol, q)}</div>`);
     if (Array.isArray(q.optionNotes) && m.your && m.your !== L("Não sei", "Don't know")) {
       const opts = q.options || [];
       let yi = opts.findIndex(o => o === m.your);
       if (yi < 0) yi = opts.findIndex(o => String(o) === String(m.your));
       if (yi >= 0 && q.optionNotes[yi]) {
         const note = prepareExplainText(locField(q.optionNotes[yi]), q, null);
-        if (note) bits.push(`<div class="qoptnote bad"><span class="mut">${L("Sobre a sua escolha", "About your choice")}:</span> ${fmtText(note)}</div>`);
+        if (note) bits.push(`<div class="qoptnote bad"><span class="mut">${L("Sobre a sua escolha", "About your choice")}:</span> ${fmtExplainText(note, q)}</div>`);
       }
     }
     const gloss = optionGlossaryHTML(q, null, q.type === "MA" ? (q.answers || []) : [q.answer]);
     if (gloss) bits.push(gloss);
   } else {
     const exp = prepareExplainText(L(q.explanationPt || q.explanation || "", q.explanation || q.explanationPt || ""), q, null);
-    if (exp) bits.push(`<div class="fmt-sol">${fmtText(exp)}</div>`);
+    if (exp) bits.push(`<div class="fmt-sol">${fmtExplainText(exp, q)}</div>`);
     const correctWords = q.type === "SE" ? (q.answers || []).slice()
       : q.type === "TC" ? (q.answers || []).map((a, i) => ((q.choices || [])[i] || [])[a]).filter(Boolean)
       : [];
@@ -3322,20 +3344,28 @@ function katexTexWrapped(katexEl) {
     (katexEl.parentElement && katexEl.parentElement.classList && katexEl.parentElement.classList.contains("katex-display"));
   return display ? ("$$" + tex + "$$") : ("$" + tex + "$");
 }
-/**
- * Plain text for a Range: each .katex appears exactly once as $TeX$ / $$TeX$$.
- * Returns null when the range has no KaTeX (caller should keep the browser default).
- */
+function eqChainClosest(node) {
+  const el = node && (node.nodeType === 1 ? node : node.parentElement);
+  return el && el.closest ? el.closest(".eq-chain") : null;
+}
+/** Plain text for a Range: each .katex appears exactly once as $TeX$ / $$TeX$$.
+ *  Display-split equality chains (.eq-chain) paste their original TeX once. */
 function katexPlainFromRange(range) {
   if (!range) return null;
   const frag = range.cloneContents();
-  if (!frag.querySelector || !frag.querySelector(".katex, .katex-mathml, .katex-html")) return null;
+  if (!frag.querySelector || !frag.querySelector(".katex, .katex-mathml, .katex-html, .eq-chain")) return null;
   let out = "";
   const walk = (node) => {
     if (!node) return;
     if (node.nodeType === 3) { out += node.nodeValue; return; }
     if (node.nodeType !== 1) return;
     const el = node;
+    if (el.classList && el.classList.contains("eq-chain")) {
+      const tex = String(el.getAttribute("data-copy-tex") || "").trim();
+      const disp = el.getAttribute("data-copy-display") === "1";
+      if (tex) out += disp ? ("$$" + tex + "$$") : ("$" + tex + "$");
+      return; // skip split children — clipboard keeps the original chain
+    }
     if (el.classList && el.classList.contains("katex")) {
       const w = katexTexWrapped(el);
       out += w != null ? w : "";
@@ -3347,12 +3377,12 @@ function katexPlainFromRange(range) {
   for (let c = frag.firstChild; c; c = c.nextSibling) walk(c);
   return out;
 }
-/** Expand range so partial selections inside a formula include the whole .katex node. */
+/** Expand range so partial selections inside a formula / eq-chain include the whole node. */
 function katexExpandRange(range) {
   const r = range.cloneRange();
-  const sk = katexClosest(r.startContainer);
+  const sk = eqChainClosest(r.startContainer) || katexClosest(r.startContainer);
   if (sk) r.setStartBefore(sk);
-  const ek = katexClosest(r.endContainer);
+  const ek = eqChainClosest(r.endContainer) || katexClosest(r.endContainer);
   if (ek) r.setEndAfter(ek);
   return r;
 }
@@ -3369,6 +3399,12 @@ document.addEventListener("copy", function (e) {
     if (plain == null) return;
     e.clipboardData.setData("text/plain", plain);
     e.preventDefault();
+    // Stop vendored copy-tex from overwriting eq-chain originals with split annotations.
+    const sel = window.getSelection && window.getSelection();
+    if (sel && sel.rangeCount) {
+      const frag = katexExpandRange(sel.getRangeAt(0)).cloneContents();
+      if (frag.querySelector && frag.querySelector(".eq-chain")) e.stopImmediatePropagation();
+    }
   } catch (err) {}
 }, true);
 /** Ctrl/Cmd+C fallback when the host skips clipboardData on the copy event (some WebView2 paths). */
@@ -3498,12 +3534,93 @@ function applyPlainBreaks(s) {
   t = t.replace(/(^|[^\n])((?:Step|Passo)\s+\d+\s*:)/gi, (m, a, b) => (a === "" || a === "\n" ? a : a + "\n") + b);
   return t;
 }
+/** Mask \\text{…} / \\mathrm{…} etc. so "=" inside labels is not an equality. */
+function maskTexTextGroups(s) {
+  const cmds = ["\\textbf", "\\textit", "\\mathrm", "\\mathbf", "\\textrm", "\\text"];
+  let out = "", i = 0;
+  while (i < s.length) {
+    let hit = null, hitLen = 0;
+    for (let c = 0; c < cmds.length; c++) {
+      const cmd = cmds[c];
+      if (s.startsWith(cmd, i) && (i + cmd.length >= s.length || !/[a-zA-Z]/.test(s[i + cmd.length]))) {
+        hit = cmd; hitLen = cmd.length; break;
+      }
+    }
+    if (!hit) { out += s[i]; i++; continue; }
+    let j = i + hitLen;
+    while (j < s.length && /\s/.test(s[j])) j++;
+    if (s[j] !== "{") { out += s[i]; i++; continue; }
+    let depth = 0, k = j;
+    for (; k < s.length; k++) {
+      if (s[k] === "{") depth++;
+      else if (s[k] === "}") {
+        depth--;
+        if (depth === 0) { k++; break; }
+      }
+    }
+    out += " ".repeat(Math.max(1, k - i));
+    i = k;
+  }
+  return out;
+}
+/** Mask non-equality tokens that contain "=" (\\le, \\neq, ==, …). */
+function maskNonEqualityEquals(s) {
+  let out = maskTexTextGroups(String(s));
+  const skips = [
+    /\\Leftrightarrow/g, /\\Rightarrow/g, /\\Leftarrow/g, /\\iff/g,
+    /\\neq/g, /\\nleq/g, /\\ngeq/g, /\\leq/g, /\\geq/g,
+    /\\le(?![a-zA-Z])/g, /\\ge(?![a-zA-Z])/g,
+    /≤/g, /≥/g, /≠/g, /<=/g, />=/g, /==/g, /!=/g, /:=/g
+  ];
+  skips.forEach(re => {
+    out = out.replace(re, m => " ".repeat(m.length));
+  });
+  // Factorial n!= / )!= : keep "=" as equality, blank the "!".
+  out = out.replace(/([0-9)])\s*!=/g, (_, a) => a + " =");
+  return out;
+}
+function countTopLevelEqualities(tex) {
+  return (maskNonEqualityEquals(tex).match(/=/g) || []).length;
+}
+/** Split inner TeX on top-level "=" into parts; null if fewer than 2 equalities. */
+function splitEqualityChainParts(inner) {
+  const masked = maskNonEqualityEquals(inner);
+  const idxs = [];
+  for (let i = 0; i < masked.length; i++) if (masked[i] === "=") idxs.push(i);
+  if (idxs.length < 2) return null;
+  const parts = [];
+  let start = 0;
+  for (let k = 0; k < idxs.length; k++) {
+    parts.push(String(inner).slice(start, idxs[k]).trim());
+    start = idxs[k] + 1;
+  }
+  parts.push(String(inner).slice(start).trim());
+  if (parts.length < 3 || parts.some(p => !p)) return null;
+  return parts;
+}
+/**
+ * DISPLAY-ONLY: render $a=b=c$ as consecutive lines $a=b$ then $b=c$ (no so/é filler).
+ * Clipboard uses data-copy-tex (original chain) via .eq-chain.
+ */
+function renderEqChainHTML(inner, display) {
+  const parts = splitEqualityChainParts(inner);
+  const wrap = (tex) => {
+    const html = katexHTML(tex, display);
+    return html || esc((display ? "$$" : "$") + tex + (display ? "$$" : "$"));
+  };
+  if (!parts) return wrap(inner);
+  const lines = [];
+  for (let i = 0; i < parts.length - 1; i++) lines.push(wrap(parts[i] + " = " + parts[i + 1]));
+  return `<span class="eq-chain" data-copy-tex="${esc(inner)}" data-copy-display="${display ? "1" : "0"}">${lines.join("<br>")}</span>`;
+}
 /**
  * Extract $...$ / $$...$$ into opaque placeholders, run list/line structure on the
  * protected string, then restore KaTeX HTML. Keeps inline math inside <li>/Step lines
  * (avoids empty bullets and block-splitting when math sits mid-item).
+ * opts.splitChains: display-only split of 2+ top-level "=" for imported explanations.
  */
-function fmtWithMath(s) {
+function fmtWithMath(s, opts) {
+  const splitChains = !!(opts && opts.splitChains);
   const slots = [];
   let i = 0, masked = "";
   while (i < s.length) {
@@ -3511,8 +3628,10 @@ function fmtWithMath(s) {
       const j = s.indexOf("$$", i + 2);
       if (j >= 0) {
         const tex = s.slice(i + 2, j).replace(new RegExp(_PH_DOLLAR, "g"), "\\$");
-        const html = katexHTML(tex, true);
-        slots.push(html || esc("$$" + tex + "$$"));
+        const html = (splitChains && countTopLevelEqualities(tex) >= 2)
+          ? renderEqChainHTML(tex, true)
+          : (katexHTML(tex, true) || esc("$$" + tex + "$$"));
+        slots.push(html);
         masked += _PH_MATH_O + (slots.length - 1) + _PH_MATH_C;
         i = j + 2; continue;
       }
@@ -3524,8 +3643,10 @@ function fmtWithMath(s) {
         // Paired $...$ (incl. $16$, $x, y > 1$) → one math slot; leading space after $ → not math.
         if (isPairedInlineMath(inner)) {
           const tex = inner.replace(new RegExp(_PH_DOLLAR, "g"), "\\$");
-          const html = katexHTML(tex, false);
-          slots.push(html || esc("$" + inner + "$"));
+          const html = (splitChains && countTopLevelEqualities(tex) >= 2)
+            ? renderEqChainHTML(tex, false)
+            : (katexHTML(tex, false) || esc("$" + inner + "$"));
+          slots.push(html);
           masked += _PH_MATH_O + (slots.length - 1) + _PH_MATH_C;
           i = j + 1; continue;
         }
@@ -3545,23 +3666,28 @@ function fmtWithMath(s) {
   return out;
 }
 /** Main entry: pack-agnostic formatter for GRE question text / choices / explanations. */
-function fmtText(raw) {
+function fmtText(raw, opts) {
   const s0 = String(raw == null ? "" : raw);
   if (!s0) return "";
   const rawLines = s0.replace(/\r\n/g, "\n").split("\n");
   for (let i = 0; i < rawLines.length - 1; i++) {
     if (typeof isMdTableRow === "function" && isMdTableRow(rawLines[i]) && isMdTableSep(rawLines[i + 1])) {
-      return fmtTextWithTables(s0);
+      return fmtTextWithTables(s0, opts);
     }
   }
   const protected$ = s0.replace(/\\\$/g, _PH_DOLLAR);
-  if (hasExplicitMath(protected$)) return fmtWithMath(protected$);
+  if (hasExplicitMath(protected$)) return fmtWithMath(protected$, opts);
   let t = protected$.replace(new RegExp(_PH_DOLLAR, "g"), "$");
   t = applyPlainBreaks(t);
   t = applyCaretSup(t);
   return fmtTextSegment(t);
 }
-function fmtTextWithTables(s0) {
+/** Explanations / methods / optionNotes for imported pack items: display-split chained "=". */
+function fmtExplainText(raw, q) {
+  if (!(q && q.fromPack)) return fmtText(raw);
+  return fmtText(raw, { splitChains: true });
+}
+function fmtTextWithTables(s0, opts) {
   const lines = String(s0).replace(/\r\n/g, "\n").split("\n");
   const out = [];
   let i = 0, buf = [];
@@ -3570,7 +3696,7 @@ function fmtTextWithTables(s0) {
     const chunk = buf.join("\n");
     buf = [];
     const protected$ = chunk.replace(/\\\$/g, _PH_DOLLAR);
-    if (hasExplicitMath(protected$)) out.push(fmtWithMath(protected$));
+    if (hasExplicitMath(protected$)) out.push(fmtWithMath(protected$, opts));
     else {
       let t = protected$.replace(new RegExp(_PH_DOLLAR, "g"), "$");
       t = applyPlainBreaks(t);
@@ -4081,7 +4207,7 @@ function quantItemCardHTML(guided) {
       if (!Q.methodOpen) qBody += `<button class="btn sm" data-act="qmethod">${fromFormulas ? L("Fórmulas-chave", "Key formulas") : L("Como resolver", "How to solve")}</button>
         <span class="mut">${L("Estratégia apenas — não revela a resposta.", "Strategy only — does not reveal the answer.")}</span>`;
       else {
-        qBody += `<div class="qkind">${fromFormulas ? L("Fórmulas-chave", "Key formulas") : L("Como resolver", "How to solve")}</div><ol class="qexsteps">${steps.slice(0, Q.methodI).map(s => `<li>${fmtText(s)}</li>`).join("")}</ol>`;
+        qBody += `<div class="qkind">${fromFormulas ? L("Fórmulas-chave", "Key formulas") : L("Como resolver", "How to solve")}</div><ol class="qexsteps">${steps.slice(0, Q.methodI).map(s => `<li>${fromFormulas ? fmtText(s) : fmtExplainText(s, q)}</li>`).join("")}</ol>`;
         if (Q.methodI < steps.length) qBody += `<button class="btn sm" data-act="qmethodstep">${L("Próximo passo", "Next step")}</button>
           <span class="mut">${Q.methodI}/${steps.length}</span>`;
       }
@@ -4151,7 +4277,7 @@ function quantItemCardHTML(guided) {
         notesBlock += quantOptionNoteHTML(q, oi >= 0 ? oi : k, want);
       });
     }
-    qBody += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${fbHead}</b> ${ansLbl()}: <b>${fmtText(ansShow)}</b>${sol ? `<div class="fmt-sol">${fmtText(sol)}</div>` : ""}${notesBlock}${gloss}</div>
+    qBody += `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${fbHead}</b> ${ansLbl()}: <b>${fmtText(ansShow)}</b>${sol ? `<div class="fmt-sol">${fmtExplainText(sol, q)}</div>` : ""}${notesBlock}${gloss}</div>
       <div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima questão", "Next question")} →</button></div>`;
   }
   if (useDISplit) h += greSplitHTML(L("Dados", "Data"), greImgHTML(q) + dataTableHTML(q), qBody);
@@ -4164,7 +4290,7 @@ function quantOptionNoteHTML(q, i, isCorrect) {
   let txt = locField(notes[i]);
   if (!txt) return "";
   txt = prepareExplainText(txt, q, R && R.cur);
-  return `<div class="qoptnote ${isCorrect ? "ok" : "bad"}"><span class="mut">${isCorrect ? L("Por que correta", "Why correct") : L("Por que incorreta", "Why incorrect")}:</span> ${fmtText(txt)}</div>`;
+  return `<div class="qoptnote ${isCorrect ? "ok" : "bad"}"><span class="mut">${isCorrect ? L("Por que correta", "Why correct") : L("Por que incorreta", "Why incorrect")}:</span> ${fmtExplainText(txt, q)}</div>`;
 }
 function quantCheck(val, opts) {
   opts = opts || {};
@@ -4336,6 +4462,8 @@ if (!Array.isArray(DATA.greQuantLessons)) DATA.greQuantLessons = [];
   DATA.greQuantLessons = Object.values(m);
   if (!DATA.greLessonsSchema || +DATA.greLessonsSchema < 2) DATA.greLessonsSchema = 2;
 })();
+// Audit built-in quant tags (e.g. similar-triangles solutions) before snapshotting the baseline.
+if (Array.isArray(DATA.quant)) DATA.quant = DATA.quant.map(greFixQuantTags);
 // Snapshot of built-in GRE banks (before any pack merge) so loadGrePack can reset on re-import/remove.
 const GRE_BASELINE = {
   verbal: JSON.parse(JSON.stringify(DATA.greVerbal || [])),
@@ -4722,7 +4850,7 @@ function verbalFbHTML(it) {
     : it.type === "TC" ? (it.answers || []).map((a, i) => ((it.choices || [])[i] || [])[a]).filter(Boolean)
     : [];
   const gloss = optionGlossaryHTML(it, R && R.cur, correctWords);
-  return `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${head}</b>${ans ? ` ${ansLbl()}: <b>${fmtText(ans)}</b>` : ""}${exp ? `<div class="fmt-sol">${fmtText(exp)}</div>` : ""}${gloss}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
+  return `<div class="fb ${R.lastOk ? "ok" : "bad"}"><b>${head}</b>${ans ? ` ${ansLbl()}: <b>${fmtText(ans)}</b>` : ""}${exp ? `<div class="fmt-sol">${fmtExplainText(exp, it)}</div>` : ""}${gloss}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="next">${L("Próxima →", "Next →")}</button></div>`;
 }
 function verbalRenderQ() {
   const c = R.cur, it = c.item;
@@ -5143,6 +5271,10 @@ function greSolText(it) {
   const en = it.explanation || it.solutionEn || it.solution || "";
   return prepareExplainText(L(pt || en, en || pt), it, null);
 }
+function greSolHTML(it) {
+  const t = greSolText(it);
+  return t ? fmtExplainText(t, it) : "";
+}
 function greFmtPickedTexts(opts, picked) {
   if (!Array.isArray(picked) || !picked.length) return L("(sem resposta)", "(no answer)");
   if (typeof picked[0] === "number") return picked.map(i => (opts && opts[i] != null ? LET(i) + " " + opts[i] : String(i))).join("; ");
@@ -5272,7 +5404,7 @@ function greItemCardHTML(secId, it) {
   if (stem) body += `<div class="q"><p class="qtext" lang="en">${it.type === "TC" ? fmtTC(stem) : fmtText(stem)}</p></div>`;
   body += greRvChoicesHTML(it, it.a || {});
   const sol = greSolText(it);
-  if (sol) body += `<div class="grervsol"><b>${L("Explicação", "Explanation")}:</b> ${fmtText(sol)}</div>`;
+  if (sol) body += `<div class="grervsol"><b>${L("Explicação", "Explanation")}:</b> ${fmtExplainText(sol, it)}</div>`;
   return body + `</div>`;
 }
 function greSummaryCardsHTML(r) {
@@ -5498,23 +5630,42 @@ async function loadEts() {
   ETS = null; ETS_STATE = "none";
 }
 
-/** Retag pack items that need a lesson not yet implied by their current subtopic.
- *  Geometry Figure 34 (24/40 similar triangles → NO) was often tagged ge-pythagorean. */
+/** Retag items that need a lesson not yet implied by their current subtopic.
+ *  Geometry Figure 34 (24/40 similar triangles → NO) was often tagged ge-pythagorean.
+ *  Pack items such as mr-3-ex9 (triangle-area tag, similar-triangles solution) get requiredSubtopics. */
 function greFixQuantTags(q) {
   if (!q || typeof q !== "object") return q;
-  const blob = [q.prompt, q.solution, q.solutionEn, q.note, q.id].map(x => String(x || "")).join("\n");
+  const blob = [q.prompt, q.solution, q.solutionEn, q.note, q.method, q.id].map(x => {
+    if (Array.isArray(x)) return x.map(s => typeof s === "string" ? s : locField(s)).join("\n");
+    if (x && typeof x === "object") return locField(x);
+    return String(x || "");
+  }).join("\n");
   const looksFig34Similar = /Figure\s*34/i.test(blob) &&
     (/24\s*\/\s*40|24\/ON|\bON\b|\bNO\b/i.test(blob) || /40\s*\/\s*50/.test(blob));
   const givesHypForPythag = /10\\sqrt\{34\}|10√34|10\s*\\sqrt\s*\{\s*34\s*\}/i.test(blob) &&
     /NO|ON/.test(blob) && /50/.test(blob);
+  const looksSimilarTriangles = /similar\s+triangles|tri[aâ]ngulos?\s+semelhantes|AA\s+similarity|semelhan[cç]a\s+AA|corresponding\s+(legs|sides|angles)|lados\s+correspondentes|ângulos\s+correspondentes|scale\s+factor|fator\s+de\s+escala/i.test(blob)
+    || (/\\frac\{[^}]+\}\{[^}]+\}/.test(blob) && /similar|semelhante|correspond/i.test(blob));
+  let changed = false;
   if (looksFig34Similar && !givesHypForPythag) {
-    q.subtopic = "ge-similar-triangles";
+    if (q.subtopic !== "ge-similar-triangles") { q.subtopic = "ge-similar-triangles"; changed = true; }
     q.topic = q.topic || "lines-angles-triangles";
     const req = new Set(Array.isArray(q.requiredSubtopics) ? q.requiredSubtopics : []);
-    req.delete("ge-pythagorean");
-    req.add("ge-similar-triangles");
+    if (req.has("ge-pythagorean")) { req.delete("ge-pythagorean"); changed = true; }
+    if (!req.has("ge-similar-triangles")) { req.add("ge-similar-triangles"); changed = true; }
+    q.requiredSubtopics = Array.from(req);
+  } else if (looksSimilarTriangles) {
+    const st = String(q.subtopic || "").trim();
+    // Keep under similar-triangles when mis-tagged as an earlier geometry subject.
+    if (st === "ge-triangle-area" || st === "ge-pythagorean" || st === "ge-triangle-angles" || st === "ge-triangle-types" || !st) {
+      if (st !== "ge-similar-triangles") { q.subtopic = "ge-similar-triangles"; changed = true; }
+      q.topic = q.topic || "lines-angles-triangles";
+    }
+    const req = new Set(Array.isArray(q.requiredSubtopics) ? q.requiredSubtopics : []);
+    if (!req.has("ge-similar-triangles")) { req.add("ge-similar-triangles"); changed = true; }
     q.requiredSubtopics = Array.from(req);
   }
+  if (changed) q._retag = "ge-similar-triangles";
   return q;
 }
 
@@ -5539,12 +5690,20 @@ async function loadGrePack() {
     const byId = (arr) => { const m = {}; (arr || []).forEach(x => { if (x && x.id) m[x.id] = x; }); return m; };
     if (Array.isArray(o.verbal) && o.verbal.length) {
       const m = byId(DATA.greVerbal || []);
-      o.verbal.forEach(x => { if (x && x.id) m[x.id] = x; });
+      o.verbal.forEach(x => {
+        if (!x || !x.id) return;
+        x.fromPack = true;
+        m[x.id] = x;
+      });
       DATA.greVerbal = Object.values(m);
     }
     if (Array.isArray(o.quant) && o.quant.length) {
       const m = byId(DATA.quant || []);
-      o.quant.forEach(x => { if (x && x.id) m[x.id] = greFixQuantTags(x); });
+      o.quant.forEach(x => {
+        if (!x || !x.id) return;
+        x.fromPack = true;
+        m[x.id] = greFixQuantTags(x);
+      });
       DATA.quant = Object.values(m).map(greFixQuantTags);
     }
     if (Array.isArray(o.forms) && o.forms.length) {

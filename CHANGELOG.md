@@ -2,6 +2,17 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.21] - 2027-01-01
+
+### Changed
+- Imported pack explanations, methods, and option notes: display-only split of math spans with 2+ top-level `=` into consecutive equalities (one per line, no so/é filler); prompts/choices unchanged; clipboard still pastes the original chain.
+- Daily learn/library pools honor `requiredSubtopics` (every listed subject must be the current lesson or already taught); Drill unchanged. `greFixQuantTags` retags similar-triangles solutions (e.g. `mr-3-ex9`) and keeps the Fig 34 mapping.
+- App version **2.1.21**. Schema remains **10**.
+
+### Added
+- UI tests §91–92 for pack chain-split (EN/PT) + clipboard original and requiredSubtopics learn gating / retag.
+- PNG captures under `/opt/cursor/artifacts/lesson-fixes-2.1.21/` (synthetic imported chain before/after, EN/PT).
+
 ## [2.1.20] - 2027-01-01
 
 ### Changed

@@ -196,7 +196,7 @@ Used by **GRE → Lessons / Quant Learn** (Lessons library + legacy Learn). The 
 |-------|--------|
 | `topic` | Broad topic id (see list below). Unknown ids are tolerated. Items without `topic` and without `subtopic` are **never** used in Sessão de hoje learn/drill (they remain under Learn → Outros and Drill by type). |
 | `subtopic` | Lesson id (v1.9+). Tags the question to a curriculum subject. |
-| `requiredSubtopics` | Optional string array of lesson ids. When present and non-empty, Drill only serves the item after **every** listed subject is truly taught (`learnedSubjects[id]` with `date` and `n > 0`). Otherwise Drill uses `subtopic`, or (topic-only) waits until all subjects of that topic are taught. |
+| `requiredSubtopics` | Optional string array of lesson ids. When present and non-empty, **Sessão de hoje learn / Lessons practice / Drill** only serve the item after **every** listed subject is the current lesson or truly taught (`learnedSubjects[id]` with `date` and `n > 0`). Otherwise the pool uses `subtopic`, or (topic-only) waits until all subjects of that topic are taught. |
 | `pplus` | Optional number (% correct band). Bands: easy ≥70, medium 50–69 (also if missing), hard <50. Practice/drill start with easy+medium; **hard unlocks** for a subject when mastery of the last 5 answers is ≥80%, and locks again if mastery drops below 60%. Within a band, higher `pplus` comes first. |
 | `method` | `{ "pt": ["…"], "en": ["…"] }` — strategy steps (fallback when the subject has no `keyFormulas`). |
 | `optionNotes` | Array aligned with `options`; each `{ "pt", "en" }`. Shown after submit. |
