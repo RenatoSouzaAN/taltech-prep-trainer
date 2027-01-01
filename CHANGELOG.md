@@ -2,6 +2,23 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.16] - 2027-01-01
+
+### Fixed
+- All 19 lesson SVG figure sets redrawn with exact geometry (labelled angles via cos/sin, 3-4-5 Pythagoras, 2:3 ratio bars, boxplot five-number values, etc.).
+- Removed duplicate panel titles inside SVGs and duplicate KaTeX captions ($m\\perp n$ / $m\\parallel n$); app font only.
+- Eliminated clipped and overlapping labels (viewBox padding, labels beside strokes).
+
+### Added
+- Rule-level geometry figures beside each stated fact (golden-rule 50°/60°/70° three panels, triangle types, opposite side, Pythagoras legs, similar scale, polygon split/exterior, circle sector/inscribed, slope/distance/midpoint, etc.).
+- Formulas subject picker: searchable combobox (accent/case-insensitive live filter, ↑↓ Enter Esc, “No matches”) with A–Z / Curriculum sort toggle remembered in `settings.formulaSubjectSort` (no schema bump).
+- Automated UI checks: every SVG text bbox inside viewBox; labelled angles within 1° of computed geometry; Formulas ordering/filter tests.
+- PNG contact-sheet artifacts for every illustrated lesson under `/opt/cursor/artifacts/lesson-figs-2.1.16/`.
+
+### Changed
+- Formulas drawer default sort is A–Z (math groups/subjects locale-aware; Verbal/reading last); Curriculum mode follows built-in teaching `order` like sessions.
+- App version **2.1.16**. Schema remains **10**.
+
 ## [2.1.15] - 2027-01-01
 
 ### Added

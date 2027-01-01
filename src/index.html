@@ -249,7 +249,7 @@ table.mdtable .katex{font-size:1em}
 .mdgraph-h{font-weight:650;font-size:13.5px;line-height:1.3;color:var(--ink)}
 .mdgraph-eq{font-size:13px;color:var(--mut);line-height:1.35}
 .mdgraph svg{width:100%;height:auto;display:block;border-radius:6px;background:var(--card);border:1px solid var(--line);max-width:100%}
-.mdgraph figcaption{font-size:12.5px;color:var(--mut);line-height:1.35;margin:0}
+.mdgraph figcaption,.mdgraph-note{font-size:12.5px;color:var(--mut);line-height:1.35;margin:0;font-family:Segoe UI,system-ui,sans-serif}
 .side-body .mdgraphs{margin-top:0;margin-bottom:14px}
 .side-body .mdgraph{padding:8px}
 /* Visually hide MathML; keep it selectable so copy can read <annotation> TeX (do not user-select:none). */
@@ -287,6 +287,18 @@ table.mdtable .katex{font-size:1em}
 .side-drawer .side-body .formula-block .ff .fmt-line{display:block;margin:0.2em 0;line-height:1.45}
 .side-drawer .side-body .formula-block .ff .fmt-line:first-child{margin-top:0}
 .side-drawer .side-body .formula-block .fn{font-size:12.5px;color:var(--mut);margin-top:4px}
+.side-fcombo{position:relative;margin:6px 0 12px}
+.side-fcombo-row{display:flex;gap:6px;align-items:stretch}
+.side-fcombo-row input{flex:1;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.side-fcombo-row input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
+.side-fcombo-sort{flex:0 0 auto;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:650 12px/1 "Segoe UI",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.side-fcombo-sort:hover,.side-fcombo-sort:focus{border-color:var(--acc);color:var(--acc);outline:none}
+.side-fcombo-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;max-height:min(320px,50vh);overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--card);box-shadow:0 8px 20px rgba(0,0,0,.14);padding:4px 0}
+.side-fcombo-g{padding:8px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--mut)}
+.side-fcombo-opt{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:7px 12px;font:inherit;cursor:pointer}
+.side-fcombo-opt:hover,.side-fcombo-opt.hi{background:var(--pri2);color:var(--acc)}
+.side-fcombo-opt.on{font-weight:650}
+.side-fcombo-empty{padding:12px;color:var(--mut);font-size:13px}
 .dict-az{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
 .dict-az button{min-width:1.6em;padding:3px 5px;font-size:12px}
 .dict-entry{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
@@ -314,8 +326,24 @@ const BUILTIN_DICTIONARY = /*__DICTIONARY__*/[];
 const BUILTIN_LESSONS = /*__LESSONS__*/[];
 const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
-const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "" };
+const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "", formulaSubjectSort: "az" };
 const NOVIDADES = {
+  "2.1.16": {
+    pt: [
+      "Versão <b>2.1.16</b>.",
+      "Figuras SVG refeitas: geometria exata (ângulos via seno/cosseno), sem título duplicado, sem legenda KaTeX duplicada, sem texto cortado ou sobre linhas.",
+      "Geometria/espacial: cada regra do texto ganha figura ao lado (ex.: regra de ouro 50°/60°/70°, tipos de triângulo, Pitágoras, semelhantes, polígonos, círculos, plano cartesiano).",
+      "Gaveta Fórmulas: caixa de matéria pesquisável (↑↓ Enter Esc) com botão <b>A–Z</b>/<b>Currículo</b> (lembra a escolha; Verbal no fim no A–Z).",
+      "Testes automáticos de bounding box e ângulos rotulados (±1°)."
+    ],
+    en: [
+      "Version <b>2.1.16</b>.",
+      "SVG figures redone: exact geometry (angles via sine/cosine), one title per panel, no duplicate KaTeX captions, no clipped or overlapping labels.",
+      "Geometry/spatial: every stated rule gets a figure beside it (e.g. golden rule 50°/60°/70°, triangle types, Pythagoras, similar triangles, polygons, circles, coordinate plane).",
+      "Formulas drawer: searchable subject box (↑↓ Enter Esc) with <b>A–Z</b>/<b>Curriculum</b> toggle (choice remembered; Verbal last in A–Z).",
+      "Automated tests for text bounding boxes and labelled angles (±1°)."
+    ]
+  },
   "2.1.15": {
     pt: [
       "Versão <b>2.1.15</b>.",
@@ -936,6 +964,9 @@ function adopt(o) { // objeto carregado/importado -> P (mantém campos desconhec
   else np.learnedSubjects = greScrubLearnedSubjects(np.learnedSubjects);
   if (!Array.isArray(np.vocabDeckExtra)) np.vocabDeckExtra = [];
   if (normalizeGreExamDate(np.settings)) LOADINFO.greExamMigrated = true;
+  if (np.settings.formulaSubjectSort !== "az" && np.settings.formulaSubjectSort !== "curriculum") {
+    np.settings.formulaSubjectSort = "az";
+  }
   return np;
 }
 async function loadP() {
@@ -1391,6 +1422,9 @@ const GRE_TOPIC_LABELS = {
   "sets-counting-probability": { pt: "Conjuntos, contagem e probabilidade", en: "Sets, counting & probability" },
   "data-interpretation": { pt: "Interpretação de dados", en: "Data interpretation" },
   "quantitative-comparison-strategy": { pt: "Estratégia de comparação quantitativa", en: "Quantitative comparison strategy" },
+  "text-completion": { pt: "Completação de texto", en: "Text Completion" },
+  "sentence-equivalence": { pt: "Equivalência de frases", en: "Sentence Equivalence" },
+  "reading-comprehension": { pt: "Compreensão de leitura", en: "Reading Comprehension" },
   [GRE_TOPIC_OTHER]: { pt: "Outros", en: "Other" }
 };
 function locField(obj) {
@@ -1505,6 +1539,83 @@ function groupLessonsByArea(lessons) {
     by[key].push(l);
   });
   return order.map(topic => ({ topic, title: greTopicTitle(topic) || topic, lessons: by[topic] }));
+}
+function uiLocaleTag() { return LANG() === "pt" ? "pt" : "en"; }
+function localeCmpText(a, b) {
+  return String(a || "").localeCompare(String(b || ""), uiLocaleTag(), { sensitivity: "base", numeric: true });
+}
+/** Case- and accent-insensitive fold for live search. */
+function foldSearchText(s) {
+  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+/** Formulas subject list sort: "az" (default) or "curriculum". Stored in settings; no schema bump. */
+function formulaSubjectSortMode() {
+  const v = P && P.settings && P.settings.formulaSubjectSort;
+  return v === "curriculum" ? "curriculum" : "az";
+}
+function ensureFormulaSubjectSortSetting() {
+  if (!P.settings || typeof P.settings !== "object") P.settings = Object.assign({}, DEFAULT_SETTINGS);
+  if (P.settings.formulaSubjectSort !== "az" && P.settings.formulaSubjectSort !== "curriculum") {
+    P.settings.formulaSubjectSort = "az";
+  }
+}
+/**
+ * Formulas A–Z mode: math groups A→Z, then Verbal/non-math A→Z;
+ * subjects inside each group A→Z (locale-aware for the current UI language).
+ */
+function groupLessonsForFormulasAz(lessons) {
+  const by = {};
+  (lessons || []).forEach(l => {
+    if (!l) return;
+    const key = String(l.topic || l.id || "").trim() || GRE_TOPIC_OTHER;
+    if (!by[key]) {
+      by[key] = {
+        topic: key,
+        title: greTopicTitle(key) || key,
+        section: l.section === "verbal" ? "verbal" : "quant",
+        lessons: []
+      };
+    }
+    if (l.section === "verbal") by[key].section = "verbal";
+    by[key].lessons.push(l);
+  });
+  const groups = Object.keys(by).map(k => {
+    const g = by[k];
+    g.lessons = g.lessons.slice().sort((a, b) =>
+      localeCmpText(locField(a.title) || a.id, locField(b.title) || b.id) || String(a.id).localeCompare(String(b.id)));
+    return g;
+  });
+  const math = groups.filter(g => g.section !== "verbal").sort((a, b) => localeCmpText(a.title, b.title) || String(a.topic).localeCompare(String(b.topic)));
+  const verbal = groups.filter(g => g.section === "verbal").sort((a, b) => localeCmpText(a.title, b.title) || String(a.topic).localeCompare(String(b.topic)));
+  return math.concat(verbal);
+}
+/** Formulas Curriculum mode: built-in teaching `order` / first-appearance (same as sessions). */
+function groupLessonsForFormulasCurriculum(lessons) {
+  return groupLessonsByArea(lessons).map(g => {
+    const section = (g.lessons || []).some(l => l && l.section === "verbal") ? "verbal" : "quant";
+    return { topic: g.topic, title: g.title, section, lessons: (g.lessons || []).slice() };
+  });
+}
+function groupLessonsForFormulas(lessons) {
+  return formulaSubjectSortMode() === "curriculum"
+    ? groupLessonsForFormulasCurriculum(lessons)
+    : groupLessonsForFormulasAz(lessons);
+}
+function formulaSubjectMatches(qFold, groupTitle, lesson) {
+  if (!qFold) return true;
+  const title = foldSearchText(locField(lesson.title) || lesson.id);
+  const group = foldSearchText(groupTitle || "");
+  const id = foldSearchText(lesson.id || "");
+  return title.includes(qFold) || group.includes(qFold) || id.includes(qFold);
+}
+function formulaPickerFlatOptions(groups, qFold) {
+  const out = [];
+  (groups || []).forEach(g => {
+    (g.lessons || []).forEach(l => {
+      if (formulaSubjectMatches(qFold, g.title, l)) out.push({ id: l.id, title: locField(l.title) || l.id, group: g.title, topic: g.topic });
+    });
+  });
+  return out;
 }
 function greLessonById(id) {
   const k = String(id || "").trim();
@@ -6613,7 +6724,7 @@ async function modelDownload() {
 
 
 /* ---------- Side tabs: Formulas + Dictionary ---------- */
-const SIDE = { tab: null, formulaSubject: "", dictQ: "", dictFilter: "all", dictLetter: "", dictFocus: [] };
+const SIDE = { tab: null, formulaSubject: "", formulaQ: "", formulaMenu: false, formulaHi: -1, dictQ: "", dictFilter: "all", dictLetter: "", dictFocus: [] };
 function sideActiveSubjectId() {
   if (SIDE.formulaSubject) return SIDE.formulaSubject;
   if (Q.lessonId) return Q.lessonId;
@@ -6658,25 +6769,132 @@ function subjectFormulaSnippets(sid) {
   return lessonFormulaSnippets(greLessonById(id));
 }
 function sideFormulasBody() {
+  ensureFormulaSubjectSortSetting();
   const sid = sideActiveSubjectId();
-  let opts = `<option value="">${L("Escolha a matéria", "Choose a subject")}</option>`;
-  // Group by area once (curriculum order interleaves topics; do not open a new optgroup on every change).
-  groupLessonsByArea(greLessons()).forEach(g => {
-    opts += `<optgroup label="${esc(g.title)}">`;
-    g.lessons.forEach(l => {
-      opts += `<option value="${esc(l.id)}"${l.id === sid ? " selected" : ""}>${esc(locField(l.title) || l.id)}</option>`;
-    });
-    opts += `</optgroup>`;
-  });
+  const selected = greLessonById(sid);
+  const selectedTitle = selected ? (locField(selected.title) || selected.id) : "";
+  const sortMode = formulaSubjectSortMode();
+  const groups = groupLessonsForFormulas(greLessons());
+  const qRaw = SIDE.formulaMenu ? (SIDE.formulaQ || "") : "";
+  const qFold = foldSearchText(qRaw);
+  const open = !!SIDE.formulaMenu;
+  const flat = formulaPickerFlatOptions(groups, qFold);
+  if (SIDE.formulaHi >= flat.length) SIDE.formulaHi = flat.length ? flat.length - 1 : -1;
+  let list = "";
+  if (open) {
+    if (!flat.length) {
+      list = `<div class="side-fcombo-list" id="side-fsubj-list" role="listbox"><div class="side-fcombo-empty">${L("Nenhuma correspondência", "No matches")}</div></div>`;
+    } else {
+      let html = `<div class="side-fcombo-list" id="side-fsubj-list" role="listbox">`;
+      let i = 0;
+      groups.forEach(g => {
+        const hits = (g.lessons || []).filter(l => formulaSubjectMatches(qFold, g.title, l));
+        if (!hits.length) return;
+        html += `<div class="side-fcombo-g">${esc(g.title)}</div>`;
+        hits.forEach(l => {
+          const hi = i === SIDE.formulaHi ? " hi" : "";
+          const on = l.id === sid ? " on" : "";
+          html += `<button type="button" class="side-fcombo-opt${hi}${on}" role="option" id="side-fopt-${i}" data-act="side-fsubj-pick" data-v="${esc(l.id)}" aria-selected="${l.id === sid ? "true" : "false"}">${esc(locField(l.title) || l.id)}</button>`;
+          i++;
+        });
+      });
+      html += `</div>`;
+      list = html;
+    }
+  }
+  const inputVal = open ? qRaw : selectedTitle;
+  const sortLabel = sortMode === "curriculum" ? L("Currículo", "Curriculum") : L("A–Z", "A–Z");
+  const sortTitle = sortMode === "curriculum"
+    ? L("Ordem do currículo (como nas sessões). Clique para A–Z.", "Curriculum order (same as sessions). Click for A–Z.")
+    : L("Grupos e matérias em A–Z (Verbal no fim). Clique para ordem do currículo.", "Groups and subjects A–Z (Verbal last). Click for curriculum order.");
   const snips = subjectFormulaSnippets(sid);
-  // No data-act on <select>: a click would hit the global [data-act] handler and paintSidePanel() would replace the DOM mid-open.
   let body = `<label class="mut" for="side-fsubj">${L("Matéria", "Subject")}</label>
-    <select id="side-fsubj" style="width:100%;margin:6px 0 12px">${opts}</select>`;
+    <div class="side-fcombo" id="side-fcombo">
+      <div class="side-fcombo-row">
+        <input type="text" id="side-fsubj" role="combobox" aria-autocomplete="list" aria-expanded="${open ? "true" : "false"}" aria-controls="side-fsubj-list" aria-activedescendant="${SIDE.formulaHi >= 0 ? "side-fopt-" + SIDE.formulaHi : ""}" placeholder="${L("Buscar matéria…", "Search subject…")}" value="${esc(inputVal)}" autocomplete="off" spellcheck="false"/>
+        <button type="button" class="side-fcombo-sort" id="side-fsubj-sort" data-act="side-fsubj-sort" title="${esc(sortTitle)}" aria-label="${esc(sortTitle)}" aria-pressed="${sortMode === "curriculum" ? "true" : "false"}">${esc(sortLabel)}</button>
+      </div>
+      ${list}
+    </div>`;
   const figs = sid ? lessonFigsHTML(sid) : "";
   if (figs) body += `<div class="side-figs"><div class="mut" style="margin-bottom:6px">${L("Figura", "Picture")}</div>${figs}</div>`;
   if (!snips.length) body += `<p class="mut">${L("Sem fórmulas nesta matéria.", "No formulas for this subject.")}</p>`;
   else body += snips.map(s => `<div class="formula-block">${s.title ? `<div class="ft">${esc(s.title)}</div>` : ""}<div class="ff">${fmtText(s.formula)}</div>${s.note ? `<div class="fn">${fmtText(s.note)}</div>` : ""}</div>`).join("");
   return body;
+}
+function sideFormulasBindPicker() {
+  const inp = $("#side-fsubj");
+  if (!inp) return;
+  const restoreFocus = (pos) => {
+    const n = $("#side-fsubj");
+    if (!n) return;
+    n.focus();
+    const p = pos == null ? n.value.length : Math.max(0, Math.min(n.value.length, pos));
+    try { n.setSelectionRange(p, p); } catch (e) {}
+  };
+  const repaintKeep = (caret) => { paintSidePanel(); restoreFocus(caret); };
+  inp.addEventListener("focus", () => {
+    if (!SIDE.formulaMenu) {
+      SIDE.formulaMenu = true;
+      SIDE.formulaQ = "";
+      SIDE.formulaHi = -1;
+      paintSidePanel();
+      restoreFocus(0);
+      const n = $("#side-fsubj");
+      if (n) n.select();
+    }
+  });
+  inp.addEventListener("input", () => {
+    SIDE.formulaMenu = true;
+    SIDE.formulaQ = inp.value;
+    SIDE.formulaHi = 0;
+    const caret = inp.selectionStart;
+    repaintKeep(caret);
+  });
+  inp.addEventListener("keydown", e => {
+    const groups = groupLessonsForFormulas(greLessons());
+    const flat = formulaPickerFlatOptions(groups, foldSearchText(SIDE.formulaMenu ? (SIDE.formulaQ || "") : ""));
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (!SIDE.formulaMenu) { SIDE.formulaMenu = true; SIDE.formulaQ = ""; SIDE.formulaHi = 0; repaintKeep(); return; }
+      if (!flat.length) return;
+      SIDE.formulaHi = Math.min(flat.length - 1, (SIDE.formulaHi < 0 ? 0 : SIDE.formulaHi + 1));
+      repaintKeep(inp.selectionStart);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!SIDE.formulaMenu) { SIDE.formulaMenu = true; SIDE.formulaQ = ""; SIDE.formulaHi = 0; repaintKeep(); return; }
+      if (!flat.length) return;
+      SIDE.formulaHi = Math.max(0, (SIDE.formulaHi < 0 ? 0 : SIDE.formulaHi - 1));
+      repaintKeep(inp.selectionStart);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (!SIDE.formulaMenu) { SIDE.formulaMenu = true; SIDE.formulaQ = ""; SIDE.formulaHi = 0; repaintKeep(); return; }
+      const pick = flat[SIDE.formulaHi] || flat[0];
+      if (!pick) return;
+      SIDE.formulaSubject = pick.id;
+      SIDE.formulaMenu = false;
+      SIDE.formulaQ = "";
+      SIDE.formulaHi = -1;
+      paintSidePanel();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      SIDE.formulaMenu = false;
+      SIDE.formulaQ = "";
+      SIDE.formulaHi = -1;
+      paintSidePanel();
+    }
+  });
+  inp.addEventListener("blur", () => {
+    setTimeout(() => {
+      if (!SIDE.formulaMenu) return;
+      const ae = document.activeElement;
+      if (ae && (ae.id === "side-fsubj" || ae.id === "side-fsubj-sort" || (ae.closest && ae.closest("#side-fcombo")))) return;
+      SIDE.formulaMenu = false; SIDE.formulaQ = ""; SIDE.formulaHi = -1;
+      paintSidePanel();
+    }, 140);
+  });
+  const hi = document.querySelector("#side-fsubj-list .side-fcombo-opt.hi");
+  if (hi && hi.scrollIntoView) hi.scrollIntoView({ block: "nearest" });
 }
 function dictNormalizeEntry(e, src) {
   if (!e) return null;
@@ -6828,6 +7046,7 @@ function paintSidePanel() {
       inp.addEventListener("input", () => { SIDE.dictQ = inp.value; paintSidePanel(); const n = $("#side-dictq"); if (n) { n.focus(); n.selectionStart = n.selectionEnd = n.value.length; } });
     }
   }
+  if (SIDE.tab === "formulas") sideFormulasBindPicker();
 }
 function dictAddToVocabReview(word) {
   const w = String(word || "").trim();
@@ -7411,10 +7630,26 @@ document.addEventListener("click", async ev => {
     case "toreview": setVMode("revisao"); go("vocab"); break;
     case "side-tab": {
       SIDE.tab = SIDE.tab === v ? null : v;
+      SIDE.formulaMenu = false; SIDE.formulaQ = ""; SIDE.formulaHi = -1;
       if (SIDE.tab === "formulas" && !SIDE.formulaSubject) SIDE.formulaSubject = sideActiveSubjectId();
       paintSidePanel(); break;
     }
-    case "side-close": SIDE.tab = null; paintSidePanel(); break;
+    case "side-fsubj-pick": {
+      SIDE.formulaSubject = String(v || "");
+      SIDE.formulaMenu = false; SIDE.formulaQ = ""; SIDE.formulaHi = -1;
+      paintSidePanel(); break;
+    }
+    case "side-fsubj-sort": {
+      ensureFormulaSubjectSortSetting();
+      const next = formulaSubjectSortMode() === "az" ? "curriculum" : "az";
+      P.settings.formulaSubjectSort = next;
+      persist(true);
+      // Keep the open list (if any) so the new order is visible immediately.
+      if (SIDE.formulaMenu) SIDE.formulaHi = Math.max(0, SIDE.formulaHi);
+      paintSidePanel();
+      break;
+    }
+    case "side-close": SIDE.tab = null; SIDE.formulaMenu = false; SIDE.formulaQ = ""; SIDE.formulaHi = -1; paintSidePanel(); break;
     case "side-dict-filter": SIDE.dictFilter = v || "all"; paintSidePanel(); break;
     case "side-dict-letter": SIDE.dictLetter = v || ""; paintSidePanel(); break;
     case "side-dict-add": dictAddToVocabReview(v); paintSidePanel(); break;
@@ -7525,7 +7760,6 @@ window.addEventListener("beforeunload", () => { if (saveTimer || simA()) persist
 document.addEventListener("input", e => { if (e.target && e.target.id === "simvolr") { const v = Math.max(0, Math.min(100, +e.target.value || 0)); P.settings.volume = v / 100; if (SIM_AUDIO.el) SIM_AUDIO.el.volume = v / 100; const c = $("#volpct"); if (c) c.textContent = v + "%"; persist(); } });
 document.addEventListener("change", e => { if (e.target && e.target.id === "simvolr") persist(true); });
 document.addEventListener("change", e => { const el = e.target; if (!el || !el.dataset) return;
-  if (el.id === "side-fsubj") { SIDE.formulaSubject = el.value; paintSidePanel(); return; }
   if (el.hasAttribute("data-rvself")) { const o = recOwner(el.dataset.o), g = o && o.gravacoes && o.gravacoes[el.dataset.k]; if (!g) return; g.self = el.value; spRecalc(o); persist(true); scoreRefresh(o); }
   else if (el.hasAttribute("data-rvnote")) persist(true);
   else if (/^self-(repeat|interview|email|disc)$/.test(el.id || "")) { const A = simA(); if (A && A.phase === "done") { A.self[el.id.slice(5)] = el.value; persist(); if (el.id === "self-repeat" || el.id === "self-interview") scoreRefresh(A); } }
