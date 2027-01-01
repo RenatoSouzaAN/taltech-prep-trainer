@@ -245,14 +245,18 @@ table.mdtable .katex{font-size:1em}
 .mdgraphs.cols-1{grid-template-columns:1fr;max-width:560px}
 .mdgraphs.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mdgraphs.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:860px){.mdgraphs,.mdgraphs.cols-1,.mdgraphs.cols-2,.mdgraphs.cols-3{grid-template-columns:1fr;max-width:none}}
+.mdgraphs.mpl-wrap{grid-template-columns:1fr;max-width:920px}
+@media(max-width:860px){.mdgraphs,.mdgraphs.cols-1,.mdgraphs.cols-2,.mdgraphs.cols-3,.mdgraphs.mpl-wrap{grid-template-columns:1fr;max-width:none}}
 .mdgraph{margin:0;padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--prompt);display:flex;flex-direction:column;gap:6px;min-width:0;overflow:hidden}
 .mdgraph-h{font-weight:650;font-size:13px;line-height:1.3;color:var(--ink)}
 .mdgraph-eq{font-size:13px;color:var(--mut);line-height:1.35}
 .mdgraph svg{width:100%;height:auto;display:block;border-radius:6px;background:var(--card);border:1px solid var(--line);max-width:100%}
+.mdgraph.mpl-fig{padding:6px 4px;background:transparent}
+.mdgraph.mpl-fig svg,.mpl-lesson-fig{background:transparent;border:none;border-radius:0;color:var(--ink)}
 .mdgraph figcaption,.mdgraph-note{font-size:12.5px;color:var(--mut);line-height:1.35;margin:0;font-family:Segoe UI,system-ui,sans-serif}
 .side-body .mdgraphs{margin-top:0;margin-bottom:14px}
 .side-body .mdgraph{padding:8px}
+.side-body .mdgraphs.mpl-wrap{max-width:100%}
 /* Visually hide MathML; keep it selectable so copy can read <annotation> TeX (do not user-select:none). */
 .katex-mathml{position:absolute!important;clip:rect(1px,1px,1px,1px)!important;padding:0!important;border:0!important;height:1px!important;width:1px!important;overflow:hidden!important;white-space:nowrap!important}
 .qlib-sec{margin:16px 0 8px;font-size:1.05em}.qlib-area{margin:12px 0 4px;font-weight:650;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.03em}.qlib-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
@@ -329,6 +333,22 @@ const APP_VERSION = /*__VER__*/"dev";
 const SCHEMA = 10; // progresso.json (…; 9 = Verbal/vocab SRS; 10 = v1.9 curriculum subjects / learnedSubjects)
 const DEFAULT_SETTINGS = { theme: "system", language: "pt", autoSpeak: false, gravar: true, preferPackIssue: true, greExamDate: "", formulaSubjectSort: "az" };
 const NOVIDADES = {
+  "2.1.18": {
+    pt: [
+      "Versão <b>2.1.18</b>.",
+      "Figuras das lições/Fórmulas passam a ser geradas com matplotlib (SVG estático, texto editável, fundo transparente) e embutidas no app; checagem automática de sobreposição de rótulos.",
+      "Scripts do autor reutilizados para linhas/ângulos, regra de ouro, tipos, lado×ângulo, desigualdade e exemplo “não em escala” em <b>Como ler a figura</b>; demais figuras portadas no mesmo estilo.",
+      "Correções visuais: círculo (arco, d=2r, centro), tipagens/ângulos sem colisão, normal 68% acima da curva, Pitágoras maior.",
+      "Desde 2.1.15: figuras inline nas lições e na gaveta Fórmulas; em 2.1.16 figuras por regra + seletor A–Z/Currículo; em 2.1.17 painéis legíveis, Tipos com traços e desigualdade em 4 painéis."
+    ],
+    en: [
+      "Version <b>2.1.18</b>.",
+      "Lesson/Formulas figures are now built with matplotlib (static SVG, real text, transparent background) and embedded in the app, with automated label-overlap checks.",
+      "Author scripts reused for lines/angles, golden rule, types, side vs angle, inequality, plus a not-to-scale example under <b>Reading the figure</b>; remaining figures ported in the same style.",
+      "Visual fixes: circles (arc, d=2r, center), type/angle labels without collisions, normal 68% above the curve, larger Pythagoras.",
+      "Since 2.1.15: inline lesson + Formulas figures; 2.1.16 rule-level figures + A–Z/Curriculum picker; 2.1.17 readable panels, Types with ticks, 4-panel inequality."
+    ]
+  },
   "2.1.17": {
     pt: [
       "Versão <b>2.1.17</b>.",

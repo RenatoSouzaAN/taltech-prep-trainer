@@ -2,6 +2,32 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.18] - 2027-01-01
+
+### Changed
+- Lesson/Formulas figures rebuilt with a matplotlib pipeline (`tools/figs/make_figs.py`, pinned in `requirements-figs.txt`): one function per figure, coordinates from stated values, static SVG (`svg.fonttype=none`, transparent background), foreground remapped to `currentColor` for light theme.
+- Author scripts reused exactly for lines/angles (geo), golden rule (tri), types (iso), side vs angle (sideang), triangle inequality (ineq); added Reading-the-figure not-to-scale example (scale).
+- Remaining subject and rule figures ported in the same style (circles, Pythagoras, special triangles, polygons, solids, coordinate plane, slope, regions, midpoint, number lines, Venn, boxplot, quartiles, normal, SD, ratio bar, etc.).
+- Automated export QA: fail on text–text overlap, text sitting on stroked lines, or text outside the figure.
+- Layout: at most two columns / one panel per row, fill lesson width, one title only, consistent heading/label sizes.
+- App version **2.1.18**. Schema remains **10**.
+
+### Fixed
+- Circles: arc label clear of the heading; `d = 2r` off the radius; center clear of the diameter; larger figure.
+- Golden-rule / types / side-angle: angle labels clear of wedges, ticks, and edges.
+- Normal curve: `68%` above the peak, not on the curve.
+- Pythagoras: larger drawing with less empty panel space.
+
+### Added
+- `:::figs ge-reading-figure` under Reading the figure / Como ler a figura.
+- PNG contact sheets under `/opt/cursor/artifacts/lesson-figs-2.1.18/`.
+
+### Notes since 2.1.15
+- **2.1.15**: first inline offline SVG lesson figures + Formulas figure strip.
+- **2.1.16**: exact rule-level figures beside stated facts; Formulas searchable A–Z/Curriculum subject picker; bbox/angle automated checks.
+- **2.1.17**: readable stacked panels, Types with ticks, 4-panel inequality, full diameter, no chained Pythagoras equalities, normal 68%/95% bands.
+- **2.1.18**: matplotlib pipeline replaces hand-written SVGs for all lesson/Formulas figures.
+
 ## [2.1.17] - 2027-01-01
 
 ### Fixed

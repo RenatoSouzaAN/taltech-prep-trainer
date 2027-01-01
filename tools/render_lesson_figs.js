@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const SRC = path.join(__dirname, '..', 'src');
 const puppeteer = require(path.join(SRC, 'node_modules', 'puppeteer-core'));
-const OUT = process.argv[2] || path.join('/opt/cursor/artifacts', 'lesson-figs-2.1.17');
+const OUT = process.argv[2] || path.join('/opt/cursor/artifacts', 'lesson-figs-2.1.18');
 fs.mkdirSync(OUT, { recursive: true });
 
 const katexCSS = fs.readFileSync(path.join(SRC, 'katex', 'katex.bundle.css'), 'utf8');
@@ -17,11 +17,11 @@ let html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')
   .replace('/*__FORMULAS__*/{}', () => fs.readFileSync(path.join(SRC, 'builtin_formulas.json'), 'utf8').replace(/<\//g, '<\\/'))
   .replace('/*__DICTIONARY__*/[]', () => fs.readFileSync(path.join(SRC, 'builtin_dictionary.json'), 'utf8').replace(/<\//g, '<\\/'))
   .replace('/*__LESSONS__*/[]', () => fs.readFileSync(path.join(SRC, 'builtin_lessons.json'), 'utf8').replace(/<\//g, '<\\/'))
-  .replace('/*__LESSON_FIGS__*/', () => (fs.readFileSync(path.join(SRC, 'lesson_figs.js'), 'utf8') + '\n' + fs.readFileSync(path.join(SRC, 'lesson_figs_rules.js'), 'utf8')).replace(/<\//g, '<\\/'))
-  .replace('/*__VER__*/"dev"', '"2.1.17"')
+  .replace('/*__LESSON_FIGS__*/', () => (fs.readFileSync(path.join(SRC, 'lesson_figs.js'), 'utf8') + '\n' + fs.readFileSync(path.join(SRC, 'lesson_figs_rules.js'), 'utf8') + '\n' + fs.readFileSync(path.join(SRC, 'lesson_figs_mpl.js'), 'utf8')).replace(/<\//g, '<\\/'))
+  .replace('/*__VER__*/"dev"', '"2.1.18"')
   .split('<!--__KATEX__-->').join(katexTag);
 
-// Standalone page that defines L/esc/fmtText BEFORE lesson_figs (+ rules)
+// Standalone page that defines L/esc/fmtText BEFORE lesson_figs (+ rules + mpl)
 const standAlone = `<!doctype html><html><head><meta charset="utf-8">
 <style>
   html,body{margin:0;padding:16px;background:#0f172a;color:#e2e8f0;font-family:Segoe UI,system-ui,sans-serif}
@@ -31,9 +31,12 @@ const standAlone = `<!doctype html><html><head><meta charset="utf-8">
   .mdgraphs.cols-1{grid-template-columns:1fr;max-width:560px}
   .mdgraphs.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mdgraphs.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mdgraphs.mpl-wrap{grid-template-columns:1fr;max-width:920px}
   .mdgraph{margin:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--prompt);display:flex;flex-direction:column;gap:6px;overflow:hidden}
   .mdgraph-h{font-weight:650;font-size:13.5px;color:var(--ink)}
   .mdgraph svg{width:100%;height:auto;display:block;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+  .mdgraph.mpl-fig{padding:6px;background:transparent;border:1px solid var(--line)}
+  .mdgraph.mpl-fig svg,.mpl-lesson-fig{background:transparent;border:none;border-radius:0;color:var(--ink)}
   .mdgraph-note{font-size:12.5px;color:var(--mut);margin:0}
   .wrap{max-width:1100px}
 </style></head><body><div class="wrap" id="root"></div>
@@ -43,6 +46,7 @@ function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"
 function fmtText(s){return esc(s);}
 ${fs.readFileSync(path.join(SRC, 'lesson_figs.js'), 'utf8')}
 ${fs.readFileSync(path.join(SRC, 'lesson_figs_rules.js'), 'utf8')}
+${fs.readFileSync(path.join(SRC, 'lesson_figs_mpl.js'), 'utf8')}
 (async function(){
   const ids = Object.keys(LESSON_FIGS);
   window.__IDS = ids;

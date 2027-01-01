@@ -59,6 +59,11 @@ var lessonFigsJS string
 //go:embed lesson_figs_rules.js
 var lessonFigsRulesJS string
 
+// Matplotlib-exported SVG figures (overrides LESSON_FIGS entries).
+//
+//go:embed lesson_figs_mpl.js
+var lessonFigsMplJS string
+
 var (
 	user32           = windows.NewLazySystemDLL("user32.dll")
 	kernel32         = windows.NewLazySystemDLL("kernel32.dll")
@@ -338,7 +343,7 @@ func main() {
 	safeLessons := strings.ReplaceAll(builtinLessonsJSON, "</", "<\\/")
 	html = strings.Replace(html, "/*__LESSONS__*/[]", safeLessons, 1)
 	html = strings.Replace(html, `/*__VER__*/"dev"`, `"`+appVersion+`"`, 1)
-	html = strings.Replace(html, "/*__LESSON_FIGS__*/", strings.ReplaceAll(lessonFigsJS+"\n"+lessonFigsRulesJS, "</", "<\\/"), 1)
+	html = strings.Replace(html, "/*__LESSON_FIGS__*/", strings.ReplaceAll(lessonFigsJS+"\n"+lessonFigsRulesJS+"\n"+lessonFigsMplJS, "</", "<\\/"), 1)
 	// KaTeX offline: inject CSS+JS + copy-tex (escape </script> inside the JS payloads).
 	katexTag := "<style>" + katexCSS + "</style><script>" + strings.ReplaceAll(katexJS, "</", "<\\/") + "</script>" +
 		"<script>" + strings.ReplaceAll(katexCopyTexJS, "</", "<\\/") + "</script>"
