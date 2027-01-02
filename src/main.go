@@ -25,6 +25,45 @@ var indexHTML string
 //go:embed data.json
 var dataJSON string
 
+// Built-in Formulas drawer snippets (subject id → formulaSnippets). Prefer over pack lessons.
+//
+//go:embed builtin_formulas.json
+var builtinFormulasJSON string
+
+// Built-in Dictionary drawer entries (array of {word,pos,meaning,example,synonyms}).
+//
+//go:embed builtin_dictionary.json
+var builtinDictionaryJSON string
+
+// Built-in GRE lessons (array). Prefer over pack lessons with the same id.
+//
+//go:embed builtin_lessons.json
+var builtinLessonsJSON string
+
+// KaTeX (local, offline): CSS has fonts inlined as data-URIs; injected into the page at startup.
+//
+//go:embed katex/katex.bundle.css
+var katexCSS string
+
+//go:embed katex/katex.min.js
+var katexJS string
+
+//go:embed katex/copy-tex.min.js
+var katexCopyTexJS string
+
+// Inline SVG lesson figures (:::figs <id>); injected into index.html at startup.
+//
+//go:embed lesson_figs.js
+var lessonFigsJS string
+
+//go:embed lesson_figs_rules.js
+var lessonFigsRulesJS string
+
+// Matplotlib-exported SVG figures (overrides LESSON_FIGS entries).
+//
+//go:embed lesson_figs_mpl.js
+var lessonFigsMplJS string
+
 var (
 	user32           = windows.NewLazySystemDLL("user32.dll")
 	kernel32         = windows.NewLazySystemDLL("kernel32.dll")
@@ -166,6 +205,8 @@ func main() {
 	must(w.Bind("goDataInfo", dataInfo))
 	must(w.Bind("goEtsData", etsData))
 	must(w.Bind("goEtsAudio", etsAudio))
+	must(w.Bind("goGreData", greData))
+	must(w.Bind("goGreImage", greImage))
 	must(w.Bind("goOpenURL", func(raw string) error {
 		u, err := safeURL(raw)
 		if err != nil {
@@ -295,7 +336,18 @@ func main() {
 	// </script> nunca aparece no data.json, mas por segurança:
 	safe := strings.ReplaceAll(dataJSON, "</", "<\\/")
 	html := strings.Replace(indexHTML, "/*__DATA__*/null", safe, 1)
+	safeFormulas := strings.ReplaceAll(builtinFormulasJSON, "</", "<\\/")
+	html = strings.Replace(html, "/*__FORMULAS__*/{}", safeFormulas, 1)
+	safeDict := strings.ReplaceAll(builtinDictionaryJSON, "</", "<\\/")
+	html = strings.Replace(html, "/*__DICTIONARY__*/[]", safeDict, 1)
+	safeLessons := strings.ReplaceAll(builtinLessonsJSON, "</", "<\\/")
+	html = strings.Replace(html, "/*__LESSONS__*/[]", safeLessons, 1)
 	html = strings.Replace(html, `/*__VER__*/"dev"`, `"`+appVersion+`"`, 1)
+	html = strings.Replace(html, "/*__LESSON_FIGS__*/", strings.ReplaceAll(lessonFigsJS+"\n"+lessonFigsRulesJS+"\n"+lessonFigsMplJS, "</", "<\\/"), 1)
+	// KaTeX offline: inject CSS+JS + copy-tex (escape </script> inside the JS payloads).
+	katexTag := "<style>" + katexCSS + "</style><script>" + strings.ReplaceAll(katexJS, "</", "<\\/") + "</script>" +
+		"<script>" + strings.ReplaceAll(katexCopyTexJS, "</", "<\\/") + "</script>"
+	html = strings.Replace(html, "<!--__KATEX__-->", katexTag, 1)
 	startAudioSessionNamer(appName)
 	// v1.5.0: a página é servida de https://app.treinotaltech.example (host virtual mapeado para uma pasta
 	// local) em vez de NavigateToString. Motivo: NavigateToString dá origem nula, sem contexto seguro, e aí

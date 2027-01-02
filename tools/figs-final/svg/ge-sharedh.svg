@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg class="mpl-lesson-fig" xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="403.2pt" viewBox="0 0 720 403.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 403.2 
+L 720 403.2 
+L 720 0 
+L 0 0 
+L 0 403.2 
+z
+" style="fill: none; opacity: 0"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 264.96 133.2 
+L 122.4 262.8 
+L 226.08 262.8 
+z
+" clip-path="url(#p097817f9bb)" style="fill: #5aa9ff; opacity: 0.22"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 264.96 133.2 
+L 226.08 262.8 
+L 433.44 262.8 
+z
+" clip-path="url(#p097817f9bb)" style="fill: #ffb454; opacity: 0.22"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 264.96 133.2 
+L 122.4 262.8 
+" clip-path="url(#p097817f9bb)" style="fill: none; stroke: #5aa9ff; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 122.4 262.8 
+L 226.08 262.8 
+" clip-path="url(#p097817f9bb)" style="fill: none; stroke: #5aa9ff; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 226.08 262.8 
+L 264.96 133.2 
+" clip-path="url(#p097817f9bb)" style="fill: none; stroke: #5aa9ff; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 264.96 133.2 
+L 226.08 262.8 
+" clip-path="url(#p097817f9bb)" style="fill: none; stroke: #ffb454; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 226.08 262.8 
+L 433.44 262.8 
+" clip-path="url(#p097817f9bb)" style="fill: none; stroke: #ffb454; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 433.44 262.8 
+L 264.96 133.2 
+" clip-path="url(#p097817f9bb)" style="fill: none; stroke: #ffb454; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 122.4 262.8 
+L 433.44 262.8 
+" clip-path="url(#p097817f9bb)" style="fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 264.96 133.2 
+L 264.96 262.8 
+" clip-path="url(#p097817f9bb)" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #7ee081; stroke-width: 1.8"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: currentColor; font: 700 15px 'DejaVu Sans'; text-anchor: middle" x="360" y="22.917656" transform="rotate(-0 360 22.917656)">Same height → area ratio equals base ratio</text>
+   </g>
+   <g id="line2d_9">
+    <path d="M 264.96 251.28 
+L 276.48 251.28 
+L 276.48 262.8 
+" clip-path="url(#p097817f9bb)" style="fill: none; stroke: #7ee081; stroke-width: 1.6"/>
+   </g>
+   <g id="text_2">
+    <text style="fill: #7ee081; font: 700 12.5px 'DejaVu Sans'; text-anchor: start" x="297.36" y="201.449219" transform="rotate(-0 297.36 201.449219)">h = 5</text>
+   </g>
+   <g id="text_3">
+    <text style="fill: #5aa9ff; font: 700 12.5px 'DejaVu Sans'; text-anchor: middle" x="174.24" y="111.449219" transform="rotate(-0 174.24 111.449219)">ABD</text>
+   </g>
+   <g id="text_4">
+    <text style="fill: #ffb454; font: 700 12.5px 'DejaVu Sans'; text-anchor: middle" x="336.96" y="111.449219" transform="rotate(-0 336.96 111.449219)">ADC</text>
+   </g>
+   <g id="text_5">
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="264.132469" y="116.50621" transform="rotate(-0 264.132469 116.50621)">A</text>
+   </g>
+   <g id="text_6">
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="122.4" y="286.409219" transform="rotate(-0 122.4 286.409219)">B</text>
+   </g>
+   <g id="text_7">
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="226.08" y="286.409219" transform="rotate(-0 226.08 286.409219)">D</text>
+   </g>
+   <g id="text_8">
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="433.44" y="286.409219" transform="rotate(-0 433.44 286.409219)">C</text>
+   </g>
+   <g id="text_9">
+    <text style="fill: #5aa9ff; font: 700 12.5px 'DejaVu Sans'; text-anchor: middle" x="174.24" y="305.849219" transform="rotate(-0 174.24 305.849219)">base 4</text>
+   </g>
+   <g id="text_10">
+    <text style="fill: #ffb454; font: 700 12.5px 'DejaVu Sans'; text-anchor: middle" x="329.76" y="305.849219" transform="rotate(-0 329.76 305.849219)">base 8</text>
+   </g>
+   <g id="text_11">
+    <text style="fill: currentColor; font: 12px 'DejaVu Sans'; text-anchor: start" x="496.8" y="78.91125" transform="rotate(-0 496.8 78.91125)">Both triangles have top corner A.</text>
+   </g>
+   <g id="text_12">
+    <text style="fill: currentColor; font: 12px 'DejaVu Sans'; text-anchor: start" x="496.8" y="104.11125" transform="rotate(-0 496.8 104.11125)">Bases sit on the same line,</text>
+   </g>
+   <g id="text_13">
+    <text style="fill: currentColor; font: 12px 'DejaVu Sans'; text-anchor: start" x="496.8" y="129.31125" transform="rotate(-0 496.8 129.31125)">so height is the same green h.</text>
+   </g>
+   <g id="text_14">
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="360" y="338.249219" transform="rotate(-0 360 338.249219)">Area ABD: ½ × 4 × 5 = 10</text>
+   </g>
+   <g id="text_15">
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="360" y="364.889219" transform="rotate(-0 360 364.889219)">Area ADC: ½ × 8 × 5 = 20</text>
+   </g>
+   <g id="text_16">
+    <text style="fill: currentColor; font: 700 12px 'DejaVu Sans'; text-anchor: middle" x="360" y="390.67125" transform="rotate(-0 360 390.67125)">Areas 10 : 20 are 1 : 2; bases 4 : 8 are 1 : 2 too.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p097817f9bb">
+   <rect x="0" y="0" width="720" height="403.2"/>
+  </clipPath>
+ </defs>
+</svg>

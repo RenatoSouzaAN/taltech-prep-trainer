@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg class="mpl-lesson-fig" xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="410.4pt" viewBox="0 0 720 410.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 410.4 
+L 720 410.4 
+L 720 0 
+L 0 0 
+L 0 410.4 
+z
+" style="fill: none; opacity: 0"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 36 262.8 
+L 76.32 262.8 
+L 116.64 162 
+z
+" clip-path="url(#p837a33ac2a)" style="fill: #5aa9ff; opacity: 0.28"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 76.32 262.8 
+L 237.6 262.8 
+L 116.64 162 
+z
+" clip-path="url(#p837a33ac2a)" style="fill: #ffb454; opacity: 0.28"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 262.8 262.8 
+L 363.6 262.8 
+L 343.44 162 
+z
+" clip-path="url(#p837a33ac2a)" style="fill: #5aa9ff; opacity: 0.28"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 363.6 262.8 
+L 464.4 262.8 
+L 343.44 162 
+z
+" clip-path="url(#p837a33ac2a)" style="fill: #ffb454; opacity: 0.28"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 489.6 262.8 
+L 650.88 262.8 
+L 570.24 162 
+z
+" clip-path="url(#p837a33ac2a)" style="fill: #5aa9ff; opacity: 0.28"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 650.88 262.8 
+L 691.2 262.8 
+L 570.24 162 
+z
+" clip-path="url(#p837a33ac2a)" style="fill: #ffb454; opacity: 0.28"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 36 262.8 
+L 116.64 162 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 116.64 162 
+L 237.6 262.8 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 237.6 262.8 
+L 36 262.8 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 116.64 162 
+L 76.32 262.8 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 116.64 162 
+L 116.64 262.8 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #7ee081; stroke-width: 1.8"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 262.8 262.8 
+L 343.44 162 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 343.44 162 
+L 464.4 262.8 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 464.4 262.8 
+L 262.8 262.8 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 343.44 162 
+L 363.6 262.8 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 343.44 162 
+L 343.44 262.8 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #7ee081; stroke-width: 1.8"/>
+   </g>
+   <g id="line2d_11">
+    <path d="M 489.6 262.8 
+L 570.24 162 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_12">
+    <path d="M 570.24 162 
+L 691.2 262.8 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_13">
+    <path d="M 691.2 262.8 
+L 489.6 262.8 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_14">
+    <path d="M 570.24 162 
+L 650.88 262.8 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_15">
+    <path d="M 570.24 162 
+L 570.24 262.8 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #7ee081; stroke-width: 1.8"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: currentColor; font: 700 15px 'DejaVu Sans'; text-anchor: middle" x="360" y="22.917656" transform="rotate(-0 360 22.917656)">Same triangle PQR (PR = 10, height 5). Only S moves.</text>
+   </g>
+   <g id="line2d_16">
+    <path d="M 116.64 254.16 
+L 125.28 254.16 
+L 125.28 262.8 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke: #7ee081; stroke-width: 1.6"/>
+   </g>
+   <g id="text_2">
+    <text style="fill: currentColor; font: 11px 'DejaVu Sans'; text-anchor: middle" x="36" y="284.555313" transform="rotate(-0 36 284.555313)">P</text>
+   </g>
+   <g id="text_3">
+    <text style="fill: currentColor; font: 11px 'DejaVu Sans'; text-anchor: middle" x="237.6" y="284.555313" transform="rotate(-0 237.6 284.555313)">R</text>
+   </g>
+   <g id="text_4">
+    <text style="fill: currentColor; font: 11px 'DejaVu Sans'; text-anchor: middle" x="116.64" y="147.755313" transform="rotate(-0 116.64 147.755313)">Q</text>
+   </g>
+   <g id="text_5">
+    <text style="fill: currentColor; font: 700 11px 'DejaVu Sans'; text-anchor: middle" x="76.32" y="287.435313" transform="rotate(-0 76.32 287.435313)">S</text>
+   </g>
+   <g id="text_6">
+    <text style="fill: currentColor; font: 700 13.5px 'DejaVu Sans'; text-anchor: middle" x="136.8" y="50.525156" transform="rotate(-0 136.8 50.525156)">S at 2</text>
+   </g>
+   <g id="text_7">
+    <text style="fill: #5aa9ff; font: 700 11px 'DejaVu Sans'; text-anchor: middle" x="56.16" y="307.595313" transform="rotate(-0 56.16 307.595313)">PS = 2</text>
+   </g>
+   <g id="text_8">
+    <text style="fill: #ffb454; font: 700 11px 'DejaVu Sans'; text-anchor: middle" x="156.96" y="307.595313" transform="rotate(-0 156.96 307.595313)">SR = 8</text>
+   </g>
+   <g id="text_9">
+    <text style="fill: currentColor; font: 11.5px 'DejaVu Sans'; text-anchor: middle" x="136.8" y="334.373281" transform="rotate(-0 136.8 334.373281)">Areas 5 vs 20</text>
+   </g>
+   <g id="text_10">
+    <text style="fill: currentColor; font: 700 12px 'DejaVu Sans'; text-anchor: middle" x="136.8" y="358.27125" transform="rotate(-0 136.8 358.27125)">Left is smaller</text>
+   </g>
+   <g id="line2d_17">
+    <path d="M 343.44 254.16 
+L 352.08 254.16 
+L 352.08 262.8 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke: #7ee081; stroke-width: 1.6"/>
+   </g>
+   <g id="text_11">
+    <text style="fill: currentColor; font: 11px 'DejaVu Sans'; text-anchor: middle" x="262.8" y="284.555313" transform="rotate(-0 262.8 284.555313)">P</text>
+   </g>
+   <g id="text_12">
+    <text style="fill: currentColor; font: 11px 'DejaVu Sans'; text-anchor: middle" x="464.4" y="284.555313" transform="rotate(-0 464.4 284.555313)">R</text>
+   </g>
+   <g id="text_13">
+    <text style="fill: currentColor; font: 11px 'DejaVu Sans'; text-anchor: middle" x="343.44" y="147.755313" transform="rotate(-0 343.44 147.755313)">Q</text>
+   </g>
+   <g id="text_14">
+    <text style="fill: currentColor; font: 700 11px 'DejaVu Sans'; text-anchor: middle" x="363.6" y="287.435313" transform="rotate(-0 363.6 287.435313)">S</text>
+   </g>
+   <g id="text_15">
+    <text style="fill: currentColor; font: 700 13.5px 'DejaVu Sans'; text-anchor: middle" x="363.6" y="50.525156" transform="rotate(-0 363.6 50.525156)">S at 5</text>
+   </g>
+   <g id="text_16">
+    <text style="fill: #5aa9ff; font: 700 11px 'DejaVu Sans'; text-anchor: middle" x="313.2" y="307.595313" transform="rotate(-0 313.2 307.595313)">PS = 5</text>
+   </g>
+   <g id="text_17">
+    <text style="fill: #ffb454; font: 700 11px 'DejaVu Sans'; text-anchor: middle" x="414" y="307.595313" transform="rotate(-0 414 307.595313)">SR = 5</text>
+   </g>
+   <g id="text_18">
+    <text style="fill: currentColor; font: 11.5px 'DejaVu Sans'; text-anchor: middle" x="363.6" y="334.373281" transform="rotate(-0 363.6 334.373281)">Areas 12.5 vs 12.5</text>
+   </g>
+   <g id="text_19">
+    <text style="fill: currentColor; font: 700 12px 'DejaVu Sans'; text-anchor: middle" x="363.6" y="358.27125" transform="rotate(-0 363.6 358.27125)">Equal</text>
+   </g>
+   <g id="line2d_18">
+    <path d="M 570.24 254.16 
+L 578.88 254.16 
+L 578.88 262.8 
+" clip-path="url(#p837a33ac2a)" style="fill: none; stroke: #7ee081; stroke-width: 1.6"/>
+   </g>
+   <g id="text_20">
+    <text style="fill: currentColor; font: 11px 'DejaVu Sans'; text-anchor: middle" x="489.6" y="284.555313" transform="rotate(-0 489.6 284.555313)">P</text>
+   </g>
+   <g id="text_21">
+    <text style="fill: currentColor; font: 11px 'DejaVu Sans'; text-anchor: middle" x="691.2" y="284.555313" transform="rotate(-0 691.2 284.555313)">R</text>
+   </g>
+   <g id="text_22">
+    <text style="fill: currentColor; font: 11px 'DejaVu Sans'; text-anchor: middle" x="570.24" y="147.755313" transform="rotate(-0 570.24 147.755313)">Q</text>
+   </g>
+   <g id="text_23">
+    <text style="fill: currentColor; font: 700 11px 'DejaVu Sans'; text-anchor: middle" x="650.88" y="287.435313" transform="rotate(-0 650.88 287.435313)">S</text>
+   </g>
+   <g id="text_24">
+    <text style="fill: currentColor; font: 700 13.5px 'DejaVu Sans'; text-anchor: middle" x="590.4" y="50.525156" transform="rotate(-0 590.4 50.525156)">S at 8</text>
+   </g>
+   <g id="text_25">
+    <text style="fill: #5aa9ff; font: 700 11px 'DejaVu Sans'; text-anchor: middle" x="570.24" y="307.595313" transform="rotate(-0 570.24 307.595313)">PS = 8</text>
+   </g>
+   <g id="text_26">
+    <text style="fill: #ffb454; font: 700 11px 'DejaVu Sans'; text-anchor: middle" x="671.04" y="307.595313" transform="rotate(-0 671.04 307.595313)">SR = 2</text>
+   </g>
+   <g id="text_27">
+    <text style="fill: currentColor; font: 11.5px 'DejaVu Sans'; text-anchor: middle" x="590.4" y="334.373281" transform="rotate(-0 590.4 334.373281)">Areas 20 vs 5</text>
+   </g>
+   <g id="text_28">
+    <text style="fill: currentColor; font: 700 12px 'DejaVu Sans'; text-anchor: middle" x="590.4" y="358.224375" transform="rotate(-0 590.4 358.224375)">Left is bigger</text>
+   </g>
+   <g id="text_29">
+    <text style="fill: currentColor; font: 11.5px 'DejaVu Sans'; text-anchor: middle" x="158.4" y="390.533281" transform="rotate(-0 158.4 390.533281)">PR = 10</text>
+   </g>
+   <g id="text_30">
+    <text style="fill: currentColor; font: 11.5px 'DejaVu Sans'; text-anchor: middle" x="360" y="390.533281" transform="rotate(-0 360 390.533281)">height = 5</text>
+   </g>
+   <g id="text_31">
+    <text style="fill: currentColor; font: 11.5px 'DejaVu Sans'; text-anchor: middle" x="547.2" y="390.533281" transform="rotate(-0 547.2 390.533281)">same △PQR</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p837a33ac2a">
+   <rect x="0" y="0" width="720" height="410.4"/>
+  </clipPath>
+ </defs>
+</svg>

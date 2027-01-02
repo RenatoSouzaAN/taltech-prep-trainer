@@ -42,3 +42,7 @@ local-ets/
 ggml-*.bin
 stt/
 stt-modelo/
+
+# matplotlib figure build scratch
+tools/figs-final/__pycache__/
+src/lesson_figs_assets/

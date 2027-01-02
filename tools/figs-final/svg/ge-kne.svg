@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg class="mpl-lesson-fig" xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="360pt" viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 360 
+L 720 360 
+L 720 0 
+L 0 0 
+L 0 360 
+z
+" style="fill: none; opacity: 0"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 108 248.4 
+L 182.88 248.4 
+L 239.04 128.592 
+z
+" clip-path="url(#p8c8e4999cf)" style="fill: #5aa9ff; opacity: 0.25"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 182.88 248.4 
+L 482.4 248.4 
+L 239.04 128.592 
+z
+" clip-path="url(#p8c8e4999cf)" style="fill: #ffb454; opacity: 0.22"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 108 248.4 
+L 182.88 248.4 
+" clip-path="url(#p8c8e4999cf)" style="fill: none; stroke: #5aa9ff; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 182.88 248.4 
+L 239.04 128.592 
+" clip-path="url(#p8c8e4999cf)" style="fill: none; stroke: #5aa9ff; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 239.04 128.592 
+L 108 248.4 
+" clip-path="url(#p8c8e4999cf)" style="fill: none; stroke: #5aa9ff; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 182.88 248.4 
+L 482.4 248.4 
+" clip-path="url(#p8c8e4999cf)" style="fill: none; stroke: #ffb454; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 482.4 248.4 
+L 239.04 128.592 
+" clip-path="url(#p8c8e4999cf)" style="fill: none; stroke: #ffb454; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 239.04 128.592 
+L 182.88 248.4 
+" clip-path="url(#p8c8e4999cf)" style="fill: none; stroke: #ffb454; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 108 248.4 
+L 482.4 248.4 
+" clip-path="url(#p8c8e4999cf)" style="fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 239.04 128.592 
+L 182.88 248.4 
+" clip-path="url(#p8c8e4999cf)" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 239.04 128.592 
+L 239.04 248.4 
+" clip-path="url(#p8c8e4999cf)" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #7ee081; stroke-width: 1.8"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: currentColor; font: 700 15px 'DejaVu Sans'; text-anchor: middle" x="360" y="22.917656" transform="rotate(-0 360 22.917656)">GRE-size example: shared height on KN</text>
+   </g>
+   <g id="line2d_10">
+    <path d="M 239.04 237.6 
+L 249.84 237.6 
+L 249.84 248.4 
+" clip-path="url(#p8c8e4999cf)" style="fill: none; stroke: #7ee081; stroke-width: 1.6"/>
+   </g>
+   <g id="text_2">
+    <text style="fill: #7ee081; font: 700 12.5px 'DejaVu Sans'; text-anchor: start" x="267.84" y="191.945219" transform="rotate(-0 267.84 191.945219)">h</text>
+   </g>
+   <g id="text_3">
+    <text style="fill: #5aa9ff; font: 700 12px 'DejaVu Sans'; text-anchor: middle" x="145.44" y="106.70325" transform="rotate(-0 145.44 106.70325)">KME area 7</text>
+   </g>
+   <g id="text_4">
+    <text style="fill: #ffb454; font: 700 12px 'DejaVu Sans'; text-anchor: middle" x="347.04" y="106.656375" transform="rotate(-0 347.04 106.656375)">KNE area ? (orange+blue)</text>
+   </g>
+   <g id="text_5">
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="236.195103" y="112.082958" transform="rotate(-0 236.195103 112.082958)">E</text>
+   </g>
+   <g id="text_6">
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="108" y="272.009219" transform="rotate(-0 108 272.009219)">K</text>
+   </g>
+   <g id="text_7">
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="182.88" y="272.009219" transform="rotate(-0 182.88 272.009219)">M</text>
+   </g>
+   <g id="text_8">
+    <text style="fill: currentColor; font: 12.5px 'DejaVu Sans'; text-anchor: middle" x="482.4" y="272.009219" transform="rotate(-0 482.4 272.009219)">N</text>
+   </g>
+   <g id="text_9">
+    <text style="fill: #5aa9ff; font: 700 12.5px 'DejaVu Sans'; text-anchor: middle" x="145.44" y="291.449219" transform="rotate(-0 145.44 291.449219)">KM = 2</text>
+   </g>
+   <g id="text_10">
+    <text style="fill: currentColor; font: 700 12.5px 'DejaVu Sans'; text-anchor: middle" x="332.64" y="291.449219" transform="rotate(-0 332.64 291.449219)">MN = 8</text>
+   </g>
+   <g id="patch_4">
+    <path d="M 110.012461 313.2 
+Q 295.2 313.2 480.387539 313.2 
+" clip-path="url(#p8c8e4999cf)" style="fill: none; stroke: #ffb454; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 116.412461 316.4 
+L 110.012461 313.2 
+L 116.412461 310 
+" clip-path="url(#p8c8e4999cf)" style="fill: none; stroke: #ffb454; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 473.987539 310 
+L 480.387539 313.2 
+L 473.987539 316.4 
+" clip-path="url(#p8c8e4999cf)" style="fill: none; stroke: #ffb454; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="text_11">
+    <text style="fill: #ffb454; font: 700 12.5px 'DejaVu Sans'; text-anchor: middle" x="295.2" y="336.809219" transform="rotate(-0 295.2 336.809219)">KN = 10</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p8c8e4999cf">
+   <rect x="0" y="0" width="720" height="360"/>
+  </clipPath>
+ </defs>
+</svg>
