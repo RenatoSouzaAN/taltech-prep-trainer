@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg class="mpl-lesson-fig" xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="424.8pt" viewBox="0 0 720 424.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 424.8 
+L 720 424.8 
+L 720 0 
+L 0 0 
+L 0 424.8 
+z
+" style="fill: none; opacity: 0"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 118.8 100.8 
+L 213.6 100.8 
+L 213.6 54 
+L 118.8 54 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #5aa9ff; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 213.6 100.8 
+L 308.4 100.8 
+L 308.4 54 
+L 213.6 54 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #5aa9ff; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 308.4 100.8 
+L 403.2 100.8 
+L 403.2 54 
+L 308.4 54 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #5aa9ff; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 403.2 100.8 
+L 498 100.8 
+L 498 54 
+L 403.2 54 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #5aa9ff; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 498 100.8 
+L 592.8 100.8 
+L 592.8 54 
+L 498 54 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #5aa9ff; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 592.8 100.8 
+L 687.6 100.8 
+L 687.6 54 
+L 592.8 54 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #5aa9ff; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 118.8 180 
+L 189.9 180 
+L 189.9 133.2 
+L 118.8 133.2 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #ffb454; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 189.9 180 
+L 261 180 
+L 261 133.2 
+L 189.9 133.2 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #ffb454; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 261 180 
+L 332.1 180 
+L 332.1 133.2 
+L 261 133.2 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #ffb454; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 332.1 180 
+L 403.2 180 
+L 403.2 133.2 
+L 332.1 133.2 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #ffb454; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 403.2 180 
+L 474.3 180 
+L 474.3 133.2 
+L 403.2 133.2 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #ffb454; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 474.3 180 
+L 545.4 180 
+L 545.4 133.2 
+L 474.3 133.2 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #ffb454; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 545.4 180 
+L 616.5 180 
+L 616.5 133.2 
+L 545.4 133.2 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #ffb454; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 616.5 180 
+L 687.6 180 
+L 687.6 133.2 
+L 616.5 133.2 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #ffb454; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 118.8 281.52 
+L 496.8 281.52 
+L 496.8 245.52 
+L 118.8 245.52 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #ffb454; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 496.8 281.52 
+L 622.8 281.52 
+L 622.8 245.52 
+L 496.8 245.52 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #5aa9ff; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 118.8 336.96 
+L 496.8 336.96 
+L 496.8 300.96 
+L 118.8 300.96 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: #ffb454; fill-opacity: 0.2"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 118.8 100.8 
+L 213.6 100.8 
+L 213.6 54 
+L 118.8 54 
+L 118.8 100.8 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 213.6 100.8 
+L 308.4 100.8 
+L 308.4 54 
+L 213.6 54 
+L 213.6 100.8 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 308.4 100.8 
+L 403.2 100.8 
+L 403.2 54 
+L 308.4 54 
+L 308.4 100.8 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 403.2 100.8 
+L 498 100.8 
+L 498 54 
+L 403.2 54 
+L 403.2 100.8 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 498 100.8 
+L 592.8 100.8 
+L 592.8 54 
+L 498 54 
+L 498 100.8 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 592.8 100.8 
+L 687.6 100.8 
+L 687.6 54 
+L 592.8 54 
+L 592.8 100.8 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 118.8 180 
+L 189.9 180 
+L 189.9 133.2 
+L 118.8 133.2 
+L 118.8 180 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 189.9 180 
+L 261 180 
+L 261 133.2 
+L 189.9 133.2 
+L 189.9 180 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 261 180 
+L 332.1 180 
+L 332.1 133.2 
+L 261 133.2 
+L 261 180 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_28">
+    <path d="M 332.1 180 
+L 403.2 180 
+L 403.2 133.2 
+L 332.1 133.2 
+L 332.1 180 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_29">
+    <path d="M 403.2 180 
+L 474.3 180 
+L 474.3 133.2 
+L 403.2 133.2 
+L 403.2 180 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_30">
+    <path d="M 474.3 180 
+L 545.4 180 
+L 545.4 133.2 
+L 474.3 133.2 
+L 474.3 180 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_31">
+    <path d="M 545.4 180 
+L 616.5 180 
+L 616.5 133.2 
+L 545.4 133.2 
+L 545.4 180 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_32">
+    <path d="M 616.5 180 
+L 687.6 180 
+L 687.6 133.2 
+L 616.5 133.2 
+L 616.5 180 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_33">
+    <path d="M 118.8 281.52 
+L 496.8 281.52 
+L 496.8 245.52 
+L 118.8 245.52 
+L 118.8 281.52 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_34">
+    <path d="M 496.8 281.52 
+L 622.8 281.52 
+L 622.8 245.52 
+L 496.8 245.52 
+L 496.8 281.52 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_35">
+    <path d="M 118.8 336.96 
+L 496.8 336.96 
+L 496.8 300.96 
+L 118.8 300.96 
+L 118.8 336.96 
+z
+" clip-path="url(#p61af0cea2a)" style="fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="360" y="28.707363" transform="rotate(-0 360 28.707363)">The same total cost T, split equally</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="166.2" y="80.387305" transform="rotate(-0 166.2 80.387305)">T/6</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="261" y="80.387305" transform="rotate(-0 261 80.387305)">T/6</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="355.8" y="80.387305" transform="rotate(-0 355.8 80.387305)">T/6</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="450.6" y="80.387305" transform="rotate(-0 450.6 80.387305)">T/6</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="545.4" y="80.387305" transform="rotate(-0 545.4 80.387305)">T/6</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="640.2" y="80.387305" transform="rotate(-0 640.2 80.387305)">T/6</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #5aa9ff" x="100.8" y="80.647559" transform="rotate(-0 100.8 80.647559)">6 people</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="154.35" y="159.587305" transform="rotate(-0 154.35 159.587305)">T/8</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="225.45" y="159.587305" transform="rotate(-0 225.45 159.587305)">T/8</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="296.55" y="159.587305" transform="rotate(-0 296.55 159.587305)">T/8</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="367.65" y="159.587305" transform="rotate(-0 367.65 159.587305)">T/8</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="438.75" y="159.587305" transform="rotate(-0 438.75 159.587305)">T/8</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="509.85" y="159.587305" transform="rotate(-0 509.85 159.587305)">T/8</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="580.95" y="159.587305" transform="rotate(-0 580.95 159.587305)">T/8</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="652.05" y="159.587305" transform="rotate(-0 652.05 159.587305)">T/8</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #ffb454" x="100.8" y="159.847559" transform="rotate(-0 100.8 159.847559)">8 people</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="360" y="223.107363" transform="rotate(-0 360 223.107363)">One person's share, after finding T = 1200</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="307.8" y="266.896953" transform="rotate(-0 307.8 266.896953)">150</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="307.8" y="322.336953" transform="rotate(-0 307.8 322.336953)">150</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="559.8" y="266.896953" transform="rotate(-0 559.8 266.896953)">+ 50</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: currentColor" x="655.2" y="266.76707" transform="rotate(-0 655.2 266.76707)">200</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #5aa9ff" x="100.8" y="266.767559" transform="rotate(-0 100.8 266.767559)">6 people</text>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #ffb454" x="100.8" y="322.207559" transform="rotate(-0 100.8 322.207559)">8 people</text>
+   </g>
+   <g id="text_25">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #7ee081" x="360" y="373.256484" transform="rotate(-0 360 373.256484)">T/6 − T/8 = 50</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: currentColor" x="360" y="403.567559" transform="rotate(-0 360 403.567559)">The difference between the two shares is 50.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p61af0cea2a">
+   <rect x="0" y="0" width="720" height="424.8"/>
+  </clipPath>
+ </defs>
+</svg>

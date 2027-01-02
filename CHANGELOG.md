@@ -2,6 +2,13 @@
 
 All notable changes to TalTech Prep Trainer (TreinoTalTech) will be documented in this file.
 
+## [2.1.22] - 2027-01-02
+
+### Added
+- Word-problem lesson `wp-translate`: three offline figures after each worked example (taxi, splitting a cost, books), EN/PT SVG ids `wp-taxi-*`, `wp-split-cost-*`, `wp-books-*` embedded via `tools/figs-final`.
+- App version **2.1.22**. Schema remains **10**.
+- PNG captures under `/opt/cursor/artifacts/lesson-fixes-2.1.22/`.
+
 ## [2.1.21] - 2027-01-01
 
 ### Changed
